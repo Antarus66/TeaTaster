@@ -28,8 +28,7 @@ export const useRequestFullWheel = () => useContext(Recovery);
 
 export default function ProfileWorkspace(props: WorkspaceProps) {
   const { identity, mode, current, Scene, Panel, title, facts, children } = props;
-  const { requestFullWheel, ...profile } = useProfileController(props);
-  const { data, state, dispatch } = profile;
+  const { data } = props;
   const { t, i18n } = useTranslation();
   const id = useId();
   const { access, slot } = useStyleHeader();
@@ -49,6 +48,11 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
         failed: false,
       }
     : pinned;
+  const { requestFullWheel, ...profile } = useProfileController(
+    props,
+    appearance.style === 'shino',
+  );
+  const { state, dispatch } = profile;
   const wheel = state.view === 'wheel';
   const [projecting, setProjecting] = useState<string>();
 

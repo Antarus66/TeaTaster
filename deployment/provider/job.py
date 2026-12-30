@@ -137,7 +137,7 @@ def credentials(record, args, client, account):
             )
         )
         require(type(version) is int and version > 0)
-        require(arn not in expected or expected[arn] == version)
+        require(arn not in expected)
         expected[arn] = version
 
     # Ask for the latest versions. Requesting the pinned historical values

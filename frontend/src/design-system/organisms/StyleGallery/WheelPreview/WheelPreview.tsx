@@ -1,4 +1,14 @@
-import { useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useKiln } from '@/design-system/wheels/designs/Shino/profile/useKiln';
+import { ShinoSections } from '@/design-system/wheels/designs/Shino/profile/sections';
+import { useTranslation } from 'react-i18next';
+import {
+  useCallback,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
 import { usePaintedPetals } from '@/design-system/wheels/designs/Shino/profile/painted';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
@@ -12,6 +22,8 @@ import {
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import {
   play,
+  shino,
+  view,
   presentation,
   type PreviewKey,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/journey';
@@ -72,7 +84,17 @@ export function WheelPreview({ wheel, open, phone, teaWheel, face: suppliedFace 
   const [fanOpening, setFanOpening] = useState(0);
 
   const petals = usePaintedPetals(wheel === 'shino' && open && hovering);
-  const currentSurface = useEffectEvent(() => petals.surface);
+  const { i18n } = useTranslation();
+  const stop = useCallback(() => setHovering(false), []);
+  const { kiln, sections } = useKiln(
+    wheel === 'shino' && open && hovering ? shino : undefined,
+    stop,
+  );
+  const currentSurface = useEffectEvent((lift: number) =>
+    wheel === 'shino' && lift
+      ? kiln?.artwork(view, i18n.language, sections.current)
+      : petals.surface,
+  );
 
   function enter(event: PointerEvent) {
     if (
@@ -87,7 +109,6 @@ export function WheelPreview({ wheel, open, phone, teaWheel, face: suppliedFace 
     setFanOpening(0);
     setHovering(true);
   }
-  const stop = () => setHovering(false);
 
   useLayoutEffect(() => {
     if (!open || !hovering || !size || !disk.current || !canvas.current) return;
@@ -111,7 +132,7 @@ export function WheelPreview({ wheel, open, phone, teaWheel, face: suppliedFace 
       preference.removeEventListener('change', stop);
       window.removeEventListener('blur', stop);
     };
-  }, [open, hovering, size, wheel, face, teaWheel]);
+  }, [open, hovering, size, wheel, face, teaWheel, stop]);
 
   if (phone) {
     return (
@@ -140,14 +161,16 @@ export function WheelPreview({ wheel, open, phone, teaWheel, face: suppliedFace 
           style={{ transform: 'scale(' + size / 1060 + ')' }}
           inert
         >
-          <Disk
-            teaWheel={teaWheel}
-            wheel={wheel}
-            size={1060}
-            moving={open && hovering}
-            face={face}
-            fanOpening={open && hovering && wheel === 'folds' ? fanOpening : undefined}
-          />
+          <ShinoSections.Provider value={sections}>
+            <Disk
+              teaWheel={teaWheel}
+              wheel={wheel}
+              size={1060}
+              moving={open && hovering}
+              face={face}
+              fanOpening={open && hovering && wheel === 'folds' ? fanOpening : undefined}
+            />
+          </ShinoSections.Provider>
         </span>
       )}
       {open && hovering && (

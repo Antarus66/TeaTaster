@@ -133,12 +133,18 @@ Cloudy Mountains SHALL appear as a free choice with its own name, recognizable m
 - **THEN** neither choosing a default nor resuming a Cloudy Mountains tasting enables the picker
 
 ### Requirement: Shino gallery preview
-The Shino card SHALL use the published wheel design and the same Painted Petals renderer as the live views.
+The Shino card SHALL use the published wheel design and the same Painted Petals profile and Kiln freckles 3D artwork as the live views. It MUST use the fixed gallery example independently of personal tastings.
 
 #### Scenario: Preview before choosing Shino
 - **WHEN** the desktop hover preview runs with motion enabled
-- **THEN** the Shino illustration transitions through the Painted Petals profile and 3D layers using the fixed sample
+- **THEN** the Shino illustration transitions through the Painted Petals profile and the opaque ceramic body on its glazed saucer using the fixed sample
+- **AND** the 3D ridges and fired freckles represent only the sample’s drawable infusions and outer observations
 - **AND** leaving the card restores the stationary full wheel without changing the draft
+
+#### Scenario: Keep the gallery usable without 3D motion
+- **WHEN** the preview is idle, on a phone, receives touch or keyboard focus, uses reduced motion or cannot render 3D
+- **THEN** the stationary Shino wheel and existing selection controls remain available
+- **AND** the preview neither reads personal tasting data nor changes the selected wheel
 
 ### Requirement: Refresh the configured picker sequence
 On each successful catalog refresh, Choose a wheel SHALL display enabled choices in the administrator's order within Free wheels and Premium wheels, in that section sequence. The current-wheel response MUST convey the relative orders in its existing lists and include the enabled public keys in `premium_order` when the administrator has customized the premium group. Opening the picker MUST preserve the active wheel, tasting data, access rules and default.

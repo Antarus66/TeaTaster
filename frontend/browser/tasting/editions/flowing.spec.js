@@ -6,24 +6,29 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion:
 test('Flowing hues preview and inspection preserve only the chosen aromas across sizes', async ({
   page,
 }) => {
-  const group = page.locator('[data-tier=group][aria-label=Citrus]');
+  const group = page.getByRole('tabpanel').locator('[data-tier=group][aria-label=Citrus]');
   const choices = page.locator('[data-family-browser]');
   const lemon = choices.getByRole('button', { name: 'Lemon', exact: true });
   const data = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
   await wheelDefault(page, 'minimal');
   await page.goto('/');
+  const sample = page.getByRole('button', { name: 'Pear', exact: true });
+  const before = await data();
+  await sample.tap();
+  await expect(sample).toHaveAttribute('aria-pressed', 'false');
+  expect(await data()).toBe(before);
+  await page.getByRole('button', { name: 'Start tasting', exact: true }).tap();
+  await page.waitForURL(/new-degustation/);
   await group.waitFor();
   const empty = await data();
   await group.tap();
   await expect(choices.locator('[data-strength-id]')).toHaveCount(8);
   expect(await data()).toBe(empty);
   await lemon.tap();
-  await page.waitForURL(/new-degustation/);
   await expect(group.locator('circle')).toHaveCount(1);
 
   const first = await data();
   await expect(page.locator('.picks select')).toHaveCount(0);
-  await group.press('Space');
   await expect(lemon).toHaveAttribute('aria-pressed', 'true');
   await lemon.focus();
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -63,16 +68,15 @@ test('Flowing hues preview and inspection preserve only the chosen aromas across
 test('Shino guest inspection starts a single draft only after an aroma tap', async ({ page }) => {
   await wheelDefault(page, 'shino');
   await page.goto('/');
-  const group = page.locator('[data-tier=group][aria-label=Citrus]');
-  await group.waitFor();
   const data = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
   const empty = await data();
-  await group.tap();
-  const note = page.locator('[data-list-note]').filter({ hasText: /^Lemon$/ });
-  await expect(note).toBeVisible();
+  await page.getByRole('button', { name: 'Jasmine', exact: true }).tap();
   expect(await data()).toBe(empty);
-  await note.tap();
+  await page.getByRole('button', { name: 'Start tasting', exact: true }).tap();
   await page.waitForURL(/new-degustation/);
+  await page.getByRole('tabpanel').locator('[data-tier=group][aria-label=Citrus]').tap();
+  const note = page.locator('[data-list-note]').filter({ hasText: /^Lemon$/ });
+  await note.tap();
   await expect(page.getByLabel('Remove Lemon', { exact: true })).toHaveCount(1);
   const drafts = Object.values(JSON.parse(await data()).slots).flat();
   expect(drafts).toHaveLength(1);

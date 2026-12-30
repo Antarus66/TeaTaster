@@ -26,34 +26,32 @@ const sizes = [
 
 async function fit(page, width, height, workspace = false) {
   await page.setViewportSize({ width, height });
-  await page.evaluate(
-    () =>
-      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
-  );
-  const overflow = await page.evaluate(() => ({
-    x: document.documentElement.scrollWidth - innerWidth,
-    y: document.documentElement.scrollHeight - innerHeight,
-    outside: Array.from(
-      document.querySelectorAll(
-        'button, input, select, textarea, .pill, .panel, .record, .teaRow, .preview, .hint, .drawer, .account, svg[data-aroma-wheel]',
-      ),
+  // The wheel previews repaint after their ResizeObserver measures the new card sizes.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => ({
+          x: document.documentElement.scrollWidth - innerWidth,
+          y: document.documentElement.scrollHeight - innerHeight,
+          outside: Array.from(
+            document.querySelectorAll(
+              'button, input, select, textarea, .pill, .panel, .record, .teaRow, .preview, .hint, .drawer, .account, svg[data-aroma-wheel]',
+            ),
+          )
+            .filter((n) => {
+              const r = n.getBoundingClientRect();
+
+              return (
+                r.width &&
+                !n.closest('.filters>div,[aria-hidden=true] .drawer,.MuiModal-hidden') &&
+                (r.left < -1 || r.right > innerWidth + 1)
+              );
+            })
+            .map((n) => n.outerHTML.slice(0, 100)),
+        })),
+      { message: 'Layout fits at ' + width + ' × ' + height },
     )
-      .filter((n) => {
-        const r = n.getBoundingClientRect();
-
-        return (
-          r.width &&
-          !n.closest('.filters>div,[aria-hidden=true] .drawer,.MuiModal-hidden') &&
-          (r.left < -1 || r.right > innerWidth + 1)
-        );
-      })
-      .map((n) => n.outerHTML.slice(0, 100)),
-  }));
-  expect(overflow.x, width + ' document width').toBe(0);
-
-  if (workspace) expect(overflow.y, height + ' workspace height').toBe(0);
-
-  expect(overflow.outside, 'outside ' + width).toEqual([]);
+    .toMatchObject({ x: 0, outside: [], ...(workspace ? { y: 0 } : {}) });
 }
 
 async function box(locator, expected) {
@@ -267,9 +265,13 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await box(page.locator('header'), { height: 48 });
-  await box(page.locator('svg[data-aroma-wheel]'), { x: 632, y: 92, width: 764, height: 764 });
-  await box(page.locator('.guest section'), { x: 72, width: 460 });
-  await page.getByLabel('Lemon', { exact: true }).focus();
+  const drawings = page.locator('[data-guest-journey] canvas');
+  await expect(drawings).toHaveCount(3);
+  const widths = await drawings.evaluateAll((items) => items.map((item) => item.clientWidth));
+  expect(new Set(widths).size).toBe(1);
+  const jasmine = page.getByRole('button', { name: 'Jasmine', exact: true });
+  await jasmine.press('Space');
+  await expect(jasmine).toHaveAttribute('aria-pressed', 'false');
   await page.screenshot({ path: info.outputPath('guest.png') });
   await locale(page);
 
@@ -277,14 +279,53 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
     await fit(page, w, h);
   }
 
-  await page.locator('[data-tier=group][aria-label=Цитрусові]').press('Enter');
-  await page.getByRole('button', { name: 'Лимон', exact: true }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Жасмин', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await page.getByRole('button', { name: 'Почати дегустацію', exact: true }).click();
   await page.waitForURL(/new-degustation/);
+  await page
+    .getByRole('tabpanel')
+    .locator('[data-tier=group][aria-label=Цитрусові]')
+    .press('Enter');
+  await page.getByRole('button', { name: 'Лимон', exact: true }).press('Enter');
   await expect(page.locator('.tray .pill')).toHaveCount(1);
 
   for (const [w, h] of sizes) {
     await fit(page, w, h, true);
   }
+});
+
+test('guest journey rotates only with scroll and respects reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const journey = page.locator('[data-guest-journey] [data-view]');
+  const face = page.locator('[data-wheel=citrus] [data-names=true]');
+  const matrix = () => face.evaluate((element) => element.style.transform);
+  const scroll = (units) =>
+    page.evaluate((distance) => window.scrollTo(0, innerHeight * distance), units);
+  await expect(journey).toHaveAttribute('data-view', 'wheel');
+  await scroll(0.825);
+  await expect(journey).toHaveAttribute('data-view', 'profile');
+  await scroll(1.65);
+  await expect(journey).toHaveAttribute('data-view', 'tower');
+  const original = await matrix();
+  await scroll(2.225);
+  await expect.poll(matrix).not.toBe(original);
+  const halfway = await matrix();
+  await scroll(2.8);
+  await expect.poll(matrix).not.toBe(halfway);
+  await expect(page.getByRole('button', { name: 'Back to the wheels' })).toBeVisible();
+  await scroll(2.225);
+  await expect.poll(matrix).toBe(halfway);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(matrix).toBe(original);
+  await page.getByRole('button', { name: 'Back to the wheels' }).click();
+  await expect(journey).toHaveAttribute('data-view', 'wheel');
+  await page.getByRole('button', { name: /3D evolution/ }).press('Enter');
+  await expect(journey).toHaveAttribute('data-view', 'tower');
 });
 
 test('tracked workspace, validation, hidden groups and keyboard recovery', async ({
@@ -500,16 +541,16 @@ test.describe('phone interaction', () => {
   test('guest tap, groups, matrix, last chip, drawer and rotation', async ({ page }) => {
     await wheelDefault(page, 'minimal');
     await page.goto('/');
-    const citrus = page.locator('[data-tier=group][aria-label=Citrus]');
+    await page.getByRole('button', { name: 'Start tasting', exact: true }).tap();
+    await page.waitForURL(/new-degustation/);
+    const citrus = page.getByRole('tabpanel').locator('[data-tier=group][aria-label=Citrus]');
     await citrus.tap();
     const browser = page.locator('[data-family-browser]');
     const lemon = browser.getByRole('button', { name: 'Lemon', exact: true });
     await lemon.scrollIntoViewIfNeeded();
     const b = await lemon.boundingBox();
     await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-    await page.waitForURL(/new-degustation/);
     await expect(citrus.locator('circle')).toHaveCount(1);
-    await citrus.tap();
     await expect(lemon).toHaveAttribute('aria-pressed', 'true');
     await page.getByText('Track infusions').tap();
     const matrix = page.getByRole('dialog');

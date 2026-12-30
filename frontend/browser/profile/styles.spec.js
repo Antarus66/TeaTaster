@@ -215,9 +215,9 @@ test('failed artwork uses Tea Room layout without rewriting the chosen edition',
   await lemon(page).press('4');
   await choose(page, 'lotus');
   await page.evaluate(() => {
-    const original = CanvasRenderingContext2D.prototype.createLinearGradient;
-    CanvasRenderingContext2D.prototype.createLinearGradient = function () {
-      CanvasRenderingContext2D.prototype.createLinearGradient = original;
+    const original = CanvasRenderingContext2D.prototype.fill;
+    CanvasRenderingContext2D.prototype.fill = function () {
+      CanvasRenderingContext2D.prototype.fill = original;
       throw Error('Missing pigment');
     };
   });
@@ -283,6 +283,7 @@ test('only the hovered illustration animates and leaving restores the wheel', as
   await gallery.locator('[data-preview=shino]').hover();
   await expect(canvas).toHaveAttribute('data-surface', 'painted-petals');
   await expect(canvas).toHaveAttribute('data-view', 'tower');
+  await expect(canvas).toHaveAttribute('data-surface', 'kiln-freckles');
   await page.mouse.move(1, 1);
   await expect(canvas).toHaveCount(0);
   expect(await snapshot(page)).toEqual(before);
@@ -326,14 +327,14 @@ test('saving a switched wheel pins its artwork and observations across reloads',
   await expect(trigger(page)).toHaveCount(0);
 });
 
-async function checkPaintedPetals(page) {
+async function checkShinoViews(page) {
   await tab(page, 'Taste profile').click();
   await expect(page.locator('[data-surface=painted-petals][data-ready="2d"]')).toHaveAttribute(
     'data-points',
     '1',
   );
   await tab(page, 'Taste evolution 3D').click();
-  await expect(page.locator('[data-surface=painted-petals][data-ready="3d"]')).toHaveAttribute(
+  await expect(page.locator('[data-surface=kiln-freckles][data-ready="3d"]')).toHaveAttribute(
     'data-points',
     '1',
   );
@@ -356,7 +357,7 @@ test('saving Shino pins its artwork and observations across reloads', async ({ p
   await expect(page.getByRole('textbox', { name: 'Notes' })).toHaveValue('Warm finish');
   await expect(page.locator('[data-artwork=shino] [data-ring=outer]')).toHaveCount(128);
   await expect(lemon(page)).toHaveAttribute('aria-pressed', 'true');
-  await checkPaintedPetals(page);
+  await checkShinoViews(page);
   await tab(page, 'Full wheel').click();
   const { wheel, picks } = await snapshot(page);
   await page.getByText('Save tasting', { exact: true }).click();
@@ -375,7 +376,7 @@ test('saving Shino pins its artwork and observations across reloads', async ({ p
   await expect(page.locator('[data-artwork=shino] [data-selected=true]')).toHaveText('Lemon');
   await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
   await expect(trigger(page)).toHaveCount(0);
-  await checkPaintedPetals(page);
+  await checkShinoViews(page);
 });
 
 test('detailed labels stay passive while aromas and fan folds remain usable', async ({ page }) => {

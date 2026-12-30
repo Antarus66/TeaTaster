@@ -251,3 +251,31 @@ it('forgets manual numbers when tracking changes in another window', () => {
   view('wheel');
   expect(onCurrent).not.toHaveBeenCalled();
 });
+
+it('limits the Shino Names default to 3D while preserving explicit choices', () => {
+  const { result } = renderHook(() =>
+    useProfileController(
+      {
+        identity: 'tea',
+        data: fixtures.rated,
+        current: 1,
+        mode: 'live',
+        onCurrent: vi.fn(),
+        pending: false,
+      },
+      true,
+    ),
+  );
+  const send = (event: ProfileEvent) => act(() => result.current.dispatch(event));
+  send({ type: 'view', view: 'tower' });
+  expect(result.current.state).toMatchObject({ names: false, infusions: true });
+  send({ type: 'panel', panel: 'infusions' });
+  send({ type: 'view', view: 'profile' });
+  expect(result.current.state.names).toBe(true);
+  send({ type: 'view', view: 'tower' });
+  send({ type: 'names' });
+  expect(result.current.state.names).toBe(true);
+  send({ type: 'view', view: 'profile' });
+  send({ type: 'view', view: 'tower' });
+  expect(result.current.state.names).toBe(true);
+});

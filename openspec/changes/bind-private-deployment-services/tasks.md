@@ -25,6 +25,8 @@ After group 1 one operator owns live provider edits through group 6. Group 2 can
 - [ ] 3.2 Confirm scoped authority and configure GitHub OIDC and separate recovery, execution, audit and setup permissions. Verify supported claim enforcement and denied cross-role access with harmless probes. Leave release invocation ungranted.
 - [ ] 3.3 Configure restricted evidence storage and credential references. Verify TLS, encryption, versioning, conditional writes and denied unrelated reads. Test harmless markers in logs, histories and outputs on each available path and block untested paths.
 - [ ] 3.4 Save private policy readbacks and revocation instructions. Confirm a second comparison proposes no unexpected writes.
+- [x] 3.5 Bind the journal to one certificate, trust anchor, profile and role. Reject fixed AWS sessions. Test role scope and wrong targets with isolated inputs.
+- [ ] 3.6 After separate approval, check the installed trust, credential handling, expiry warnings, replacement, revocation and outstanding sessions. Record redacted evidence.
 
 ## 4. Configure Neon
 

@@ -37,6 +37,7 @@ function illustrated(
 const hasCloudStudies =
   Object.keys(import.meta.glob('../../CloudStudiesPrototype/*.stories.tsx')).length > 0;
 
+const lotusPlates = plates('a', ['Open blooms', 'Floating leaves', 'Silk lantern'], 'print:a');
 const examples = {
   brush: illustrated(
     'ink',
@@ -56,7 +57,11 @@ const examples = {
   lotus: illustrated(
     'lotus',
     trio(`${scene}lotus-folio`, `${scene}petals`, `${scene}open-blooms`),
-    plates('a', ['Open blooms', 'Floating leaves', 'Silk lantern'], 'print:a'),
+    {
+      wheel: { ...lotusPlates.wheel, 'Veined paper': `${scene}veined-paper&args=view:wheel` },
+      profile: { ...lotusPlates.profile, 'Veined paper': `${scene}veined-paper&args=view:profile` },
+      tower: { ...lotusPlates.tower, 'Veined paper': `${scene}veined-paper&args=view:tower` },
+    },
     trio(
       'pages-review--saved-lotus',
       'pages-review--historical-lotus-profile',
@@ -164,6 +169,7 @@ const examples = {
         'Pooled glaze': `${shino}a`,
       },
       tower: {
+        'Kiln freckles': 'organisms-profile-scene--kiln-freckles',
         'Crackle glaze': `${shino}h`,
         'Exposed clay': `${shino}f`,
         'Iron bridge': `${shino}e`,
@@ -197,6 +203,13 @@ const revisedAromas = {
   ripple: 'tea-views-revised-aromas--ripple-pools',
 } satisfies Record<Exclude<DesignId, 'classic'>, Story>;
 
+function landing(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<string, Story> {
+  if (style !== 'ripple' && style !== 'citrus' && style !== 'cloudy-mountains') return {};
+
+  const target = { wheel: 'guest', profile: 'guest-profile', tower: 'guest-evolution' } as const;
+  return { 'Guest landing': `pages-history--${target[view]}` };
+}
+
 const editions = designs.map(({ style, name }): Row => {
   const { edition, tree } = editionSample(style);
   const { outer, taste, character } = layout(tree);
@@ -216,15 +229,20 @@ const editions = designs.map(({ style, name }): Row => {
     ...example,
     variants: {
       ...variants,
-      tower,
+      tower: { ...tower, ...landing(style, 'tower') },
       profile: {
         ...variants.profile,
+        ...landing(style, 'profile'),
         'Infusion side column': `pages-review--profile-infusion-column&args=initialWheel:${style}`,
       },
       wheel:
         style === 'classic'
           ? variants.wheel
-          : { ...variants.wheel, 'Revised aromas · 128': revisedAromas[style] },
+          : {
+              ...variants.wheel,
+              'Revised aromas · 128': revisedAromas[style],
+              ...landing(style, 'wheel'),
+            },
     },
     id: style,
     name,
