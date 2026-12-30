@@ -49,6 +49,15 @@ The edge owns certificates, canonical host validation, HTTP redirect and the HST
 
 Use a staff policy at the edge for the entire normalized admin path, including the bare root, login and nested routes. Require verified staff membership and MFA. Deny access when the policy is unavailable or unconfigured. Enforce routing parity between the edge and gateway so only the protected admin path can reach Django admin. A private MFA-gated access service can satisfy this contract. Keep authorization with [TeaAdmin](../../../backend/tea/site.py) and ordinary owner scope with [Django identity handling](../../../backend/tea/features/accounts/services.py). Edge identity alone cannot grant Django privileges. This keeps MFA outside the application and preserves social login for members.
 
+The two same-origin staff challenge routes do not require a separate
+CloudFront signing key. Keep the production admission gate on both routes.
+The viewer rejects malformed requests. The broker checks a separate origin
+secret, the deployment, a single-use attempt and proof, staff membership,
+password and authenticator MFA. Treat browser headers as untrusted.
+The shared per-minute limit can temporarily block staff entry during abuse.
+Test the upstream throttles and independent revocation while the site is closed.
+
+
 ### 4. Bound traffic and retain safe monitoring signals
 
 Apply separate request budgets at the production gateway using only the verified client address. Use one shared counter zone per class across workers. An installation with multiple gateways must enforce equivalent aggregate limits at a shared edge. Application-only throttling would still consume backend workers. Require a finite rate and burst per class in the deployment configuration, exercise small deterministic values in tests, and record values verified on the production gateway before release. [Nginx request limits](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html)
