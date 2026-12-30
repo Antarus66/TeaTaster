@@ -12,8 +12,8 @@ Keep the service closed until the owner authorizes publication of the exact test
 ### Verify the viewer before publication
 
 A `DEVELOPMENT` test of the `www.teawheel.com` viewer failed at
-line 39 of the original source. CloudFront rejected `for...of` in
-`operatorCookies` even though Node accepted it. Keep the indexed loop.
+line 39 of the original source. CloudFront rejected `for...of` even
+though Node accepted it. Avoid this syntax in the viewer.
 Check changes against the [JavaScript 2.0 features](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-javascript-runtime-20.html).
 
 Before publishing, compare the `DEVELOPMENT` code bytes with
