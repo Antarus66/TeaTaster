@@ -3,10 +3,10 @@ import { align } from '@/design-system/profile/projection/align';
 import type { ProfileSurface } from '@/design-system/profile/projection/paint';
 import type { ProfileState } from '@/shared/types/profile';
 import type { Geometry } from '@/shared/models/profile';
-import { crazing } from '@/design-system/wheels/designs/Shino/profile/kiln/crazing';
+import { crazing } from '@stories/ShinoSolidPrototype/crazing';
 import { ridgedBody } from '@stories/ShinoContourPrototype/ridges';
 import { saucer } from '@/design-system/wheels/designs/Shino/profile/kiln/saucer';
-import { glaze } from '@/design-system/wheels/designs/Shino/profile/kiln/glaze';
+import { glaze } from '@stories/ShinoContourPrototype/glaze';
 
 export function createKiln(model: Geometry, redraw: () => void, failed: () => void) {
   const geometry = ridgedBody(model);
@@ -28,6 +28,7 @@ export function createKiln(model: Geometry, redraw: () => void, failed: () => vo
       redraw();
     },
     failed,
+    glaze,
   );
 
   scene.add(base.piece);

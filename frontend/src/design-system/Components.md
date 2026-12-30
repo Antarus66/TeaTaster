@@ -444,8 +444,11 @@ Reviews use the same shelf in read-only mode. The shared profile renderer
 aligns measurements to the full Shino rim. Leave the clay layer visible as the bridge
 and inner labels fade into the profile. Shino uses Painted Petals for Taste profile
 and Kiln freckles for Taste evolution 3D in live, saved and shared tastings.
-The 3D saucer carries the localized wheel artwork. See Organisms / Aroma circle /
-Shino for live, phone and review examples.
+The 3D saucer carries the localized wheel artwork. Shino samples the unpainted
+glaze above the bridge once for the profile floor, cup and saucer. On the full
+wheel only the light and dark hairlines extend beneath the label rings.
+Keep the bridge in the wheel center and preserve the published band colors.
+See Organisms / Aroma circle / Shino for live, phone and review examples.
 
 See Organisms / Profile scene / Minimalist, Minimalist Profile and Minimalist
 Tower. Organisms / Style gallery covers Free, Select Lotus, Phone, Sample,

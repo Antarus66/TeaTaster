@@ -6,11 +6,14 @@ export type Plane = Geometry['planes'][number];
 
 export type PaintPoint = (mark: Mark, radius: number, opacity: number) => void;
 
-export type ProfileSurface = (
-  context: CanvasRenderingContext2D,
-  projection: Projection,
-  plane: Plane,
-  labels: Labels,
-  opacity: number,
-  trace?: string,
-) => void | PaintPoint;
+export type ProfileSurface = {
+  ground?: (ctx: CanvasRenderingContext2D, frame: Projection) => void;
+  (
+    context: CanvasRenderingContext2D,
+    projection: Projection,
+    plane: Plane,
+    labels: Labels,
+    opacity: number,
+    trace?: string,
+  ): void | PaintPoint;
+};
