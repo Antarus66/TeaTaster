@@ -154,6 +154,7 @@
     "zoomOut": "Zoom out",
     "reset": "Reset view",
     "rotate": "Drag to rotate",
+    "mesh": "Mesh",
     "names": "Names",
     "levels": "Infusion levels",
     "panel": "Aromas by infusion",

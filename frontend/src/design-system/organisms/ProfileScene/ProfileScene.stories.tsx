@@ -134,7 +134,7 @@ function SceneExample({
       set({ ...state, view: event.view });
     }
 
-    if (event.type === 'names' || event.type === 'infusions') {
+    if (event.type === 'names' || event.type === 'infusions' || event.type === 'mesh') {
       set({ ...state, [event.type]: !state[event.type] });
     }
 

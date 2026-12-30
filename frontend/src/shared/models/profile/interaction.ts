@@ -26,6 +26,7 @@ export function initial(identity: string): Inspection {
     },
     panel: 'table',
     selection: all,
+    mesh: false,
     names: true,
     infusions: true,
   };

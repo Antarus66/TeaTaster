@@ -62,6 +62,10 @@ export function useProfileController(
     if (state.view === 'wheel') return;
 
     switch (event.type) {
+      case 'mesh':
+        if (state.view === 'tower') set({ ...inspection, mesh: !inspection.mesh });
+
+        break;
       case 'panel':
         set({ ...state, panel: event.panel });
         break;

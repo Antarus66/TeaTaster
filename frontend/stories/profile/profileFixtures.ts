@@ -12,6 +12,7 @@ export const profileState: ProfileState = {
   view: 'profile',
   panel: 'table',
   selection: { kind: 'all' },
+  mesh: false,
   names: true,
   infusions: true,
 };

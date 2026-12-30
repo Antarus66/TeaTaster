@@ -96,7 +96,7 @@ const examples = {
         'Same radius': 'templates-citrus--same-radius',
       },
       tower: {
-        'Mesh checkbox': 'tea-views-citrus-mesh--inline-checkbox',
+        'Mesh checkbox': 'templates-citrus--mesh-checkbox',
         'Changing aromas': 'templates-citrus--changing-aromas',
         'Infusion gaps': 'templates-citrus--infusion-gaps',
         'Mandarin phone': 'templates-citrus--mandarin-phone',
