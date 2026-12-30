@@ -1,4 +1,4 @@
-import { lineups } from '@stories/LandingProportionsPrototype/lineups';
+import { featuredWheels } from '@stories/LandingProportionsPrototype/lineups';
 import { designs, type DesignId } from '@/design-system/wheels';
 import { fineLineWheels } from '@stories/profile/trace';
 import { layout } from '@/shared/models/wheel';
@@ -252,11 +252,8 @@ function landing(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<s
     links['Guest landing'] = `pages-history--${target[view]}`;
   }
 
-  for (const [letter, lineup] of Object.entries(lineups)) {
-    if (lineup.wheels.some((wheel) => wheel === style)) {
-      links['Landing · ' + lineup.name] =
-        `tea-views-landing-proportions--${letter}&args=initial:${view}`;
-    }
+  if (featuredWheels.some((wheel) => wheel === style)) {
+    links['Landing · Shino center'] = `tea-views-landing-proportions--b&args=initial:${view}`;
   }
 
   return links;
