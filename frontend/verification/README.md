@@ -92,8 +92,11 @@ RGBA values. Each match requires a complete frame at the recorded size
 for that board. Combinations of partial matches are invalid. Board 5 has
 separate reviewed references for macOS and Linux. It shows all selected
 aromas in the shared guest sample and retains the Citrus, Ripple pools,
-Cloudy Mountains order. The selection highlights are the only visual
-change. The alternate pixels for the earlier guest artwork are retired.
+Cloudy Mountains order. Board 5 retains the two complete alternate frames for the
+centered Ripple pools wheel. The Linux runner can render a one-level blue
+difference at (603, 492) and (861, 534), or at (861, 534) alone. The interactive
+sample capture reproduced the two-pixel variant in
+[run 52832228536](https://github.com/Antarus66/TeaTaster/actions/runs/52832228536/job/163544583665).
 
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under

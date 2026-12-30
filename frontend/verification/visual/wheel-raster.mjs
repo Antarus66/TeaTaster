@@ -11,6 +11,8 @@ const workspace = [
   [930, 412, 0xefdfa7ff, 0xefdfa8ff],
   [974, 441, 0xefdfa7ff, 0xefdfa8ff],
 ];
+const guestEdge = [[861, 534, 0xf0dbbdff, 0xf0dbbcff]];
+const guest = [[603, 492, 0xcbb085ff, 0xcbb084ff], ...guestEdge];
 const phone = [
   [110, 199, 0xd7b097ff, 0xd7b096ff],
   [312, 442, 0xefd297ff, 0xefd298ff],
@@ -19,6 +21,7 @@ const phone = [
 const desktopBoards = new Map([
   ['1-workspace.png', [workspace, workspaceEdge]],
   ['4-review-single.png', [review]],
+  ['5-guest.png', [guest, guestEdge]],
   ['8-review-all.png', [review]],
   ['10-empty.png', [workspace, workspaceEdge]],
   ['16-crowded.png', [workspace, workspaceEdge]],
