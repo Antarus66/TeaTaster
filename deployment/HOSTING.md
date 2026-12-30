@@ -241,8 +241,9 @@ secrets to an unapproved identity or to a log.
 Follow the [journal procedure](JOURNAL.md). Use one versioned SecureString
 per entry in the journal group. Give only the API container the six
 `TEA_JOURNAL_` inputs. Replace the three fixed AWS session inputs together.
-Reject a reference shared with any other input. Keep the signing authority
-offline. Verify the [signing helper](https://docs.aws.amazon.com/rolesanywhere/latest/userguide/credential-helper.html)
+Reject a reference shared with any other input. Follow the [authority key procedure](JOURNAL.md#protect-the-authority-key)
+before you create or use the issuer key.
+Verify the [signing helper](https://docs.aws.amazon.com/rolesanywhere/latest/userguide/credential-helper.html)
 version and both published SHA-256 values when you update the image.
 Run a private delivery check across session expiry, then test replacement
 and revocation. Check that the previous identity cannot start a session.
