@@ -20,5 +20,13 @@ After group 1, the profile owner connects the material to the scene and coordina
 
 After group 2, one owner verifies parity and handles the Shino 3D catalog entry.
 
-- [ ] 3.1 From `frontend/`, run `npm run storybook`, `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys. Record comparison captures, story IDs, tested locales and widths, TypeScript and architecture review, and remaining gaps. Review visual differences against the approved A captures.
-- [ ] 3.2 Link the verified permanent destination from Shino → 3D before retiring the temporary one. Check references, remove only the four exclusive study files listed in the design, and update the catalog and continuity expectations. Rebuild Storybook and run `npm run test:storybook -- wheels/`. Verify the permanent link, search and rotation on desktop and phone, then rerun the frontend checks and record the results.
+- [x] 3.1 From `frontend/`, run `npm run storybook`, `npm run verify:design`, `npm run verify:frontend` and the affected gateway journeys. Record comparison captures, story IDs, tested locales and widths, TypeScript and architecture review, and remaining gaps. Review visual differences against the approved A captures.
+- [x] 3.2 Link the verified permanent destination from Shino → 3D before retiring the temporary one. Check references, remove only the four exclusive study files listed in the design, and update the catalog and continuity expectations. Rebuild Storybook and run `npm run test:storybook -- wheels/`. Verify the permanent link, search and rotation on desktop and phone, then rerun the frontend checks and record the results.
+
+## Verification
+
+- `npm run storybook` rendered the production scene, live tasting and shared review. The [desktop and phone comparison](design.md#production-comparison) records the approved fixture, poses and rear pixel equality.
+- `npm run verify:design` and the subsequent `npm run verify:frontend` passed. Each ran 823 unit tests, 892 Storybook checks and 19 visual boards. The frontend build and continuity check passed with the replacement story. TypeScript, formatting and lint passed. The architecture scan reported 216 advisory warnings and no errors.
+- The rebuilt wheel catalog passed all 23 wheel checks. A concurrent standalone pass timed out on the Cloudy Mountains preview. The standalone rerun and both complete suites passed. Shino search, the permanent 3D link, locale and rotation were checked at 1440 × 900 in English and 390 × 844 in Ukrainian.
+- The isolated gateway passed the live, parity and review profile journeys, the Shino save/reload and phone journeys, and the Shino edition journey. The latter removed the middle occurrence, restored a changed strength and compared saved measurements before and after owner and shared inspection.
+- The permanent stories are `organisms-profile-scene--iron-seam`, `pages-live-tasting--iron-seam` and `pages-review--shared-iron-seam`. Controlled recovery, empty, untracked, names, infusion and selection cases remain in the profile scene suite. Visual comparison used Chromium WebGL with software rendering.
