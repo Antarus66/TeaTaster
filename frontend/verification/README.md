@@ -32,7 +32,7 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 | 1, 10, 16, 18 | Compact details with tracking above the inline measurements on the left, Selections on the right, validation in both locales, empty state and six crowded groups. Empty Save remains disabled. |
 | 2, 3, 7, 14, 17 | History with funnel and bin, two library destinations with a compact document footer, undimmed Profile with Account and Settings, compact history, Black and Lemon recovery. |
 | 4, 8 | Spring Mist, second infusion versus all, no selection totals, measurements only under the first row. Owner controls depend on access. |
-| 5, 6 | Guest Lemon hint and inline tea correction with archive controls. Board 6 uses the same raised circular bin as history. |
+| 5, 6 | Guest wheel order and sample controls and inline tea correction with archive controls. Board 6 uses the same raised circular bin as history. |
 | 9 | Token specimens and live examples on a 1440 × 3200 page, including the archive restore icon between Edit and Archive. |
 | 11, 15 | Inline staged editor and phone sheet. Access to Clear all is retained. |
 | 12, 13 | English and Ukrainian 390 × 844 tasting with a 358 px interactive wheel and 44 px actions. Numbered shortcuts remain available without a manual assignment action. |
@@ -89,13 +89,13 @@ and two on each of the phone boards 12 and 13. Each observed difference
 was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
-for that board. Combinations of partial matches are invalid. The new guest
-landing uses its own reviewed Linux reference. Its alternate frame records
+for that board. Combinations of partial matches are invalid. The previous guest
+landing placed Ripple pools on the left. Its alternate frame recorded
 two one-level blue channel differences on the Ripple pools wheel from
 [run 52627836654](https://github.com/Antarus66/TeaTaster/actions/runs/52627836654/job/162858606798).
 A second complete frame differs only at one of those positions. See
 [run 52638751883](https://github.com/Antarus66/TeaTaster/actions/runs/52638751883/job/162894976217).
-The alternate pixels from the previous guest wheel have been retired. Keep
+Board 5 now places Citrus first and Ripple pools in the center. The reviewed Mac and Linux captures keep Cloudy Mountains on the right. The former left-wheel exceptions are retired. Keep
 the reference PNGs and checksums intact.
 
 For a proposed visual change, rebuild Storybook and run
