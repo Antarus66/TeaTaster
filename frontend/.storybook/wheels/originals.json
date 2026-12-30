@@ -91,6 +91,7 @@
           "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:citrus"
         },
         "tower": {
+          "Mesh checkbox": "templates-citrus--mesh-checkbox",
           "Changing aromas": "templates-citrus--changing-aromas",
           "Infusion gaps": "templates-citrus--infusion-gaps",
           "Mandarin phone": "templates-citrus--mandarin-phone",
@@ -125,7 +126,8 @@
         "tower": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist-tower",
           "Edited mist": "organisms-profile-scene--edited-mist-tower",
-          "Ink rim": "tea-views-mist-rotation--a",
+          "Ink rim": "organisms-profile-scene--ink-rim",
+          "Ink rim · Rotation study": "tea-views-mist-rotation--a",
           "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:tower",
           "Guest landing": "pages-history--guest-evolution"
         },
@@ -205,6 +207,8 @@
         "wheel": {
           "Atlas II": "pages-prototypes-aroma-atlas--f",
           "Atlas I": "print:f",
+          "Flowing labels": "pages-live-tasting--flowing-labels",
+          "Aroma circle": "organisms-aroma-circle-ink-currents--flowing-labels",
           "Revised aromas · 128": "tea-views-revised-aromas--ink-currents"
         },
         "profile": {
@@ -407,6 +411,7 @@
       },
       "versions": {
         "tower": {
+          "Beaded fall": "tea-views-ripple-waterfalls--c",
           "Atlas III · F3": "pages-prototypes-aroma-atlas--f-3",
           "Fine lines": "pages-review--fine-lines&args=initialWheel:ripple",
           "Guest landing": "pages-history--guest-evolution"
@@ -441,12 +446,20 @@
         },
         "tower": {
           "Kiln freckles": "organisms-profile-scene--kiln-freckles",
+          "Iron seam": "tea-views-shino-glaze-traces--a",
+          "Contour · Soft shoulders": "tea-views-shino-contours--b",
+          "Open cup": "organisms-profile-scene--shino-open-cup",
+          "Open cup · Turning": "organisms-profile-scene--shino-turning",
+          "Open cup · Single note": "organisms-profile-scene--shino-one-note",
           "Crackle glaze": "pages-prototypes-shino--h",
           "Exposed clay": "pages-prototypes-shino--f",
           "Iron bridge": "pages-prototypes-shino--e",
           "Painted petals": "pages-prototypes-shino--j",
           "Pooled glaze": "pages-prototypes-shino--d",
           "Fine lines": "pages-review--fine-lines&args=initialWheel:shino",
+          "Milk stone": "tea-views-shino-solid--a",
+          "Fluted blossom": "tea-views-shino-solid--b",
+          "Iron facets": "tea-views-shino-solid--c",
           "Original": "organisms-profile-scene--shino-tower"
         },
         "wheel": {

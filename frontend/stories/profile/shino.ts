@@ -1,3 +1,4 @@
+import { shinoAngles } from '@/shared/models/wheel';
 import type { Intensity } from '@/shared/types/tasting';
 import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
@@ -35,3 +36,44 @@ const groups = [
   return { number: i + 1, picks, intensities, fields: [] };
 });
 export const shinoData = { tree: shinoTree, groups, tracking: true };
+
+// Resolve the approved directional examples against the published Shino bearings.
+const leaves = [...shinoAngles(shinoData.tree)];
+function closest(degrees: number) {
+  const theta = (degrees * Math.PI) / 180;
+  return leaves.reduce((a, b) => (Math.cos(a[1] - theta) > Math.cos(b[1] - theta) ? a : b))[0];
+}
+function sample(rows: number[][]) {
+  return {
+    ...shinoData,
+    groups: rows.map((row, i) => {
+      const picks = row.map(closest);
+      const levels = [4, 5, 3, 4, 5] as const;
+      return {
+        number: i + 1,
+        picks,
+        fields: [],
+        intensities: Object.fromEntries(
+          picks.map((id, j) => [id, levels[(i + j) % levels.length]]),
+        ),
+      };
+    }),
+  };
+}
+export const openCupSamples = {
+  oneSide: sample([
+    [38, 83, 132, 195, 265, 321],
+    [53, 86, 118],
+    [71, 98, 133],
+    [42, 80, 113, 152],
+    [50, 91, 135],
+  ]),
+  turning: sample([
+    [22, 49, 85],
+    [48, 78, 120],
+    [83, 125, 155],
+    [119, 160, 197],
+    [165, 205, 238],
+  ]),
+  oneNote: sample([[85], [90], [100]]),
+};

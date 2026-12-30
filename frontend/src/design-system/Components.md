@@ -207,7 +207,8 @@ target interactive. The selected tab keeps its wash and underline on hover. Use
   no infusion or aroma is selected. Omit it for unnumbered sessions.
 - `CameraControls` takes `labels={cameraLabels(t)}`, `onZoomIn`, `onZoomOut` and
   `onReset`. Pass `summary` for the plan or `names` and optional `infusions`
-  as independent `{ checked, onChange }` toggles for the tower. Apply
+  as independent `{ checked, onChange }` toggles for the tower. Pass the optional
+  `mesh` toggle after these controls for Citrus 3D. Apply
   `zoomInDisabled` and `zoomOutDisabled` at the zoom limits.
 
 The projection actions accept `disabled`. Localized helpers come from
@@ -226,6 +227,7 @@ duplicate that target. See Templates / Legal and Pages / Notices / Privacy.
 
 Use `PaperDialog` with `open`, `onClose`, a localized `title` and `closeLabel`.
 Pass optional `description` and `decoration`, such as `<Landscape scene="plum" />`.
+For a required choice, omit both `onClose` and `closeLabel`. Only the supplied actions can resolve it.
 The shared modal manages keyboard focus, dismissal and focus return. Decorative
 ink is hidden from assistive technology and yields on short viewports.
 
@@ -391,6 +393,16 @@ Pass `preview={{ edition }}` to the guest provider even while the edition loads.
 localized name, label-only hover and no activation or tab stop. Fan folds
 retain their own list. Miniatures and projections do not inspect categories.
 
+For Ink currents, pass the published tree and measured width to `AromaCircle`.
+Grouped outer-only wheels use the shared wheel font and ink on paper-backed
+curves. Above 620 px the names stay passive. At 620 px and below, each band
+opens a `PaperDialog` with localized `Button` choices. The wheel focus stroke
+marks the active band. A dot marks a group containing a visible pick. Pressed
+choices use the selection tint, strong text and an underline. Supply `onPick`
+and `intensity` for editing. In review pass the active `infusion` for recorded
+strengths and omit it for All infusions. See Organisms / Aroma circle /
+Ink currents. TeaRoom, miniatures and projections retain their original layout.
+
 For Flowing hues (public revision 3), wrap `AromaCircle face="flowing"`
 and `FamilyBrowser` in the same provider. Above 580 px the rim offers all
 128 choices. Opening a group repeats its choices in the center while the rim
@@ -410,8 +422,10 @@ bank combines all matching readings per aroma. The strongest sets the reach.
 The optional relief module builds one filled cloud per populated infusion
 for an active 3D view or gallery journey. Its rounded lobes overlap at a
 common center. The crown uses the 2D painter's ink crests and pale washes
-for that infusion's picks. Painted curls wrap around the sides and turn
-with the cloud. Tracing a point keeps the full infusion body intact.
+for that infusion's picks. **Ink rim** keeps the crest on the upper surface,
+with a continuous dark contour and plain shaded sides and underside.
+Orbit and lift use the same resolution as rest. The stage, gallery and guest
+sample dispose their lazy 3D surfaces on replacement or teardown. Tracing a point keeps the full infusion body intact.
 The shared scene owns projection, hit targets, annotation
 and the reset camera. An isolated group keeps its original height. Orbit,
 the tracing panel and retry leave observations untouched. Stills use the
@@ -426,9 +440,9 @@ section wraps at narrow widths and shows one card per row on phones.
 For Citrus, use `resolveDrawing(edition, revision) === 'citrus'` with key and style `citrus`,
 artwork 1 and revision 5. Public reviews need only the revision and tree.
 Both Orange peel projections always use the wide positions. The flat view draws one filled
-segment per observation. In 3D a common mesh runs through all the leaf tips
-on consecutive populated infusions. Selecting an aroma isolates its segment
-mesh and breaks its trace at missing readings. The fruit and paper are
+segment per observation. In 3D the mesh starts hidden. Checking Mesh joins the leaf tips
+on consecutive populated infusions. With an aroma selected, Mesh shows its segment
+connections. Its trace breaks at missing readings in either display state. The fruit and paper are
 decorative and allow pointer input to pass through.
 
 See Organisms / Aroma circle / Citrus, Organisms / Style gallery / Citrus
@@ -444,8 +458,11 @@ Reviews use the same shelf in read-only mode. The shared profile renderer
 aligns measurements to the full Shino rim. Leave the clay layer visible as the bridge
 and inner labels fade into the profile. Shino uses Painted Petals for Taste profile
 and Kiln freckles for Taste evolution 3D in live, saved and shared tastings.
-The 3D saucer carries the localized wheel artwork. See Organisms / Aroma circle /
-Shino for live, phone and review examples.
+The 3D saucer carries the localized wheel artwork. Shino samples the unpainted
+glaze above the bridge once for the profile floor, cup and saucer. On the full
+wheel only the light and dark hairlines extend beneath the label rings.
+Keep the bridge in the wheel center and preserve the published band colors.
+See Organisms / Aroma circle / Shino for live, phone and review examples.
 
 See Organisms / Profile scene / Minimalist, Minimalist Profile and Minimalist
 Tower. Organisms / Style gallery covers Free, Select Lotus, Phone, Sample,
@@ -520,13 +537,15 @@ navigation to the saved tasting.
 For Taste profile, pass `plan` to `CameraControls` with the summary and the
 applicable toggles. The camera bar keeps the toggles on the right and omits the
 rotation hint. `ProfileScene` owns the adjacent numbered column and its All
-button. The profile controller remembers each view's display choices for the
+button. The 3D infusion markers also place All above the numbered levels, clearing
+the current selection to show every infusion. All is disabled when every infusion
+is already shown. The profile controller remembers each view's display choices for the
 open tasting.
 
 ### Sample wheel
 
-Use `SampleWheel` for a passive illustration of the shared six-infusion gallery sample. Pass a `SampleDesign`, readonly selected aroma IDs, the shared projection time and an azimuth offset in radians. The caller owns stage navigation and selection. The preview owns geometry, the projected face and canvas, and unavailable-artwork feedback. Use Button with `aria-current="step"` for direct navigation and `aria-pressed` for sample toggles.
+Use `SampleWheel` for an illustration of the shared six-infusion gallery sample. Pass a `SampleDesign`, readonly selected aroma IDs and the shared projection time. At full 3D lift, drag or use the arrow keys to rotate each sample independently. Home restores its camera. The caller owns stage navigation and selection. The preview owns geometry, the projected face and canvas, and unavailable-artwork feedback. Use Button with `aria-current="step"` for direct navigation and `aria-pressed` for sample toggles.
 
 ### Shino 3D
 
-ProfileScene uses Painted Petals in the plan and lazy-loads Kiln freckles for the Shino tower. Supply the published tree and actual groups through the existing profile props. The ceramic uses the stage geometry, localized wheel sections and standard camera. Each measured occurrence anchors a fired mark. The table keeps hidden occurrences accessible. Shino 3D starts with Names off and Infusions on where applicable. ProfileWorkspace owns explicit toggles. The gallery uses only its fixed sample.
+ProfileScene uses Painted Petals in the plan and lazy-loads Kiln freckles for the Shino tower. Supply the published tree and actual groups through the existing profile props. The ceramic uses the stage geometry, localized wheel sections and standard camera. Each measured occurrence anchors a fired mark on the outer wall. The wall returns toward the center in empty sectors. The final contour continues into a rolled open lip and shaded well. The lip and interior add no observations or targets. See the Shino Open Cup, Shino Turning and Shino One Note stories for directional examples. The table keeps hidden occurrences accessible. Taste profile always shows names without a Names checkbox. All 3D styles start with Names on. Both views start with Infusions on where applicable. ProfileWorkspace owns explicit toggles. The gallery uses only its fixed sample.

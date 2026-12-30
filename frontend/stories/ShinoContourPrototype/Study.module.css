@@ -1,0 +1,21 @@
+.study {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  background: var(--tt-paper-texture) var(--tt-color-paper);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--tt-space-8);
+  padding: var(--tt-space-8);
+}
+.tools select {
+  width: auto;
+  max-width: 100%;
+}
+.study [data-custom] [data-names] {
+  visibility: hidden;
+}

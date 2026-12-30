@@ -46,11 +46,9 @@ type Props = {
 
 export function GuestLanding({ initialPose = 'wheel', ready, start, resume }: Props) {
   const { t } = useTranslation();
-  const { track, panel, travel, orbit, index, jump, time, angle, canTurn } =
-    useJourney(initialPose);
+  const { track, panel, travel, index, jump, time } = useJourney(initialPose);
   const [selected, setSelected] = useState(() => sampleNotes.map((note) => note.id));
-  const turning = index === 2 && canTurn;
-  const back = index === 2 && !turning;
+  const back = index === 2;
   const advance = () => jump(back ? 0 : index + 1);
 
   function toggle(id: string) {
@@ -76,7 +74,7 @@ export function GuestLanding({ initialPose = 'wheel', ready, start, resume }: Pr
 
   const drawings = sampleWheels.map((wheel) => (
     <figure key={wheel} className={s.piece}>
-      <SampleWheel wheel={wheel} selected={selected} time={time} radians={angle} />
+      <SampleWheel wheel={wheel} selected={selected} time={time} />
       <figcaption>{wheelDesigns[wheel].name}</figcaption>
     </figure>
   ));
@@ -109,13 +107,12 @@ export function GuestLanding({ initialPose = 'wheel', ready, start, resume }: Pr
             <div className={s.cue}>
               <Button className={s.scroll} variant="quiet" onClick={advance}>
                 <Icon className={s.arrow}>{back ? '↑' : '↓'}</Icon>
-                {t(turning ? 'guestLanding.rotate' : 'guestLanding.cues' + index)}
+                {t('guestLanding.cues' + index)}
               </Button>
             </div>
           </main>
         </div>
         <div ref={travel} className={s.travel} aria-hidden="true" />
-        <div ref={orbit} className={s.orbit} aria-hidden="true" />
       </div>
       <LegalFooter />
     </>

@@ -1,0 +1,16 @@
+.band {
+  font-weight: var(--tt-weight-wheel-hover);
+}
+
+.band[data-category] text {
+  letter-spacing: normal;
+}
+
+.band:is(:hover, :focus-visible) > path:first-child {
+  stroke: var(--tt-wheel-focus);
+  stroke-width: 2;
+}
+
+.band:is(:hover, :focus-visible) text {
+  font-weight: var(--tt-weight-strong);
+}

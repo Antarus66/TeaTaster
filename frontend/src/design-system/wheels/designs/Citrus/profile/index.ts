@@ -34,6 +34,7 @@ function washColor(number: number | undefined, last: number) {
 }
 
 type Ink = {
+  mesh: boolean;
   links?: AromaTrace;
   ctx: CanvasRenderingContext2D;
   frame: Projection;
@@ -58,7 +59,7 @@ function layers(ink: Ink, model: Geometry, last: number, reveal: number) {
   for (const plane of model.planes) {
     if (!plane.points.length) continue;
 
-    if (frame.lift && selection.kind === 'all') {
+    if (ink.mesh && frame.lift && selection.kind === 'all') {
       const wash = model.washes.find((layer) => layer.upper === plane.number);
 
       if (wash) paintSurfaceMesh(ctx, frame, wash, washColor(wash.lower, last), ink.labels);
@@ -75,7 +76,9 @@ function layers(ink: Ink, model: Geometry, last: number, reveal: number) {
 
     if (frame.lift && pair && ink.links) {
       ctx.globalAlpha = frame.lift;
-      paintSegmentMesh(ctx, frame, pair.from, pair.to, ink.links.ink.body);
+
+      if (ink.mesh) paintSegmentMesh(ctx, frame, pair.from, pair.to, ink.links.ink.body);
+
       paintTrace(ctx, frame, pair, ink.links.ink);
     }
 

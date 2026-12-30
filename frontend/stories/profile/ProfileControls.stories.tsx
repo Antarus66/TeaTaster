@@ -235,17 +235,20 @@ export const LongTrace: Story = { globals: phone, render: () => <Inspector long 
 export const Empty: Story = { render: () => <Inspector empty /> };
 
 function Camera({
+  citrus,
   tower,
   disabled,
   plan,
 }: {
+  citrus?: boolean;
   tower?: boolean;
   disabled?: boolean;
   plan?: boolean;
 }) {
   const { t } = useTranslation();
+  const [mesh, setMesh] = useState(false);
   const [zoom, setZoom] = useState(100);
-  const [names, setNames] = useState(!plan);
+  const [names, setNames] = useState(true);
   const [infusions, setInfusions] = useState(true);
 
   const zoomIn = () => setZoom(zoom + 25);
@@ -266,7 +269,8 @@ function Camera({
         onReset={resetZoom}
         summary={t('ui.allInfusions')}
         plan={plan}
-        names={tower || plan ? { checked: names, onChange: setNames } : undefined}
+        mesh={citrus ? { checked: mesh, onChange: setMesh } : undefined}
+        names={tower ? { checked: names, onChange: setNames } : undefined}
         infusions={tower || plan ? { checked: infusions, onChange: setInfusions } : undefined}
       />
       <output>{zoom}%</output>
@@ -276,6 +280,19 @@ function Camera({
 
 export const PlanCamera: Story = { render: () => <Camera /> };
 export const TowerCamera: Story = { render: () => <Camera tower /> };
+export const CitrusMesh: Story = {
+  render: () => <Camera tower citrus />,
+  play: async ({ canvas, userEvent }) => {
+    const [, infusions, mesh] = canvas.getAllByRole('checkbox');
+    await expect(mesh).not.toBeChecked();
+    infusions.focus();
+    await userEvent.tab();
+    await expect(mesh).toHaveFocus();
+    await userEvent.keyboard(' ');
+    await expect(mesh).toBeChecked();
+  },
+};
+
 export const Disabled: Story = { render: () => <Camera disabled tower /> };
 
 export const PhoneCamera: Story = {

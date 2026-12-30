@@ -22,7 +22,7 @@ import {
   minimalTree,
   infusions,
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
-import { shinoData } from '@stories/profile/shino';
+import { openCupSamples, shinoData } from '@stories/profile/shino';
 import { profileFixtures, profileState } from '@stories/profile/profileFixtures';
 
 // Reference edit from the approved Sea of mist comparison.
@@ -46,6 +46,7 @@ const mistSamples = {
   single: { ...cupSamples.reference, groups: [{ ...cupSamples.reference.groups[2], number: 1 }] },
 };
 const shinoCases = {
+  ...openCupSamples,
   single: { ...shinoData, groups: shinoData.groups.slice(0, 1) },
   empty: { ...shinoData, groups: [] },
   session: {
@@ -126,12 +127,14 @@ function SceneExample({
   }, []);
 
   const dispatch = (event: ProfileEvent) => {
+    if (event.type === 'panel') set({ ...state, panel: event.panel });
+
     if (event.type === 'view') {
       setRest(undefined);
       set({ ...state, view: event.view });
     }
 
-    if (event.type === 'names' || event.type === 'infusions') {
+    if (event.type === 'names' || event.type === 'infusions' || event.type === 'mesh') {
       set({ ...state, [event.type]: !state[event.type] });
     }
 
@@ -253,7 +256,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 const phone = { viewport: { value: 'phone' }, locale: 'ua' };
 
-export const Tower: Story = {};
+export const Tower: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const levels = await canvas.findByRole('group', { name: 'Infusion levels' });
+    const all = levels.querySelector('button')!;
+    await expect(all).toBeDisabled();
+    await userEvent.click(levels.querySelector('[data-level="3"]')!);
+    await expect(all).toBeEnabled();
+    await userEvent.click(all);
+    await expect(all).toBeDisabled();
+    await expect(levels.querySelector('[aria-pressed="true"]')).toBeNull();
+  },
+};
 export const FirstInfusion: Story = { args: { fixture: 'levels' } };
 
 export const LiveSession: Story = { args: { mode: 'live', fixture: 'session' } };
@@ -339,7 +353,7 @@ export const VeinedPaper: Story = {
   },
 };
 export const InkCurrents: Story = { args: { style: 'brush', view: 'wheel' } };
-export const Watercolor: Story = { args: { style: 'brush', view: 'profile', names: false } };
+export const Watercolor: Story = { args: { style: 'brush', view: 'profile' } };
 export const BrushWakes: Story = { args: { style: 'brush', names: false } };
 export const RipplePools: Story = { args: { style: 'ripple', names: false } };
 export const RippleEvolution: Story = {
@@ -360,11 +374,10 @@ export const RippleInfusion: Story = {
     view: 'profile',
     fixture: 'measured',
     selection: { kind: 'group', number: 3 },
-    names: false,
   },
 };
 export const RippleOverlay: Story = {
-  args: { style: 'ripple', view: 'profile', fixture: 'measured', names: false },
+  args: { style: 'ripple', view: 'profile', fixture: 'measured' },
 };
 export const RipplePhone: Story = { args: RippleInfusion.args, globals: phone };
 export const RippleEmpty: Story = { args: { style: 'ripple', view: 'profile', fixture: 'empty' } };
@@ -427,11 +440,11 @@ const checkPetals: Story['play'] = async ({ canvasElement }) => {
   );
 };
 export const ShinoProfile: Story = {
-  args: { style: 'shino', view: 'profile', selection: { kind: 'group', number: 2 }, names: false },
+  args: { style: 'shino', view: 'profile', selection: { kind: 'group', number: 2 } },
   play: checkPetals,
 };
 export const ShinoTower: Story = {
-  args: { style: 'shino', view: 'tower', names: false },
+  args: { style: 'shino', view: 'tower' },
   play: async ({ canvasElement }) => {
     await waitFor(
       () =>
@@ -443,8 +456,17 @@ export const ShinoTower: Story = {
     );
   },
 };
-const ceramic = { style: 'shino', view: 'tower', names: false } as const;
+const ceramic = { style: 'shino', view: 'tower' } as const;
 export const KilnFreckles: Story = { args: { ...ceramic, reviewPanel: true } };
+export const ShinoOpenCup: Story = {
+  args: { ...ceramic, reviewPanel: true, shinoCase: 'oneSide' },
+};
+export const ShinoTurning: Story = {
+  args: { ...ceramic, reviewPanel: true, shinoCase: 'turning' },
+};
+export const ShinoOneNote: Story = {
+  args: { ...ceramic, reviewPanel: true, shinoCase: 'oneNote' },
+};
 export const ShinoTowerPhone: Story = { args: ceramic, globals: phone };
 export const ShinoSingle: Story = { args: { ...ceramic, shinoCase: 'single', mode: 'live' } };
 export const ShinoUntracked: Story = { args: { ...ceramic, shinoCase: 'session', mode: 'live' } };
@@ -470,6 +492,11 @@ function verifyCup(view: '2d' | '3d', count: number): Story['play'] {
 const mist = { style: 'cloudy-mountains', face: 'cloudy-mountains', sample: 'reference' } as const;
 export const SeaOfMist: Story = { args: { ...mist, view: 'profile' }, play: verifyCup('2d', 39) };
 export const SeaOfMistTower: Story = { args: mist, play: verifyCup('3d', 39) };
+export const InkRim: Story = {
+  name: 'Ink rim',
+  args: { ...mist, names: false },
+  play: verifyCup('3d', 39),
+};
 export const SingleInfusionMist: Story = {
   args: { ...mist, sample: 'single', names: false },
   play: verifyCup('3d', 8),

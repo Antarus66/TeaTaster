@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest';
 import { sceneGeometry } from '@/design-system/wheels/rendering/scene';
-import { shinoData } from '@stories/profile/shino';
+import { openCupSamples, shinoData } from '@stories/profile/shino';
 import { ridgedBody } from '@/design-system/wheels/designs/Shino/profile/kiln/ridges';
+import { contour, wall } from '@/design-system/wheels/designs/Shino/profile/kiln/body/contours';
+import { cup } from '@/design-system/wheels/designs/Shino/profile/kiln/body/cup';
+import { profileGeometry, turn } from '@/shared/models/profile';
 import type { ProfileData } from '@/shared/types/profile';
 
 function check(data: ProfileData, count: number) {
@@ -27,6 +30,19 @@ function check(data: ProfileData, count: number) {
   }
 
   expect(normal.array.every(Number.isFinite)).toBe(true);
+  expect(position.array.every(Number.isFinite)).toBe(true);
+  const floor = position.count - 1;
+  expect(position.getY(floor)).toBeGreaterThan(position.getY(floor - 1));
+  expect(normal.getY(floor)).toBeGreaterThan(0.99);
+  expect(normal.getY(floor - 1)).toBeLessThan(-0.99);
+  const interior = body.attributes.uv;
+  let stray = 0;
+
+  for (let i = 0; i < position.count; i++) {
+    if (interior.getX(i) < 0 && (toTaste.getW(i) < 17 || toRidge.getX(i) === 0)) stray++;
+  }
+
+  expect(stray).toBe(0);
   const edges = new Set<number>();
   const indices = body.index!.array;
 
@@ -41,7 +57,7 @@ function check(data: ProfileData, count: number) {
   expect(position.count - indices.length / 6).toBe(2);
   body.dispose();
 }
-test('H closes through all 43 measurements', () => check(shinoData, 43));
+test('the open vessel closes through all 43 measurements', () => check(shinoData, 43));
 test('single, untracked, two tips and a missing infusion retain placement', () => {
   const first = { ...shinoData.groups[0], picks: ['moss'], intensities: {} };
   check({ ...shinoData, groups: [first] }, 1);
@@ -90,4 +106,67 @@ test('editing one score moves only its measured tip and unset uses the level fou
   expect(points()).toEqual(points(4));
   expect(points(1).moss).toBeLessThan(points(5).moss);
   expect(points(1).almond).toEqual(points(5).almond);
+});
+
+test('the wall follows one-sided, turning and single-note infusions', () => {
+  const { oneSide, turning, oneNote } = openCupSamples;
+  check(oneSide, 19);
+  check(turning, 15);
+  check(oneNote, 3);
+  const { planes } = sceneGeometry({ style: 'shino', data: turning });
+  const angles = [-Math.PI / 2, Math.PI / 4, Math.PI * 1.25];
+  const first = contour(angles, planes[0]);
+  const last = contour(angles, planes[4]);
+  expect(first[1]).toBeGreaterThan(first[2] * 2);
+  expect(last[2]).toBeGreaterThan(last[1] * 2);
+  expect(first[0]).toBeGreaterThan(0);
+});
+
+test('half turns fold inward and positions do not depend on the sampling seam', () => {
+  const data = {
+    ...shinoData,
+    groups: [{ number: 1, picks: ['moss', 'almond'], fields: [], intensities: {} }],
+  };
+  const { planes } = profileGeometry(
+    data,
+    undefined,
+    'wheel',
+    new Map([
+      ['moss', 0],
+      ['almond', Math.PI],
+    ]),
+  );
+  const samples = contour([-turn / 4, 0, turn / 4, turn / 2], planes[0]);
+  expect(samples[0]).toBeCloseTo(samples[2]);
+  expect(samples[0]).toBeGreaterThan(0);
+  expect(samples[0]).toBeLessThan(samples[1] * 0.6);
+  expect(samples[0]).toBeCloseTo(contour([0.75 * turn], planes[0])[0]);
+});
+
+test('one continuous wall spans missing levels and the inside stays clear of the outside', () => {
+  const groups = ([5, undefined, 1] as const).map((score, i) => ({
+    number: [1, 3, 4][i],
+    picks: ['moss'],
+    fields: [],
+    intensities: score ? { moss: score } : {},
+  }));
+  const data = { ...shinoData, groups };
+  check(data, 3);
+  const { planes } = sceneGeometry({ style: 'shino', data });
+  const sections = planes.map((p) => ({ height: p.height, radii: [p.points[0].radius] }));
+  expect(sections.map((s) => s.height)).toEqual([0, 170, 255]);
+  expect(sections.map((s) => s.radii[0])).toEqual([171, 136.8, 34.2]);
+  const outer = wall(sections);
+  expect(outer.every((r, i) => !i || r.radii[0] <= outer[i - 1].radii[0])).toBe(true);
+  const rings = cup(sections);
+  expect(rings.filter((r) => !r.gap).map((r) => r.height)).toEqual([0, 170, 255]);
+  const peak = Math.max(...rings.map((r) => r.height));
+  expect(peak).toBeGreaterThan(255);
+
+  for (const inner of rings.filter((r) => r.depth > 0)) {
+    const outside = rings.find((r) => r.height === inner.height && r.depth === 0);
+    expect(inner.radii[0]).toBeGreaterThan(0);
+
+    if (outside) expect(inner.radii[0]).toBeLessThan(outside.radii[0]);
+  }
 });

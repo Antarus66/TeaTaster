@@ -154,6 +154,7 @@
     "zoomOut": "Oddálit",
     "reset": "Obnovit pohled",
     "rotate": "Tažením otočíte pohled",
+    "mesh": "Síť",
     "names": "Názvy",
     "levels": "Úrovně jednotlivých nálevů",
     "panel": "Vůně podle nálevů",
@@ -572,7 +573,6 @@
     "cues0": "Posuňte se dolů na 2D profil",
     "cues1": "Posuňte se dolů na 3D",
     "cues2": "Zpět ke kolům",
-    "rotate": "Posouváním otočíte profily",
     "start": "Zahájit degustaci",
     "guest": "Bez registrace"
   }

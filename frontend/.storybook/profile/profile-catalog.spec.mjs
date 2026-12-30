@@ -219,18 +219,18 @@ test('Ripple pools follows edits and keeps its rim in both projections', async (
 
   await expect(page.locator('[data-trigger=gallery]')).toHaveAccessibleName('Wheel: Ripple pools');
   await expect(note).toHaveAttribute('aria-pressed', 'false');
-  const before = await profile(2);
+  const before = await profile(4);
   await wheel.click();
   await note.press('5');
-  const added = await profile(3);
+  const added = await profile(5);
   expect(added !== before).toBe(true);
   await wheel.click();
   await note.press('2');
-  const changed = await profile(3);
+  const changed = await profile(5);
   expect(changed !== added).toBe(true);
   await wheel.click();
   await note.press('Enter');
-  expect((await profile(2)) === before).toBe(true);
+  expect((await profile(4)) === before).toBe(true);
   await tab(page, 'Taste evolution 3D').click();
   const tower = page.locator('[data-ready="3d"]');
   await expect(tower.locator('[data-artwork]')).toHaveAttribute('data-artwork', 'ripple');

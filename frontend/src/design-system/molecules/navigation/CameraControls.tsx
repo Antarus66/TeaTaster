@@ -14,6 +14,7 @@ type CameraProps = {
     zoomOut: string;
     reset: string;
     rotate: string;
+    mesh: string;
     names: string;
     infusions: string;
   };
@@ -25,6 +26,7 @@ type CameraProps = {
   zoomOutDisabled?: boolean;
   summary?: string;
   plan?: boolean;
+  mesh?: Toggle;
   names?: Toggle;
   infusions?: Toggle;
 };
@@ -72,7 +74,9 @@ function ZoomControls({
 }
 
 export function CameraControls(props: CameraProps) {
-  const { labels, disabled, names, infusions, summary, plan } = props;
+  const { labels, disabled, names, infusions, mesh, summary, plan } = props;
+
+  const hasToggles = names || infusions || mesh;
 
   function toggle(label: string, control: Toggle) {
     const toggleControl = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -90,12 +94,12 @@ export function CameraControls(props: CameraProps) {
   return (
     <div role="group" aria-label={labels.camera} className={s.camera} data-plan={plan}>
       <ZoomControls {...props} />
-      {(plan || !(names || infusions)) && (
+      {(plan || !hasToggles) && (
         <span className={s.summary} title={summary}>
           {summary}
         </span>
       )}
-      {(names || infusions) && (
+      {hasToggles && (
         <>
           {!plan && (
             <span className={s.rotate}>
@@ -106,6 +110,7 @@ export function CameraControls(props: CameraProps) {
           <div className={s.toggles}>
             {names && toggle(labels.names, names)}
             {infusions && toggle(labels.infusions, infusions)}
+            {mesh && toggle(labels.mesh, mesh)}
           </div>
         </>
       )}

@@ -2,8 +2,9 @@ import { expect, test } from 'vitest';
 import { polar } from '@/shared/models/profile';
 import { projection, stops } from '@/design-system/profile/projection/projection';
 import { clouds } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/clouds';
-import { surfacePoint } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/brushwork';
-import { projectClouds } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/projection';
+import { OrthographicCamera, Vector3 } from 'three';
+import { cloudGeometry } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/geometry';
+import { alignCamera } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/render';
 
 const state = {
   view: 'tower',
@@ -61,7 +62,11 @@ test('one infusion has a single silhouette with no enclosed air throughout orbit
   });
   const body = clouds([{ number: 1, height: 0, points }]);
   const depth = new Float32Array(size * size);
-  const image = { data: new Uint8ClampedArray(depth.length * 4) };
+  const mesh = cloudGeometry(body, 0);
+  const position = mesh.getAttribute('position');
+  const indices = mesh.getIndex()!;
+  const camera = new OrthographicCamera();
+  const ray = new Vector3();
 
   for (const tilt of [0, 0.235, 0.9, Math.PI / 2]) {
     for (const azimuth of [-0.81, 0, 1.55, 3.1]) {
@@ -75,10 +80,43 @@ test('one infusion has a single silhouette with no enclosed air throughout orbit
         1,
         'cloudy-mountains',
       );
-      projectClouds(frame, body, 1, { ...stage, depth, image });
+      alignCamera(camera, frame);
+      depth.fill(-Infinity);
+      const vertices = Array.from({ length: position.count }, (_, i) => {
+        ray.fromBufferAttribute(position, i).project(camera);
+        return { x: ((1 + ray.x) * size) / 2, y: ((1 - ray.y) * size) / 2 };
+      });
+
+      // Scan each triangle at pixel centers to exercise the actual welded surface.
+      for (let i = 0; i < indices.count; i += 3) {
+        const tri = [0, 1, 2].map((j) => vertices[indices.getX(i + j)]);
+        const ys = tri.map((p) => p.y);
+        const bottom = Math.max(...ys);
+
+        for (let y = Math.ceil(Math.min(...ys) - 0.5) + 0.5; y < bottom; y++) {
+          const xs = [];
+
+          for (let k = 0; k < 3; k++) {
+            const a = tri[k];
+            const b = tri[(k + 1) % 3];
+
+            if (a.y > y !== b.y > y) xs.push(a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y));
+          }
+
+          const row = Math.floor(y) * size;
+          depth.fill(
+            1,
+            row + Math.ceil(Math.min(...xs) - 0.5),
+            row + Math.ceil(Math.max(...xs) - 0.5),
+          );
+        }
+      }
+
       expect(regions(depth)).toEqual({ cloud: 1, air: 1 });
     }
   }
+
+  mesh.dispose();
 });
 
 test('the same painted point stays fixed on a raised infusion during orbit and zoom', () => {
@@ -100,17 +138,10 @@ test('the same painted point stays fixed on a raised infusion during orbit and z
       'cloudy-mountains',
     );
     const { x, y } = view.project(point);
-    const depth = point.y * Math.sin(tilt) - 136.8 * Math.cos(2.42 - azimuth) * Math.cos(tilt);
-
-    for (const density of [0.5, 1.6]) {
-      const world = surfacePoint(view, density)(
-        x * density,
-        y * density,
-        depth * view.scale * density,
-      );
-      expect(world.x).toBeCloseTo(point.x);
-      expect(world.y).toBeCloseTo(point.y);
-      expect(world.z).toBeCloseTo(point.z);
-    }
+    const camera = new OrthographicCamera();
+    alignCamera(camera, view);
+    const projected = new Vector3(point.x, point.y, point.z).project(camera);
+    expect(((1 + projected.x) * size) / 2).toBeCloseTo(x);
+    expect(((1 - projected.y) * size) / 2).toBeCloseTo(y);
   }
 });

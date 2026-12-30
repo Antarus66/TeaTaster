@@ -7,7 +7,7 @@ type Inspection = ProfileState & {
   display: Record<'profile' | 'tower', Pick<ProfileState, 'names' | 'infusions'>>;
   // Only an explicit number choice may change the live editing group.
   manual?: number;
-  namesTouched?: boolean;
+  selectionTouched?: boolean;
 };
 
 export const all: Selection = { kind: 'all' };
@@ -21,11 +21,12 @@ export function initial(identity: string): Inspection {
     identity,
     view: 'wheel',
     display: {
-      profile: { names: false, infusions: true },
+      profile: { names: true, infusions: true },
       tower: { names: true, infusions: true },
     },
     panel: 'table',
     selection: all,
+    mesh: false,
     names: true,
     infusions: true,
   };

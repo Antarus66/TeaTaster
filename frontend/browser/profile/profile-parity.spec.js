@@ -61,9 +61,7 @@ async function inspect(page, tracking, flowing, live = false) {
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
   await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-points', String(count));
   const shino = flowing && !enabled;
-  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toBeChecked({
-    checked: !shino,
-  });
+  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toBeChecked();
 
   if (shino) {
     await expect(page.locator('[data-ready="3d"]')).toHaveAttribute(

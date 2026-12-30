@@ -314,14 +314,18 @@ The local responses apply the same date bounds and page size as member history.
 ### Sea of mist
 
 Open **Tea views / Wheel catalog / Reading pane** and select Cloudy Mountains.
-The wheel is locked. The 2D and 3D tabs use the production scene and 39
-Spring Mist readings. Use the arrow keys to orbit and Home to reset.
+The wheel is locked. The 2D and 3D tabs use the production scene.
+Choose Sea of mist for the 39 Spring Mist readings. Use the arrow keys to orbit and Home to reset.
 In **Organisms / Profile scene**, compare **Sea Of Mist** and **Sea Of Mist Tower**
 with **Edited Mist** and **Edited Mist Tower**. Jasmine recedes and Coffee and
 Moss grow. Open **Single Infusion Mist** and tilt from the side to overhead.
 The eight readings share one cloud without loops, strands or holes.
 Compare its painted crests with **Sea Of Mist**. Orbit to check that the
 ink curls turn with the cloud and disappear behind its nearer side.
+Use **Ink rim** under Cloudy Mountains → 3D for the approved six-infusion
+pose without names. Hold a drag, then release. Detail stays constant and
+only the upper surfaces carry the picture. The Dian Hong showcase retains
+its separate eight-infusion sample.
 Dense, Sparse, Empty and Session Mist cover long tastings, gaps,
 empty groups and unnumbered picks. The original Cloudy Mountains Profile
 and Tower stories keep their separate 32-point fixture.
