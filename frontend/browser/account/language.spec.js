@@ -59,7 +59,7 @@ test('an invalid preference or denied storage does not prevent language switchin
     };
   });
   await page.goto('/');
-  await expect(button(page, 'Start a degustation')).toBeVisible();
+  await expect(button(page, 'Start tasting')).toBeVisible();
   await choose(page, 'UA');
   await expect(button(page, 'Почати дегустацію')).toBeVisible();
 });
@@ -241,7 +241,7 @@ test('Czech keyboard selection persists and editing survives a language round tr
   await roomDefault(page);
   await page.goto('/');
   // The header can appear before hydration. Wait for the resolved guest session.
-  await expect(button(page, 'Start a degustation')).toBeEnabled();
+  await expect(button(page, 'Start tasting')).toBeEnabled();
   const globe = button(page, 'Switch language');
   await globe.press('Enter');
   const items = page.getByRole('menuitem');

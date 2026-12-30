@@ -246,8 +246,8 @@ to switch defaults without altering the samples.
 
 For the full screens, open the following permanent Storybook IDs.
 
-- `pages-history--cloudy-mountains` shows the guest default. Append
-  `-phone` to open Fresh fruit and inspect its 12 choices.
+- `pages-history--guest` shows the three featured wheels. The Cloudy Mountains
+  live tasting below shows the published edition and its interactive wheel.
 - `pages-tasting-wheels--desktop` and `pages-tasting-wheels--phone` show the
   nine published examples. In `pages-tasting-wheels--cloudy-mountains` the taster
   switches from Glazed Cup and keeps every observation.
@@ -279,11 +279,10 @@ Only that band changes. Choose aromas on the rim. On Glazed Cup, open a
 subgroup in the center and check that Tab stops once per aroma. The
 Selections panel has no family selector.
 
-Use the phone viewport in Pages / History / Shino guest phone, Citrus guest
-phone and Flowing guest phone. Open a family or subgroup on the wheel.
-Choosing an individual aroma in the list starts the tasting. In live tasting,
-repeat the opener or press Escape to return. Check that the list and the
-selected chips can each scroll in short landscape.
+Use the phone viewport in Pages / Live tasting for Shino, Citrus and Flowing
+hues. Open a family or subgroup, then repeat the opener or press Escape to
+return. Check that the list and selected chips can each scroll in short
+landscape. The guest landing sample uses three independent aroma toggles.
 
 Compare Pages / Review / Saved Shino phone, Saved Citrus, Shared Citrus,
 Flowing hues and Shared Flowing hues. Switch infusions and inspect a group.

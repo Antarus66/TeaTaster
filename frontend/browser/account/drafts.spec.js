@@ -7,7 +7,6 @@ const active = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('tea.drafts'))?.slots.guest?.[0]);
 
 async function pick(page) {
-  // The URL can change while the home preview still exposes its own Lemon button.
   const lemon = page.getByRole('tabpanel').locator('[data-ring=outer][aria-label=Lemon]');
 
   await expect(lemon).toBeVisible();
@@ -16,7 +15,7 @@ async function pick(page) {
 
 test('guarded Start, direct resume and failed initialization', async ({ page }) => {
   await page.goto('/');
-  const start = page.getByText('Start a degustation');
+  const start = page.getByText('Start tasting');
   const before = Date.now();
   await start.click();
   await page.waitForURL(/new-degustation/);
@@ -185,58 +184,48 @@ test('preview exploration, duplicate activation, resume, stale preview and repla
   page,
 }) => {
   await page.goto('/');
-  const lemon = page.getByLabel('Lemon', { exact: true });
-  await lemon.focus();
-  await expect(page.locator('.hint')).toContainText('Lemon');
+  const sample = page.getByRole('button', { name: 'Jasmine', exact: true });
+  const start = page.getByRole('button', { name: 'Start tasting', exact: true });
+  await sample.press('Space');
+  await expect(sample).toHaveAttribute('aria-pressed', 'false');
   expect(await active(page)).toBeFalsy();
   const before = Date.now();
-  await lemon.evaluate((el) => {
-    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  await start.evaluate((button) => {
+    button.click();
+    button.click();
   });
   await page.waitForURL(/new-degustation/);
   const old = await active(page);
   expect(Date.parse(old.started)).toBeGreaterThanOrEqual(before);
-  expect(Object.keys(old.picks)).toHaveLength(1);
+  expect(Object.keys(old.picks)).toHaveLength(0);
+  await pick(page);
+  await expect.poll(async () => Object.keys((await active(page)).picks)).toHaveLength(1);
+  const saved = await active(page);
   await page.reload();
-  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
-  await page.goto('/');
-  const fresh = page.locator('[data-ring=outer][aria-label=Rose]');
-  await fresh.press('Enter');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
-  expect(await active(page)).toEqual(old);
-  await fresh.press('Enter');
-  await page.getByRole('dialog').getByText('Resume').click();
-  await page.waitForURL(/new-degustation/);
-  expect(await active(page)).toEqual(old);
-  await page.goto('/');
-  await fresh.press('Enter');
-  await page.route(pattern('wheels/current/'), (r) =>
-    respond(r, {
-      ...old.wheel,
-      root: {
-        ...old.wheel.root,
-        children: old.wheel.root.children.filter(
-          (family) =>
-            !family.children.some((group) => group.children.some((item) => item.en === 'Rose')),
-        ),
-      },
-    }),
+  await expect(page.getByRole('tabpanel').getByLabel('Lemon', { exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
   );
+  await page.goto('/');
+  await expect(sample).toHaveAttribute('aria-pressed', 'true');
+  await sample.click();
+  expect(await active(page)).toEqual(saved);
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await page.waitForURL(/new-degustation/);
+  expect(await active(page)).toEqual(saved);
+  await page.goto('/');
+  await page.route(pattern('wheels/current/'), (r) => r.abort());
+  await start.click();
   await page.getByText('Discard and start new').click();
   await expect(page.locator('.notice')).toContainText('Unable to start');
-  expect(await active(page)).toEqual(old);
+  expect(await active(page)).toEqual(saved);
   await page.unroute(pattern('wheels/current/'));
-  await page.reload();
-  await page
-    .locator('[data-ring=outer]')
-    .and(page.getByLabel('Jasmine', { exact: true }))
-    .press('Enter');
+  await start.click();
   await page.getByText('Discard and start new').click();
   await page.waitForURL(/new-degustation/);
-  await expect(page.locator('[data-selected=true]')).toHaveText('Jasmine');
-  expect((await active(page)).id).not.toEqual(old.id);
+  const replacement = await active(page);
+  expect(replacement.id).not.toEqual(saved.id);
+  expect(Object.keys(replacement.picks)).toHaveLength(0);
 });
 
 test('only successful sign-out clears opted-in work and reports blocked removal', async ({
@@ -326,7 +315,7 @@ test('guest draft controls work offline without a saved result', async ({ page, 
   await expect(settings.getByText('No local drafts')).toBeFocused();
   expect(await active(page)).toBeUndefined();
   await settings.getByText('Home', { exact: true }).click();
-  await expect(page.getByText('Start a degustation', { exact: true })).toBeVisible();
+  await expect(page.getByText('Start tasting', { exact: true })).toBeVisible();
 });
 
 test('the first offline Settings visit returns to an edited tasting', async ({ page, context }) => {

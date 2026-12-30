@@ -15,7 +15,7 @@ test('the language switch uses the document theme before and after hydration', a
 
   const response = await page.goto('/');
   const selector = 'button[aria-label="Switch language"]';
-  await expect(page.getByRole('button', { name: 'Start a degustation' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Start tasting' })).toBeEnabled();
   await page.locator(selector).click();
   await expect(page.getByRole('menu')).toBeVisible();
 
@@ -76,7 +76,7 @@ test('theme survives portals, keyboard focus and client navigation', async ({ pa
         .map((face) => face.family.replaceAll('"', '')),
     ),
   ).toEqual(expect.arrayContaining(['Lora', 'Shippori Mincho']));
-  await expect(title).toHaveCSS('font-size', '48px');
+  await expect(title).toHaveCSS('font-size', '54.9px');
   const language = page.getByLabel('Switch language');
   await language.focus();
   await page.keyboard.press('Enter');
@@ -91,7 +91,7 @@ test('theme survives portals, keyboard focus and client navigation', async ({ pa
   await expect(page.getByRole('dialog').locator(':focus')).toHaveCSS('outline-width', '2px');
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(title).toHaveCSS('font-size', '34px');
+  await expect(title).toHaveCSS('font-size', '27.3px');
   const dimensions = await page.evaluate(() =>
     ['page', 'phone-page'].map((key) =>
       getComputedStyle(document.documentElement)
@@ -103,7 +103,7 @@ test('theme survives portals, keyboard focus and client navigation', async ({ pa
   await page.evaluate(() => {
     window.tokenTest = true;
   });
-  await page.getByRole('button', { name: 'Start a degustation' }).click();
+  await page.getByRole('button', { name: 'Start tasting' }).click();
   await page.waitForURL('**/new-degustation');
   expect(await page.evaluate(() => window.tokenTest)).toBe(true);
   await expect(page.locator('body')).toHaveCSS('background-color', paper);
