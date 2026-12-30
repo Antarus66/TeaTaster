@@ -550,3 +550,8 @@ Use `SampleWheel` for an illustration of the shared six-infusion gallery sample.
 ### Shino 3D
 
 ProfileScene uses Painted Petals in the plan and lazy-loads Kiln freckles for the Shino tower. Supply the published tree and actual groups through the existing profile props. The ceramic uses the stage geometry, localized wheel sections and standard camera. Each measured occurrence anchors a fired mark on the outer wall. The wall returns toward the center in empty sectors. The final contour continues into a rolled open lip and shaded well. The lip and interior add no observations or targets. See the Shino Open Cup, Shino Turning and Shino One Note stories for directional examples. The table keeps hidden occurrences accessible. Taste profile always shows names without a Names checkbox. All 3D styles start with Names on. Both views start with Infusions on where applicable. ProfileWorkspace owns explicit toggles. The gallery uses only its fixed sample.
+
+For a tracked Shino tower, select an aroma in the panel or tap a visible freckle.
+The kiln draws Iron seam between consecutive measured freckles at that aroma’s
+bearing. The larger freckles mark the observations. An empty infusion breaks the
+line. Use the inspection table to reach a freckle hidden behind the wall.

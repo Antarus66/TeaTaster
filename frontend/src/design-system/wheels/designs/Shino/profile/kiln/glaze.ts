@@ -1,9 +1,12 @@
 import { glazeSpan } from '@/design-system/wheels/designs/Shino/profile/glaze';
-import { ShaderMaterial, type Texture } from 'three';
+import { ShaderMaterial, Vector2, Vector4, type Texture } from 'three';
 // Opaque stoneware with a crazed glaze and iron freckles at the taste points.
-export function glaze(map: Texture, print?: Texture) {
+export function glaze(map: Texture, print?: Texture, pairCapacity = 0) {
   return new ShaderMaterial({
     uniforms: {
+      ironSpans: { value: Array.from({ length: Math.max(1, pairCapacity) }, () => new Vector4()) },
+      ironCount: { value: 0 },
+      aromaBearing: { value: new Vector2() },
       focusHeight: { value: -1 },
       dim: { value: false },
       kiln: { value: map },
@@ -30,6 +33,9 @@ export function glaze(map: Texture, print?: Texture) {
       }
     `,
     fragmentShader: `
+      uniform vec4 ironSpans[${Math.max(1, pairCapacity)}];
+      uniform int ironCount;
+      uniform vec2 aromaBearing;
       uniform sampler2D kiln, printMap;
       uniform bool dish, dim, hasGlaze;
       uniform float focusHeight, span;
@@ -50,6 +56,18 @@ export function glaze(map: Texture, print?: Texture) {
       float spot(vec3 r, vec3 axis, float focus) {
         return pow(max(0.,dot(r,normalize(axis))),focus);
       }
+      // Distance across the selected bearing, clipped to each measured height interval.
+      vec4 exteriorStain(){
+        vec4 stain = taste;
+        for(int i=0; i<ironCount; i++){
+          vec4 run = ironSpans[i];
+          if(clay.y < run.z || clay.y > run.w || dot(clay.xz,run.xy) <= 0.) continue;
+          float across = dot(clay.xz,vec2(-run.y,run.x));
+          float distanceToSeam = abs(across - sin(clay.y*.14)*.55)*2.8;
+          if(distanceToSeam < stain.w) stain = vec4(distanceToSeam,0.,0.,distanceToSeam);
+        }
+        return stain;
+      }
       void main(){
         float radial = length(clay.xz);
         float t = dish ? .52 : section.y;
@@ -64,11 +82,12 @@ export function glaze(map: Texture, print?: Texture) {
           base = mix(base,vec3(.35,.135,.052),crest*.62);
         }
         float dent = 0.;
-        if(!dish && section.x>=0. && taste.w<17.){
+        vec4 stain = !dish && section.x>=0. ? exteriorStain() : taste;
+        if(!dish && section.x>=0. && stain.w<17.){
           // Use object-space noise so the firing detail stays in the glaze at every angle.
-          vec3 center = clay - taste.xyz;
+          vec3 center = clay - stain.xyz;
           float seed = sin(dot(center,vec3(.28,.92,.72)));
-          vec3 d = taste.xyz;
+          vec3 d = stain.xyz;
           float vein = sin(dot(clay,vec3(.77,.49,.35))) * cos(dot(clay,vec3(.32,.68,-.54)));
           float mottling = .52*vein + .88*grit;
           float dist = length(d*vec3(1.+.08*seed,1.05-.13*seed,1.));
@@ -109,6 +128,13 @@ export function glaze(map: Texture, print?: Texture) {
         color += (1.-.94*bare)*(vec3(.96,.986,1.)*gloss+.10)*fresnel;
         if(!dish && dim) {
           float mute=focusHeight<0.?1.:smoothstep(4.,38.,abs(clay.y-focusHeight));
+          // During aroma inspection, soften neighboring freckles while leaving the fired seam intact.
+          if(dot(aromaBearing,aromaBearing)>.5){
+            vec2 center = (clay - taste.xyz).xz;
+            float offset = abs(dot(center,vec2(-aromaBearing.y,aromaBearing.x)));
+            bool selected = offset < .5 && dot(center,aromaBearing)>0.;
+            mute = selected || stain.w < taste.w ? 0. : 1.-smoothstep(5.,12.,taste.w);
+          }
           color=mix(color,vec3(.62,.54,.43),mute*.35);
         }
         // Negative section.x carries depth inside the turned lip.
