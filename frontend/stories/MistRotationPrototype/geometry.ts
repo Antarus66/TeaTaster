@@ -1,4 +1,4 @@
-import { Color, Float32BufferAttribute, SphereGeometry, Vector3 } from 'three';
+import { SphereGeometry, Vector3 } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Billow } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/clouds';
 
@@ -10,7 +10,6 @@ function ellipsoid(ball: Billow, center: number) {
   const along = -(ball.x * sin - ball.z * cos) / ball.length;
   const up = (center - ball.y) / ball.height;
   const inside = 1 - along * along - up * up;
-  const pigment = new Color(ball.color);
 
   function radius(ray: Vector3) {
     const x = (ray.x * sin - ray.z * cos) / ball.length;
@@ -21,7 +20,7 @@ function ellipsoid(ball: Billow, center: number) {
     return (Math.sqrt(b * b + a * inside) - b) / a;
   }
 
-  return { radius, pigment };
+  return radius;
 }
 
 export function cloudGeometry(billows: Billow[], center: number) {
@@ -33,10 +32,8 @@ export function cloudGeometry(billows: Billow[], center: number) {
   const geometry = mergeVertices(sphere);
   sphere.dispose();
   const positions = geometry.getAttribute('position');
-  const colors = new Float32BufferAttribute(new Float32Array(positions.count * 3), 3);
-  const lobes = billows.map((ball) => ellipsoid(ball, center));
+  const radii = billows.map((ball) => ellipsoid(ball, center));
   const ray = new Vector3();
-  const tint = new Color();
   const join = 12;
 
   for (let i = 0; i < positions.count; i++) {
@@ -45,19 +42,16 @@ export function cloudGeometry(billows: Billow[], center: number) {
     ray.normalize();
     let reach = 0;
 
-    for (const lobe of lobes) {
-      const r = lobe.radius(ray);
+    for (const radius of radii) {
+      const r = radius(ray);
       // A soft maximum rounds intersections without changing isolated tips.
       const overlap = Math.max(0, join - Math.abs(r - reach));
-      tint.lerp(lobe.pigment, Math.max(0, Math.min(1, 0.5 + (r - reach) / (2 * join))));
       reach = Math.max(reach, r) + (overlap * overlap) / (4 * join);
     }
 
     positions.setXYZ(i, ray.x * reach, ray.y * reach, ray.z * reach);
-    colors.setXYZ(i, tint.r, tint.g, tint.b);
   }
 
-  geometry.setAttribute('color', colors);
   geometry.computeVertexNormals();
   return geometry;
 }

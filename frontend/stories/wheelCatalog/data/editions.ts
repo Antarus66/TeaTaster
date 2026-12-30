@@ -115,8 +115,6 @@ const examples = {
         'Sea of mist': 'organisms-profile-scene--sea-of-mist-tower',
         'Edited mist': 'organisms-profile-scene--edited-mist-tower',
         'Ink rim': 'tea-views-mist-rotation--a',
-        'Soft mist': 'tea-views-mist-rotation--b',
-        'Aroma washes': 'tea-views-mist-rotation--c',
         ...(hasCloudStudies
           ? { 'Cloud studies': 'pages-prototypes-cloud-studies--b&args=initialView:tower' }
           : {}),

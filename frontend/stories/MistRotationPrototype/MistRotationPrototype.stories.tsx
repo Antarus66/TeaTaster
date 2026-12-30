@@ -1,4 +1,4 @@
-// Three top-only treatments for the same Sea of mist tower, switchable in Storybook.
+// Selected revision 1. Keep export A stable for the Cloudy Mountains 3D catalog link.
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { MistRotation } from '@stories/MistRotationPrototype/MistRotation';
 
@@ -11,6 +11,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const A: Story = { name: 'A · Ink rim', args: { finish: 'ink' } };
-export const B: Story = { name: 'B · Soft mist', args: { finish: 'mist' } };
-export const C: Story = { name: 'C · Aroma washes', args: { finish: 'wash' } };
+export const A: Story = { name: 'A · Ink rim' };

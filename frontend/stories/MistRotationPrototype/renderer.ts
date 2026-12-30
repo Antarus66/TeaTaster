@@ -3,29 +3,24 @@ import type { Projection } from '@/design-system/profile/projection/projection';
 import { clouds } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/clouds';
 import type { Layer } from '@/design-system/wheels/designs/CloudyMountains/profile/model';
 import { cloudGeometry } from '@stories/MistRotationPrototype/geometry';
-import {
-  inkOutline,
-  cloudMaterial,
-  crestTexture,
-  type Finish,
-} from '@stories/MistRotationPrototype/material';
+import { inkOutline, cloudMaterial, crestTexture } from '@stories/MistRotationPrototype/material';
 
-export function createClouds(canvas: HTMLCanvasElement, banks: Layer[], finish: Finish) {
+export function createClouds(canvas: HTMLCanvasElement, banks: Layer[]) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 3000);
   const shapes = clouds(banks);
-  const outline = finish === 'ink' ? inkOutline() : undefined;
+  const outline = inkOutline();
   const surfaces = banks.map((bank, index) => {
     const geometry = cloudGeometry(
       shapes.filter((shape) => shape.layer === index),
       bank.height,
     );
     const crest = crestTexture(bank, renderer.capabilities.getMaxAnisotropy());
-    const mesh = new Mesh(geometry, cloudMaterial(crest, finish));
+    const mesh = new Mesh(geometry, cloudMaterial(crest));
     mesh.position.y = bank.height;
 
-    if (outline) mesh.add(new Mesh(geometry, outline));
+    mesh.add(new Mesh(geometry, outline));
 
     scene.add(mesh);
     return { mesh, crest, bank };
@@ -41,7 +36,7 @@ export function createClouds(canvas: HTMLCanvasElement, banks: Layer[], finish: 
 
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
 
-    if (outline) outline.uniforms.stroke.value = 1.18 / scale;
+    outline.uniforms.stroke.value = 1.18 / scale;
 
     camera.left = -cx / scale;
     camera.top = cy / scale;
@@ -66,7 +61,7 @@ export function createClouds(canvas: HTMLCanvasElement, banks: Layer[], finish: 
       crest.dispose();
     }
 
-    outline?.dispose();
+    outline.dispose();
     renderer.dispose();
   }
 

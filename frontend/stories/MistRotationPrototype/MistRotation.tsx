@@ -17,7 +17,6 @@ import { ProfileDisk } from '@/design-system/wheels/rendering/ProfileDisk';
 import type { ProfileState } from '@/shared/types/profile';
 import { glazedCup } from '@stories/profile/glazedCup';
 import { profileState } from '@stories/profile/profileFixtures';
-import type { Finish } from '@stories/MistRotationPrototype/material';
 import { createClouds } from '@stories/MistRotationPrototype/renderer';
 import { useOrbit } from '@stories/MistRotationPrototype/useOrbit';
 import scene from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
@@ -26,30 +25,23 @@ import s from '@stories/MistRotationPrototype/MistRotation.module.css';
 const appearance = { style: 'cloudy-mountains', face: 'cloudy-mountains' } as const;
 const copy = {
   en: {
-    ink: 'Ink rim',
-    mist: 'Soft mist',
-    wash: 'Aroma washes',
+    title: 'Ink rim',
     angles: ['Top', 'Side', 'Below'],
     dots: 'Points',
   },
   ua: {
-    ink: 'Тушевий контур',
-    mist: 'М’який туман',
-    wash: 'Барви ароматів',
+    title: 'Тушевий контур',
     angles: ['Згори', 'Збоку', 'Знизу'],
     dots: 'Точки',
   },
   cs: {
-    ink: 'Tušový obrys',
-    mist: 'Jemná mlha',
-    wash: 'Barvy vůní',
+    title: 'Tušový obrys',
     angles: ['Shora', 'Z boku', 'Zdola'],
     dots: 'Body',
   },
 };
-type Props = { finish: Finish };
 
-function Study({ finish }: Props) {
+function Study() {
   const { t, i18n } = useTranslation();
   const text = i18n.language === 'ua' ? copy.ua : i18n.language === 'cs' ? copy.cs : copy.en;
   const { camera, tiltTo, handlers, controls } = useOrbit();
@@ -90,7 +82,7 @@ function Study({ finish }: Props) {
 
     canvas.addEventListener('webglcontextlost', unavailable);
     try {
-      renderer.current = createClouds(canvas, banks, finish);
+      renderer.current = createClouds(canvas, banks);
     } catch {
       queueMicrotask(unavailable);
     }
@@ -100,7 +92,7 @@ function Study({ finish }: Props) {
       renderer.current?.dispose();
       renderer.current = undefined;
     };
-  }, [banks, finish, failed, unavailable]);
+  }, [banks, failed, unavailable]);
 
   useLayoutEffect(() => {
     if (!frame || !overlay.current || !renderer.current) return;
@@ -162,7 +154,7 @@ function Study({ finish }: Props) {
     <main className={s.study}>
       <header className={s.header}>
         <Heading level={1} size="card">
-          {text[finish]}
+          {text.title}
         </Heading>
         <div className={s.presets}>
           {presets}
@@ -176,7 +168,7 @@ function Study({ finish }: Props) {
         <div
           className={scene.stage}
           data-ready="3d"
-          data-finish={finish}
+          data-finish="ink"
           data-tilt={camera.tilt}
           data-angle={camera.azimuth}
         >
@@ -214,10 +206,10 @@ function Study({ finish }: Props) {
   );
 }
 
-export function MistRotation(props: Props) {
+export function MistRotation() {
   return (
     <AppearanceContext.Provider value={appearance}>
-      <Study {...props} />
+      <Study />
     </AppearanceContext.Provider>
   );
 }

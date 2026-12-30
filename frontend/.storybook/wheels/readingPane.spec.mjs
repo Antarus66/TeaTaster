@@ -158,11 +158,8 @@ test('filtering retains the explicit choice and resets a newly selected design t
   await search.fill('Sea of mist');
   await expect(row(page, 'Cloudy Mountains')).toContainText('Sea of mist');
 
-  for (const name of ['Ink rim', 'Soft mist', 'Aroma washes']) {
-    await search.fill(name);
-    await expect(row(page, 'Cloudy Mountains')).toContainText(name);
-  }
-
+  await search.fill('Ink rim');
+  await expect(row(page, 'Cloudy Mountains')).toContainText('Ink rim');
   await search.fill('Mandarin phone');
   await expect(row(page, 'Citrus')).toContainText('Mandarin phone');
   await search.fill('  sILK tassels   ');
