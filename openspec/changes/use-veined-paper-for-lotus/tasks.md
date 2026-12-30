@@ -5,6 +5,7 @@ The design system owner can start independently in `frontend/src/design-system/w
 - [x] 1.1 Reuse the shared paper tile and theme. Add typed loading and repaint handling with tests for cached, delayed, failed and disposed consumers. Confirm no new request per frame.
 - [x] 1.2 Implement the matte fill, clipped grain, vein curves and stamens once for both views. Test tip identity, published colors, selection opacity, depth order, immutable inputs and restored canvas state at multiple pixel ratios.
 - [x] 1.3 Derive one decorative stem from populated planes. Test six levels, gaps, one level, empty and untracked data, changing selections and zero lift. Verify projected attachments through rotation and zoom. Document Lotus ownership in the wheel design README.
+- [x] 1.4 Anchor 3D fibres to curved petals and keep the shared stem visible over lower blooms. Track grain during rotation, tilt and zoom in Veined paper. Verify the stem through a full turn, preserve observation markers and compare the unchanged overhead view on desktop and phone.
 
 ## 2. Production projection and stories
 
@@ -37,3 +38,13 @@ Worktree `tea-taster-lotus-paper`, branch `codex/lotus-veined-paper`, starting a
 - **Design verification.** `npm run verify:design` passed lint, type checking, 788 unit tests, 819 Storybook tests and 19 visual boards without changing baselines. Frontend verification passed all 45 architecture tests on retry after a load-related timeout. The source scan reported 206 warnings and no errors. Prettier passed.
 - **Integration handoff for 3.3.** The selected prototype exists only as local changes in the original main checkout. This work is restricted to the separate Lotus worktree. Its static and live indexes contain the permanent production example and no `tea-views-paper-lotus--c`. Keep the source prototype available until the integration owner can safely retire those two files and their links together with the production replacement. Recheck concurrent edits in `frontend/stories/wheelCatalog/data/editions.ts`, `frontend/.storybook/wheels/originals.json` and `originals.spec.mjs`, preserve other additions and rerun the documented checks there.
 - **Final verification.** `npm run verify:frontend` passed the source checks, full render suite, production build and continuity checks. All 174 browser cases were discovered. Nine affected journeys were executed. `git diff --check` and strict OpenSpec validation passed.
+
+## Camera and stem follow-up
+
+The design system owns this correction on `codex/anchor-lotus-paper`. It changes the Lotus renderer and regression tests. The wheel, 2D finish, theme, observations, camera, API and selection logic stay unchanged.
+
+- **Readability.** The petal painter shares the same sampled edges and veins with the grain mapper. The tile sampler and triangle projection have separate responsibilities.
+- **Predictability.** Model coordinates identify the fibres. The nearer surface wins at folds. The single stem draws after the petals with openings for observation dots. Labels and hit targets retain their existing order.
+- **Cohesion.** The existing Lotus tile supplies both modes. The renderer reuses a bounded canvas and reads the tile once, with matte paint available during loading and on failure.
+- **Coupling and TypeScript.** Typed projection and vertex inputs stay local to the Lotus design. There are no new scene props, effects or packages. Tests cover the projected fibre at three camera angles and pixel densities, and the stem draw order.
+- **Storybook.** Verified `organisms-profile-scene--veined-paper` through the Lotus folio Wheel, 2D and 3D catalog links. English and Ukrainian overhead screenshots at 1100 × 840 and 390 × 840 matched the original byte for byte. Across 31 successive rotations on each viewport, the shared stem drew after the 39 petals. Drag, tilt, zoom, reset and delayed and failed tile loads preserved the observations. A test spot on the curved paper stayed within 0.3 CSS pixels of its projected position in 13 visible samples.
