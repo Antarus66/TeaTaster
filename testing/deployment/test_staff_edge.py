@@ -1,19 +1,26 @@
 """Keep staff secrets and attempts isolated from the application origin."""
 
-import json
+import hashlib
 import unittest
-from unittest.mock import patch
 from test_edge_cloud import HOST, ENDPOINT, CLOSED, evaluate
 from deployment.edge import staff, policy
 
 
-# Synthetic request fields only. CloudFront owns cryptographic verification.
-GRANT = {
-    "CloudFront-Policy": {"value": "synthetic-policy"},
-    "CloudFront-Signature": {"value": "synthetic-signature"},
-    "CloudFront-Key-Pair-Id": {"value": "fixture-key"},
-    "CloudFront-Hash-Algorithm": {"value": "SHA256"},
-}
+def challenge(phase):
+    begin = phase == "begin"
+    return dict(
+        path="/staff-access/" + phase,
+        query={},
+        extra_headers={
+            "origin": {"value": "https://" + HOST},
+            "content-type": {"value": "application/json"},
+            "sec-fetch-site": {"value": "same-origin"},
+            "x-tea-csrf": {"value": "begin" if begin else "a" * 64},
+        },
+        extra_cookies={}
+        if begin
+        else {"__Host-tea_staff_attempt": {"value": "b" * 64}},
+    )
 
 
 class StaffRoutes(unittest.TestCase):
@@ -29,7 +36,6 @@ class StaffRoutes(unittest.TestCase):
             broker_host="abcde12345.execute-api.eu-central-1.amazonaws.com",
             broker_policy_id="broker",
             broker_key="a" * 64,
-            operator_key_group_id="11111111-2222-4333-8444-555555555555",
         )
 
     def test_exact_paths_have_separate_cookies_and_origin_secrets(self):
@@ -51,14 +57,8 @@ class StaffRoutes(unittest.TestCase):
         )
         self.assertNotIn("TrustedKeyGroups", config["DefaultCacheBehavior"])
         for route in routes:
-            self.assertEqual(
-                route["TrustedKeyGroups"],
-                dict(
-                    Enabled=True,
-                    Quantity=1,
-                    Items=[self.settings["operator_key_group_id"]],
-                ),
-            )
+            self.assertNotIn("TrustedKeyGroups", route)
+            self.assertNotIn("TrustedSigners", route)
             self.assertEqual(route["TargetOriginId"], broker["Id"])
             self.assertEqual(route["ViewerProtocolPolicy"], "https-only")
             self.assertEqual(route["CachePolicyId"], policy.CACHING_DISABLED)
@@ -94,95 +94,98 @@ class StaffRoutes(unittest.TestCase):
                 )
             ),
             dict(broker_policy_id="app"),
-            dict(operator_key_group_id=None),
-            dict(operator_key_group_id=""),
-            dict(operator_key_group_id="*"),
-            dict(operator_key_group_id="fixture-group"),
             dict(broker_key="c" * 64),
         ):
             with self.assertRaises(ValueError):
                 staff.with_staff(**(self.settings | drift))
 
-    def test_operator_policy_only_covers_the_short_staff_entry_window(self):
-        with patch.object(staff.time, "time", return_value=1000):
-            policy_bytes = staff.operator_policy(HOST)
-        self.assertNotIn(b" ", policy_bytes)
-        self.assertEqual(
-            json.loads(policy_bytes),
-            {
-                "Statement": [
-                    {
-                        "Resource": f"https://{HOST}/staff-access/*",
-                        "Condition": {
-                            "DateGreaterThan": {"AWS:EpochTime": 999},
-                            "DateLessThan": {"AWS:EpochTime": 1300},
-                        },
-                    }
-                ],
-            },
-        )
-        for host in ("*.example.test", "localhost", HOST + "/admin"):
-            with self.assertRaises(ValueError):
-                staff.operator_policy(host)
-
-    def test_open_and_opening_cannot_allocate_anonymous_staff_attempts(self):
+    def test_challenge_needs_no_signing_cookie_and_cannot_assert_staff_identity(self):
         for state in (
             CLOSED | {"mode": "opening", "expires": 1100},
             CLOSED | {"mode": "open"},
         ):
             self.assertEqual(evaluate(state)["uri"], "/api/v2/session/")
-            for path in ("/staff-access/begin", "/staff-access/finish"):
-                self.assertEqual(
-                    evaluate(state, path=path, query={})["statusCode"], 403
-                )
-                result = evaluate(state, path=path, query={}, extra_cookies=GRANT)
-                self.assertEqual(result["uri"], path)
+            for phase in ("begin", "finish"):
+                request = challenge(phase)
+                result = evaluate(state, **request)
+                self.assertEqual(result["uri"], request["path"])
                 self.assertNotIn("x-tea-staff-origin", result["headers"])
+                self.assertNotIn("x-tea-staff", result["headers"])
+                self.assertEqual(
+                    result["headers"]["x-tea-deployment"]["value"], state["deployment"]
+                )
+
+    def test_closed_and_private_test_access_still_protect_both_routes(self):
+        cookie = "c" * 64
+        private = CLOSED | dict(
+            mode="test",
+            expires=1100,
+            testerDigest=hashlib.sha256(cookie.encode()).hexdigest(),
+        )
+        for phase in ("begin", "finish"):
+            request = challenge(phase)
+            for state in (CLOSED, private, private | {"expires": 999}):
+                self.assertEqual(evaluate(state, **request)["statusCode"], 503)
+            result = evaluate(private, cookie=cookie, **request)
+            self.assertEqual(result["uri"], request["path"])
+            self.assertNotIn("__Host-tea_tester", result["cookies"])
+            self.assertEqual(
+                evaluate(private, cookie=cookie, duplicate=True, **request)[
+                    "statusCode"
+                ],
+                503,
+            )
 
     def test_cloudfront_viewer_avoids_unsupported_for_of(self):
-        # Node accepts this syntax, but CloudFront JS 2.0 rejects the entire viewer.
-        source = policy.viewer_code("www.teawheel.com")
-        self.assertNotRegex(source, rb"\bfor\s*\([^;)]*\bof\b")
+        self.assertNotRegex(
+            policy.viewer_code("www.teawheel.com"), rb"\bfor\s*\([^;)]*\bof\b"
+        )
 
-    def test_incomplete_duplicate_or_wrong_operator_cookie_form_denied(self):
+    def test_reject_ambiguous_or_cross_origin_challenges(self):
         state = CLOSED | {"mode": "open"}
-        grants = [
-            {k: v for k, v in GRANT.items() if k != missing} for missing in GRANT
-        ] + [
-            GRANT | {"CloudFront-Policy": {"value": "a", "multiValue": [{}, {}]}},
-            GRANT | {"CloudFront-Expires": {"value": "1100"}},
-            GRANT | {"CloudFront-Hash-Algorithm": {"value": "SHA1"}},
-            GRANT | {"CloudFront-Signature": {"value": ""}},
-        ]
-        for grant in grants:
-            result = evaluate(
-                state, path="/staff-access/begin", query={}, extra_cookies=grant
-            )
-            self.assertEqual(result["statusCode"], 403)
-            self.assertNotIn("synthetic", str(result))
-
-    def test_credentialed_requests_still_require_gate_method_path_and_plain_body(self):
-        state = CLOSED | {"mode": "open"}
-        for path in ("/staff-access/begin", "/staff-access/finish"):
-            request = dict(path=path, query={}, extra_cookies=GRANT)
-            self.assertEqual(evaluate(CLOSED, **request)["statusCode"], 503)
+        for phase in ("begin", "finish"):
+            request = challenge(phase)
             for change in (
                 {"method": "GET"},
                 {"method": "OPTIONS"},
-                {"query": {"Policy": {"value": "synthetic"}}},
+                {"query": {"code": {"value": "synthetic"}}},
                 {"path": "/staff-access/other"},
-                {"extra_headers": {"content-encoding": {"value": "gzip"}}},
-                {"extra_headers": {"content-encoding": {"value": ""}}},
+                {"path": request["path"] + "/"},
                 {
-                    "extra_cookies": GRANT
-                    | {
+                    "extra_cookies": {
                         "__Host-tea_staff_attempt": {
-                            "value": "a",
+                            "value": "b" * 64,
                             "multiValue": [{}, {}],
                         }
                     }
                 },
+                {"extra_cookies": {"__Host-tea_staff_attempt": {"value": "short"}}},
+                {"extra_headers": {}},
             ):
                 self.assertEqual(
                     evaluate(state, **(request | change))["statusCode"], 403
                 )
+            headers = request["extra_headers"]
+            for name, value in (
+                ("origin", "https://other.example.test"),
+                ("sec-fetch-site", "cross-site"),
+                ("content-type", "text/plain"),
+                ("x-tea-csrf", "invalid"),
+                ("content-encoding", ""),
+                ("content-encoding", "gzip"),
+            ):
+                for field in [
+                    {"value": value},
+                    dict(headers.get(name, {}), multiValue=[{}, {}]),
+                ]:
+                    changed = request | {"extra_headers": headers | {name: field}}
+                    self.assertEqual(evaluate(state, **changed)["statusCode"], 403)
+
+    def test_finish_requires_attempt_and_proof_even_with_old_cloudfront_cookie(self):
+        state = CLOSED | {"mode": "open"}
+        request = challenge("finish")
+        request["extra_cookies"] = {"CloudFront-Policy": {"value": "unused"}}
+        self.assertEqual(evaluate(state, **request)["statusCode"], 403)
+        request = challenge("finish")
+        request["extra_headers"]["x-tea-csrf"] = {"value": "begin"}
+        self.assertEqual(evaluate(state, **request)["statusCode"], 403)
