@@ -35,10 +35,8 @@ function Study() {
         if (pair) drawBeadedFall(ctx, frame, pair);
       }
 
-      // Use the ordinary lake and stone painter, including its filtered inspection view.
-      const points = trace ? plane.points.filter((point) => point.id === trace) : plane.points;
       const tint = (id: string) => labels.get(id)!.color;
-      paintSurface(ctx, frame, 'ripple', points, trace ? [] : plane.outline, tint, opacity);
+      paintSurface(ctx, frame, 'ripple', plane.points, plane.outline, tint, opacity);
     },
     [state.selection.kind],
   );
