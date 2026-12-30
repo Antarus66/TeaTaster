@@ -41,7 +41,7 @@ it('opens on all infusions, traces by ID and retains inspection when labels chan
   );
   expect(state()).toMatchObject({ view: 'wheel', names: true, infusions: true });
   view('profile');
-  expect(state()).toMatchObject({ selection: all, names: false, infusions: true });
+  expect(state()).toMatchObject({ selection: all, names: true, infusions: true });
   send({ type: 'names' });
   send({ type: 'infusions' });
   select(lemon);
@@ -255,30 +255,15 @@ it('forgets manual numbers when tracking changes in another window', () => {
   expect(onCurrent).not.toHaveBeenCalled();
 });
 
-it('limits the Shino Names default to 3D while preserving explicit choices', () => {
-  const { result } = renderHook(() =>
-    useProfileController(
-      {
-        identity: 'tea',
-        data: fixtures.rated,
-        current: 1,
-        mode: 'live',
-        onCurrent: vi.fn(),
-        pending: false,
-      },
-      true,
-    ),
-  );
-  const send = (event: ProfileEvent) => act(() => result.current.dispatch(event));
-  send({ type: 'view', view: 'tower' });
-  expect(result.current.state).toMatchObject({ names: false, infusions: true });
-  send({ type: 'panel', panel: 'infusions' });
-  send({ type: 'view', view: 'profile' });
-  expect(result.current.state.names).toBe(false);
-  send({ type: 'view', view: 'tower' });
+it('always shows profile names and remembers independent 3D choices', () => {
+  const { state, view, send } = open({ mode: 'review', onFilter: vi.fn() });
+  view('tower');
+  expect(state()).toMatchObject({ names: true, infusions: true, selection: all });
   send({ type: 'names' });
-  expect(result.current.state.names).toBe(true);
-  send({ type: 'view', view: 'profile' });
-  send({ type: 'view', view: 'tower' });
-  expect(result.current.state.names).toBe(true);
+  send({ type: 'infusions' });
+  view('profile');
+  send({ type: 'names' });
+  expect(state()).toMatchObject({ names: true, infusions: true });
+  view('tower');
+  expect(state()).toMatchObject({ names: false, infusions: false });
 });

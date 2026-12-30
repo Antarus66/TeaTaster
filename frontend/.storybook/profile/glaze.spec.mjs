@@ -90,8 +90,8 @@ test('Shino keeps the selected ridge and table through context loss and retry', 
   const tower = page.locator('[data-surface="kiln-freckles"]');
   await expect(tower).toHaveAttribute('data-points', '43', { timeout: 15000 });
   const names = page.getByRole('checkbox', { name: 'Names', exact: true });
-  await expect(names).not.toBeChecked();
-  await names.check();
+  await expect(names).toBeChecked();
+  await names.uncheck();
   const level = tower.locator('[data-level="3"]');
   await level.click();
   await expect(level).toHaveAttribute('aria-pressed', 'true');
@@ -102,5 +102,5 @@ test('Shino keeps the selected ridge and table through context loss and retry', 
   await expect(page.getByRole('table')).toBeVisible();
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(level).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 });
-  await expect(names).toBeChecked();
+  await expect(names).not.toBeChecked();
 });

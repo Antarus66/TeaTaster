@@ -144,7 +144,7 @@ Profiles SHALL use only visible observations. Inner taste and character choices 
 - **AND** the current empty draft number is never added to the recorded sequence by inspection
 
 ### Requirement: Legible and operable projections
-3D SHALL start with Infusions enabled where applicable and Names enabled except on Shino. Shino 3D SHALL initially hide Names to expose the glaze. The controls MUST remain independent. Both projections SHALL support accessible inspection and camera reset. All relevant observations SHALL remain available without precision pointing, colour discrimination or dragging.
+Taste profile SHALL always show names without a Names checkbox. All 3D styles SHALL start with Names enabled. Both projections SHALL start with Infusions enabled where applicable. The controls MUST remain independent. Both projections SHALL support accessible inspection and camera reset. All relevant observations SHALL remain available without precision pointing, colour discrimination or dragging.
 
 #### Scenario: Read the tower
 - **WHEN** the tower opens
@@ -164,8 +164,8 @@ Profiles SHALL use only visible observations. Inner taste and character choices 
 
 #### Scenario: Inspect the glaze without text
 - **WHEN** a viewer first opens Shino 3D for a tracked tasting
-- **THEN** the freckled surface and available infusion numbers appear with Names off
-- **WHEN** the viewer enables Names, changes the camera or traces an aroma
+- **THEN** the freckled surface and available infusion numbers appear with Names on
+- **WHEN** the viewer disables Names, changes the camera or traces an aroma
 - **THEN** the chosen label visibility persists during inspection and the localized labels remain tied to the same observations
 
 ### Requirement: Continuous view transitions

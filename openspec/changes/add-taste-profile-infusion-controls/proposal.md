@@ -2,12 +2,12 @@
 
 ## Why
 
-Taste profile makes viewers reach into the tracing panel to change infusions. They also cannot hide the names on the drawing independently of Taste evolution 3D. A short column beside the wheel lets them isolate one infusion and return to the whole tasting in place.
+Taste profile makes viewers reach into the tracing panel to change infusions. A short column beside the wheel lets them isolate one infusion and return to the whole tasting in place.
 
 ## What Changes
 
 - Adopt **A · Side column with All above**, revision 1, Storybook `tea-views-profile-geometry--a`. See the [approved views](design.md#selected-design).
-- Put Names and Infusions at the right end of the 2D camera bar. Start with Names off and Infusions on for tracked tastings. Keep each projection’s choices only while that tasting is open. Keep both 3D defaults on.
+- Always show names in Taste profile. Put the Infusions checkbox at the right end of the 2D camera bar for tracked tastings and start with it on. Open both projections from Full wheel with all infusions visible. Keep each projection’s choices only while that tasting is open. Keep both 3D defaults on.
 - Show a right-hand column of recorded numbers with **All** above. Choosing a number isolates it. Choosing All clears the inspection and disables that button until there is another selection. Keep the table, Infusions tab and existing panel All synchronized.
 - Cover live, owner and authorized public views across the supported wheels. Preserve unnumbered sessions, pinned artwork, measured points, Full wheel editing and 3D behavior.
 

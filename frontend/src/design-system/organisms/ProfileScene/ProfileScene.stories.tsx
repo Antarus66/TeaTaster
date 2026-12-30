@@ -339,7 +339,7 @@ export const VeinedPaper: Story = {
   },
 };
 export const InkCurrents: Story = { args: { style: 'brush', view: 'wheel' } };
-export const Watercolor: Story = { args: { style: 'brush', view: 'profile', names: false } };
+export const Watercolor: Story = { args: { style: 'brush', view: 'profile' } };
 export const BrushWakes: Story = { args: { style: 'brush', names: false } };
 export const RipplePools: Story = { args: { style: 'ripple', names: false } };
 export const RippleEvolution: Story = {
@@ -360,11 +360,10 @@ export const RippleInfusion: Story = {
     view: 'profile',
     fixture: 'measured',
     selection: { kind: 'group', number: 3 },
-    names: false,
   },
 };
 export const RippleOverlay: Story = {
-  args: { style: 'ripple', view: 'profile', fixture: 'measured', names: false },
+  args: { style: 'ripple', view: 'profile', fixture: 'measured' },
 };
 export const RipplePhone: Story = { args: RippleInfusion.args, globals: phone };
 export const RippleEmpty: Story = { args: { style: 'ripple', view: 'profile', fixture: 'empty' } };
@@ -427,11 +426,11 @@ const checkPetals: Story['play'] = async ({ canvasElement }) => {
   );
 };
 export const ShinoProfile: Story = {
-  args: { style: 'shino', view: 'profile', selection: { kind: 'group', number: 2 }, names: false },
+  args: { style: 'shino', view: 'profile', selection: { kind: 'group', number: 2 } },
   play: checkPetals,
 };
 export const ShinoTower: Story = {
-  args: { style: 'shino', view: 'tower', names: false },
+  args: { style: 'shino', view: 'tower' },
   play: async ({ canvasElement }) => {
     await waitFor(
       () =>
@@ -443,7 +442,7 @@ export const ShinoTower: Story = {
     );
   },
 };
-const ceramic = { style: 'shino', view: 'tower', names: false } as const;
+const ceramic = { style: 'shino', view: 'tower' } as const;
 export const KilnFreckles: Story = { args: { ...ceramic, reviewPanel: true } };
 export const ShinoTowerPhone: Story = { args: ceramic, globals: phone };
 export const ShinoSingle: Story = { args: { ...ceramic, shinoCase: 'single', mode: 'live' } };

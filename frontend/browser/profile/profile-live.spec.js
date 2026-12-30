@@ -177,7 +177,7 @@ test('returning applies only an explicit group once and reveals its wrapped chip
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
   const column = page.getByRole('group', { name: 'Infusion levels', exact: true });
   const all = column.getByRole('button', { name: 'All', exact: true });
-  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toHaveCount(0);
   await expect(all).toBeDisabled();
   await group(3).click();
   await all.click();
@@ -337,6 +337,7 @@ test.describe('Watercolor', () => {
     await expect(stage).not.toHaveAttribute('data-angle', initial);
     const names = page.getByRole('checkbox', { name: 'Names' });
     const levels = page.getByRole('checkbox', { name: 'Infusions' });
+    await expect(names).toBeChecked();
     await names.uncheck();
     await expect(levels).toBeChecked();
     await levels.uncheck();
