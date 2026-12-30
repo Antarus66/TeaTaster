@@ -7,7 +7,9 @@ const { login } = require('#browser/shared/login.js');
 test.skip(!process.env.MOCK_OAUTH);
 test.afterEach(revoke);
 
-test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+const desktop = { width: 1440, height: 900 };
+const compactDesktop = { width: 1280, height: 800 };
+test.use({ reducedMotion: 'reduce', viewport: desktop });
 
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
 const pick = (page, name) => page.locator('[data-ring=outer][aria-label="' + name + '"]');
@@ -144,6 +146,11 @@ for (const { tracking, flowing } of [
       (flowing ? ' · Flowing hues' : ''),
     async ({ page, newPage }) => {
       test.setTimeout(60000);
+      // Use the same desktop canvas for all four software-rendered Shino comparisons.
+      const shino = flowing && !enabled;
+      const viewport = shino ? compactDesktop : desktop;
+
+      if (shino) await page.setViewportSize(viewport);
 
       if (!flowing) await roomDefault(page);
       else if (enabled) await wheelDefault(page, 'minimal');
@@ -257,7 +264,7 @@ for (const { tracking, flowing } of [
       await page.getByText('Create new link').click();
       const url = await page.getByLabel('Public link').inputValue();
       const guest = await newPage({
-        viewport: { width: 1440, height: 900 },
+        viewport,
         reducedMotion: 'reduce',
       });
       try {
