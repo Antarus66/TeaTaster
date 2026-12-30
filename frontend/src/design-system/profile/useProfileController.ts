@@ -24,7 +24,9 @@ export function useProfileController(
 
   const current = data.tracking ? route.current || undefined : undefined;
   const state =
-    inspection.view === 'wheel' ? { ...inspection, selection: group(current) } : inspection;
+    inspection.view === 'wheel'
+      ? { ...inspection, selection: group(current) }
+      : { ...inspection, ...inspection.display[inspection.view] };
   const visibleState =
     hideTowerNames && state.view === 'tower' && !state.namesTouched
       ? { ...state, names: false }
@@ -68,10 +70,19 @@ export function useProfileController(
         set({ ...state, panel: event.panel });
         break;
       case 'names':
-        set({ ...state, names: !visibleState.names, namesTouched: true });
-        break;
       case 'infusions':
-        set({ ...state, [event.type]: !state[event.type] });
+        set({
+          ...inspection,
+          namesTouched:
+            inspection.namesTouched || (state.view === 'tower' && event.type === 'names'),
+          display: {
+            ...inspection.display,
+            [state.view]: {
+              ...inspection.display[state.view],
+              [event.type]: !visibleState[event.type],
+            },
+          },
+        });
         break;
       case 'select': {
         const choice = repeated(selection, event.selection) ? all : event.selection;

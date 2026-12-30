@@ -12,6 +12,7 @@ import { useStage, type StageProps } from '@/design-system/organisms/ProfileScen
 import { Alert, Button, CameraControls, Text } from '@/design-system';
 import { cameraLabels, occurrenceLabel } from '@/design-system/labels/profile';
 import { ProfileDisk } from '@/design-system/wheels/rendering/ProfileDisk';
+import { PlanInfusions } from '@/design-system/organisms/ProfileScene/PlanInfusions/PlanInfusions';
 import { InfusionMarkers } from '@/design-system/organisms/ProfileScene/InfusionMarkers';
 import { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
 
@@ -47,6 +48,14 @@ function Stage(props: StageProps) {
     dispatch({ type: 'select', selection: { kind: 'group', number } });
   };
 
+  const plan = view === 'profile';
+  const groups = data.groups.filter(({ number, picks }) => number && picks.length);
+  const showColumn = plan && data.tracking && state.infusions && !moving && groups.length > 0;
+  const showAll = () => {
+    show(undefined);
+    dispatch({ type: 'select', selection: { kind: 'all' } });
+  };
+
   const zoomIn = () => act('+');
 
   const zoomOut = () => act('-');
@@ -54,7 +63,7 @@ function Stage(props: StageProps) {
   const resetCamera = () => act('Home');
 
   return (
-    <div className={s.scene} inert={moving}>
+    <div className={s.scene} data-column={showColumn} inert={moving}>
       <div
         className={s.stage}
         data-ready={moving || !frame ? 'moving' : tower ? '3d' : '2d'}
@@ -130,19 +139,30 @@ function Stage(props: StageProps) {
           </div>
         )}
       </div>
-      {view !== 'wheel' && (
-        <CameraControls
-          labels={cameraLabels(t)}
-          disabled={moving}
-          summary={stage.summary}
-          names={tower ? toggle('names') : undefined}
-          infusions={tower && data.tracking ? toggle('infusions') : undefined}
-          onZoomIn={zoomIn}
-          onZoomOut={zoomOut}
-          onReset={resetCamera}
-          zoomInDisabled={zoom >= stage.maxZoom}
-          zoomOutDisabled={zoom <= stage.minZoom}
+      {showColumn && (
+        <PlanInfusions
+          groups={groups}
+          selection={selection}
+          onSelect={selectLevel}
+          onAll={showAll}
         />
+      )}
+      {view !== 'wheel' && (
+        <div className={s.controls}>
+          <CameraControls
+            labels={cameraLabels(t)}
+            disabled={moving}
+            summary={stage.summary}
+            plan={plan}
+            names={toggle('names')}
+            infusions={data.tracking ? toggle('infusions') : undefined}
+            onZoomIn={zoomIn}
+            onZoomOut={zoomOut}
+            onReset={resetCamera}
+            zoomInDisabled={zoom >= stage.maxZoom}
+            zoomOutDisabled={zoom <= stage.minZoom}
+          />
+        </div>
       )}
     </div>
   );
