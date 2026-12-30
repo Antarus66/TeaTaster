@@ -13,7 +13,7 @@ import {
 import { align } from '@/design-system/profile/projection/align';
 import type { ProfileSurface } from '@/design-system/profile/projection/paint';
 import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
-import type { Geometry } from '@/shared/models/profile';
+import type { AdjacentPair, Geometry } from '@/shared/models/profile';
 import { ridgedBody } from '@/design-system/wheels/designs/Shino/profile/kiln/ridges';
 import { saucer } from '@/design-system/wheels/designs/Shino/profile/kiln/saucer';
 import { glaze } from '@/design-system/wheels/designs/Shino/profile/kiln/glaze';
@@ -35,8 +35,12 @@ export function createKiln(
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = texture.wrapT = RepeatWrapping;
   texture.anisotropy = 4;
-  const sculpture = new Mesh(geometry, glaze(texture));
+  const sculpture = new Mesh(geometry, glaze(texture, undefined, model.planes.length - 1));
   scene.add(sculpture);
+  const bearings = new Map(
+    model.planes.flatMap(({ points }) => points.map((p) => [p.id, p.angle] as const)),
+  );
+  let previousPairs: readonly AdjacentPair[] | undefined;
   let pose = '';
   const base = saucer(
     texture,
@@ -71,6 +75,7 @@ export function createKiln(
     state: ProfileState,
     language: string,
     sections: SVGGElement | null,
+    pairs?: readonly AdjacentPair[],
   ): ProfileSurface {
     return (ctx, frame, plane) => {
       if (plane === model.planes[0]) {
@@ -81,6 +86,26 @@ export function createKiln(
             ? model.planes.find((g) => g.number === selection.number)?.height
             : undefined;
         const material = sculpture.material;
+
+        if (previousPairs !== pairs) {
+          pairs?.forEach(({ from, to }, i) => {
+            material.uniforms.ironSpans.value[i].set(
+              Math.sin(from.angle),
+              -Math.cos(from.angle),
+              from.y,
+              to.y,
+            );
+          });
+          material.uniforms.ironCount.value = pairs?.length ?? 0;
+          previousPairs = pairs;
+          pose = '';
+        }
+
+        const angle = selection.kind === 'aroma' ? bearings.get(selection.id) : undefined;
+        material.uniforms.aromaBearing.value.set(
+          angle === undefined ? 0 : Math.sin(angle),
+          angle === undefined ? 0 : -Math.cos(angle),
+        );
         material.uniforms.focusHeight.value = focusHeight ?? -1;
         material.uniforms.dim.value = selection.kind !== 'all';
 
@@ -105,6 +130,7 @@ export function createKiln(
           frame.lift,
           focusHeight,
           selection.kind,
+          angle,
         ].join(',');
 
         if (pose !== next) {
