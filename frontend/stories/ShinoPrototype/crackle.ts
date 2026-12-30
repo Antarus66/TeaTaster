@@ -1,6 +1,6 @@
 import type { ProfileSurface } from '@/design-system/profile/projection/paint';
 import { maxRadius } from '@/shared/models/profile';
-import { overlay, useGlaze } from '@/design-system/profile/styles/shino/glaze';
+import { overlay, useGlaze } from '@stories/ShinoPrototype/glaze';
 import { materials, pooled } from '@stories/ShinoPrototype/materials';
 
 export type Finish = keyof typeof materials | 'crackle' | 'painted';

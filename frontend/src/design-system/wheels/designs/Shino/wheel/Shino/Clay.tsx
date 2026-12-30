@@ -1,11 +1,12 @@
 import art from '@/design-system/wheels/designs/Shino/wheel/Shino/shino.json';
 import { memo, useId } from 'react';
-import painting from '@/design-system/wheels/designs/Shino/wheel/Shino/paintings.png';
+import { sheet, useEnamel } from '@/design-system/wheels/designs/Shino/enamel';
 
 // Original digital study, Shino tile on the bottom right of the approved sheet.
 // Keep the texture and the bridge at their original coordinates.
-const source = typeof painting === 'string' ? painting : painting.src;
 export const Clay = memo(function Clay({ radius }: { radius: number }) {
+  const enamel = useEnamel(true);
+  const span = enamel && enamel.tile.width * 1.25;
   const id = useId();
   const size = radius * 1.16;
   return (
@@ -19,8 +20,19 @@ export const Clay = memo(function Clay({ radius }: { radius: number }) {
           viewBox="1045 848 128 128"
           patternTransform="rotate(-3)"
         >
-          <image href={source} width="1254" height="1254" />
+          <image href={sheet} width="1254" height="1254" />
         </pattern>
+        {enamel && (
+          <pattern
+            id={id + 'cracks'}
+            width={span}
+            height={span}
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(-3)"
+          >
+            <image href={enamel.cracks} width={span} height={span} />
+          </pattern>
+        )}
         <radialGradient id={id + 'fade'}>
           <stop offset=".68" stopColor={art.mask} />
           <stop offset=".88" stopColor={art.mask} stopOpacity=".93" />
@@ -39,6 +51,7 @@ export const Clay = memo(function Clay({ radius }: { radius: number }) {
       </defs>
       <circle r="484" fill={art.paper} />
       <circle r="484" opacity=".38" fill={'url(#' + id + 'clay)'} />
+      {enamel && <circle r="484" fill={'url(#' + id + 'cracks)'} />}
       <g data-bridge="" mask={'url(#' + id + 'bridge)'}>
         <svg
           x={-size}
@@ -48,7 +61,7 @@ export const Clay = memo(function Clay({ radius }: { radius: number }) {
           viewBox="838 838 414 414"
           overflow="hidden"
         >
-          <image href={source} width="1254" height="1254" />
+          <image href={sheet} width="1254" height="1254" />
         </svg>
       </g>
     </g>

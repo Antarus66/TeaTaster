@@ -1,14 +1,29 @@
-import { Raycaster, Vector3, Mesh, OrthographicCamera, Scene, WebGLRenderer } from 'three';
+import {
+  CanvasTexture,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Texture,
+  Raycaster,
+  Vector3,
+  Mesh,
+  OrthographicCamera,
+  Scene,
+  WebGLRenderer,
+} from 'three';
 import { align } from '@/design-system/profile/projection/align';
 import type { ProfileSurface } from '@/design-system/profile/projection/paint';
 import type { ProfilePoint, ProfileState } from '@/shared/types/profile';
 import type { Geometry } from '@/shared/models/profile';
-import { crazing } from '@/design-system/wheels/designs/Shino/profile/kiln/crazing';
 import { ridgedBody } from '@/design-system/wheels/designs/Shino/profile/kiln/ridges';
 import { saucer } from '@/design-system/wheels/designs/Shino/profile/kiln/saucer';
 import { glaze } from '@/design-system/wheels/designs/Shino/profile/kiln/glaze';
 
-export function createKiln(model: Geometry, redraw: () => void, failed: () => void) {
+export function createKiln(
+  model: Geometry,
+  redraw: () => void,
+  failed: () => void,
+  tile?: HTMLCanvasElement,
+) {
   const geometry = ridgedBody(model);
 
   if (!geometry) return;
@@ -16,7 +31,10 @@ export function createKiln(model: Geometry, redraw: () => void, failed: () => vo
   const renderer = new WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 4000);
-  const texture = crazing();
+  const texture = tile ? new CanvasTexture(tile) : new Texture();
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  texture.anisotropy = 4;
   const sculpture = new Mesh(geometry, glaze(texture));
   scene.add(sculpture);
   let pose = '';

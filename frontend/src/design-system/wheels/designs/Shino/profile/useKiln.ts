@@ -1,3 +1,4 @@
+import { loadEnamel } from '@/design-system/wheels/designs/Shino/enamel';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import type { Geometry } from '@/shared/models/profile';
 import type { createKiln } from '@/design-system/wheels/designs/Shino/profile/kiln/surface';
@@ -19,11 +20,14 @@ export function useKiln(model: Geometry | undefined, failed: () => void) {
     const fail = () => {
       if (active) failed();
     };
-    void import('@/design-system/wheels/designs/Shino/profile/kiln/surface')
-      .then(({ createKiln }) => {
+    void Promise.all([
+      import('@/design-system/wheels/designs/Shino/profile/kiln/surface'),
+      loadEnamel(),
+    ])
+      .then(([{ createKiln }, enamel]) => {
         if (!active) return;
 
-        kiln = createKiln(model, redraw, fail);
+        kiln = createKiln(model, redraw, fail, enamel?.tile);
         setLoaded({ model, kiln });
       })
       .catch(fail);
