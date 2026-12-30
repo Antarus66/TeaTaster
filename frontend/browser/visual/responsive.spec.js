@@ -297,13 +297,15 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
   }
 });
 
-test('guest journey rotates only with scroll and respects reduced motion', async ({ page }) => {
+test('guest journey keeps 3D views fixed through the footer and respects reduced motion', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const journey = page.locator('[data-guest-journey] [data-view]');
-  const face = page.locator('[data-wheel=citrus] [data-names=true]');
-  const matrix = () => face.evaluate((element) => element.style.transform);
+  const faces = journey.locator('[data-wheel] [data-names=true]');
+  const matrix = () => faces.evaluateAll((items) => items.map((item) => item.style.transform));
   const scroll = (units) =>
     page.evaluate((distance) => window.scrollTo(0, innerHeight * distance), units);
   await expect(journey).toHaveAttribute('data-view', 'wheel');
@@ -311,17 +313,41 @@ test('guest journey rotates only with scroll and respects reduced motion', async
   await expect(journey).toHaveAttribute('data-view', 'profile');
   await scroll(1.65);
   await expect(journey).toHaveAttribute('data-view', 'tower');
+  await expect(journey.locator('figcaption')).toHaveText([
+    'Citrus',
+    'Ripple pools',
+    'Cloudy Mountains',
+  ]);
+  await expect(faces).toHaveCount(3);
   const original = await matrix();
-  await scroll(2.225);
-  await expect.poll(matrix).not.toBe(original);
-  const halfway = await matrix();
-  await scroll(2.8);
-  await expect.poll(matrix).not.toBe(halfway);
+  const models = journey.locator('canvas');
+
+  for (const index of [0, 1, 2]) {
+    const model = models.nth(index);
+    await model.hover();
+    expect(await matrix()).toEqual(original);
+    const box = await model.boundingBox();
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.65, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(async () => (await matrix())[index]).not.toBe(original[index]);
+    const rotated = await matrix();
+    expect(rotated.filter((value, i) => value !== original[i])).toHaveLength(1);
+    await model.press('ArrowLeft');
+    await expect.poll(matrix).not.toEqual(rotated);
+    await model.press('Home');
+    await expect.poll(matrix).toEqual(original);
+  }
+
   await expect(page.getByRole('button', { name: 'Back to the wheels' })).toBeVisible();
-  await scroll(2.225);
-  await expect.poll(matrix).toBe(halfway);
+  await scroll(2);
+  await expect(page.locator('footer')).toBeInViewport();
+  expect(await matrix()).toEqual(original);
+  await scroll(0.825);
+  await expect(journey).toHaveAttribute('data-view', 'profile');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(matrix).toBe(original);
+  await scroll(1.65);
+  await expect.poll(matrix).toEqual(original);
   await page.getByRole('button', { name: 'Back to the wheels' }).click();
   await expect(journey).toHaveAttribute('data-view', 'wheel');
   await page.getByRole('button', { name: /3D evolution/ }).press('Enter');

@@ -1,6 +1,8 @@
 import { memo, useMemo, useRef, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useSampleCamera } from '@/design-system/organisms/SampleWheel/useSampleCamera';
+import { wheelDesigns } from '@/design-system/wheels';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import {
   flowingTree as tree,
@@ -16,7 +18,7 @@ import type { ProfileState } from '@/shared/types/profile';
 import scene from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 import s from '@/design-system/organisms/SampleWheel/SampleWheel.module.css';
 
-export const sampleWheels = ['ripple', 'citrus', 'cloudy-mountains'] as const;
+export const sampleWheels = ['citrus', 'ripple', 'cloudy-mountains'] as const;
 export type SampleDesign = (typeof sampleWheels)[number];
 export const sampleNotes = ['jasmine', 'pear', 'light-honey'].flatMap((id) =>
   tree.leaves().filter((leaf) => leaf.id === id),
@@ -46,7 +48,7 @@ const view: ProfileState = {
   infusions: false,
 };
 
-type Props = { wheel: SampleDesign; selected: readonly string[]; time: number; radians: number };
+type Props = { wheel: SampleDesign; selected: readonly string[]; time: number };
 
 // Keep the original illustrated face still while the shared gallery camera moves.
 const Face = memo(function Face({
@@ -68,13 +70,15 @@ const Face = memo(function Face({
   );
 });
 
-export function SampleWheel({ wheel, selected, time, radians }: Props) {
+export function SampleWheel({ wheel, selected, time }: Props) {
   const { ref, size } = useSquare();
   const canvas = useRef<HTMLCanvasElement>(null);
   const disk = useRef<HTMLDivElement>(null);
   const { i18n, t } = useTranslation();
   const [unavailable, setUnavailable] = useState(false);
   const face = wheel === 'ripple' ? undefined : wheel;
+  const interactive = time === stops.tower;
+  const { camera, moving, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
   const model = useMemo(
     () =>
       sceneGeometry({
@@ -105,11 +109,10 @@ export function SampleWheel({ wheel, selected, time, radians }: Props) {
     }
 
     const bounds = { width: size, height: size, top: 0, left: 0 };
-    const camera = sceneCamera(wheel, face);
     const frame = projection(
       bounds,
       bounds,
-      { ...camera, azimuth: camera.azimuth - radians },
+      camera,
       time,
       view,
       model.planes.at(-1)?.height ?? 0,
@@ -121,26 +124,13 @@ export function SampleWheel({ wheel, selected, time, radians }: Props) {
     paper.style.setProperty('--unfold', String(frame.unfold));
     paper.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     ctx.setTransform(2, 0, 0, 2, 0, 0);
-    function draw(draft: boolean) {
-      if (!ctx) return;
-
-      paint(ctx, frame, model, view, labels, [], undefined, {
-        style: wheel,
-        preview: true,
-        relief,
-        draft,
-      });
-    }
-
-    // Reuse the gallery's moving cloud surface until scrolling settles.
-    const turning = !!relief && radians > 0;
-    draw(time < stops.tower || turning);
-
-    if (!turning) return;
-
-    const timer = window.setTimeout(() => draw(false), 120);
-    return () => window.clearTimeout(timer);
-  }, [size, wheel, face, time, radians, model, labels, relief]);
+    paint(ctx, frame, model, view, labels, [], undefined, {
+      style: wheel,
+      preview: true,
+      relief,
+      draft: !interactive || moving,
+    });
+  }, [size, wheel, camera, time, model, labels, relief, interactive, moving]);
 
   return (
     <div ref={ref} className={s.art} data-wheel={wheel}>
@@ -150,7 +140,18 @@ export function SampleWheel({ wheel, selected, time, radians }: Props) {
           <div ref={disk} className={scene.disk} data-names="true" aria-hidden="true" inert>
             <Face wheel={wheel} selected={selected} projected={wheel !== 'citrus' || time > 0} />
           </div>
-          <canvas aria-hidden="true" ref={canvas} width={size * 2} height={size * 2} />
+          <canvas
+            {...handlers}
+            tabIndex={interactive ? 0 : undefined}
+            role={interactive ? 'img' : undefined}
+            aria-hidden={!interactive}
+            aria-label={
+              interactive ? wheelDesigns[wheel].name + ' · ' + t('profile.rotate') : undefined
+            }
+            ref={canvas}
+            width={size * 2}
+            height={size * 2}
+          />
         </>
       )}
     </div>
