@@ -49,7 +49,6 @@ const examples = {
         ...inkPlates.wheel,
         'Flowing labels': 'pages-live-tasting--flowing-labels',
         'Aroma circle': 'organisms-aroma-circle-ink-currents--flowing-labels',
-        'Flowing labels · Study': 'tea-views-ink-currents-labels--a',
       },
     },
   ),

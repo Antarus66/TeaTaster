@@ -16,7 +16,7 @@ The selected design is **A · Flowing labels**, revision 1, story `tea-views-ink
 | --- | --- |
 | ![Ukrainian subcategory names and selection dots](references/phone-ua.png) | ![Four choices and a focused close control](references/dialog-en.png) |
 
-Explore used the sibling checkout `../tea-taster-wheel-legibility`. The disposable study lives in `frontend/stories/InkLabelsPrototype/`. It owns `InkLabelsPrototype.stories.tsx` including the inline draft, `Bands.tsx`, `Reader.tsx` and `InkLabels.module.css`. The common tasting fixtures and catalog belong to other stories too. The study demonstrates selection and dismissal. Strength editing and read-only inspection are integration requirements for Apply.
+Explore used the sibling checkout `../tea-taster-wheel-legibility`. The disposable study lived in `frontend/stories/InkLabelsPrototype/`. It owned `InkLabelsPrototype.stories.tsx` including the inline draft, `Bands.tsx`, `Reader.tsx` and `InkLabels.module.css`. The common tasting fixtures and catalog belong to other stories too. The study demonstrated selection and dismissal. The permanent Live tasting story `pages-live-tasting--flowing-labels` now occupies its catalog entry. See the [comparison and retirement record](tasks.md#selection-comparison-and-integration) for the permanent stories, strength editing and read-only inspection.
 
 ## Goals / Non-Goals
 
@@ -43,7 +43,7 @@ Use the selected revision's fit limits of 116 and 248 units as reference. Check 
 
 The frontend design system owns this behavior. In `organisms/AromaCircle/categories/presentation.ts`, resolve an explicit dialog destination for the displayed Ink currents Full wheel at a measured positive width up to 620 px. A viewport breakpoint would misclassify wheels in narrow desktop panels. The existing compact list destination would open an unrelated list. Only enable the new presentation for a grouped TeaWheel tree with contiguous subgroups covering all outer aromas exactly once and no inner rings. Keep the current renderer for mixed, incomplete or ambiguous hierarchies. Keep miniature, locked and projected surfaces inert.
 
-Pass the typed presentation through `wheels/rendering/faces.tsx` and `Illustrated` to `wheels/designs/InkCurrents/wheel/Currents.tsx`. Reuse the published family layout and `Choice` for direct picks. Render a single active set of targets. On wide wheels, use passive names with temporary local hover emphasis. On compact wheels, expose localized focusable bands with a visible focus ring, dialog semantics and an accessible indication of picks. Keep family labels passive. Do not copy the prototype's DOM observer, SVG portal, hidden duplicate targets or draft access.
+Pass the typed presentation through `wheels/rendering/faces.tsx` and `Illustrated` to `wheels/designs/InkCurrents/wheel/Currents/Currents.tsx`. Reuse the published family layout and `Choice` for direct picks. Render a single active set of targets. On wide wheels, use passive names with temporary local hover emphasis. On compact wheels, expose localized focusable bands with a visible focus ring, dialog semantics and an accessible indication of picks. Keep family labels passive. Do not copy the prototype's DOM observer, SVG portal, hidden duplicate targets or draft access.
 
 ### Keep editing and inspection with the existing wheel
 
