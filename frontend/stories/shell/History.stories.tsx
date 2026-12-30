@@ -388,7 +388,6 @@ export const GuestSampleEdited: Story = {
       );
     }
 
-
     await expect(window.location.href).toBe(location);
   },
 };
