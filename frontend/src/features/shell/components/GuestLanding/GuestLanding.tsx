@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Heading, Icon, LegalFooter } from '@/design-system';
 import {
   SampleWheel,
   sampleNotes,
+  sampleSelection,
   sampleWheels,
 } from '@/design-system/organisms/SampleWheel/SampleWheel';
 import { readCurrentWheel } from '@/features/shell/services/wheel';
@@ -34,7 +35,11 @@ function SampleNotes({ selected, toggle }: { selected: string[]; toggle: (id: st
     );
   });
 
-  return <div className={s.notes}>{notes}</div>;
+  return (
+    <div className={s.notes} data-sample-notes>
+      {notes}
+    </div>
+  );
 }
 
 type Props = {
@@ -47,7 +52,7 @@ type Props = {
 export function GuestLanding({ initialPose = 'wheel', ready, start, resume }: Props) {
   const { t } = useTranslation();
   const { track, panel, travel, index, jump, time } = useJourney(initialPose);
-  const [selected, setSelected] = useState(() => sampleNotes.map((note) => note.id));
+  const [selected, setSelected] = useState(sampleSelection);
   const [defaultEdition, setDefaultEdition] = useState<string>();
   useEffect(() => {
     let active = true;
@@ -63,11 +68,11 @@ export function GuestLanding({ initialPose = 'wheel', ready, start, resume }: Pr
   const back = index === 2;
   const advance = () => jump(back ? 0 : index + 1);
 
-  function toggle(id: string) {
+  const toggle = useCallback((id: string) => {
     setSelected((current) =>
       current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
     );
-  }
+  }, []);
 
   const steps = views.map((view, step) => {
     const visit = () => jump(step);
@@ -86,7 +91,7 @@ export function GuestLanding({ initialPose = 'wheel', ready, start, resume }: Pr
 
   const drawings = sampleWheels.map((wheel) => (
     <figure key={wheel} className={s.piece}>
-      <SampleWheel wheel={wheel} selected={selected} time={time} />
+      <SampleWheel wheel={wheel} selected={selected} time={time} onPick={toggle} />
       <figcaption>
         {t('styleGallery.' + wheel)}
         <small>

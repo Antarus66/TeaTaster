@@ -12,6 +12,11 @@
   height: 100%;
 }
 
+.art [data-sample-picks] [data-ring][role='button'] {
+  pointer-events: visiblePainted;
+  touch-action: pan-y pinch-zoom;
+}
+
 .art > :is(canvas, [inert]) {
   pointer-events: none;
 }

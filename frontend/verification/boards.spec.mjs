@@ -49,10 +49,11 @@ for (const { id, name, story, viewport, locale } of boards) {
         image.src = tile.getAttribute('href');
         await image.decode();
       });
-      await expect(page.getByRole('button', { name: 'Dark honey', exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
+      await expect(
+        page
+          .locator('[data-sample-notes]')
+          .getByRole('button', { name: 'Dark honey', exact: true }),
+      ).toHaveAttribute('aria-pressed', 'true');
       await expect(
         page.getByRole('button', { name: 'Scroll to see the 2D profile' }),
       ).toBeVisible();

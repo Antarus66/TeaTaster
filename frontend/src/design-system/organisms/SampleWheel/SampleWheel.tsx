@@ -14,6 +14,7 @@ import { clamp, projection, stops } from '@/design-system/profile/projection/pro
 import { useMistModule } from '@/design-system/wheels/designs/CloudyMountains/profile/useMistModule';
 import { sceneCamera, sceneGeometry, sceneLabels } from '@/design-system/wheels/rendering/scene';
 import { useSquare } from '@/shared/hooks';
+import type { Aroma } from '@/shared/models/wheel';
 import type { ProfileState } from '@/shared/types/profile';
 import scene from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 import s from '@/design-system/organisms/SampleWheel/SampleWheel.module.css';
@@ -23,15 +24,17 @@ export type SampleDesign = (typeof sampleWheels)[number] | 'cloudy-mountains';
 export const sampleNotes = ['dark-honey', 'malt', 'sample-6-4'].flatMap((id) =>
   tree.leaves().filter((leaf) => leaf.id === id),
 );
+const initialPicks = new Set(dianHong.groups.flatMap((group) => group.picks));
+export const sampleSelection = [...initialPicks];
+
 export function sampleGroups(selected: readonly string[]) {
-  const omitted = new Set(
-    sampleNotes.filter((note) => !selected.includes(note.id)).map((note) => note.id),
-  );
-  return dianHong.groups.map((group) => ({
+  const picks = new Set(selected);
+  const added = selected.filter((id) => !initialPicks.has(id));
+  return dianHong.groups.map((group, index) => ({
     ...group,
-    picks: group.picks.filter((id) => !omitted.has(id)),
+    picks: [...group.picks.filter((id) => picks.has(id)), ...(index === 0 ? added : [])],
     intensities: Object.fromEntries(
-      Object.entries(group.intensities ?? {}).filter(([id]) => !omitted.has(id)),
+      Object.entries(group.intensities ?? {}).filter(([id]) => picks.has(id)),
     ),
     fields: [],
   }));
@@ -52,20 +55,32 @@ const view: ProfileState = {
   infusions: false,
 };
 
-type Props = { wheel: SampleDesign; selected: readonly string[]; time: number };
+type Props = {
+  wheel: SampleDesign;
+  selected: readonly string[];
+  time: number;
+  onPick?: (id: string) => void;
+};
 
 // Keep the original illustrated face still while the shared gallery camera moves.
 const Face = memo(function Face({
   wheel,
   selected,
   projected,
-}: Pick<Props, 'wheel' | 'selected'> & { projected: boolean }) {
+  onPick,
+}: Pick<Props, 'wheel' | 'selected' | 'onPick'> & { projected: boolean }) {
+  function choose(note: Aroma) {
+    onPick?.(note.id);
+  }
+
   return (
     <AppearanceContext.Provider value={{ style: wheel }}>
       <AromaCircle
         width={1060}
         aromaTree={tree}
-        locked
+        locked={!onPick}
+        pickProjected={!!onPick}
+        onPick={onPick ? choose : undefined}
         selected={[...selected]}
         projection={projected}
         face={wheel === 'citrus' || wheel === 'cloudy-mountains' ? wheel : undefined}
@@ -74,7 +89,8 @@ const Face = memo(function Face({
   );
 });
 
-export function SampleWheel({ wheel, selected, time }: Props) {
+export function SampleWheel({ wheel, selected, time, onPick }: Props) {
+  const pick = time === 0 ? onPick : undefined;
   const { ref, size } = useSquare();
   const canvas = useRef<HTMLCanvasElement>(null);
   const disk = useRef<HTMLDivElement>(null);
@@ -82,10 +98,6 @@ export function SampleWheel({ wheel, selected, time }: Props) {
   const [unavailable, setUnavailable] = useState(false);
   const face = wheel === 'citrus' || wheel === 'cloudy-mountains' ? wheel : undefined;
   const groups = useMemo(() => sampleGroups(selected), [selected]);
-  const activeAromas = useMemo(
-    () => [...new Set(groups.flatMap((group) => group.picks))],
-    [groups],
-  );
   const interactive = time === stops.tower;
   const { camera, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
   const model = useMemo(
@@ -186,13 +198,15 @@ export function SampleWheel({ wheel, selected, time }: Props) {
             ref={disk}
             className={scene.disk}
             data-names={time < stops.profile}
-            aria-hidden="true"
-            inert
+            data-sample-picks={pick ? '' : undefined}
+            aria-hidden={pick ? undefined : true}
+            inert={!pick}
           >
             <ShinoSections.Provider value={sections}>
               <Face
                 wheel={wheel}
-                selected={activeAromas}
+                selected={selected}
+                onPick={pick}
                 projected={wheel === 'cloudy-mountains' || time > 0}
               />
             </ShinoSections.Provider>
