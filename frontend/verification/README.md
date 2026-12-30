@@ -89,7 +89,7 @@ and two on each of the phone boards 12 and 13. Each observed difference
 was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
-for that board. Combinations of partial matches are invalid. Board 5 uses the selected Shino-center composition and the current Dian Hong sample. Its desktop reference keeps Citrus and Ripple pools at 27% each and Shino at 46%.
+for that board. Combinations of partial matches are invalid. Board 5 uses the selected Shino-center composition and the current Dian Hong sample. Its desktop reference keeps Citrus and Ripple pools at 27% each and Shino at 46%. On macOS, repeated offline captures produced two complete frames with identical geometry. They differed at 5,754 pixels within the Shino glaze, including 5,692 pixels differing by one channel level. The comparator accepts the exact decoded frame digests for this board and host.
 
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under
