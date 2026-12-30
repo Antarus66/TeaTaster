@@ -199,6 +199,27 @@ class Worker(unittest.TestCase):
         self.ssm.get_parameters.assert_not_called()
         self.registry.get_container_images.assert_not_called()
 
+    def test_neon_owner_format_is_limited_to_provisioning(self):
+        from config.deployment import validate_inputs
+
+        refs = source("provision")["data"]["references"]
+        native = "npg_" + "demo" + "ABCD1234"
+        for name in PASSWORDS:
+            for value in (native, native[:-1], "npg_" + "x" * 12, "invalid!" * 2):
+                with self.subTest(name=name, size=len(value)), patch.dict(
+                    PASSWORDS, {name: value}
+                ):
+                    with self.assertRaises(ValueError):
+                        validate_inputs(PASSWORDS)
+                    if name == "BOOTSTRAP_PASSWORD" and value == native:
+                        result = worker.passwords(self.ssm, refs, decrypt=True)
+                        self.assertEqual(validate_inputs(result, neon=True), PASSWORDS)
+                    else:
+                        with self.assertRaises(ValueError):
+                            worker.passwords(self.ssm, refs, decrypt=True)
+                        with self.assertRaises(ValueError):
+                            validate_inputs(PASSWORDS, neon=True)
+
     def test_reject_ambiguous_or_mismatched_images_before_password_read(self):
         for rows in ([], [self.row] * 2, [dict(image=ARGS[0], digest=IMAGE)]):
             self.registry.get_container_images.return_value = dict(containerImages=rows)
