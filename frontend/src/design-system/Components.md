@@ -97,7 +97,8 @@ Use `Spread` below the app header for a localized `title`, optional leaf
 as children and any page footer as `footer`. The introduction stacks above
 the panel at 820 px and narrower. The template supplies the main landmark
 and level-one heading. The shell can focus this heading on navigation
-without adding it to the Tab order.
+without adding it to the Tab order. For a short single-word title that must stay
+on one line, use `compactTitle` to scale it to the introduction width.
 
 Place `<Landscape scene="terraces" feathered />` directly between the panel
 links and controls for a wide, decorative scene that fades on all four sides.
