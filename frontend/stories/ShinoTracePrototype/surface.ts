@@ -12,14 +12,13 @@ import type { ProfileSurface } from '@/design-system/profile/projection/surface'
 import { ridgedBody } from '@/design-system/wheels/designs/Shino/profile/kiln/ridges';
 import { saucer } from '@/design-system/wheels/designs/Shino/profile/kiln/saucer';
 import { adjacentPairs, type Geometry } from '@/shared/models/profile';
-import { traceGlaze, type Finish } from '@stories/ShinoTracePrototype/glaze';
+import { traceGlaze } from '@stories/ShinoTracePrototype/glaze';
 
 const skipPoint = () => {};
 
 export function firedCup(
   model: Geometry,
   tile: HTMLCanvasElement,
-  finish: Finish,
   redraw: () => void,
   failed: () => void,
 ) {
@@ -35,7 +34,7 @@ export function firedCup(
   texture.wrapS = texture.wrapT = RepeatWrapping;
   texture.anisotropy = 4;
   const pairs = adjacentPairs(model.planes.flatMap((plane) => plane.points));
-  const trace = traceGlaze(texture, finish, model.planes.length - 1);
+  const trace = traceGlaze(texture, model.planes.length - 1);
   const dish = saucer(texture, redraw, failed);
   scene.add(new Mesh(geometry, trace.material), dish.piece);
   const canvas = renderer.domElement;
