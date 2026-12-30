@@ -373,10 +373,15 @@ export const GuestReturning: Story = {
 export const GuestSampleEdited: Story = {
   ...Guest,
   parameters: { guest: true },
-  play: async ({ canvas, userEvent }) => {
-    const note = canvas.getByRole('button', { name: /^(Jasmine|Жасмин|Jasmín)$/ });
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const note = canvas.getByRole('button', { name: /^(Dark honey|Темний мед|Tmavý med)$/ });
     await userEvent.click(note);
     await expect(note).toHaveAttribute('aria-pressed', 'false');
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll('canvas[data-infusions="8"][data-points="30"]'),
+      ).toHaveLength(3),
+    );
   },
 };
 

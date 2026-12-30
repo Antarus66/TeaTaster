@@ -5,13 +5,16 @@ import {
   sampleNotes,
   sampleProjectionTime,
 } from '@/design-system/organisms/SampleWheel/SampleWheel';
-import { infusions } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { dianHong } from '@/design-system/profile/dianHong';
 import { stops } from '@/design-system/profile/projection/projection';
 
-test('sample edits filter only controlled aromas and preserve all six infusions', () => {
+test('sample edits filter only controlled aromas and preserve all eight infusions', () => {
   const selected = sampleNotes.map((note) => note.id);
-  const original = structuredClone(infusions);
+  const original = structuredClone(dianHong.groups).map((group) => ({ ...group, fields: [] }));
 
+  expect(selected).toEqual(['dark-honey', 'malt', 'sample-6-4']);
+  expect(original).toHaveLength(8);
+  expect(original.flatMap((group) => group.picks)).toHaveLength(38);
   expect(sampleGroups(selected)).toEqual(original);
 
   for (const id of selected) {
@@ -20,18 +23,14 @@ test('sample edits filter only controlled aromas and preserve all six infusions'
       original.map((group) => ({
         ...group,
         picks: group.picks.filter((pick) => pick !== id),
+        intensities: Object.fromEntries(
+          Object.entries(group.intensities ?? {}).filter(([pick]) => pick !== id),
+        ),
       })),
     );
   }
 
-  expect(sampleGroups([])).toEqual(
-    original.map((group) => ({
-      ...group,
-      picks: group.picks.filter((pick) => !selected.includes(pick)),
-    })),
-  );
   expect(sampleGroups(selected)).toEqual(original);
-  expect(infusions).toEqual(original);
 });
 
 test('the numbered steps resolve to the shared projection stops', () => {

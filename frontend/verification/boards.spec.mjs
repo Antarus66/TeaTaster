@@ -43,7 +43,7 @@ for (const { id, name, story, viewport, locale } of boards) {
 
     if (id === 5) {
       await expect(page.locator('[data-guest-journey] canvas')).toHaveCount(3);
-      await expect(page.getByRole('button', { name: 'Jasmine', exact: true })).toHaveAttribute(
+      await expect(page.getByRole('button', { name: 'Dark honey', exact: true })).toHaveAttribute(
         'aria-pressed',
         'true',
       );
