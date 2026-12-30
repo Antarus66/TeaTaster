@@ -2,17 +2,16 @@ import { expect, test } from 'vitest';
 
 import {
   sampleGroups,
-  sampleNotes,
+  sampleSelection,
   sampleProjectionTime,
 } from '@/design-system/organisms/SampleWheel/SampleWheel';
 import { dianHong } from '@/design-system/profile/dianHong';
 import { stops } from '@/design-system/profile/projection/projection';
 
-test('sample edits filter only controlled aromas and preserve all eight infusions', () => {
-  const selected = sampleNotes.map((note) => note.id);
+test('sample edits preserve the original occurrences and add new aromas to the first infusion', () => {
+  const selected = sampleSelection;
   const original = structuredClone(dianHong.groups).map((group) => ({ ...group, fields: [] }));
 
-  expect(selected).toEqual(['dark-honey', 'malt', 'sample-6-4']);
   expect(original).toHaveLength(8);
   expect(original.flatMap((group) => group.picks)).toHaveLength(38);
   expect(sampleGroups(selected)).toEqual(original);
@@ -30,6 +29,20 @@ test('sample edits filter only controlled aromas and preserve all eight infusion
     );
   }
 
+  expect(sampleGroups([])).toEqual(
+    original.map((group) => ({
+      ...group,
+      picks: [],
+      intensities: {},
+    })),
+  );
+  const added = 'sample-4-8';
+  expect(sampleGroups([...selected, added])).toEqual(
+    original.map((group, index) => ({
+      ...group,
+      picks: index === 0 ? [...group.picks, added] : group.picks,
+    })),
+  );
   expect(sampleGroups(selected)).toEqual(original);
 });
 

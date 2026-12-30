@@ -28,6 +28,7 @@ type Props = {
   face?: FamilyDrawing;
   locked?: boolean;
   projection?: boolean;
+  pickProjected?: boolean;
   infusion?: ProfileGroup;
   fanOpening?: number;
   selected?: string[];
@@ -61,7 +62,7 @@ export default function AromaCircle(props: Props) {
     ...props,
     face: props.face ?? variant,
   });
-  const inert = !!(props.locked || projection || props.miniature);
+  const inert = !!(props.locked || (projection && !props.pickProjected) || props.miniature);
   const dialog = destination === 'dialog';
   const ink = useInkGroup(aromaTree, dialog);
   const editor = useIntensity(outer, dialog ? undefined : intensity);

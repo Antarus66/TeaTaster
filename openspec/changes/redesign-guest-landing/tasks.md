@@ -47,3 +47,16 @@ This group follows both parts of group 3. Run combined checks on the integrated 
 - Gateway continuity verified all 176 journeys across the full run and targeted reruns. The initial run had six administrator skips and a wheel chooser hover failure while the disposable catalog was being changed. All six administrator cases passed with the local fixture. The hover case passed in isolation, as did the added scroll, reverse and reduced-motion journey.
 - `npm run verify:design` passed with 792 unit tests, 825 Storybook checks and 19 visual boards. The frontend verification stages also passed independently on this implementation through `npm run verify:source`, the design suite, `npm run build` and the continuity checker. The production build includes the guest route.
 - The temporary story lives in a separate checkout with local edits. Cleanup stays open until that checkout can resolve the verified permanent story IDs.
+
+## Interactive sample follow-up with the original fixture
+
+- The shell owns the shared selection. Each flat sample uses the existing AromaCircle leaf controls for pointer, touch and keyboard input. The three previews derive their profiles from the same six groups. The sample starts with the original aromas selected, restores their original placements and puts newly added aromas in the first infusion.
+- Checked **Pages/History/Guest Sample Edited** in English, **Guest Sample Cleared** on a Ukrainian phone and **Organisms/Aroma circle/Sample wheel/Wheel** with keyboard input. All 17 wheel catalog checks passed. The [Reading pane](http://127.0.0.1:6053/?path=/story/pages-wheel-catalog--reading-pane) still links the three designs under Wheel, 2D and 3D.
+- Five affected gateway journeys passed, covering in-page pointer, touch and keyboard edits, locale and viewport changes, empty draft creation, rotation and reduced motion. A separate gateway check confirmed that adding an aroma redraws all three 2D and 3D previews. Reviewed the added selection highlights on board 5 on macOS and Linux.
+- `npm run verify:design` passed with 804 unit tests, 839 Storybook checks and 19 visual boards. The new guest board also matched its Linux reference in pinned Playwright Chromium. OpenSpec strict validation passed.
+
+
+## Dian Hong integration
+
+- The shell keeps one temporary selection for all three wheels. SampleWheel builds the eight edited groups from the shared Dian Hong fixture, keeping the original intensity for every retained observation. Pick handlers stay on the flat AromaCircle leaves. The existing camera owns per-wheel rotation in 3D.
+- The combined Storybook examples cover keyboard activation, editing one wheel and updating all three, and using the shortcuts on a Ukrainian phone. Board 5 matched the approved Dian Hong desktop references on macOS and Linux.
