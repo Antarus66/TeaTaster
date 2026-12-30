@@ -1,11 +1,9 @@
 """Build the staff broker edge configuration offline. The origin key is private."""
 
 from copy import deepcopy
-import json
 import re
-import time
 
-from .policy import CACHING_DISABLED, HEX, _host, _items, distribution
+from .policy import CACHING_DISABLED, HEX, _items, distribution
 
 
 def staff_policy(name):
@@ -29,22 +27,7 @@ def staff_policy(name):
     )
 
 
-def operator_policy(host):
-    """Unsigned, five-minute CloudFront custom policy for the restricted signer."""
-    now = int(time.time())
-    statement = {
-        "Resource": f"https://{_host(host)}/staff-access/*",
-        "Condition": {
-            "DateGreaterThan": {"AWS:EpochTime": now - 1},
-            "DateLessThan": {"AWS:EpochTime": now + 300},
-        },
-    }
-    return json.dumps({"Statement": [statement]}, separators=(",", ":")).encode()
-
-
-def with_staff(
-    *, broker_host, broker_key, broker_policy_id, operator_key_group_id, **settings
-):
+def with_staff(*, broker_host, broker_key, broker_policy_id, **settings):
     """Create the application and both exact POST routes behind the same viewer gate."""
     if (
         not re.fullmatch(
@@ -54,10 +37,6 @@ def with_staff(
         or settings["origin_key"] == broker_key
         or not broker_policy_id
         or broker_policy_id == settings["policy_id"]
-        or not isinstance(operator_key_group_id, str)
-        or not re.fullmatch(
-            r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", operator_key_group_id
-        )
     ):
         raise ValueError("Invalid broker binding")
     config = distribution(**settings)
@@ -80,7 +59,6 @@ def with_staff(
             ViewerProtocolPolicy="https-only",
             CachePolicyId=CACHING_DISABLED,
             OriginRequestPolicyId=broker_policy_id,
-            TrustedKeyGroups=dict(Enabled=True, **_items(operator_key_group_id)),
         )
         paths.append(behavior)
     config["CacheBehaviors"] = _items(*paths)
