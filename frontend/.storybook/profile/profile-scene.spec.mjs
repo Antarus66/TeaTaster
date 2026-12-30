@@ -279,3 +279,29 @@ test('an unavailable drawing is recoverable and the full wheel stays available',
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.locator('[data-aroma-wheel]')).toBeVisible();
 });
+
+for (const [locale, width, allLabel] of [
+  ['en', 1440, 'All'],
+  ['ua', 390, 'Усі'],
+]) {
+  test(`3D All restores every infusion in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(
+      `http://catalog.local/iframe.html?viewMode=story&id=organisms-profile-scene--tower&globals=locale:${locale}`,
+    );
+    const stage = page.locator('[data-ready="3d"]');
+    const all = stage.getByRole('button', { name: allLabel, exact: true });
+    const third = stage.locator('[data-level="3"]');
+    await expect(all).toBeDisabled();
+    await third.click();
+    await expect(third).toHaveAttribute('aria-pressed', 'true');
+    await expect(all).toBeEnabled();
+    await all.focus();
+    await all.press('Enter');
+    await expect(all).toBeDisabled();
+    await expect(third).toHaveAttribute('aria-pressed', 'false');
+    const button = await all.boundingBox();
+    expect(button.x).toBeGreaterThanOrEqual(0);
+    expect(button.x + button.width).toBeLessThanOrEqual(width);
+  });
+}
