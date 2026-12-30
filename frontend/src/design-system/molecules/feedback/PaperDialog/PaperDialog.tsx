@@ -9,13 +9,11 @@ import styles from '@/design-system/molecules/feedback/PaperDialog/PaperDialog.m
 
 type PaperDialogProps = {
   open: boolean;
-  onClose: () => void;
   title: string;
   description?: string;
-  closeLabel: string;
   decoration?: ReactNode;
   children: ReactNode;
-};
+} & ({ onClose: () => void; closeLabel: string } | { onClose?: never; closeLabel?: never });
 
 export function PaperDialog({
   open,
@@ -49,14 +47,16 @@ export function PaperDialog({
       slotProps={{ paper: { className: styles.paper }, transition: { onEntered: focusClose } }}
     >
       <div className={styles.content}>
-        <IconButton
-          ref={closeButton}
-          className={styles.close}
-          aria-label={closeLabel}
-          autoFocus
-          glyph="X"
-          onClick={onClose}
-        />
+        {onClose && (
+          <IconButton
+            ref={closeButton}
+            className={styles.close}
+            aria-label={closeLabel}
+            autoFocus
+            glyph="X"
+            onClick={onClose}
+          />
+        )}
         <Heading id={titleId} size="page">
           {title}
         </Heading>

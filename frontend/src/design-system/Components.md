@@ -226,6 +226,7 @@ duplicate that target. See Templates / Legal and Pages / Notices / Privacy.
 
 Use `PaperDialog` with `open`, `onClose`, a localized `title` and `closeLabel`.
 Pass optional `description` and `decoration`, such as `<Landscape scene="plum" />`.
+For a required choice, omit both `onClose` and `closeLabel`. Only the supplied actions can resolve it.
 The shared modal manages keyboard focus, dismissal and focus return. Decorative
 ink is hidden from assistive technology and yields on short viewports.
 
