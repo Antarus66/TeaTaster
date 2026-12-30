@@ -61,6 +61,7 @@ The catalog lists wheels alphabetically and shows exploration names below each w
 Select a wheel and use **Wheel**, **2D** or **3D** to open its versions.
 For example, find **Sea of mist** under Cloudy Mountains in 2D and 3D, or
 **Fine lines** in 3D under Ink currents, Lotus folio, Mountain fan, Ripple pools and Shino.
+Under Ripple pools → 3D, [Beaded fall](http://127.0.0.1:6024/?path=/story/organisms-profile-scene--beaded-fall) opens the production scene with Jasmine selected across six lakes. Switch to Moss to see the gap at infusion 4.
 Add each new Tea views study to the matching catalog entry and include its
 destinations in the [catalog checks](../.storybook/wheels/originals.json).
 
