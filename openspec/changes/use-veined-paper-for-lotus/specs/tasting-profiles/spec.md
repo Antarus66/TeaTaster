@@ -11,7 +11,7 @@ Lotus folio SHALL render Taste profile and Taste evolution 3D with the same matt
 
 #### Scenario: Opening and inspecting the blooms
 - **WHEN** a taster enters 3D, rotates, zooms or selects an infusion or aroma
-- **THEN** the same matte finish follows the projected petal boundaries with tips aligned to the corresponding observations
+- **THEN** each fibre stays attached to the same part of its petal through rotation, tilt and zoom, with tips aligned to the corresponding observations
 - **AND** the taster can still distinguish selected points, missing scores, recorded scores and any eligible aroma traces
 
 #### Scenario: Paper cannot load
@@ -21,12 +21,13 @@ Lotus folio SHALL render Taste profile and Taste evolution 3D with the same matt
 
 ### Requirement: One shared Lotus stem
 
-Taste evolution 3D SHALL show one subtle, gently curved stem behind the Lotus blooms when at least two infusion levels contain measured petals. The stem MUST be decorative and independent of aroma selection and consecutive-aroma traces.
+Taste evolution 3D SHALL show one subtle, gently curved stem connecting the Lotus blooms when at least two infusion levels contain measured petals. The stem MUST be decorative and independent of aroma selection and consecutive-aroma traces.
 
 #### Scenario: Several infusions with a gap
 - **GIVEN** Lotus infusions 1, 3 and 4 have measured aromas and infusion 2 has none
 - **WHEN** the taster enters 3D and rotates the scene
 - **THEN** one stem connects the bases of all three blooms at their existing heights and the gap contains no invented flower, point or trace
+- **AND** the stem remains visible over the lower petals throughout rotation
 - **AND** the stem adds no selection target or label and does not obstruct the marks
 
 #### Scenario: Fewer than two populated levels

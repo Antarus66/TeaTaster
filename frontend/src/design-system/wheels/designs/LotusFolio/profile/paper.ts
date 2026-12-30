@@ -1,3 +1,4 @@
+import { petalGrain } from '@/design-system/wheels/designs/LotusFolio/profile/grain';
 import type { ProfilePoint } from '@/shared/types/profile';
 import type { ProfileSurface } from '@/design-system/profile/projection/surface';
 import { edge } from '@/design-system/profile/styles/surfaces';
@@ -8,6 +9,8 @@ import type { Projection } from '@/design-system/profile/projection/projection';
 const { muted, green, paper, star, ink } = tokens.color;
 
 const rootDrop = 33;
+const ribs = [-0.76, -0.5, -0.24, 0, 0.24, 0.5, 0.76];
+const sides = [-1, ...ribs, 1];
 
 export function stemPath(planes: readonly Plane[]): Vertex[] {
   const levels = planes.filter((plane) => plane.points.length).map((plane) => plane.height);
@@ -50,13 +53,13 @@ function brushes(ctx: CanvasRenderingContext2D, frame: Projection) {
 
 function petals(
   brush: ReturnType<typeof brushes>,
-  grain: CanvasPattern | null | undefined,
+  grain: ReturnType<typeof petalGrain>,
   opacity: number,
   points: ProfilePoint[],
   labels: ReadonlyMap<string, { color: string }>,
 ) {
   const { ctx, frame, path, stroke } = brush;
-  function fill(color: string | CanvasPattern, alpha: number) {
+  function fill(color: string, alpha: number) {
     ctx.fillStyle = color;
     ctx.globalAlpha = opacity * alpha;
     ctx.fill();
@@ -70,23 +73,24 @@ function petals(
       Array.from({ length: 33 }, (_, i) =>
         i === 0 ? polar(0, 0, point.y - rootDrop) : edge('lotus', point, i / 32, side),
       );
-    const outline = [...curve(-1), ...curve(1).reverse()];
+    const curves = sides.map(curve);
+    const outline = [...curves[0], ...curves[curves.length - 1].slice().reverse()];
     path(outline);
     fill(paper, 1);
     fill(color, 0.72);
 
     if (grain) {
       ctx.globalCompositeOperation = 'luminosity';
-      fill(grain, 1);
-      fill(grain, 1);
+
+      ctx.globalAlpha = opacity;
+      grain(curves);
       ctx.globalCompositeOperation = 'source-over';
     }
 
     stroke(muted, 0.9, opacity * 0.65);
-    const ribs = [-0.76, -0.5, -0.24, 0, 0.24, 0.5, 0.76];
 
-    for (const side of ribs) {
-      path(curve(side));
+    for (const [i, side] of ribs.entries()) {
+      path(curves[i + 1]);
       stroke(ink, side ? 0.55 : 0.95, opacity * (side ? 0.27 : 0.44));
     }
   }
@@ -101,6 +105,23 @@ function paintStem(
   if (!stem.length) return;
 
   ctx.save();
+  // Keep the connecting stroke above the petals but clear of observation dots.
+  const radius = 6 * frame.scale;
+
+  for (const plane of planes) {
+    for (const point of plane.points) {
+      const { x, y } = frame.mark(point);
+
+      if (Math.abs(x - frame.cx) > radius + 7 * frame.scale) continue;
+
+      ctx.beginPath();
+      ctx.rect(0, 0, frame.width, frame.height);
+      ctx.moveTo(x + radius, y);
+      ctx.arc(x, y, radius, 0, Math.PI * 2, true);
+      ctx.clip();
+    }
+  }
+
   path(stem);
   stroke(green, 2.6, frame.lift * 0.62);
   ctx.restore();
@@ -116,23 +137,17 @@ export function lotusSurface(
   const brush = brushes(ctx, frame);
   const { path, stroke } = brush;
 
-  if (lift) paintStem(brush, model.planes);
-
-  const grain = tile && ctx.createPattern(tile, 'repeat');
-
-  if (grain) {
-    const rect = ctx.canvas.getBoundingClientRect();
-    grain.setTransform(new DOMMatrix().translate(-rect.left, -rect.top));
-  }
+  const grain = tile && petalGrain(ctx, frame, tile);
 
   return (_ctx, _frame, plane, labels, opacity, trace) => {
-    if (!opacity) return;
-
     const points = plane.points.filter((p) => !trace || p.id === trace);
 
-    if (!points.length) return;
+    if (opacity && points.length) petals(brush, grain, opacity, points, labels);
 
-    petals(brush, grain, opacity, points, labels);
+    if (lift && plane === model.planes.at(-1)) paintStem(brush, model.planes);
+
+    if (!opacity || !points.length) return;
+
     const root = polar(0, 0, plane.height - rootDrop);
 
     for (let i = 0; i < 15; i++) {
