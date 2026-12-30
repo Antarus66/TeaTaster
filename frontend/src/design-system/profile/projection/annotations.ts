@@ -152,8 +152,13 @@ export type Level = XY & { number: number; size: number; anchor: XY };
 
 // Pack actual infusion numbers from top to bottom. On very short screens
 // wrap into columns before a target would shrink below 24 CSS pixels.
-export function levels(frame: Projection, planes: readonly Plane[], names: boolean) {
-  const { width, height, size, columns, project } = frame;
+export function levels(frame: Projection, planes: readonly Plane[], names: boolean, topSpace = 0) {
+  const { width, height, size, project } = frame;
+  const availableHeight = Math.max(size + 6, height - topSpace);
+  const columns = Math.max(
+    frame.columns,
+    Math.ceil((planes.length * size) / (availableHeight - 6)),
+  );
 
   const anchors = [...planes].reverse().map((plane) => ({
     number: plane.number!,
@@ -172,11 +177,13 @@ export function levels(frame: Projection, planes: readonly Plane[], names: boole
   for (let col = 0; col < columns; col++) {
     const column = anchors.filter((_, i) => i % columns === col);
     const centers = stack(
-      column.map((a) => a.anchor.y),
+      column.map((a) => a.anchor.y - topSpace),
       size,
-      height,
+      availableHeight,
     );
-    column.forEach((a, i) => slots.push({ ...a, size, x: rail - col * size, y: centers[i] }));
+    column.forEach((a, i) =>
+      slots.push({ ...a, size, x: rail - col * size, y: centers[i] + topSpace }),
+    );
   }
 
   return slots.reverse();
