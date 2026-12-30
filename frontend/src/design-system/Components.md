@@ -343,6 +343,9 @@ infusion draws its own shore through measured stones. Contours scale evenly
 about the common wheel center. Hatched stones have no recorded strength.
 The same small, textured stones and blue water appear in Taste evolution 3D.
 An ivory and gold edge follows the inspected stone without covering its grain.
+In 3D, selecting an aroma keeps all the lakes visible. A short wash and three droplets
+descend from the upper stone for each consecutive pair. Missing infusions leave a gap.
+See Organisms / Profile scene / Beaded Fall.
 The tower tilts the same Ripple pools rim used in Taste profile. See
 Organisms / Profile scene / Ripple Wheel, Ripple Infusion, Ripple Overlay,
 Ripple Phone, Ripple Empty, Ripple Pools, Ripple Evolution and Ripple Evolution
