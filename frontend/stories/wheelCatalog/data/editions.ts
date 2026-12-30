@@ -1,3 +1,4 @@
+import { lineups } from '@stories/LandingProportionsPrototype/lineups';
 import { designs, type DesignId } from '@/design-system/wheels';
 import { fineLineWheels } from '@stories/profile/trace';
 import { layout } from '@/shared/models/wheel';
@@ -246,10 +247,21 @@ function dianHong(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<
 }
 
 function landing(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<string, Story> {
-  if (style !== 'ripple' && style !== 'citrus' && style !== 'cloudy-mountains') return {};
-
   const target = { wheel: 'guest', profile: 'guest-profile', tower: 'guest-evolution' } as const;
-  return { 'Guest landing': `pages-history--${target[view]}` };
+  const links: Record<string, Story> = {};
+
+  if (style === 'ripple' || style === 'citrus' || style === 'cloudy-mountains') {
+    links['Guest landing'] = `pages-history--${target[view]}`;
+  }
+
+  for (const [letter, lineup] of Object.entries(lineups)) {
+    if (lineup.wheels.some((wheel) => wheel === style)) {
+      links['Landing · ' + lineup.name] =
+        `tea-views-landing-proportions--${letter}&args=initial:${view}`;
+    }
+  }
+
+  return links;
 }
 
 const editions = designs.map(({ style, name }): Row => {
