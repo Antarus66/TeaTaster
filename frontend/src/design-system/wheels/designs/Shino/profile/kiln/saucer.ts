@@ -58,7 +58,7 @@ function decal(art: Element) {
   );
 }
 
-export function saucer(texture: Texture, redraw: () => void, failed: () => void) {
+export function saucer(texture: Texture, redraw: () => void, failed: () => void, finish = glaze) {
   const paper = document.createElement('canvas');
   paper.width = paper.height = 2048;
   const ink = new CanvasTexture(paper);
@@ -68,7 +68,7 @@ export function saucer(texture: Texture, redraw: () => void, failed: () => void)
     profile.map(([r, y]) => new Vector2(r, y)),
     320,
   );
-  const piece = new Mesh(clay, glaze(texture, ink));
+  const piece = new Mesh(clay, finish(texture, ink));
   let pending: HTMLImageElement | undefined;
   let previous = '';
   return {

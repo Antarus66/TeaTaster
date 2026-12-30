@@ -455,8 +455,11 @@ Reviews use the same shelf in read-only mode. The shared profile renderer
 aligns measurements to the full Shino rim. Leave the clay layer visible as the bridge
 and inner labels fade into the profile. Shino uses Painted Petals for Taste profile
 and Kiln freckles for Taste evolution 3D in live, saved and shared tastings.
-The 3D saucer carries the localized wheel artwork. See Organisms / Aroma circle /
-Shino for live, phone and review examples.
+The 3D saucer carries the localized wheel artwork. Shino samples the unpainted
+glaze above the bridge once for the profile floor, cup and saucer. On the full
+wheel only the light and dark hairlines extend beneath the label rings.
+Keep the bridge in the wheel center and preserve the published band colors.
+See Organisms / Aroma circle / Shino for live, phone and review examples.
 
 See Organisms / Profile scene / Minimalist, Minimalist Profile and Minimalist
 Tower. Organisms / Style gallery covers Free, Select Lotus, Phone, Sample,
@@ -540,4 +543,4 @@ Use `SampleWheel` for an illustration of the shared six-infusion gallery sample.
 
 ### Shino 3D
 
-ProfileScene uses Painted Petals in the plan and lazy-loads Kiln freckles for the Shino tower. Supply the published tree and actual groups through the existing profile props. The ceramic uses the stage geometry, localized wheel sections and standard camera. Each measured occurrence anchors a fired mark. The table keeps hidden occurrences accessible. Shino 3D starts with Names off and Infusions on where applicable. ProfileWorkspace owns explicit toggles. The gallery uses only its fixed sample.
+ProfileScene uses Painted Petals in the plan and lazy-loads Kiln freckles for the Shino tower. Supply the published tree and actual groups through the existing profile props. The ceramic uses the stage geometry, localized wheel sections and standard camera. Each measured occurrence anchors a fired mark on the outer wall. The wall returns toward the center in empty sectors. The final contour continues into a rolled open lip and shaded well. The lip and interior add no observations or targets. See the Shino Open Cup, Shino Turning and Shino One Note stories for directional examples. The table keeps hidden occurrences accessible. Shino 3D starts with Names off and Infusions on where applicable. ProfileWorkspace owns explicit toggles. The gallery uses only its fixed sample.
