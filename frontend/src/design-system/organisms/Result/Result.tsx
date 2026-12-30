@@ -130,6 +130,9 @@ export function Result({ result, actions, primary }: ResultProps) {
   );
   const profile = useMemo(() => reviewProfile(model, result.tracking), [model, result.tracking]);
   const { active, selected } = selectReview(model, number);
+  const infusion = result.tracking
+    ? profile.groups.find((group) => group.number === active)
+    : profile.groups[0];
   const details = (
     <ReviewDetails
       result={result}
@@ -168,7 +171,13 @@ export function Result({ result, actions, primary }: ResultProps) {
         >
           {details}
           <div className={`circle ${workspaceStyles.circle} ${styles.frame}`}>
-            <ReviewWheel bounds={wheel} tree={model.tree} selected={selected} active={showWheel} />
+            <ReviewWheel
+              bounds={wheel}
+              tree={model.tree}
+              selected={selected}
+              active={showWheel}
+              infusion={infusion}
+            />
           </div>
           <PaneSwitch
             active={expanded}

@@ -61,7 +61,7 @@ function Disk({ wheel, size, moving, face, fanOpening, teaWheel }: DiskProps) {
         face={face}
         projection={projection}
         fanOpening={fanOpening}
-        miniature={wheel === 'minimal' || wheel === 'shino' || !!face}
+        miniature={wheel === 'minimal' || wheel === 'shino' || wheel === 'brush' || !!face}
       />
     </AppearanceContext.Provider>
   );
