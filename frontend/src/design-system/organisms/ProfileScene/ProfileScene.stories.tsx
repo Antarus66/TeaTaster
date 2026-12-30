@@ -256,7 +256,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 const phone = { viewport: { value: 'phone' }, locale: 'ua' };
 
-export const Tower: Story = {};
+export const Tower: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const levels = await canvas.findByRole('group', { name: 'Infusion levels' });
+    const all = levels.querySelector('button')!;
+    await expect(all).toBeDisabled();
+    await userEvent.click(levels.querySelector('[data-level="3"]')!);
+    await expect(all).toBeEnabled();
+    await userEvent.click(all);
+    await expect(all).toBeDisabled();
+    await expect(levels.querySelector('[aria-pressed="true"]')).toBeNull();
+  },
+};
 export const FirstInfusion: Story = { args: { fixture: 'levels' } };
 
 export const LiveSession: Story = { args: { mode: 'live', fixture: 'session' } };
