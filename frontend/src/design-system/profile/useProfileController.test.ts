@@ -32,7 +32,7 @@ const group = (number: number): Selection => ({ kind: 'group', number });
 const all = { kind: 'all' } as const;
 const lemon = { kind: 'aroma', id: '0' } as const;
 
-it('opens on all infusions, traces by ID and retains inspection when labels change', () => {
+it('opens on the current group, traces by ID and retains inspection when labels change', () => {
   const onCurrent = vi.fn();
   const { state, view, select, send, update, result } = open(
     { mode: 'live', onCurrent, pending: false },
@@ -40,6 +40,7 @@ it('opens on all infusions, traces by ID and retains inspection when labels chan
     1,
   );
   expect(state()).toMatchObject({ view: 'wheel', names: true, infusions: true });
+  expect(state().selection).toEqual(group(1));
   view('profile');
   expect(state()).toMatchObject({ selection: all, names: true, infusions: true });
   send({ type: 'names' });
