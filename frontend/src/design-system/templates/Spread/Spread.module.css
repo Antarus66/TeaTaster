@@ -19,11 +19,18 @@
 .intro {
   display: grid;
   gap: var(--tt-space-18);
+  container-type: inline-size;
 }
 
 .intro h1 {
   color: var(--tt-color-green);
   text-wrap: balance;
+}
+
+.intro h1.compactTitle {
+  font-size: min(var(--tt-type-display), 10cqi);
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 .subtitle {
@@ -72,6 +79,10 @@
 
   .intro h1 {
     font-size: var(--tt-type-page);
+  }
+
+  .intro h1.compactTitle {
+    font-size: min(var(--tt-type-page), 10cqi);
   }
 
   .intro p {

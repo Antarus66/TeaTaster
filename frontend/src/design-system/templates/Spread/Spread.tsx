@@ -9,12 +9,20 @@ import styles from '@/design-system/templates/Spread/Spread.module.css';
 type SpreadProps = {
   title: string;
   subtitle?: string;
+  compactTitle?: boolean;
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
 };
 
-export function Spread({ title, subtitle, description, children, footer }: SpreadProps) {
+export function Spread({
+  title,
+  subtitle,
+  compactTitle,
+  description,
+  children,
+  footer,
+}: SpreadProps) {
   return (
     <div className={styles.frame}>
       <main className={styles.spread}>
@@ -25,7 +33,12 @@ export function Spread({ title, subtitle, description, children, footer }: Sprea
               {subtitle}
             </div>
           )}
-          <Heading level={1} size="display" tabIndex={-1}>
+          <Heading
+            level={1}
+            size="display"
+            tabIndex={-1}
+            className={compactTitle ? styles.compactTitle : undefined}
+          >
             {title}
           </Heading>
           {description && <p>{description}</p>}
