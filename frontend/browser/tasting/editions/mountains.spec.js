@@ -1,7 +1,7 @@
 const { enableStyles } = require('#browser/profile/styleFlag.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { endpoint, pattern } = require('#browser/shared/api/protocol.js');
-const { fixture, issue, readResponse, write } = require('#browser/shared/fixture.js');
+const { fixture, issue, readResponse, wheelDefault, write } = require('#browser/shared/fixture.js');
 const { login } = require('#browser/shared/login.js');
 
 test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', hasTouch: true });
@@ -104,7 +104,14 @@ async function review(page) {
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '3');
   await page.getByRole('tab', { name: 'Taste evolution 3D', exact: true }).click();
-  await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-points', '3');
+  const tower = page.locator('[data-ready="3d"]');
+  await expect(tower).toHaveAttribute('data-points', '3');
+  await expect(tower).toHaveAttribute('data-angle', '-0.81');
+  const canvas = tower.locator('canvas[role=img]');
+  await canvas.press('ArrowRight');
+  await expect(tower).not.toHaveAttribute('data-angle', '-0.81');
+  await canvas.press('Home');
+  await expect(tower).toHaveAttribute('data-angle', '-0.81');
   await expect(trigger(page)).toHaveCount(0);
   expect(await draft(page)).toBe(before);
 }
@@ -148,4 +155,38 @@ test('Cloudy Mountains owner and anonymous review stay pinned and a revoked link
   await other.goto('/');
   await login(other, 'google');
   expect((await readResponse(other, resource)).status()).toBe(404);
+});
+
+test('a renamed mountain wheel with three available choices keeps both cloud views', async ({
+  page,
+}) => {
+  await enableStyles(page);
+  const wheel = await wheelDefault(page, 'cloudy-mountains');
+  const name = 'Mountain rain';
+  const edition = { ...wheel.edition, key: 'mountain-rain', name };
+  wheel.edition = edition;
+  wheel.alternatives = wheel.alternatives
+    .filter((option) => option.key !== 'room')
+    .map((option) => (option.id === wheel.id ? { ...option, ...edition } : option));
+  await page.goto('/new-degustation');
+  await expect(trigger(page)).toHaveAccessibleName(/Mountain rain/);
+  await trigger(page).click();
+  await expect(page.getByRole('dialog').locator('[data-choose]')).toHaveCount(3);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Lemon', exact: true }).press('4');
+  await expect(page.locator('.tray [data-intensity]')).toHaveText('4');
+  const saved = await draft(page);
+
+  for (const [label, view] of [
+    ['Taste profile', '2d'],
+    ['Taste evolution 3D', '3d'],
+  ]) {
+    await page.getByRole('tab', { name: label, exact: true }).click();
+    const stage = page.locator('[data-ready="' + view + '"]');
+    await expect(stage.locator(drawing)).toBeVisible();
+    await expect(stage).toHaveAttribute('data-points', '1');
+  }
+
+  expect(await draft(page)).toBe(saved);
 });
