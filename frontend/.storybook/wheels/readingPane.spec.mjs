@@ -352,3 +352,33 @@ test('landing proportions links preserve each lineup, view and locale', async ({
     }
   }
 });
+
+test('Iron seam opens the permanent Shino scene in the catalog locale and rotates', async ({
+  page,
+}) => {
+  for (const [width, height, locale] of [
+    [1440, 900, 'en'],
+    [390, 844, 'ua'],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await open(page, locale);
+    await page.getByRole('searchbox').fill('Iron seam');
+    await expect(page.locator('li[data-name]')).toHaveCount(1);
+    await row(page, 'Shino').click();
+    await tab(page, '3D').click();
+    const link = page.locator('a[data-version="Iron seam"]');
+    const target = 'organisms-profile-scene--iron-seam';
+    await expect(link).toHaveAttribute(
+      'href',
+      './?path=/story/' + target + '&globals=locale:' + locale,
+    );
+    await page.goto(
+      'http://catalog.local/iframe.html?id=' + target + '&viewMode=story&globals=locale:' + locale,
+    );
+    const cup = page.locator('[data-surface="kiln-freckles"]');
+    await expect(cup).toHaveAttribute('data-links', '3', { timeout: 15000 });
+    const angle = await cup.getAttribute('data-angle');
+    await cup.locator('canvas[role=img]').press('ArrowRight');
+    await expect(cup).not.toHaveAttribute('data-angle', angle);
+  }
+});

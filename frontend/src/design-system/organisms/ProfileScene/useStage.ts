@@ -353,11 +353,13 @@ export function useStage({
       marks.current = paint(ctx, frame, model, state, labels, slots, hint?.point, {
         style,
         glaze,
-        links,
+        links: needsCeramic ? undefined : links,
+        surfaceMarks: needsCeramic && selection.kind === 'aroma',
         surface:
           override ??
           (lifted && needsCeramic
-            ? (ceramic?.artwork(state, i18n.language, sections.current) ?? pendingKiln)
+            ? (ceramic?.artwork(state, i18n.language, sections.current, links?.pairs) ??
+              pendingKiln)
             : petals.surface),
         paperTile,
         relief,

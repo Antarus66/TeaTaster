@@ -1,3 +1,4 @@
+import { shinoData } from '@stories/profile/shino';
 import { glazedCup } from '@stories/profile/glazedCup';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
@@ -715,4 +716,24 @@ export const PearlTrails: Story = {
 export const GlazeRibbons: Story = {
   args: { draft: { ...glazedDraft, owner: 'guest', tea: undefined }, stylesEnabled: false },
   play: openProfile(true, true),
+};
+
+export const IronSeam: Story = {
+  args: {
+    draft: {
+      ...profileDraft({ ...profileResult, groups: shinoData.groups }),
+      wheel: catalog.shino.wheel,
+    },
+  },
+  play: async (context) => {
+    await openProfile(true, true)(context);
+    await context.userEvent.selectOptions(await context.canvas.findByRole('combobox'), 'almond');
+    await waitFor(
+      () =>
+        expect(
+          context.canvasElement.querySelector('[data-surface="kiln-freckles"]'),
+        ).toHaveAttribute('data-links', '3'),
+      { timeout: 15000 },
+    );
+  },
 };
