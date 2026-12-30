@@ -37,12 +37,21 @@ function illustrated(
 const hasCloudStudies =
   Object.keys(import.meta.glob('../../CloudStudiesPrototype/*.stories.tsx')).length > 0;
 
+const inkPlates = plates('f', ['Brush wakes', 'Waterfall', 'Ripple pools'], 'print:f');
 const lotusPlates = plates('a', ['Open blooms', 'Floating leaves', 'Silk lantern'], 'print:a');
 const examples = {
   brush: illustrated(
     'ink',
     trio(`${scene}ink-currents`, `${scene}watercolor`, `${scene}brush-wakes`),
-    plates('f', ['Brush wakes', 'Waterfall', 'Ripple pools'], 'print:f'),
+    {
+      ...inkPlates,
+      wheel: {
+        ...inkPlates.wheel,
+        'Flowing labels': 'tea-views-ink-currents-labels--a',
+        'Paired rim': 'tea-views-ink-currents-labels--b',
+        'Family reader': 'tea-views-ink-currents-labels--c',
+      },
+    },
   ),
   folds: illustrated(
     'fan',
