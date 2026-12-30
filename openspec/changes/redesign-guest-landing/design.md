@@ -6,7 +6,7 @@ See [the proposal](proposal.md). The guest branch of `frontend/src/features/shel
 
 ## Approved reference
 
-**Tea views → Guest landing → A · Three in a row, revision 2** (`tea-views-guest-landing--a`). The captures show the selected story with all notes on. The last two columns bracket the additional turn.
+**Tea views → Guest landing → A · Three in a row, revision 2** (`tea-views-guest-landing--a`). The captures below preserve the original review. The approved follow-up (pages-prototypes-still-landing--fixed) ends scrolling at 3D. The subsequent requested order is Citrus, Ripple pools, Cloudy Mountains, with rotation on direct input only. See pages-history--guest-evolution for the current interaction.
 
 | Viewport | Wheel | 2D profile | Initial 3D | 3D after 75° |
 | --- | --- | --- | --- | --- |
@@ -31,27 +31,25 @@ Use localized English, Ukrainian and Czech copy. The English headings are “Nam
 
 ### 2. Share a controlled sample renderer
 
-**Cohesion.** The design system owns the illustrated sample and projection. Copying a renderer into the shell would diverge from Choose a wheel. Extract or extend the smallest reusable preview under `frontend/src/design-system/`. Accept a typed design key, readonly selected aroma IDs, normalized stage progress and a turn angle with explicit units. Use the existing View type and design registry. The shell supplies `ripple`, `citrus`, `cloudy-mountains` in order. The gallery keeps its own hover timing and access rules.
+**Cohesion.** The design system owns the illustrated sample and projection. Copying a renderer into the shell would diverge from Choose a wheel. Extract or extend the smallest reusable preview under `frontend/src/design-system/`. Accept a typed design key, readonly selected aroma IDs and projection time. Use the existing View type and design registry. The shell supplies `citrus`, `ripple`, `cloudy-mountains` in order. The gallery keeps its own hover timing and access rules.
 
 Reuse `organisms/StyleGallery/WheelPreview/spring.ts` with the same `flowingTree` and six infusion groups. Start with `jasmine`, `pear` and `light-honey` on. Filter only disabled IDs from each original group, preserving every other point and the original order. Restore from the original sample on reactivation. Show selected notes on AromaCircle. Use the same groups for both profiles. No personal data, catalog lookup or persistence enters the sample. Localize a failed illustration in its own space and keep actions usable.
 
-Use the existing scene geometry, labels and camera, shared projection and paint, and Cloudy Mountains volume renderer. Apply the same projected frame to the face and the canvas. Turning a flat composite would lose depth. Cache geometry across scroll frames, recompute labels on locale change and redraw at the measured size. Use preview detail during movement and settle the cloud detail after 120 ms idle without changing the camera. Verify the three designs, filtered groups, fixed poses and unchanged gallery behavior in typed design system stories and tests before composing the page.
+Use the existing scene geometry, labels and camera, shared projection and paint, and Cloudy Mountains volume renderer. Apply the same projected frame to the face and the canvas. Turning a flat composite would lose depth. Cache geometry across scroll frames, recompute labels on locale change and redraw at the measured size. Use preview detail during movement and settle the cloud detail on release without changing the camera. Verify the three designs, filtered groups, fixed poses and unchanged gallery behavior in typed design system stories and tests before composing the page.
 
-### 3. Derive the entire scene from vertical distance
+### 3. Separate stage navigation from direct rotation
 
-**Predictability.** A time-based spin would drift while a guest reads. Use a single measured offset from the sticky track for all three scenes. Normal scroll remains native. The reference uses a viewport-height panel plus 165 small viewport height units (svh) for the transitions and 115 svh for the turn.
+**Predictability.** A time-based spin would drift while a guest reads. Use a single measured offset from the sticky track for all three scenes. Normal scroll remains native. The reference uses a viewport-height panel plus 165 small viewport height units (svh) for the transitions.
 
 | Offset | Visible result | Cue action |
 | --- | --- | --- |
 | 0 | Three full wheels | Scroll to see the 2D profile |
 | 82.5 svh | Three overhead profiles | Scroll to explore in 3D |
-| 165 svh | Complete 3D at native angles | Scroll to rotate the profiles |
-| 222.5 svh | All cameras turned 37.5° | Continue to the end of the turn |
-| 280 svh | All cameras turned 75° | Back to the wheels |
+| 165 svh | Complete 3D at native angles | Back to the wheels |
 
-For offset `d` measured in svh, clamp each fraction to [0, 1]. Set `p = 2 × clamp(d / 165)` and select the nearest step. Drive the gallery projection from wheel to profile over `clamp((p − 0.05) / 0.7)`, then from profile to tower over `clamp((p − 1.2) / 0.7)`. Use the shared projection stops (currently 0, 960, 2410). The short rests keep each view legible. Subtract `75° × clamp((d − 165) / 115)` from each native azimuth, converting to radians once. Preserve tilt and zoom. Treat positions within one CSS pixel of an endpoint as exact.
+For offset `d` measured in svh, clamp each fraction to [0, 1]. Set `p = 2 × clamp(d / 165)` and select the nearest step. Drive the gallery projection from wheel to profile over `clamp((p − 0.05) / 0.7)`, then from profile to tower over `clamp((p − 1.2) / 0.7)`. Use the shared projection stops (currently 0, 960, 2410). The short rests keep each view legible. Each SampleWheel owns its camera. Only the fully lifted canvas accepts a drag or arrow keys. Share the tasting and review drag threshold, sensitivity, tilt bounds and arrow steps. Home restores the focused camera. Keep vertical touch scrolling and pinch zoom native.
 
-Stage buttons go to the first three offsets. The cue advances to the next stop or returns to zero. Reverse scrolling uses the same mapping. Preserve choices and avoid scroll capture. With reduced motion, round progress to the nearest pose, remove the extra track and turn, jump instantly and point from 3D back to the wheels. Measure on scroll, resize and motion preference changes. Clean up subscriptions, frames and timers on unmount. Avoid a continuous animation loop or a forced reset of browser restoration on navigation.
+Stage buttons go to the first three offsets. The cue advances to the next stop or returns to zero. Reverse scrolling uses the same mapping. Preserve choices and avoid scroll capture. With reduced motion, round progress to the nearest pose, jump instantly and point from 3D back to the wheels. Measure on scroll, resize and motion preference changes. Clean up subscriptions, frames and timers on unmount. Avoid a continuous animation loop or a forced reset of browser restoration on navigation.
 
 ### 4. Keep demonstration state separate from a real tasting
 

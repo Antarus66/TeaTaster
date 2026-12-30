@@ -536,7 +536,7 @@ open tasting.
 
 ### Sample wheel
 
-Use `SampleWheel` for a passive illustration of the shared six-infusion gallery sample. Pass a `SampleDesign`, readonly selected aroma IDs, the shared projection time and an azimuth offset in radians. The caller owns stage navigation and selection. The preview owns geometry, the projected face and canvas, and unavailable-artwork feedback. Use Button with `aria-current="step"` for direct navigation and `aria-pressed` for sample toggles.
+Use `SampleWheel` for an illustration of the shared six-infusion gallery sample. Pass a `SampleDesign`, readonly selected aroma IDs and the shared projection time. At full 3D lift, drag or use the arrow keys to rotate each sample independently. Home restores its camera. The caller owns stage navigation and selection. The preview owns geometry, the projected face and canvas, and unavailable-artwork feedback. Use Button with `aria-current="step"` for direct navigation and `aria-pressed` for sample toggles.
 
 ### Shino 3D
 

@@ -6,12 +6,6 @@
   height: 165svh;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .orbit {
-    height: 115svh;
-  }
-}
-
 .pinned {
   position: sticky;
   top: var(--tt-size-header);

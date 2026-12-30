@@ -13,7 +13,7 @@ const meta = {
       </div>
     ),
   ],
-  args: { wheel: 'ripple', selected: sampleNotes.map((note) => note.id), time: 0, radians: 0 },
+  args: { wheel: 'ripple', selected: sampleNotes.map((note) => note.id), time: 0 },
 } satisfies Meta<typeof SampleWheel>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 export const Wheel: Story = {};
 export const Profile: Story = { args: { wheel: 'citrus', time: stops.profile, selected: [] } };
 export const Evolution: Story = {
-  args: { wheel: 'cloudy-mountains', time: stops.tower, radians: (75 * Math.PI) / 180 },
+  args: { wheel: 'cloudy-mountains', time: stops.tower },
   globals: { viewport: { value: 'phone' }, locale: 'ua' },
 };
 
