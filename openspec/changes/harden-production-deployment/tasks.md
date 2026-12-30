@@ -26,6 +26,7 @@ After group 1, work independently of group 2 in `deployment/gateway/`, proxy fix
 - [x] 3.2 Configure production proxy trust and cookie security. With test-only provider fixtures verify all three registered callback addresses at authorization and exchange, repeat login, failed state, cancellation, local return rules, cookie flags, permitted and refused CSRF writes, and logout. Run the legacy localhost callback test with its local settings.
 - [x] 3.3 Define and test the MFA-protected staff route policy for the admin root, login and nested paths. Verify denied access during admission outages, an admitted ordinary user's denial, successful admitted superuser operations and independent public and member journeys. Document staff recovery.
 - [x] 3.4 Implement and document the four [request classes](design.md#4-bound-traffic-and-retain-safe-monitoring-signals). Verify finite settings, 429 before upstream work, independent budgets, recovery and normal login, save and share revalidation with deterministic fixtures. Confirm assets and probes stay outside these budgets and existing body and share protections pass.
+- [x] 3.5 Remove the extra CloudFront signing key from staff challenges. Test same-origin request checks, private tester access, rate limits, membership, MFA and session isolation locally. Keep live verification in 5.4.
 
 ## 4. Security events and release checklist
 

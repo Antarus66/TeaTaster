@@ -33,16 +33,25 @@ function allowed(state, cookie) {
   return crypto.createHash('sha256').update(cookie.value).digest('hex') === state.testerDigest;
 }
 
-// CloudFront verifies the signature and expiry with the behavior's trusted
-// key group. Require the custom cookie form and reject ambiguous input here.
-function operatorCookies(cookies) {
-  const names = ['CloudFront-Policy', 'CloudFront-Signature',
-    'CloudFront-Key-Pair-Id', 'CloudFront-Hash-Algorithm'];
-  for (let i = 0; i < names.length; i++) {
-    const cookie = cookies[names[i]];
-    if (!cookie || !cookie.value || cookie.multiValue) return false;
-  }
-  return !cookies['CloudFront-Expires'] && cookies['CloudFront-Hash-Algorithm'].value === 'SHA256';
+// Reject malformed browser requests before they consume the shared attempt limit.
+// The broker still checks the origin secret, deployment, body and single-use proof.
+function single(field, value) {
+  return field && !field.multiValue && field.value === value;
+}
+
+function staffRequest(request) {
+  const headers = request.headers;
+  const attempt = request.cookies['__Host-tea_staff_attempt'];
+  const proof = headers['x-tea-csrf'];
+  if (request.method !== 'POST' || Object.keys(request.querystring).length ||
+      headers['content-encoding'] ||
+      !single(headers.origin, 'https://' + host) ||
+      !single(headers['sec-fetch-site'], 'same-origin') ||
+      !single(headers['content-type'], 'application/json') ||
+      (attempt && (attempt.multiValue || !hex.test(attempt.value)))) return false;
+  if (request.uri === '/staff-access/begin') return single(proof, 'begin');
+  return request.uri === '/staff-access/finish' && attempt &&
+    proof && !proof.multiValue && hex.test(proof.value);
 }
 
 async function handler(event) {
@@ -63,12 +72,7 @@ async function handler(event) {
 
     // The origin request policy only forwards the application allowlist.
     delete headers['x-tea-staff-origin'];
-    if (request.uri.startsWith('/staff-access')) {
-      if ((request.uri !== '/staff-access/begin' && request.uri !== '/staff-access/finish') ||
-          request.method !== 'POST' || Object.keys(request.querystring).length ||
-          headers['content-encoding'] || !operatorCookies(request.cookies) ||
-          (request.cookies['__Host-tea_staff_attempt'] && request.cookies['__Host-tea_staff_attempt'].multiValue)) return reject(403);
-    }
+    if (request.uri.startsWith('/staff-access') && !staffRequest(request)) return reject(403);
     delete headers['x-tea-origin'];
     delete headers['x-tea-staff'];
     delete headers['cloudfront-forwarded-proto'];

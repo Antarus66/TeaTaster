@@ -87,8 +87,8 @@ Throttle both routes. Give the issuer less than the broker's 12-second
 invoke timeout. Test the full chain against the HTTP integration timeout.
 
 Use separate HTTPS-only CloudFront behaviors for these exact paths. Keep
-the viewer admission gate and require a separate restricted operator
-access policy. Reject other methods, query strings, ambiguous paths and
+the viewer admission gate and the separate staff origin request policy.
+Reject other methods, query strings, ambiguous paths and
 oversized payloads. Deny all other paths under this prefix. Do not fall
 back to the application. Forward to the regional execute-api hostname
 with its own Host header and no path rewrite. Forward only the attempt
@@ -107,47 +107,33 @@ Verify direct requests without this secret fail. Rotate it under a closed
 gate, revoke existing access and retest. Never record header values,
 cookies, codes, passwords, payloads or provider tokens in logs or URLs.
 
-## Restrict staff entry independently
+## Protect the staff challenge
 
 Use [the staff builder](edge/staff.py) for the distribution. Supply
 `with_staff` with the reviewed application settings, `broker_host`,
-`broker_key`, the ID of `staff_policy(name)` as `broker_policy_id` and
-the dedicated CloudFront key group ID as `operator_key_group_id`. Keep
-the key group separate from every application and tester credential.
-Check that only the approved public key is active. Verify both POST paths
-enable this [trusted key group](https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_TrustedKeyGroups.html)
-and the default behavior stays independent. Compare the deployed function
-and policies with the reviewed configuration before opening traffic.
+`broker_key` and the ID of `staff_policy(name)` as `broker_policy_id`.
+The two challenge routes need no CloudFront key group or signing cookies.
+Keep the separate origin secret, deployment check and HTTPS-only routes.
+During private testing the [tester cookie](EDGE.md) is still required.
 
-1. Keep the signing key with an independent restricted signer. Never give
-   it to the application, release workflow or broker. Independently
-   authenticate the enrolled operator before issuing a grant. Sign only
-   the exact bytes from `operator_policy("www.teawheel.com")` with SHA-256.
-   This [custom policy](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-setting-signed-cookie-custom-policy.html)
-   covers the canonical HTTPS staff entry prefix for five minutes.
-2. Transfer the [signed cookies](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-cookies.html)
-   privately to the isolated operator browser. Set `CloudFront-Policy`,
-   `CloudFront-Signature`, `CloudFront-Key-Pair-Id` and
-   `CloudFront-Hash-Algorithm` with value `SHA256` for the algorithm.
-   Use host-only session cookies with Path /staff-access/, Secure,
-   HttpOnly and SameSite Strict. Never issue signed URLs. During private
-   testing also require the separate [tester grant](EDGE.md).
-3. CloudFront verifies signatures and expiry. The viewer function checks
-   the cookie fields and rejects duplicates, query strings, OPTIONS and
-   any Content-Encoding header before origin policy filtering. The origin
-   receives only the attempt cookie. The operator must still complete
-   Cognito MFA and Django sign-in.
-4. Verify missing, forged, expired and wrong-key grants cannot reach the
-   broker or consume its quota. Verify a valid grant works on both routes
-   and no signing cookies reach either origin. Test ordinary guest and
-   member access without grants. Keep the routes closed on any mismatch.
-   Clear the grant after use. On suspected compromise close admission,
-   revoke staff sessions, replace the signing key and verify denial with
-   the previous key after propagation.
-
-The local package generates the distribution and unsigned policy. Install
-the key group and independently controlled signer separately. Local tests
-use synthetic cookie fields and cannot prove provider signature checks.
+1. Test the viewer with valid and invalid requests for both routes. It
+   checks the canonical Origin, same-origin fetch metadata, JSON content
+   type and a single CSRF header. Completion also requires an attempt
+   cookie and a proof. Check rejection of missing or repeated fields,
+   encoded requests, queries and other methods or paths.
+2. Anyone can submit a challenge when the site is open. A non-browser
+   client can supply the expected headers. The broker must enforce the
+   single-use proof, rate limits, staff membership, password and MFA.
+   Only the verifier can admit an admin request to Django. Test rejection
+   of a member session alone and of a staff cookie without Django privileges.
+3. Exercise the API Gateway throttles and the shared broker limits on
+   closed production. Watch for repeated failures and denied staff entry.
+   Excess requests can consume the shared quota and temporarily block the
+   operator. Keep the independent revocation path available. Close the
+   broker and revoke staff sessions if you suspect compromise.
+4. Verify the deployed viewer and both policies before opening traffic.
+   Test the public and member journeys independently. Keep admission
+   closed if any check fails.
 
 ## Protected browser client contract
 
