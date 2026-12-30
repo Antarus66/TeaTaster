@@ -424,7 +424,12 @@ previously reviewed numbered target and its matching configuration.
 
 ## Reduce the cost of each release
 
-Each merge keeps its own deployment. While a worker or proof is pending,
+A merge runs CI. Start [preparation](../.github/workflows/prepare.yml)
+manually with the selected successful main commit. Use the separate
+[production workflow](../.github/workflows/deploy.yml) for the approved
+candidate. Later merges do not start a deployment.
+
+While a worker or proof is pending,
 the controller waits 3, 6, then at most 12 seconds between polls. Private
 startup starts at 5 seconds and uses the same ceiling. Each poll checks the
 current gate. Keep the checks at transitions, the original deadlines, the
