@@ -30,7 +30,7 @@ The guest home at `/` SHALL introduce tasting with three equally prominent sampl
 ## ADDED Requirements
 
 ### Requirement: Shared guest sample
-The three designs SHALL depict the same six-infusion example from Choose a wheel. Guests SHALL be able to toggle aromas directly on any of the three flat wheels and see the resulting selection across all three designs. Jasmine, Pear and Light honey SHALL remain available as shortcuts in every pose. Sample edits SHALL stay on the guest page and remain independent of tasting drafts.
+The three designs SHALL depict the same eight-infusion Dian Hong example from Choose a wheel. Guests SHALL be able to toggle aromas directly on any of the three flat wheels and see the resulting selection across all three designs. Dark honey, Malt and Cocoa powder SHALL remain available as shortcuts in every pose. Sample edits SHALL stay on the guest page and remain independent of tasting drafts.
 
 #### Scenario: Try removing and restoring notes
 - **WHEN** a guest first opens the sample
@@ -56,7 +56,7 @@ Ordinary vertical scrolling SHALL move the three drawings together from wheel to
 
 #### Scenario: Discover and follow the sequence
 - **WHEN** a visitor scrolls down from the wheels
-- **THEN** the drawings stay aligned, transition through the same forms as the wheel chooser and settle on six layers with the earliest infusion at the bottom
+- **THEN** the drawings stay aligned, transition through the same forms as the wheel chooser and settle on eight layers with the earliest infusion at the bottom
 - **AND** the current numbered step, heading, explanation and directional cue track the view, with a return cue in 3D
 
 #### Scenario: Rotate one sample

@@ -90,8 +90,8 @@ was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
 for that board. Combinations of partial matches are invalid. Board 5 has
-separate reviewed references for macOS and Linux. It shows all selected
-aromas in the shared guest sample and retains the Citrus, Ripple pools,
+separate reviewed references for macOS and Linux. It shows the original selections
+in the shared eight-infusion Dian Hong sample and retains the Citrus, Ripple pools,
 Cloudy Mountains order. Board 5 retains the two complete alternate frames for the
 centered Ripple pools wheel. The Linux runner can render a one-level blue
 difference at (603, 492) and (861, 534), or at (861, 534) alone. The interactive

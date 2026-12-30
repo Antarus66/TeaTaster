@@ -373,9 +373,9 @@ export const GuestReturning: Story = {
 export const GuestSampleEdited: Story = {
   ...Guest,
   parameters: { guest: true },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     const wheels = canvas.getAllByRole('figure');
-    const label = /^(Jasmine|Жасмин|Jasmín)$/;
+    const label = /^(Dark honey|Темний мед|Tmavý med)$/;
     const note = await within(wheels[1]).findByRole('button', { name: label });
     const location = window.location.href;
     await userEvent.click(note);
@@ -387,6 +387,11 @@ export const GuestSampleEdited: Story = {
       );
     }
 
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll('canvas[data-infusions="8"][data-points="30"]'),
+      ).toHaveLength(3),
+    );
     await expect(window.location.href).toBe(location);
   },
 };

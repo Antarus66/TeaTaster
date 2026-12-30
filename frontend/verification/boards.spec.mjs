@@ -44,7 +44,9 @@ for (const { id, name, story, viewport, locale } of boards) {
     if (id === 5) {
       await expect(page.locator('[data-guest-journey] canvas')).toHaveCount(3);
       await expect(
-        page.locator('[data-sample-notes]').getByRole('button', { name: 'Jasmine', exact: true }),
+        page
+          .locator('[data-sample-notes]')
+          .getByRole('button', { name: 'Dark honey', exact: true }),
       ).toHaveAttribute('aria-pressed', 'true');
       await expect(
         page.getByRole('button', { name: 'Scroll to see the 2D profile' }),

@@ -14,7 +14,7 @@ test('Flowing hues preview and inspection preserve only the chosen aromas across
   await page.goto('/');
   const sample = page
     .locator('[data-sample-notes]')
-    .getByRole('button', { name: 'Pear', exact: true });
+    .getByRole('button', { name: 'Malt', exact: true });
   const before = await data();
   await sample.tap();
   await expect(sample).toHaveAttribute('aria-pressed', 'false');
@@ -72,12 +72,12 @@ test('Shino guest inspection starts a single draft only after an aroma tap', asy
   await page.goto('/');
   const data = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
   const empty = await data();
-  const jasmine = page.locator('[data-guest-journey] [data-wheel=citrus]').getByRole('button', {
-    name: 'Jasmine',
+  const honey = page.locator('[data-guest-journey] [data-wheel=citrus]').getByRole('button', {
+    name: 'Dark honey',
     exact: true,
   });
-  await jasmine.tap();
-  await expect(jasmine).toHaveAttribute('aria-pressed', 'false');
+  await honey.tap();
+  await expect(honey).toHaveAttribute('aria-pressed', 'false');
   await expect(page).toHaveURL('/');
   expect(await data()).toBe(empty);
   await page.getByRole('button', { name: 'Start tasting', exact: true }).tap();

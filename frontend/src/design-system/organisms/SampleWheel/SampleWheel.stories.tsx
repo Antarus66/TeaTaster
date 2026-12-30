@@ -32,13 +32,13 @@ export const Wheel: Story = {
     return <SampleWheel {...args} selected={selected} onPick={toggle} />;
   },
   play: async ({ canvas, userEvent }) => {
-    const jasmine = await canvas.findByRole('button', { name: 'Jasmine' });
-    await expect(jasmine).toHaveAttribute('aria-pressed', 'true');
-    jasmine.focus();
+    const honey = await canvas.findByRole('button', { name: 'Dark honey' });
+    await expect(honey).toHaveAttribute('aria-pressed', 'true');
+    honey.focus();
     await userEvent.keyboard('{Enter}');
-    await expect(jasmine).toHaveAttribute('aria-pressed', 'false');
+    await expect(honey).toHaveAttribute('aria-pressed', 'false');
     await userEvent.keyboard(' ');
-    await expect(jasmine).toHaveAttribute('aria-pressed', 'true');
+    await expect(honey).toHaveAttribute('aria-pressed', 'true');
   },
 };
 export const Profile: Story = { args: { wheel: 'citrus', time: stops.profile, selected: [] } };

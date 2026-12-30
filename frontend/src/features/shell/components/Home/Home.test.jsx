@@ -39,10 +39,10 @@ test('the guest sample changes without reading a wheel or starting a draft', () 
   vi.stubGlobal('fetch', request);
   const { unmount } = renderGuest();
   expect(screen.getAllByRole('figure')).toHaveLength(3);
-  const jasmine = screen.getByRole('button', { name: 'Jasmine' });
-  expect(jasmine.getAttribute('aria-pressed')).toBe('true');
-  fireEvent.click(jasmine);
-  expect(jasmine.getAttribute('aria-pressed')).toBe('false');
+  const honey = screen.getByRole('button', { name: 'Dark honey' });
+  expect(honey.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(honey);
+  expect(honey.getAttribute('aria-pressed')).toBe('false');
   expect(start).not.toHaveBeenCalled();
   expect(request).not.toHaveBeenCalled();
   unmount();
@@ -52,7 +52,7 @@ test('the guest sample changes without reading a wheel or starting a draft', () 
 test('explicit Start supplies no sample picks and Resume uses the existing draft', () => {
   draft.draft = {};
   renderGuest();
-  fireEvent.click(screen.getByRole('button', { name: 'Pear' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Malt' }));
   fireEvent.click(screen.getByRole('button', { name: 'Start tasting' }));
   fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
   expect(start).toHaveBeenCalledExactlyOnceWith();

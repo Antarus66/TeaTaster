@@ -4,10 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useSampleCamera } from '@/design-system/organisms/SampleWheel/useSampleCamera';
 import { wheelDesigns } from '@/design-system/wheels';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
-import {
-  flowingTree as tree,
-  infusions,
-} from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { flowingTree as tree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { dianHong } from '@/design-system/profile/dianHong';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import { clamp, projection, stops } from '@/design-system/profile/projection/projection';
@@ -21,18 +19,22 @@ import s from '@/design-system/organisms/SampleWheel/SampleWheel.module.css';
 
 export const sampleWheels = ['citrus', 'ripple', 'cloudy-mountains'] as const;
 export type SampleDesign = (typeof sampleWheels)[number];
-export const sampleNotes = ['jasmine', 'pear', 'light-honey'].flatMap((id) =>
+export const sampleNotes = ['dark-honey', 'malt', 'sample-6-4'].flatMap((id) =>
   tree.leaves().filter((leaf) => leaf.id === id),
 );
-const initialPicks = new Set(infusions.flatMap((group) => group.picks));
+const initialPicks = new Set(dianHong.groups.flatMap((group) => group.picks));
 export const sampleSelection = [...initialPicks];
 
 export function sampleGroups(selected: readonly string[]) {
   const picks = new Set(selected);
   const added = selected.filter((id) => !initialPicks.has(id));
-  return infusions.map((group, index) => ({
+  return dianHong.groups.map((group, index) => ({
     ...group,
     picks: [...group.picks.filter((id) => picks.has(id)), ...(index === 0 ? added : [])],
+    intensities: Object.fromEntries(
+      Object.entries(group.intensities ?? {}).filter(([id]) => picks.has(id)),
+    ),
+    fields: [],
   }));
 }
 
@@ -93,17 +95,19 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
   const { i18n, t } = useTranslation();
   const [unavailable, setUnavailable] = useState(false);
   const face = wheel === 'ripple' ? undefined : wheel;
+  const groups = useMemo(() => sampleGroups(selected), [selected]);
   const interactive = time === stops.tower;
-  const { camera, moving, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
+  const { camera, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
   const model = useMemo(
     () =>
       sceneGeometry({
         style: wheel,
         face,
-        data: { tree, groups: sampleGroups(selected), tracking: true },
+        data: { tree, groups, tracking: dianHong.tracking },
       }),
-    [wheel, face, selected],
+    [wheel, face, groups],
   );
+  const observations = model.planes.flatMap((plane) => plane.points).length;
   const labels = useMemo(
     () => sceneLabels(model, i18n.language, wheel),
     [model, i18n.language, wheel],
@@ -188,6 +192,8 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
             ref={canvas}
             width={size * 2}
             height={size * 2}
+            data-infusions={model.planes.length}
+            data-points={observations}
           />
         </>
       )}
