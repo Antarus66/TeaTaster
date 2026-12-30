@@ -90,7 +90,7 @@ export function glaze(map: Texture, print?: Texture) {
         base *= 1.-smoothstep(.38,.85,pore)*.47;
         base=mix(base,vec3(.48,.195,.065),crest*.65);
         float dent = 0.;
-        if(!dish && taste.w<17.){
+        if(!dish && section.x>=0. && taste.w<17.){
           // Use object-space noise so the firing detail stays in the glaze at every angle.
           vec3 center = clay - taste.xyz;
           float seed = sin(dot(center,vec3(.28,.92,.72)));
@@ -140,6 +140,8 @@ export function glaze(map: Texture, print?: Texture) {
           float mute=focusHeight<0.?1.:smoothstep(4.,38.,abs(clay.y-focusHeight));
           color=mix(color,vec3(.62,.54,.43),mute*.35);
         }
+        // Negative section.x carries depth inside the turned lip.
+        if(!dish && section.x<0.) color *= mix(.028,1.,exp(1.7*section.x));
         gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
       }

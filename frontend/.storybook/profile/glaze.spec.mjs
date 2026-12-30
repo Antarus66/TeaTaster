@@ -104,3 +104,65 @@ test('Shino keeps the selected ridge and table through context loss and retry', 
   await expect(level).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 });
   await expect(names).toBeChecked();
 });
+
+test('the directional Shino cup keeps its measured levels during orbit and zoom', async ({
+  page,
+}) => {
+  await open(page, 'shino-open-cup');
+  const cup = page.locator('[data-surface="kiln-freckles"]');
+  await expect(cup).toHaveAttribute('data-points', '19', { timeout: 15000 });
+  const canvas = cup.locator('canvas[role=img]');
+  await expect(cup.locator('[data-level]')).toHaveCount(5);
+  const third = cup.locator('[data-level="3"]');
+  await third.click();
+  await canvas.press('ArrowRight');
+  await expect(cup).toHaveAttribute('data-angle', '-0.45');
+  await canvas.press('ArrowUp');
+  await canvas.press('=');
+  await expect(cup).toHaveAttribute('data-zoom', '1.18');
+  await canvas.press('Home');
+  await expect(cup).toHaveAttribute('data-zoom', '1.00');
+  await expect(cup).toHaveAttribute('data-angle', '-0.66');
+  await expect(third).toHaveAttribute('aria-pressed', 'true');
+  await expect(cup).toHaveAttribute('data-points', '19');
+});
+
+test('Shino gallery keeps the stationary wheel for touch, focus, reduced motion and unavailable 3D', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === 'webgl2') {
+        document.body.dataset.attemptedKiln = 'true';
+        return null;
+      }
+
+      return original.call(this, type, ...args);
+    };
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(
+    'http://catalog.local/iframe.html?viewMode=story&id=organisms-style-gallery--free',
+  );
+  const card = page.locator('[data-choose=shino]');
+  const preview = card.locator('[data-preview=shino]');
+  const canvas = preview.locator('canvas');
+  await card.focus();
+  await expect(canvas).toHaveCount(0);
+  await preview.hover();
+  await expect(canvas).toHaveCount(0);
+  await page.mouse.move(0, 0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await preview.dispatchEvent('pointerover', { pointerType: 'touch' });
+  await expect(canvas).toHaveCount(0);
+  await preview.hover();
+  await expect(page.locator('body')).toHaveAttribute('data-attempted-kiln', 'true');
+  await expect(canvas).toHaveCount(0);
+  await expect(preview.locator('[data-names]')).toBeVisible();
+  await expect(card).toHaveAttribute('aria-pressed', 'true');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(card).toBeVisible();
+  await expect(preview).toBeHidden();
+  await expect(card.locator('svg[data-artwork=shino]:visible')).toHaveCount(1);
+});
