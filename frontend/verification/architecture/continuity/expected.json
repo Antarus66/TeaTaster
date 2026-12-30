@@ -18,8 +18,6 @@
   ],
   "stories": [
     "tea-views-shino-glaze-traces--a",
-    "tea-views-shino-glaze-traces--b",
-    "tea-views-shino-glaze-traces--c",
     "account-registration--checked",
     "account-registration--notice",
     "account-registration--renewal",
@@ -837,8 +835,6 @@
   ],
   ".storybook": [
     ".storybook/catalog.spec.mjs | Tea views/Shino glaze traces / A · Iron seam",
-    ".storybook/catalog.spec.mjs | Tea views/Shino glaze traces / B · Speckled trail",
-    ".storybook/catalog.spec.mjs | Tea views/Shino glaze traces / C · Glaze run",
     ".storybook/catalog.spec.mjs | Atoms / Avatar",
     ".storybook/catalog.spec.mjs | Atoms / Button",
     ".storybook/catalog.spec.mjs | Atoms / Checkbox",
