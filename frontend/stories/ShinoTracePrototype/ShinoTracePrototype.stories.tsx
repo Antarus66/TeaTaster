@@ -1,4 +1,4 @@
-// Three surface finishes on the same six infusions, with the same camera and glaze.
+// Approved Iron seam on six measured infusions.
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,6 @@ import { loadEnamel } from '@/design-system/wheels/designs/Shino/enamel';
 import { sceneGeometry } from '@/design-system/wheels/rendering/scene';
 import type { ProfileEvent, ProfileState } from '@/shared/types/profile';
 import { shinoData } from '@stories/profile/shino';
-import type { Finish } from '@stories/ShinoTracePrototype/glaze';
 import type { firedCup } from '@stories/ShinoTracePrototype/surface';
 import s from '@stories/ShinoTracePrototype/Study.module.css';
 
@@ -30,7 +29,7 @@ const labels = {
   cs: ['Sledovat aroma', 'Vypnuto', 'Glazovaný šálek se nepodařilo zobrazit.'],
 };
 
-function Study({ finish }: { finish: Finish }) {
+function Study() {
   const { i18n } = useTranslation();
   const words = labels[i18n.language === 'ua' ? 'ua' : i18n.language === 'cs' ? 'cs' : 'en'];
   const [id, select] = useState('almond');
@@ -50,7 +49,7 @@ function Study({ finish }: { finish: Finish }) {
 
         if (!enamel) return unavailable();
 
-        cup = firedCup(model, enamel.tile, finish, redraw, unavailable);
+        cup = firedCup(model, enamel.tile, redraw, unavailable);
         load(cup);
       })
       .catch(unavailable);
@@ -58,7 +57,7 @@ function Study({ finish }: { finish: Finish }) {
       active = false;
       cup?.dispose();
     };
-  }, [finish]);
+  }, []);
   function dispatch(event: ProfileEvent) {
     if (event.type === 'select') {
       select(
@@ -113,6 +112,4 @@ const meta = {
 } satisfies Meta<typeof Study>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const A: Story = { name: 'A · Iron seam', args: { finish: 'seam' } };
-export const B: Story = { name: 'B · Speckled trail', args: { finish: 'beads' } };
-export const C: Story = { name: 'C · Glaze run', args: { finish: 'run' } };
+export const A: Story = { name: 'A · Iron seam' };
