@@ -421,3 +421,40 @@ discard it and restore the prior verified controller and layer pair in a
 clean directory. Recheck imports, disabled dispatch and the version pin.
 For installed versions revoke new invoke rights first and restore only the
 previously reviewed numbered target and its matching configuration.
+
+## Reduce the cost of each release
+
+Each merge keeps its own deployment. While a worker or proof is pending,
+the controller waits 3, 6, then at most 12 seconds between polls. Private
+startup starts at 5 seconds and uses the same ceiling. Each poll checks the
+current gate. Keep the checks at transitions, the original deadlines, the
+failure reserve and the single submission. A slow reply near the deadline
+can time out. Never resubmit the write to compensate.
+
+In an offline first-install example with synthetic job delays, controller
+KeyValueStore requests fell from 564 to 336. Simulated duration rose from
+540.15 to 556.05 seconds. Worker and observer costs are additional.
+Measure actual requests, NAT bytes and window length before changing the
+budget. Do not treat this example as evidence of live savings.
+
+### Private S3 route
+
+After verifying the empty network and before connecting workloads, use
+[storage_route.py](storage_route.py) offline with the reviewed Frankfurt
+account, VPC, **private** route table, evidence and backup buckets and one
+`--role` per authorized workload role name. Save the rendered template
+outside Git. Use separate approval for a change set containing only one
+S3 gateway endpoint. Leave the default VPC and transit table untouched.
+A [gateway endpoint](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)
+can carry same-region S3 traffic without a NAT processing charge. Other
+egress still requires the temporary network. No fixed savings are assumed.
+
+Check all existing subnet consumers first. Adding the route can interrupt
+open connections and will block other regional S3 access, including image
+layers or bootstrap downloads from unlisted buckets. If required resources
+or roles are missing, stop before installation. Verify the effective IAM
+and bucket restrictions independently. Check the S3 prefix-list route,
+TLS, a permitted synthetic upload and read, blocked cross-bucket and
+unlisted-role access and the NAT byte counters. Never weaken a bucket
+policy to use this route. On failure drain work, remove only the endpoint
+stack, verify the original routes and recheck connectivity and cost.

@@ -529,6 +529,27 @@ class SiteChecks(unittest.TestCase):
                     ["fenced"] if change else [],
                 )
 
+    def test_slow_worker_uses_fewer_gate_reads_without_resubmitting(self):
+        self.prepare_closed()
+        self.results["backup"] = "pending"
+        delays = []
+
+        def wait(seconds):
+            delays.append(seconds)
+            if len(delays) == 5:
+                self.results["backup"] = True
+
+        with patch("provider.tea_host.site.time.sleep", side_effect=wait):
+            self.assertTrue(self.site.backup("12"))
+        self.assertEqual(delays, [3, 6, 12, 12, 12])
+        requests = [
+            json.loads(c.kwargs["Payload"]) for c in self.client.invoke.call_args_list
+        ]
+        self.assertEqual(
+            [r["args"][0] for r in requests if r["operation"] == "backup"],
+            ["submit"] + ["poll"] * 5,
+        )
+
     def test_maintenance_submits_once_and_checks_gate_before_poll(self):
         self.prepare_closed()
         self.results["migrate"] = "pending"
