@@ -17,6 +17,8 @@ After group 1 the provider package owner can work independently of account setup
 - [x] 2.3 Connect the isolated image worker. Test digest mismatch, worker timeout, cleanup and absence of Docker or registration authority in the controller.
 - [x] 2.4 Rehearse packaging and rollback. Record reviewed source, ZIP and layer digests and prove an unqualified or wrong function version fails.
 
+- [x] 2.5 Reduce repeated CloudFront requests with bounded polling. Rehearse unchanged closure, timeout and single submission. Prepare a limited S3 gateway route for eligible traffic and verify the cost assumptions offline.
+
 ## 3. Establish AWS access
 
 After group 1 one operator owns live provider edits through group 6. Group 2 can proceed independently. Keep changes to shared workflows and policy generators with deploy-lightsail-neon.
@@ -50,7 +52,7 @@ After group 4 the operator owns recovery configuration, monitor and drill receip
 
 Groups 2 and 5 must pass before the operator installs private Lambda bindings and final invocation policies.
 
-- [ ] 6.1 Install reviewed versions with independent GitHub read access. Verify exact invoked ARNs, hashes, environment restrictions, bounded execution and isolated worker connectivity.
+- [ ] 6.1 Verify the private S3 gateway policy, routing, allowed and rejected transfers and actual savings before relying on them. Install reviewed versions with independent GitHub read access. Verify exact invoked ARNs, hashes, environment restrictions, bounded execution and isolated worker connectivity.
 - [ ] 6.2 Bind each release role to its own numbered target. Verify positive and negative policy checks without dispatch and confirm neither caller can change evidence, secrets or traffic.
 - [ ] 6.3 Verify closure before one-time lock initialization. Test contention and interrupted setup on isolated inputs, confirm redacted audit failures and record the recovery procedure.
 
