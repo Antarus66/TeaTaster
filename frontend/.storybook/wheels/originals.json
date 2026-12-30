@@ -91,6 +91,7 @@
           "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:citrus"
         },
         "tower": {
+          "Mesh checkbox": "tea-views-citrus-mesh--inline-checkbox",
           "Changing aromas": "templates-citrus--changing-aromas",
           "Infusion gaps": "templates-citrus--infusion-gaps",
           "Mandarin phone": "templates-citrus--mandarin-phone",
