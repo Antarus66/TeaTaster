@@ -4,10 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useSampleCamera } from '@/design-system/organisms/SampleWheel/useSampleCamera';
 import { wheelDesigns } from '@/design-system/wheels';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
-import {
-  flowingTree as tree,
-  infusions,
-} from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { flowingTree as tree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { dianHong } from '@/design-system/profile/dianHong';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import { clamp, projection, stops } from '@/design-system/profile/projection/projection';
@@ -20,16 +18,20 @@ import s from '@/design-system/organisms/SampleWheel/SampleWheel.module.css';
 
 export const sampleWheels = ['citrus', 'ripple', 'cloudy-mountains'] as const;
 export type SampleDesign = (typeof sampleWheels)[number];
-export const sampleNotes = ['jasmine', 'pear', 'light-honey'].flatMap((id) =>
+export const sampleNotes = ['dark-honey', 'malt', 'sample-6-4'].flatMap((id) =>
   tree.leaves().filter((leaf) => leaf.id === id),
 );
 export function sampleGroups(selected: readonly string[]) {
   const omitted = new Set(
     sampleNotes.filter((note) => !selected.includes(note.id)).map((note) => note.id),
   );
-  return infusions.map((group) => ({
+  return dianHong.groups.map((group) => ({
     ...group,
     picks: group.picks.filter((id) => !omitted.has(id)),
+    intensities: Object.fromEntries(
+      Object.entries(group.intensities ?? {}).filter(([id]) => !omitted.has(id)),
+    ),
+    fields: [],
   }));
 }
 
@@ -77,17 +79,23 @@ export function SampleWheel({ wheel, selected, time }: Props) {
   const { i18n, t } = useTranslation();
   const [unavailable, setUnavailable] = useState(false);
   const face = wheel === 'ripple' ? undefined : wheel;
+  const groups = useMemo(() => sampleGroups(selected), [selected]);
+  const activeAromas = useMemo(
+    () => [...new Set(groups.flatMap((group) => group.picks))],
+    [groups],
+  );
   const interactive = time === stops.tower;
-  const { camera, moving, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
+  const { camera, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
   const model = useMemo(
     () =>
       sceneGeometry({
         style: wheel,
         face,
-        data: { tree, groups: sampleGroups(selected), tracking: true },
+        data: { tree, groups, tracking: dianHong.tracking },
       }),
-    [wheel, face, selected],
+    [wheel, face, groups],
   );
+  const observations = model.planes.flatMap((plane) => plane.points).length;
   const labels = useMemo(
     () => sceneLabels(model, i18n.language, wheel),
     [model, i18n.language, wheel],
@@ -147,7 +155,11 @@ export function SampleWheel({ wheel, selected, time }: Props) {
       {!unavailable && size > 0 && (
         <>
           <div ref={disk} className={scene.disk} data-names="true" aria-hidden="true" inert>
-            <Face wheel={wheel} selected={selected} projected={wheel !== 'citrus' || time > 0} />
+            <Face
+              wheel={wheel}
+              selected={activeAromas}
+              projected={wheel !== 'citrus' || time > 0}
+            />
           </div>
           <canvas
             {...handlers}
@@ -160,6 +172,8 @@ export function SampleWheel({ wheel, selected, time }: Props) {
             ref={canvas}
             width={size * 2}
             height={size * 2}
+            data-infusions={model.planes.length}
+            data-points={observations}
           />
         </>
       )}

@@ -264,6 +264,8 @@ test('only the hovered illustration animates and leaving restores the wheel', as
   await gallery.locator('[data-preview=cloudy-mountains]').hover();
   const mist = gallery.locator('[data-preview=cloudy-mountains] canvas');
   await expect(mist).toHaveCount(1);
+  await expect(mist).toHaveAttribute('data-infusions', '8');
+  await expect(mist).toHaveAttribute('data-points', '38');
 
   for (const view of ['profile', 'tower', 'wheel']) {
     await expect(mist).toHaveAttribute('data-view', view);
@@ -283,6 +285,8 @@ test('only the hovered illustration animates and leaving restores the wheel', as
 
   await gallery.locator('[data-preview=shino]').hover();
   await expect(canvas).toHaveAttribute('data-surface', 'painted-petals');
+  await expect(canvas).toHaveAttribute('data-infusions', '8');
+  await expect(canvas).toHaveAttribute('data-points', '38');
   await expect(canvas).toHaveAttribute('data-view', 'tower');
   await expect(canvas).toHaveAttribute('data-surface', 'kiln-freckles');
   await page.mouse.move(1, 1);
