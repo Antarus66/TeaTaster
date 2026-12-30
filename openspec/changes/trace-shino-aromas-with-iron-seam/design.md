@@ -25,3 +25,32 @@ Approval covers the fired stroke on the cup. Production keeps its existing profi
 - A folded wall can hide only part of a span. Compare front, oblique and rear views. A fully obscured seam contributes zero visible pigment.
 - The prototype modifies shader text at runtime. Integrate the approved distance field directly in the production material and reuse its lifecycle. Check dense sessions up to the supported 20 infusions and context recovery.
 - A texture or camera change can disguise a stale selection. At a fixed pose switch between two aromas with different runs, clear the trace, edit an occurrence and compare with the table.
+
+## Production comparison
+
+[Desktop, English, 1440 × 900](reference/production-desktop.jpg) and
+[phone, Ukrainian, 390 × 844](reference/production-phone.jpg) show the same six
+infusions and camera as the approval. Almond’s measured freckles remain wider
+than the fired stroke at the base, waist and shoulder. The fourth-to-sixth gap
+and the isolated sixth freckle are visible. The permanent story includes the
+production selector and table.
+
+With pose, texture and selection held fixed, toggling only the seam uniform
+changed the following numbers of RGB pixels in Chromium’s WebGL framebuffer.
+The approved study and production panel give the cup different viewport sizes.
+
+| View | Front | Oblique | Rear |
+| --- | ---: | ---: | ---: |
+| Approved desktop | 1499 | 2042 | 0 |
+| Production desktop | 1646 | 2225 | 0 |
+| Approved phone | 405 | 518 | 0 |
+| Production phone | 371 | 452 | 0 |
+
+The kiln owns span uniforms and glaze shading. Readability comes from an exterior
+distance function in clay coordinates. For predictability the scene passes the
+existing read-only adjacent pairs, including an empty selection. Material,
+uniform storage and disposal stay together. The projection painter keeps the
+table and hit-test marks available, and delegates the selected Shino marks and
+connector to the kiln. The tasting routes have no GPU dependency. The TypeScript
+boundary uses the shared adjacent-pair type and narrows the existing selection
+union. The camera reuses the allocated span vectors and shader program.
