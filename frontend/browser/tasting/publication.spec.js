@@ -17,7 +17,16 @@ async function checkPinnedNames(view, check) {
   }
 }
 
+async function checkLemonGap(view) {
+  await view.getByRole('tab', { name: 'Taste evolution 3D' }).click();
+  await view.locator('tr th button').filter({ hasText: 'Lemon' }).click();
+  await expect(view.locator('tr[data-trace=true] td button')).toHaveCount(2);
+  await expect(view.locator('[data-ready="3d"]')).toHaveAttribute('data-links', '0');
+  await view.getByRole('tab', { name: 'Full wheel' }).click();
+}
+
 async function checkSavedResult(view) {
+  await checkLemonGap(view);
   await checkPinnedNames(view, async (label) => {
     await expect(view.locator('[data-selected=true]')).toHaveText(label);
     await expect(view.locator('.tray [data-intensity]')).toHaveText(['4', '2']);
@@ -104,6 +113,7 @@ test('admin publication during a guest tasting preserves the historical public r
     await expect(page.getByText('Infusion 3 · current', { exact: true })).toBeVisible();
     await lemonLeaf.press('2');
     await expect(levels).toHaveText(['4', '2']);
+    await checkLemonGap(page);
     await page.getByText('Track infusions').click();
     await expect(page.getByText('Edit infusions')).toHaveCount(0);
     await edit(lemon.id, 'Changed lemon', false);
@@ -158,6 +168,7 @@ test('admin publication during a guest tasting preserves the historical public r
       .locator('.record')
       .filter({ has: page.locator('a[href="/tastings/' + id + '"]') });
     await expect(card).toContainText('Lemon');
+    await expect(card.locator('[data-ready="3d"], [data-links]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Filters', exact: true }).click();
     const aroma = page.getByRole('form').locator('[name=aroma]');
     await aroma.selectOption(lemon.id);
