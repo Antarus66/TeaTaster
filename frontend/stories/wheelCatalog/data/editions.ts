@@ -169,6 +169,7 @@ const examples = {
         'Pooled glaze': `${shino}a`,
       },
       tower: {
+        'Kiln freckles': 'organisms-profile-scene--kiln-freckles',
         'Crackle glaze': `${shino}h`,
         'Exposed clay': `${shino}f`,
         'Iron bridge': `${shino}e`,

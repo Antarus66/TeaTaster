@@ -6,6 +6,7 @@ type Inspection = ProfileState & {
   identity: string;
   // Only an explicit number choice may change the live editing group.
   manual?: number;
+  namesTouched?: boolean;
 };
 
 export const all: Selection = { kind: 'all' };

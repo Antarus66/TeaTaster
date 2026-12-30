@@ -353,3 +353,5 @@ labels. **Many Aromas** shows chips wrapping below the top-right square.
 **Organisms / Profile preview** covers two records sharing a face,
 unavailable artwork, unnumbered sets and the 20-infusion drawing. The
 thumbnail renders only when it approaches the viewport.
+
+Shino → 3D → Kiln freckles opens the production ProfileScene and inspection panel with the six-infusion Tieguanyin fixture. Check the standard Shino Tower for view transitions and the companion phone, single, untracked, empty, unavailable and focused stories for individual states.

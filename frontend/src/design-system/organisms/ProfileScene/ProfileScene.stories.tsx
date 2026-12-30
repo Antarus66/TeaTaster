@@ -1,3 +1,5 @@
+import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
+import w from '@/design-system/organisms/ProfileWorkspace/ProfileWorkspace.module.css';
 import { traceGroups } from '@stories/profile/trace';
 import { editionSample } from '@stories/tasting/wheelCatalog';
 import { cupSamples } from '@stories/profile/glazedCup';
@@ -43,6 +45,16 @@ const mistSamples = {
   edited,
   single: { ...cupSamples.reference, groups: [{ ...cupSamples.reference.groups[2], number: 1 }] },
 };
+const shinoCases = {
+  single: { ...shinoData, groups: shinoData.groups.slice(0, 1) },
+  empty: { ...shinoData, groups: [] },
+  session: {
+    ...shinoData,
+    tracking: false,
+    groups: [{ ...shinoData.groups[0], number: undefined }],
+  },
+  missing: { ...shinoData, tree: null },
+};
 const minimalData = { tree: minimalTree, groups: infusions, tracking: true };
 const flowingData = { ...minimalData, tree: flowingTree };
 type Example = {
@@ -50,6 +62,8 @@ type Example = {
   style?: TastingStyle;
   face?: FamilyDrawing;
   sample?: keyof typeof mistSamples;
+  reviewPanel?: boolean;
+  shinoCase?: keyof typeof shinoCases;
   traced?: boolean;
   fixture: keyof typeof profileFixtures;
   view: View;
@@ -64,6 +78,8 @@ function SceneExample({
   face,
   sample,
   traced,
+  shinoCase,
+  reviewPanel,
   fixture,
   view,
   selection = { kind: 'all' },
@@ -76,7 +92,9 @@ function SceneExample({
   const data = traced
     ? { tree: editionSample(style).tree, groups: traceGroups, tracking: true }
     : style === 'shino'
-      ? shinoData
+      ? shinoCase
+        ? shinoCases[shinoCase]
+        : shinoData
       : face || (style === 'lotus' && sample)
         ? cupData
         : style === 'minimalist'
@@ -94,7 +112,10 @@ function SceneExample({
   const [wheelRect, resize] = useState<DOMRectReadOnly>();
 
   useLayoutEffect(() => {
-    const panel = el.current!;
+    const panel = el.current;
+
+    if (!panel) return;
+
     const observer = new ResizeObserver(() => {
       const { left, top, width, height } = panel.getBoundingClientRect();
       const size = Math.min(width, height);
@@ -125,6 +146,29 @@ function SceneExample({
   };
 
   const switchView = (view: View) => dispatch({ type: 'view', view });
+
+  if (reviewPanel) {
+    return (
+      <AppearanceContext.Provider value={{ style, face }}>
+        <main className={w.view} style={{ height: '100dvh' }}>
+          <div className={w.projection}>
+            <div className={w.scene}>
+              <ProfileScene data={data} state={state} dispatch={dispatch} />
+            </div>
+            <div className={w.panel}>
+              <ProfilePanel
+                data={data}
+                state={state}
+                dispatch={dispatch}
+                mode="review"
+                title="Tieguanyin"
+              />
+            </div>
+          </div>
+        </main>
+      </AppearanceContext.Provider>
+    );
+  }
 
   const selections = data.groups.flatMap((g) => [...g.picks]);
 
@@ -387,9 +431,27 @@ export const ShinoProfile: Story = {
   play: checkPetals,
 };
 export const ShinoTower: Story = {
-  args: { style: 'shino', view: 'tower' },
-  globals: phone,
-  play: checkPetals,
+  args: { style: 'shino', view: 'tower', names: false },
+  play: async ({ canvasElement }) => {
+    await waitFor(
+      () =>
+        expect(canvasElement.querySelector('[data-surface="kiln-freckles"]')).toHaveAttribute(
+          'data-points',
+          '43',
+        ),
+      { timeout: 15000 },
+    );
+  },
+};
+const ceramic = { style: 'shino', view: 'tower', names: false } as const;
+export const KilnFreckles: Story = { args: { ...ceramic, reviewPanel: true } };
+export const ShinoTowerPhone: Story = { args: ceramic, globals: phone };
+export const ShinoSingle: Story = { args: { ...ceramic, shinoCase: 'single', mode: 'live' } };
+export const ShinoUntracked: Story = { args: { ...ceramic, shinoCase: 'session', mode: 'live' } };
+export const ShinoEmpty: Story = { args: { ...ceramic, shinoCase: 'empty' } };
+export const ShinoUnavailable: Story = { args: { ...ceramic, shinoCase: 'missing' } };
+export const ShinoFocused: Story = {
+  args: { ...ceramic, selection: { kind: 'group', number: 3 } },
 };
 
 const cup = { style: 'minimalist', face: 'flowing', sample: 'reference' } as const;

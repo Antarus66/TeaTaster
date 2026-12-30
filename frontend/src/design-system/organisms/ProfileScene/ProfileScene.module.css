@@ -94,3 +94,7 @@
   height: 100%;
   gap: var(--tt-space-8);
 }
+
+.stage[data-surface='kiln-freckles'] .disk {
+  visibility: hidden;
+}

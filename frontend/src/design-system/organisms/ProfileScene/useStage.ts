@@ -23,6 +23,7 @@ import { sceneGeometry, sceneLabels, sceneCamera } from '@/design-system/wheels/
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
 import { levels } from '@/design-system/profile/projection/annotations';
+import { useKiln } from '@/design-system/wheels/designs/Shino/profile/useKiln';
 import { usePaintedPetals } from '@/design-system/wheels/designs/Shino/profile/painted';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
@@ -39,6 +40,9 @@ import {
 import type { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
 
 // A pointer crossing this distance must never also select a point on release.
+// Avoid drawing the flat petals on lifted planes while WebGL loads.
+const pendingKiln = () => () => {};
+
 const dragThreshold = 6;
 const clampTilt = (tilt: number) => clamp(tilt, 0.045, 1.47);
 const minZoom = 0.68;
@@ -266,7 +270,7 @@ export function useStage({
   // Only uniformly spaced editions can recover using the classic disk.
   const projectionFailure = !face && style !== 'classic' && recover ? recover : failed;
   const petals = usePaintedPetals(style === 'shino' && !override);
-  const surface = override ?? petals.surface;
+
   const { t, i18n } = useTranslation();
   const { view, selection } = state;
   const tower = view === 'tower';
@@ -321,6 +325,9 @@ export function useStage({
       flowing,
     );
   const lifted = !!frame?.lift;
+  const needsCeramic = style === 'shino' && !override && (tower || lifted);
+  const { sections, kiln } = useKiln(needsCeramic ? model : undefined, towerFailed);
+  const ceramic = lifted ? kiln : undefined;
   const relief = useMemo(
     () => (lifted ? createRelief?.(model, labels, selection) : undefined),
     [lifted, createRelief, model, labels, selection],
@@ -355,15 +362,20 @@ export function useStage({
         style,
         glaze,
         links,
-        surface,
+        surface:
+          override ??
+          (lifted && needsCeramic
+            ? (ceramic?.artwork(state, i18n.language, sections.current) ?? pendingKiln)
+            : petals.surface),
         paperTile,
         relief,
         draft: moving || !!drag.current?.moved,
       });
       const stage = el.parentElement!;
 
-      if (paperTile) stage.dataset.surface = 'veined-paper';
-      else if (petals.ready) stage.dataset.surface = 'painted-petals';
+      if (ceramic) stage.dataset.surface = 'kiln-freckles';
+      else if (paperTile) stage.dataset.surface = 'veined-paper';
+      else if (!lifted && petals.ready) stage.dataset.surface = 'painted-petals';
       else delete stage.dataset.surface;
 
       stage.dataset.links = String(frame.lift && links ? links.pairs.length : 0);
@@ -374,7 +386,7 @@ export function useStage({
         positionHint(tip.current, hint, frame);
       }
     } catch {
-      if (relief && tower) towerFailed();
+      if ((relief || ceramic) && tower) towerFailed();
       else projectionFailure();
     }
   });
@@ -383,7 +395,7 @@ export function useStage({
     const box = e.currentTarget.getBoundingClientRect();
     const at = { x: e.clientX - box.left, y: e.clientY - box.top };
     const touch = e.pointerType === 'touch';
-    const mark = hitTest(marks.current, at, selection, tower, touch);
+    const mark = hitTest(marks.current, at, selection, tower, touch, ceramic?.visible);
 
     return mark && { ...at, point: mark.point, touch, context, selection };
   }
@@ -467,6 +479,7 @@ export function useStage({
 
   return {
     ...profile,
+    sections,
     face,
     layer,
     showLayer,
