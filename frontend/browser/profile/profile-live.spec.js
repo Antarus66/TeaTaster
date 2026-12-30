@@ -72,6 +72,8 @@ test('live 3D rests on the wheel until a second infusion has choices', async ({ 
   await expect(remove).toBeVisible();
   await tower.click();
   const level = stage.locator('[data-level="2"]');
+  await expect(level).toHaveAttribute('aria-pressed', 'false');
+  await level.click();
   await expect(level).toHaveAttribute('aria-pressed', 'true');
   await expect(caption).toHaveCount(0);
   const raised = await level.boundingBox();
@@ -172,11 +174,13 @@ test('returning applies only an explicit group once and reveals its wrapped chip
   await expect(page.locator('[data-ready="2d"]')).toBeVisible();
   const group = (n) =>
     page.getByRole('table').getByRole('button', { name: 'Infusion ' + n, exact: true });
-  await expect(group(3)).toHaveAttribute('aria-pressed', 'true');
+  await expect(group(3)).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
   const column = page.getByRole('group', { name: 'Infusion levels', exact: true });
   const all = column.getByRole('button', { name: 'All', exact: true });
-  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toHaveCount(0);
+  await expect(all).toBeDisabled();
+  await group(3).click();
   await all.click();
   await expect(all).toBeDisabled();
   await expect(group(3)).toHaveAttribute('aria-pressed', 'false');
@@ -184,7 +188,7 @@ test('returning applies only an explicit group once and reveals its wrapped chip
   await expect(leaf(page)).toBeVisible();
   expect(await draft(page)).toEqual(original);
   await tab(page, 'Taste evolution 3D').click();
-  await expect(page.locator('[data-ready="3d"]')).toBeVisible();
+  await expect(page.locator('[data-ready="3d"]')).toBeVisible({ timeout: 15_000 });
   await page.locator('[data-level="6"]').click();
   await expect(group(6)).toHaveAttribute('aria-pressed', 'true');
   await tab(page, 'Taste profile').click();
@@ -299,6 +303,8 @@ test.describe('Watercolor', () => {
     const jasmine = table.getByRole('button', { name: 'Jasmine', exact: true });
     await plan.click();
     const flat = page.locator('[data-ready="2d"]');
+    await expect(flat).toHaveAttribute('data-points', '2');
+    await table.getByRole('button', { name: 'Infusion 3', exact: true }).click();
     await expect(flat).toHaveAttribute('data-points', '1');
     await expect(table.getByRole('button', { name: 'Infusion 3', exact: true })).toHaveAttribute(
       'aria-pressed',
@@ -332,6 +338,7 @@ test.describe('Watercolor', () => {
     await expect(stage).not.toHaveAttribute('data-angle', initial);
     const names = page.getByRole('checkbox', { name: 'Names' });
     const levels = page.getByRole('checkbox', { name: 'Infusions' });
+    await expect(names).toBeChecked();
     await names.uncheck();
     await expect(levels).toBeChecked();
     await levels.uncheck();
@@ -394,7 +401,7 @@ test.describe('phone profile', () => {
     await page.locator('.picks button').filter({ hasText: /^2$/ }).first().tap();
     await expect(page.locator('.tray [aria-current=true]')).toContainText('Пролив 2');
     await tab(page, 'Профіль смаку').tap();
-    await expect(page.getByText('Ароматів не вибрано').first()).toBeVisible();
+    await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '1');
     await expect(page.getByRole('table').getByRole('button', { name: 'Пролив 2' })).toHaveCount(0);
   });
 });

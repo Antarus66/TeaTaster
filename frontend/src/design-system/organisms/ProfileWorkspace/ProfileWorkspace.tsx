@@ -48,10 +48,7 @@ export default function ProfileWorkspace(props: WorkspaceProps) {
         failed: false,
       }
     : pinned;
-  const { requestFullWheel, ...profile } = useProfileController(
-    props,
-    appearance.style === 'shino',
-  );
+  const { requestFullWheel, ...profile } = useProfileController(props);
   const { state, dispatch } = profile;
   const wheel = state.view === 'wheel';
   const [projecting, setProjecting] = useState<string>();

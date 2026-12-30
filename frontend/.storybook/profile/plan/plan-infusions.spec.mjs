@@ -20,7 +20,7 @@ for (const [locale, width, labels] of [
     const third = column.getByRole('button', { name: labels.number, exact: true });
     const names = page.getByRole('checkbox', { name: labels.names, exact: true });
     const infusions = page.getByRole('checkbox', { name: labels.infusions, exact: true });
-    await expect(names).not.toBeChecked();
+    await expect(names).toHaveCount(0);
     await expect(infusions).toBeChecked();
     await third.press('Enter');
     await expect(third).toHaveAttribute('aria-pressed', 'true');
@@ -29,7 +29,6 @@ for (const [locale, width, labels] of [
     await expect(third).toHaveAttribute('aria-pressed', 'false');
     await infusions.uncheck();
     await expect(column).toHaveCount(0);
-    await names.check();
     await expect(page.locator('[data-ready="2d"] [data-names]')).toHaveAttribute(
       'data-names',
       'true',
