@@ -1,0 +1,18 @@
+.study {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  width: min(100%, 1024px);
+  height: min(100dvh, 960px);
+  padding: var(--tt-space-8);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.compare {
+  display: flex;
+  justify-self: center;
+  align-items: center;
+  gap: var(--tt-space-8);
+  min-height: var(--tt-size-target);
+  cursor: pointer;
+}

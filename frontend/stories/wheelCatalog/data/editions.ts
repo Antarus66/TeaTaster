@@ -190,6 +190,7 @@ const examples = {
         'Exposed clay': `${shino}c`,
         'Iron bridge': `${shino}b`,
         'Painted petals': `${shino}i`,
+        'Mineral wash': 'tea-views-shino-petal-glaze--a',
         'Pooled glaze': `${shino}a`,
       },
       tower: {
