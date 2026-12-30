@@ -726,7 +726,7 @@ export const IronSeam: Story = {
     },
   },
   play: async (context) => {
-    await openProfile(true, true)(context);
+    await openProfile(true)(context);
     await context.userEvent.selectOptions(await context.canvas.findByRole('combobox'), 'almond');
     await waitFor(
       () =>

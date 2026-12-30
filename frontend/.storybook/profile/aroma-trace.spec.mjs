@@ -78,7 +78,7 @@ test('rotating a hidden freckle into view lets it start a continuous aroma trace
 
   const first = await focus();
   expect(await page.evaluate(() => window.kilnPrograms.size)).toBe(1);
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await stage.getByRole('button', { name: 'All', exact: true }).click();
   await links(0);
   await canvas.hover({ position: first });
   await expect(stage.locator('output')).toContainText('Moss · Infusion 1');
@@ -129,6 +129,13 @@ test('the aroma selector links repeated notes and leaves isolated occurrences un
   }
 
   await expect(page.locator('tr[data-trace=true] td button')).toHaveCount(3);
+  await selector.selectOption('jasmine');
+  await links(5);
+  await page
+    .getByRole('button', { name: 'All', exact: true })
+    .and(page.locator('[aria-pressed]'))
+    .click();
+  await links(0);
 });
 
 test('opaque clay hides every rear seam pixel and retry restores the selected spans', async ({
