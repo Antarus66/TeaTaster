@@ -86,8 +86,9 @@ export const InkRimPreview: Story = {
 
     if (!preview) throw new Error('Missing Cloudy Mountains preview');
 
-    preview.scrollIntoView({ block: 'center' });
-    await userEvent.hover(preview);
+    preview.closest('button')?.scrollIntoView({ block: 'center' });
+
+    if (preview.clientWidth) await userEvent.hover(preview);
   },
 };
 export const CloudyMountains: Story = {
