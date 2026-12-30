@@ -554,6 +554,26 @@ export const FineLines: Story = {
   },
 };
 
+export const IronSeam: Story = {
+  args: {
+    style: 'shino',
+    reviewPanel: true,
+    names: false,
+    infusions: false,
+    selection: { kind: 'aroma', id: 'almond' },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(
+      () =>
+        expect(canvasElement.querySelector('[data-surface="kiln-freckles"]')).toHaveAttribute(
+          'data-links',
+          '3',
+        ),
+      { timeout: 15000 },
+    );
+  },
+};
+
 export const BeadedFall: Story = {
   args: {
     style: 'ripple',

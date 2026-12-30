@@ -13,6 +13,7 @@ import { familyDrawing, layout, shinoAngles } from '@/shared/models/wheel';
 import type { ProfileState } from '@/shared/types/profile';
 import { editionSample } from '@stories/tasting/wheelCatalog';
 import { profileState } from '@stories/profile/profileFixtures';
+import { shinoData } from '@stories/profile/shino';
 import { traceGroups } from '@stories/profile/trace';
 
 const state: ProfileState = {
@@ -131,7 +132,7 @@ test('removing and rescoring a middle occurrence replaces its two connections', 
 });
 
 test('the three aligned strokes follow the camera, clip out the lower mark and restore the context', () => {
-  const trace = aromaTrace(sample('shino'))!;
+  const trace = aromaTrace(sample('classic'))!;
   const pair = trace.pairs[0];
   const bounds = { width: 390, height: 400, left: 0, top: 0 };
   const frame = projection(
@@ -172,4 +173,38 @@ test('the three aligned strokes follow the camera, clip out the lower mark and r
   expect(ctx.lineTo).toHaveBeenCalledWith(to.x, to.y);
   expect(ctx.clip).toHaveBeenCalledWith('evenodd');
   expect(ctx.restore).toHaveBeenCalledOnce();
+});
+
+test('Shino feeds only measured Almond intervals to the kiln, up to 19 spans', () => {
+  function pairs(groups: typeof shinoData.groups) {
+    const model = sceneGeometry({ data: { ...shinoData, groups }, style: 'shino' });
+    return (
+      aromaTrace({
+        ...state,
+        selection: { kind: 'aroma', id: 'almond' },
+        tracking: true,
+        model,
+        labels: sceneLabels(model, 'en', 'shino'),
+        style: 'shino',
+      })?.pairs ?? []
+    );
+  }
+  expect(pairs(shinoData.groups).map(({ from, to }) => [from.number, to.number])).toEqual([
+    [1, 2],
+    [2, 3],
+    [3, 4],
+  ]);
+  const dense = Array.from({ length: 20 }, (_, i) => ({
+    ...shinoData.groups[i % 4],
+    number: i + 1,
+  }));
+  expect(pairs(dense)).toHaveLength(19);
+  const gap = dense.map((group) => (group.number === 10 ? { ...group, picks: [] } : group));
+  expect(pairs(gap).map(({ to }) => to.number)).toEqual(
+    dense
+      .slice(1)
+      .map((group) => group.number)
+      .filter((number) => number !== 10 && number !== 11),
+  );
+  expect(pairs([])).toHaveLength(0);
 });
