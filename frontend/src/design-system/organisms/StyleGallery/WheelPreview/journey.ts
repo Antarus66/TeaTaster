@@ -96,6 +96,8 @@ export function play(
         : teaWheel
           ? grouped
           : standard;
+  canvas.dataset.infusions = String(model.planes.length);
+  canvas.dataset.points = String(model.planes.flatMap((plane) => plane.points).length);
   const glaze = flowing ? glazeData(model, view.selection) : undefined;
   const style = presentation(key);
   const labels = sceneLabels(model, 'en', style);

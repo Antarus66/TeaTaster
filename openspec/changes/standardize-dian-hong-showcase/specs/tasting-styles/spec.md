@@ -24,6 +24,13 @@ Current TeaWheel demonstrations SHALL use one illustrative tasting of Yunnan Dia
 | Malt | 2 | 3 | 4 | 5 | 4 | 3 | 3 | 2 |
 | Cocoa powder | 1 | 2 | 2 | 3 | 4 | 3 | 2 | – |
 
+#### Scenario: Compare the three landing examples
+- **WHEN** a guest scrolls through the Ripple pools, Citrus and Cloudy Mountains examples on the landing page
+- **THEN** all three use the standard Yunnan Dian Hong record in the full wheel, profile and evolution views
+- **AND** all eight infusions and 38 observations appear by default
+- **AND** toggling dark honey, malt or cocoa powder removes or restores only that aroma and its scores across the three examples
+- **AND** the demonstration leaves the user's own tea and draft data unchanged
+
 #### Scenario: Return to personal work
 - **WHEN** a guest or member previews a design and returns to a new or existing tasting
 - **THEN** the example creates no tea, draft, history entry, share or saved tasting

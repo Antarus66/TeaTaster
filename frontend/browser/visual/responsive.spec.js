@@ -267,11 +267,13 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
   await box(page.locator('header'), { height: 48 });
   const drawings = page.locator('[data-guest-journey] canvas');
   await expect(drawings).toHaveCount(3);
+  await expect(drawings.and(page.locator('[data-infusions="8"][data-points="38"]'))).toHaveCount(3);
   const widths = await drawings.evaluateAll((items) => items.map((item) => item.clientWidth));
   expect(new Set(widths).size).toBe(1);
-  const jasmine = page.getByRole('button', { name: 'Jasmine', exact: true });
-  await jasmine.press('Space');
-  await expect(jasmine).toHaveAttribute('aria-pressed', 'false');
+  const honey = page.getByRole('button', { name: 'Dark honey', exact: true });
+  await honey.press('Space');
+  await expect(drawings.and(page.locator('[data-infusions="8"][data-points="30"]'))).toHaveCount(3);
+  await expect(honey).toHaveAttribute('aria-pressed', 'false');
   await page.screenshot({ path: info.outputPath('guest.png') });
   await locale(page);
 
@@ -279,7 +281,7 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
     await fit(page, w, h);
   }
 
-  await expect(page.getByRole('button', { name: 'Жасмин', exact: true })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Темний мед', exact: true })).toHaveAttribute(
     'aria-pressed',
     'false',
   );

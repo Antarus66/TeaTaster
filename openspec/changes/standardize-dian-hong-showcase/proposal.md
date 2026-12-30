@@ -7,7 +7,7 @@ Tea Taster currently uses different records called Spring Mist for gallery anima
 ## What Changes
 
 - Adopt **Yunnan Dian Hong · A · Honey and malt**, revision 1, selected in `tea-views-dian-hong--a`. Eight pours of the same leaves yield 38 explicit scores across six aromas. Honey peaks in pour 3, malt in 4 and cocoa in 5 before a quiet finish.
-- Supply the same illustrative record to current TeaWheel showcase stories, gallery hover journeys and offline sample images, including the sample previews available to guests. Keep all existing access, motion and camera behavior. The locked viewer still shows images only.
+- Supply the same illustrative record to current TeaWheel showcase stories, gallery hover journeys and offline sample images and the existing three-wheel guest landing demonstration. Keep all existing access, motion and camera behavior. The locked viewer still shows images only.
 - Preserve the selected Shino and Cloudy Mountains read-only reviews in permanent Storybook coverage. Reuse the published wheel, review, table and profile components. Provide reproducible sources for localized product screenshots.
 - Keep historical compositions, renderer studies, dedicated test fixtures and personal data intact. No new landing page, navigation, demo account, public link or seeded tasting.
 
