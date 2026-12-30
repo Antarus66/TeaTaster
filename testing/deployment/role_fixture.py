@@ -87,6 +87,49 @@ def verify_wheel_catalog(connection):
     """).fetchone() == (0, 0, 0)
 
 
+def check_neon_setup():
+    """Exercise the actual SQL on a disposable socket. No provider credentials."""
+    from types import SimpleNamespace
+    from config.neon_roles import set_neon_password
+
+    marker = secrets.token_urlsafe(34) + "'"
+    with connect("tea_owner") as c:
+        try:
+            set_neon_password(c, "tea_backup", marker)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("Plaintext connection accepted")
+        # A local PostgreSQL socket has no TLS or tracking extension.
+        # Substitute transport metadata only for the SQL compatibility test.
+        local = SimpleNamespace(
+            autocommit=False, info=c.info, pgconn=SimpleNamespace(ssl_in_use=True),
+            execute=c.execute,
+        )
+        c.execute("SET LOCAL pg_stat_statements.track = 'all'")
+        try:
+            set_neon_password(local, "tea_backup", marker)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("Nested statement tracking accepted")
+        c.execute("SET LOCAL pg_stat_statements.track = 'top'")
+        for target, password in (("tea_owner", marker), ("tea_migrate", "short")):
+            try:
+                with c.transaction():
+                    set_neon_password(local, target, password)
+            except psycopg.errors.RaiseException as error:
+                assert marker not in str(error) and password not in str(error)
+            else:
+                raise AssertionError("Unexpected password change")
+        for role in ("tea_migrate", "tea_runtime", "tea_backup"):
+            set_neon_password(local, role, secrets.token_urlsafe(34) + "'")
+        assert c.execute(
+            "SELECT to_regprocedure('pg_temp.tea_set_login(text,text)')"
+        ).fetchone() == (None,)
+        c.rollback()
+
+
 def exercise():
     # The wrapper initializes this marker only in its new unnetworked database.
     with connect("postgres") as connection:
@@ -108,6 +151,7 @@ def exercise():
         ).fetchone()
 
     provision("first")
+    check_neon_setup()
     migrate()
     with ThreadPoolExecutor(2) as pool:
         list(pool.map(provision, ["first retry", "second retry"]))
