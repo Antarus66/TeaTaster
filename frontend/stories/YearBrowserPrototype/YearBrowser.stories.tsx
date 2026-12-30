@@ -60,7 +60,14 @@ function Browser({ variant }: { variant: 'A' | 'B' | 'C' }) {
       ['19', 'Golden Buds'],
     ].map(([d, tea]) => [
       month + '-' + d,
-      { count: 1, label: month + '-' + d + ' · ' + tea, preview: '17:10 · ' + tea },
+      {
+        count: 1,
+        label:
+          new Date(y, m - 1, Number(d)).toLocaleDateString(locale, { dateStyle: 'long' }) +
+          ' · ' +
+          tea,
+        preview: '17:10 · ' + tea,
+      },
     ]),
   );
   const showMonths = stage === 'months';
