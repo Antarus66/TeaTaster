@@ -3,11 +3,18 @@
 ## Branches, worktrees and pull requests
 
 1. Give each task its own Git branch and separate worktree before making any
-   changes. Do all work for that task in its worktree. Leave the main checkout
-   and other tasks' branches and worktrees untouched.
-2. When the work is complete, run the applicable checks, commit the task's
-   changes, push the branch and open a pull request against `main`. Include
-   the pull request link and verification results in the handoff.
+   changes. Do task work in its worktree and preserve other tasks' branches
+   and worktrees.
+2. Run the applicable checks, commit the task's changes, and push the branch.
+   Open a separate pull request against `main` for each task. Merge it once
+   required checks and approvals are satisfied and conflicts are resolved.
+3. After the pull request merges, update the local `main` checkout from
+   `origin/main` with `git pull --ff-only origin main`. Preserve existing local
+   edits. If the update is blocked, report the files or branch divergence
+   preventing it. Verify local `main` contains the merge before reporting it
+   as updated.
+4. Include the pull request link, verification results, and local `main`
+   status in the handoff.
 
 ## Design system first
 
