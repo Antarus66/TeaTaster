@@ -22,6 +22,12 @@ Guests SHALL have access to the tasting screen. Registered users SHALL manage on
 - **THEN** the request cannot reach the application administration interface, even with an existing application session
 - **AND** ordinary member login and public tasting access operate independently of staff admission
 
+#### Scenario: Staff sign-in without a separate signing key
+- **WHEN** a caller starts the same-origin staff challenge on an admitted deployment without CloudFront signing cookies
+- **THEN** the challenge alone grants no administrative access
+- **AND** the broker requires an unused attempt and matching proof, verified staff membership, password and authenticator MFA before issuing a staff session
+- **AND** rate limits apply to both steps and the private deployment still requires tester access
+
 #### Scenario: Staff admission alone
 - **WHEN** an admitted staff member lacks an active staff superuser session
 - **THEN** administrative data and management operations remain denied
