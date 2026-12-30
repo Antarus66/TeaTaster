@@ -186,7 +186,7 @@ test('filtering retains the explicit choice and resets a newly selected design t
   await expect(page.getByRole('link', { name: /Open print/ })).toBeVisible();
 });
 
-test('published illustrations share the same 39 observations and release their rotating surface', async ({
+test('published illustrations share the same 38 observations and release their rotating surface', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -209,13 +209,13 @@ test('published illustrations share the same 39 observations and release their r
     reference ??= await identities();
     expect(new Set(reference).size).toBe(128);
     expect(await identities()).toEqual(reference);
-    await expect(page.getByRole('tabpanel')).toContainText('TeaWheel · 128 aromas · 6 infusions');
+    await expect(page.getByRole('tabpanel')).toContainText('TeaWheel · 128 aromas · 8 infusions');
     await tab(page, '2D').click();
-    await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '39');
+    await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '38');
     expect(await identities()).toEqual(reference);
     await tab(page, '3D').click();
     const stage = page.locator('[data-ready="3d"]');
-    await expect(stage).toHaveAttribute('data-points', '39');
+    await expect(stage).toHaveAttribute('data-points', '38');
     expect(await identities()).toEqual(reference);
     const initial = await stage.getAttribute('data-angle');
     await stage.locator('canvas[role=img]').press('ArrowRight');

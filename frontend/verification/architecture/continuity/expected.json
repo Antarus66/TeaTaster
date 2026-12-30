@@ -466,6 +466,7 @@
     "pages-administration-named-wheels--create",
     "pages-administration-named-wheels--conflict",
     "pages-administration-named-wheels--interrupted",
+    "tea-views-dian-hong--a",
     "tea-views-mist-rotation--a"
   ],
   "components": [
@@ -1153,7 +1154,7 @@
     ".storybook/wheels/originals.spec.mjs | reject equal-size substitutes for original wheel destinations",
     ".storybook/wheels/readingPane.spec.mjs | one sorted catalog keeps all original views, localized links and version-only prints at a nested base",
     ".storybook/wheels/readingPane.spec.mjs | filtering retains the explicit choice and resets a newly selected design to its first tab",
-    ".storybook/wheels/readingPane.spec.mjs | published illustrations share the same 39 observations and release their rotating surface",
+    ".storybook/wheels/readingPane.spec.mjs | published illustrations share the same 38 observations and release their rotating surface",
     ".storybook/wheels/readingPane.spec.mjs | a failed still or interactive canvas keeps the links and list usable",
     ".storybook/wheels/readingPane.spec.mjs | catalog on touch screens | language and order at both sides of the phone breakpoint in en",
     ".storybook/wheels/readingPane.spec.mjs | catalog on touch screens | language and order at both sides of the phone breakpoint in cs",
