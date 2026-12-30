@@ -94,6 +94,7 @@
           "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:profile"
         },
         "tower": {
+          "Mesh checkbox": "tea-views-citrus-mesh--inline-checkbox",
           "Changing aromas": "templates-citrus--changing-aromas",
           "Infusion gaps": "templates-citrus--infusion-gaps",
           "Mandarin phone": "templates-citrus--mandarin-phone",
