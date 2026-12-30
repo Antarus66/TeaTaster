@@ -24,7 +24,7 @@ After group 1, live tasting and result coverage can proceed independently in the
 Wait for both consuming views and the verified catalog replacement.
 
 - [x] 3.1 Run `npm run verify:design`, `npm run verify:frontend` and the affected live, saved and public gateway journeys. Review visual differences without replacing baselines to pass checks. Record the owner, boundaries, readability, predictability, cohesion, coupling, TypeScript decisions, results and any gaps.
-- [ ] 3.2 As the final Apply step, remove only `frontend/stories/InkLabelsPrototype/` and its exclusive temporary catalog entries and checks. Retain the screenshots, shared fixtures and verified permanent story. Rebuild Storybook, rerun the wheel checks and affected verification, and record working replacement links and results for desktop and phone.
+- [x] 3.2 As the final Apply step, remove only `frontend/stories/InkLabelsPrototype/` and its exclusive temporary catalog entries and checks. Retain the screenshots, shared fixtures and verified permanent story. Rebuild Storybook, rerun the wheel checks and affected verification, and record working replacement links and results for desktop and phone.
 
 ## Apply evidence
 
@@ -54,3 +54,5 @@ The [Reading pane](../../../frontend/stories/wheelCatalog/data/editions.ts) link
 
 - Both the development and rebuilt indexes contain 763 entries, with the original study ID absent. Reopened the live and component stories and confirmed the same PNG comparisons, dialog gestures, focus, guest preview, fallback fonts and read-only views. An initial phone tab timeout and a static preview timeout cleared on repeat after the build. All eight direct-link checks passed in both versions, including alphabetical order, search and locale at 1440 × 900 in English and 390 × 844 in Ukrainian. The unchanged Watercolor and Brush wakes links opened `pages-review--current-ink-profile` and `pages-review--current-ink-tower`.
 - After cleanup, `npm run verify:source` passed. The isolated gateway passed all 14 cases covering release settings, review and profile parity with the picker enabled. The complete profile directory passed 29 cases with the picker disabled. The one skipped case requires an enabled Ink currents picker and passed in the enabled run.
+- The first post-cleanup suite had one failure in the desktop header hover check after pointer exit. Merged `origin/main` at `5a25fc74` with its existing fix for the resting screenshot. The focused header tests passed three times at each size. No baselines or tolerances changed.
+- On `b371b923`, `npm run verify:design` passed 815 unit tests, 861 Storybook checks and 19 visual comparisons. After its Storybook build, `npm run test:storybook -- wheels/` passed 21 checks for the catalog with 204 destinations and 173 distinct story IDs. Repeated source checks, production build and continuity all passed. No outstanding Ink currents verification gaps remain.
