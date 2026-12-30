@@ -285,12 +285,20 @@ test('Ripple pools retains a repeated aroma in live, saved and shared 3D views',
   page,
   newPage,
 }) => {
-  test.skip(!enabled);
   await page.goto('/new-degustation');
   await login(page);
+  const picker = page.locator('[data-trigger=gallery]');
+
+  if (!enabled) {
+    await expect(page.getByRole('tab', { name: 'Full wheel' })).toBeVisible();
+    await expect(picker).toHaveCount(0);
+    await expect(page.locator('[data-artwork=ripple]')).toHaveCount(0);
+    return;
+  }
+
   await grant(page);
   await page.reload();
-  await page.locator('[data-trigger=gallery]').click();
+  await picker.click();
   await page.locator('[data-choose=ripple-pools]').click();
   await expect(page.locator('[data-artwork=ripple]')).toBeVisible();
   await page.getByLabel('Track infusions').click();
