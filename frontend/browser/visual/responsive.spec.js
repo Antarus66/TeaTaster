@@ -269,9 +269,24 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
   await expect(drawings).toHaveCount(3);
   const widths = await drawings.evaluateAll((items) => items.map((item) => item.clientWidth));
   expect(new Set(widths).size).toBe(1);
-  const jasmine = page.getByRole('button', { name: 'Jasmine', exact: true });
-  await jasmine.press('Space');
-  await expect(jasmine).toHaveAttribute('aria-pressed', 'false');
+  const guest = page.locator('[data-guest-journey]');
+  const picks = (name) => guest.locator('figure').getByRole('button', { name, exact: true });
+  const jasmine = picks('Jasmine');
+  const orange = picks('Candied orange peel');
+  const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
+  const originalDraft = await draft();
+  await expect(jasmine).toHaveCount(3);
+  await jasmine.nth(1).click();
+  await expect(
+    guest.getByRole('button', { name: 'Jasmine', exact: true, pressed: false }),
+  ).toHaveCount(4);
+  await expect(orange.first()).toHaveAttribute('aria-pressed', 'false');
+  await orange.first().press('Enter');
+  await expect(
+    guest.getByRole('button', { name: 'Candied orange peel', exact: true, pressed: true }),
+  ).toHaveCount(3);
+  await expect(page).toHaveURL('/');
+  expect(await draft()).toBe(originalDraft);
   await page.screenshot({ path: info.outputPath('guest.png') });
   await locale(page);
 
@@ -279,10 +294,11 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
     await fit(page, w, h);
   }
 
-  await expect(page.getByRole('button', { name: 'Жасмин', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
+  await expect(
+    page
+      .locator('[data-guest-journey] [data-wheel=citrus]')
+      .getByRole('button', { name: 'Жасмин', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Почати дегустацію', exact: true }).click();
   await page.waitForURL(/new-degustation/);
   await page

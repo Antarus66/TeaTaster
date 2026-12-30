@@ -2,14 +2,14 @@ import { expect, test } from 'vitest';
 
 import {
   sampleGroups,
-  sampleNotes,
+  sampleSelection,
   sampleProjectionTime,
 } from '@/design-system/organisms/SampleWheel/SampleWheel';
 import { infusions } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { stops } from '@/design-system/profile/projection/projection';
 
-test('sample edits filter only controlled aromas and preserve all six infusions', () => {
-  const selected = sampleNotes.map((note) => note.id);
+test('sample edits preserve the original occurrences and add new aromas to the first infusion', () => {
+  const selected = sampleSelection;
   const original = structuredClone(infusions);
 
   expect(sampleGroups(selected)).toEqual(original);
@@ -27,7 +27,14 @@ test('sample edits filter only controlled aromas and preserve all six infusions'
   expect(sampleGroups([])).toEqual(
     original.map((group) => ({
       ...group,
-      picks: group.picks.filter((pick) => !selected.includes(pick)),
+      picks: [],
+    })),
+  );
+  const added = 'sample-4-8';
+  expect(sampleGroups([...selected, added])).toEqual(
+    original.map((group, index) => ({
+      ...group,
+      picks: index === 0 ? [...group.picks, added] : group.picks,
     })),
   );
   expect(sampleGroups(selected)).toEqual(original);

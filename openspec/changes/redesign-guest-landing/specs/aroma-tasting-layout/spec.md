@@ -17,4 +17,4 @@ The guest preview and the Full wheel view in current, saved and public tastings 
 #### Scenario: Scroll over the guest artwork
 - **WHEN** a guest scrolls or swipes vertically over a sample wheel
 - **THEN** the page advances the shared demonstration without capturing the gesture for individual pan, drag, zoom or family selection
-- **AND** the artwork has no interactive leaf targets or independent camera controls and native browser zoom remains available
+- **AND** flat wheels accept deliberate aroma activation, projected artwork has no independent camera controls and native browser zoom remains available

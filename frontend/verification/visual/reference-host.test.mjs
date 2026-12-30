@@ -48,16 +48,6 @@ test('runner edge patterns are exact and bound to the reviewed board size', asyn
   for (const [board, width, height, changes] of [
     ['1-workspace.png', 1440, 900, [[942, 337, -1]]],
     [
-      '5-guest.png',
-      1440,
-      900,
-      [
-        [170, 492, -1],
-        [428, 534, -1],
-      ],
-    ],
-    ['5-guest.png', 1440, 900, [[428, 534, -1]]],
-    [
       '12-phone-tasting.png',
       390,
       844,

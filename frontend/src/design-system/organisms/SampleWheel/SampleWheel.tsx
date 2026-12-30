@@ -21,13 +21,15 @@ export type SampleDesign = (typeof sampleWheels)[number];
 export const sampleNotes = ['jasmine', 'pear', 'light-honey'].flatMap((id) =>
   tree.leaves().filter((leaf) => leaf.id === id),
 );
+const initialPicks = new Set(infusions.flatMap((group) => group.picks));
+export const sampleSelection = [...initialPicks];
+
 export function sampleGroups(selected: readonly string[]) {
-  const omitted = new Set(
-    sampleNotes.filter((note) => !selected.includes(note.id)).map((note) => note.id),
-  );
-  return infusions.map((group) => ({
+  const picks = new Set(selected);
+  const added = selected.filter((id) => !initialPicks.has(id));
+  return infusions.map((group, index) => ({
     ...group,
-    picks: group.picks.filter((id) => !omitted.has(id)),
+    picks: [...group.picks.filter((id) => picks.has(id)), ...(index === 0 ? added : [])],
   }));
 }
 
@@ -46,20 +48,29 @@ const view: ProfileState = {
   infusions: false,
 };
 
-type Props = { wheel: SampleDesign; selected: readonly string[]; time: number; radians: number };
+type Props = {
+  wheel: SampleDesign;
+  selected: readonly string[];
+  time: number;
+  radians: number;
+  onPick?: (id: string) => void;
+};
 
 // Keep the original illustrated face still while the shared gallery camera moves.
 const Face = memo(function Face({
   wheel,
   selected,
   projected,
-}: Pick<Props, 'wheel' | 'selected'> & { projected: boolean }) {
+  onPick,
+}: Pick<Props, 'wheel' | 'selected' | 'onPick'> & { projected: boolean }) {
   return (
     <AppearanceContext.Provider value={{ style: wheel }}>
       <AromaCircle
         width={1060}
         aromaTree={tree}
-        locked
+        locked={!onPick}
+        pickProjected={!!onPick}
+        onPick={onPick && ((note) => onPick(note.id))}
         selected={[...selected]}
         projection={projected}
         face={wheel === 'ripple' ? undefined : wheel}
@@ -68,7 +79,8 @@ const Face = memo(function Face({
   );
 });
 
-export function SampleWheel({ wheel, selected, time, radians }: Props) {
+export function SampleWheel({ wheel, selected, time, radians, onPick }: Props) {
+  const pick = time === 0 ? onPick : undefined;
   const { ref, size } = useSquare();
   const canvas = useRef<HTMLCanvasElement>(null);
   const disk = useRef<HTMLDivElement>(null);
@@ -147,8 +159,20 @@ export function SampleWheel({ wheel, selected, time, radians }: Props) {
       {unavailable && <p role="status">{t('ui.wheelMissing')}</p>}
       {!unavailable && size > 0 && (
         <>
-          <div ref={disk} className={scene.disk} data-names="true" aria-hidden="true" inert>
-            <Face wheel={wheel} selected={selected} projected={wheel !== 'citrus' || time > 0} />
+          <div
+            ref={disk}
+            className={scene.disk}
+            data-names="true"
+            data-sample-picks={pick ? '' : undefined}
+            aria-hidden={pick ? undefined : true}
+            inert={!pick}
+          >
+            <Face
+              wheel={wheel}
+              selected={selected}
+              projected={wheel !== 'citrus' || time > 0}
+              onPick={pick}
+            />
           </div>
           <canvas aria-hidden="true" ref={canvas} width={size * 2} height={size * 2} />
         </>

@@ -375,16 +375,29 @@ export const GuestSampleEdited: Story = {
   ...Guest,
   parameters: { guest: true },
   play: async ({ canvas, userEvent }) => {
-    const note = canvas.getByRole('button', { name: /^(Jasmine|Жасмин|Jasmín)$/ });
+    const wheels = canvas.getAllByRole('figure');
+    const label = /^(Jasmine|Жасмин|Jasmín)$/;
+    const note = await within(wheels[1]).findByRole('button', { name: label });
+    const location = window.location.href;
     await userEvent.click(note);
-    await expect(note).toHaveAttribute('aria-pressed', 'false');
+
+    for (const wheel of wheels) {
+      await expect(within(wheel).getByRole('button', { name: label })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+    }
+
+
+    await expect(window.location.href).toBe(location);
   },
 };
 
 export const GuestSampleCleared: Story = {
   ...GuestPhone,
-  play: async ({ canvas, userEvent }) => {
-    const notes = canvas.getAllByRole('button', { pressed: true });
+  play: async ({ canvasElement, userEvent }) => {
+    const shortcuts = canvasElement.querySelector<HTMLElement>('[data-sample-notes]')!;
+    const notes = within(shortcuts).getAllByRole('button', { pressed: true });
     await expect(notes).toHaveLength(3);
 
     for (const note of notes) {

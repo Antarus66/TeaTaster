@@ -30,14 +30,16 @@ The guest home at `/` SHALL introduce tasting with three equally prominent sampl
 ## ADDED Requirements
 
 ### Requirement: Shared guest sample
-The three designs SHALL depict the same six-infusion example from Choose a wheel. Guests SHALL be able to change Jasmine, Pear and Light honey together across all three designs without choosing a wheel or accessing private data.
+The three designs SHALL depict the same six-infusion example from Choose a wheel. Guests SHALL be able to toggle aromas directly on any of the three flat wheels and see the resulting selection across all three designs. Jasmine, Pear and Light honey SHALL remain available as shortcuts in every pose. Sample edits SHALL stay on the guest page and remain independent of tasting drafts.
 
 #### Scenario: Try removing and restoring notes
 - **WHEN** a guest first opens the sample
-- **THEN** all three notes are selected, with accessible pressed states, text and corresponding aroma colors
+- **THEN** the aromas from the original infusions are selected across the wheels, with accessible pressed states
 - **WHEN** a guest toggles a note by keyboard, touch or pointer
-- **THEN** the control visibly changes beyond color and all three views remove or restore that note wherever it originally occurred, preserving the other points and infusion order
-- **AND** turning all three off leaves the other sample data intact and each control available
+- **THEN** all three designs remove or restore that note wherever it originally occurred, preserving the other points and infusion order
+- **AND** turning all three shortcuts off leaves the other sample aromas selected
+- **WHEN** a guest selects an aroma absent from the original sample
+- **THEN** it appears in the first infusion across all three designs
 
 #### Scenario: Revisit the example
 - **WHEN** a guest changes stage, language, viewport or scroll direction
