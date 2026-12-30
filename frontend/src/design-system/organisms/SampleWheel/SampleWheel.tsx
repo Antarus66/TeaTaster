@@ -18,7 +18,8 @@ import type { ProfileState } from '@/shared/types/profile';
 import scene from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 import s from '@/design-system/organisms/SampleWheel/SampleWheel.module.css';
 
-export type SampleDesign = 'citrus' | 'shino' | 'ripple' | 'cloudy-mountains';
+export const sampleWheels = ['citrus', 'shino', 'ripple'] as const;
+export type SampleDesign = (typeof sampleWheels)[number] | 'cloudy-mountains';
 export const sampleNotes = ['dark-honey', 'malt', 'sample-6-4'].flatMap((id) =>
   tree.leaves().filter((leaf) => leaf.id === id),
 );
@@ -27,9 +28,12 @@ export function sampleGroups(selected: readonly string[]) {
     sampleNotes.filter((note) => !selected.includes(note.id)).map((note) => note.id),
   );
   return dianHong.groups.map((group) => ({
-    fields: [],
     ...group,
     picks: group.picks.filter((id) => !omitted.has(id)),
+    intensities: Object.fromEntries(
+      Object.entries(group.intensities ?? {}).filter(([id]) => !omitted.has(id)),
+    ),
+    fields: [],
   }));
 }
 
@@ -77,17 +81,23 @@ export function SampleWheel({ wheel, selected, time }: Props) {
   const { i18n, t } = useTranslation();
   const [unavailable, setUnavailable] = useState(false);
   const face = wheel === 'citrus' || wheel === 'cloudy-mountains' ? wheel : undefined;
+  const groups = useMemo(() => sampleGroups(selected), [selected]);
+  const activeAromas = useMemo(
+    () => [...new Set(groups.flatMap((group) => group.picks))],
+    [groups],
+  );
   const interactive = time === stops.tower;
-  const { camera, moving, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
+  const { camera, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
   const model = useMemo(
     () =>
       sceneGeometry({
         style: wheel,
         face,
-        data: { tree, groups: sampleGroups(selected), tracking: true },
+        data: { tree, groups, tracking: dianHong.tracking },
       }),
-    [wheel, face, selected],
+    [wheel, face, groups],
   );
+  const observations = model.planes.flatMap((plane) => plane.points).length;
   const labels = useMemo(
     () => sceneLabels(model, i18n.language, wheel),
     [model, i18n.language, wheel],
@@ -182,7 +192,7 @@ export function SampleWheel({ wheel, selected, time }: Props) {
             <ShinoSections.Provider value={sections}>
               <Face
                 wheel={wheel}
-                selected={selected}
+                selected={activeAromas}
                 projected={wheel === 'cloudy-mountains' || time > 0}
               />
             </ShinoSections.Provider>
@@ -202,6 +212,8 @@ export function SampleWheel({ wheel, selected, time }: Props) {
             ref={canvas}
             width={size * 2}
             height={size * 2}
+            data-infusions={model.planes.length}
+            data-points={observations}
           />
         </>
       )}

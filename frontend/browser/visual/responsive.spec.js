@@ -267,11 +267,13 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
   await box(page.locator('header'), { height: 48 });
   const drawings = page.locator('[data-guest-journey] canvas');
   await expect(drawings).toHaveCount(3);
+  await expect(drawings.and(page.locator('[data-infusions="8"][data-points="38"]'))).toHaveCount(3);
   const widths = await drawings.evaluateAll((items) => items.map((item) => item.clientWidth));
   expect(widths[0]).toBe(widths[2]);
   expect(widths[0] / widths[1]).toBeCloseTo(27 / 46, 2);
   const honey = page.getByRole('button', { name: 'Dark honey', exact: true });
   await honey.press('Space');
+  await expect(drawings.and(page.locator('[data-infusions="8"][data-points="30"]'))).toHaveCount(3);
   await expect(honey).toHaveAttribute('aria-pressed', 'false');
   await page.screenshot({ path: info.outputPath('guest.png') });
   await locale(page);
