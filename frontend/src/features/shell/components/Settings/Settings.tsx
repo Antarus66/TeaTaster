@@ -17,7 +17,7 @@ export function Settings({ drafts, back, fromHome, disconnected }: SettingsProps
   const resumable = !fromHome && (drafts.draft === 'available' || drafts.draft === 'pending');
 
   return (
-    <Spread title={t('settings.title')} subtitle={t('settings.device')}>
+    <Spread title={t('settings.title')} subtitle={t('settings.device')} compactTitle>
       <div className={styles.settings}>
         <Heading size="card">{t('ui.localDrafts')}</Heading>
         <DraftControls {...drafts} />
