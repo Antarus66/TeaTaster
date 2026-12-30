@@ -392,6 +392,16 @@ Pass `preview={{ edition }}` to the guest provider even while the edition loads.
 localized name, label-only hover and no activation or tab stop. Fan folds
 retain their own list. Miniatures and projections do not inspect categories.
 
+For Ink currents, pass the published tree and measured width to `AromaCircle`.
+Grouped outer-only wheels use the shared wheel font and ink on paper-backed
+curves. Above 620 px the names stay passive. At 620 px and below, each band
+opens a `PaperDialog` with localized `Button` choices. The wheel focus stroke
+marks the active band. A dot marks a group containing a visible pick. Pressed
+choices use the selection tint, strong text and an underline. Supply `onPick`
+and `intensity` for editing. In review pass the active `infusion` for recorded
+strengths and omit it for All infusions. See Organisms / Aroma circle /
+Ink currents. TeaRoom, miniatures and projections retain their original layout.
+
 For Flowing hues (public revision 3), wrap `AromaCircle face="flowing"`
 and `FamilyBrowser` in the same provider. Above 580 px the rim offers all
 128 choices. Opening a group repeats its choices in the center while the rim

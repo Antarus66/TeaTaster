@@ -13,6 +13,9 @@ import { faces, wheelViewBox } from '@/design-system/wheels/rendering/faces';
 import { fanGeometry } from '@/design-system/wheels/rendering/Illustrated/art/geometry';
 import { useIntensity, type Editor } from '@/design-system/wheels/interaction/useIntensity';
 
+import { AromaDialog } from '@/design-system/wheels/designs/InkCurrents/wheel/AromaDialog/AromaDialog';
+import { useInkGroup } from '@/design-system/wheels/designs/InkCurrents/wheel/AromaDialog/useInkGroup';
+
 import styles from '@/design-system/organisms/AromaCircle/AromaCircle.module.css';
 
 type Props = {
@@ -52,13 +55,16 @@ export default function AromaCircle(props: Props) {
     motif,
     drawing: face,
     compact,
+    inkBands,
     destination,
   } = wheelPresentation(visibleStyle, width, {
     ...props,
     face: props.face ?? variant,
   });
   const inert = !!(props.locked || projection || props.miniature);
-  const editor = useIntensity(outer, intensity);
+  const dialog = destination === 'dialog';
+  const ink = useInkGroup(aromaTree, dialog);
+  const editor = useIntensity(outer, dialog ? undefined : intensity);
   const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
 
   function showHint(node: Aroma, el: SVGGElement) {
@@ -75,7 +81,7 @@ export default function AromaCircle(props: Props) {
   }
 
   const touch = useWheelTouch();
-  const focus = useWheelFocus(compact);
+  const focus = useWheelFocus(compact, inkBands ? outer : undefined, ink.lastChoice);
   const opening = props.fanOpening ?? (projection ? 1 : 0);
   const fan = motif === 'mountain' && opening < 1 ? fanGeometry(opening) : undefined;
   const dimensions = {
@@ -100,7 +106,7 @@ export default function AromaCircle(props: Props) {
       className={styles.chartAnchor}
       inert={props.locked}
       data-interactive={!inert}
-      data-editable={!!intensity}
+      data-editable={!!intensity && !dialog}
       data-projection={projection}
       data-fan-mask={fan ? true : undefined}
       style={dimensions}
@@ -128,12 +134,24 @@ export default function AromaCircle(props: Props) {
           mini={props.miniature}
           projection={projection}
           intensity={intensity}
+          inkBands={inkBands ? { open: dialog ? ink.open : undefined } : undefined}
           destination={destination}
           infusion={props.infusion}
           fanOpening={props.fanOpening}
         />
       </svg>
       {editor.overlay}
+      {ink.group && (
+        <AromaDialog
+          group={ink.group}
+          selected={selected}
+          onPick={choices.onPick}
+          intensity={intensity}
+          infusion={props.infusion}
+          remember={ink.remember}
+          close={ink.close}
+        />
+      )}
       {hint && (
         <span
           className={`hint ${styles.hint}`}

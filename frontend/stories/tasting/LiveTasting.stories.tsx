@@ -75,6 +75,27 @@ export const HangingScrolls: Story = {
   },
 };
 
+const inkDraft = {
+  ...liveDraft,
+  id: 'ink-labels',
+  wheel: { ...catalog.editions.brush, alternatives: [] },
+  current: 1,
+  picks: { jasmine: [1], lemon: [1], 'light-honey': [1] },
+};
+
+export const FlowingLabels: Story = {
+  name: 'Ink currents · Flowing labels',
+  args: { draft: inkDraft, granted: true, stylesEnabled: false },
+};
+
+export const InkUntracked: Story = {
+  args: {
+    draft: { ...inkDraft, tracking: false, picks: { jasmine: [] } },
+    granted: true,
+    stylesEnabled: false,
+  },
+};
+
 export const AromaIntensity: Story = {
   args: {
     draft: {

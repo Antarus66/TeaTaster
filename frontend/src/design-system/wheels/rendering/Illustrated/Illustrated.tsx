@@ -1,3 +1,4 @@
+import type { InkBands } from '@/design-system/wheels/designs/InkCurrents/wheel/Currents/Bands';
 import type { ProfileGroup } from '@/shared/types/profile';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -5,7 +6,7 @@ import { layout, type AromaTree, type Aroma } from '@/shared/models/wheel';
 import { maxRadius, wheelSize } from '@/shared/models/profile';
 import { families, type Plate } from '@/design-system/wheels/rendering/Illustrated/families';
 import { Petals } from '@/design-system/wheels/designs/LotusFolio/wheel/Petals';
-import { Currents } from '@/design-system/wheels/designs/InkCurrents/wheel/Currents';
+import { Currents } from '@/design-system/wheels/designs/InkCurrents/wheel/Currents/Currents';
 import { Ripple } from '@/design-system/wheels/designs/RipplePools/wheel/Ripple';
 import { Mountain } from '@/design-system/wheels/designs/MountainFan/wheel/Mountain';
 import {
@@ -27,6 +28,7 @@ type Props = {
   projection?: boolean;
   fanOpening?: number;
   inspectFan?: boolean;
+  inkBands?: InkBands;
   infusion?: ProfileGroup;
 };
 
@@ -96,6 +98,7 @@ export function Illustrated({
   projection,
   fanOpening,
   inspectFan,
+  inkBands,
   infusion,
 }: Props) {
   const { i18n } = useTranslation();
@@ -127,6 +130,7 @@ export function Illustrated({
       <g className={projection && !fan ? s.source : undefined}>
         <Design
           plate={plate}
+          inkBands={inkBands}
           inspectFan={inspectFan}
           opening={fanOpening ?? (projection ? 1 : 0)}
         />
