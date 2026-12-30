@@ -1,3 +1,4 @@
+import { dianHong } from '@/design-system/profile/dianHong';
 import { lotusPaper } from '@/design-system/wheels/designs/LotusFolio/profile/fibre';
 import {
   loadRelief,
@@ -28,7 +29,11 @@ export function presentation(key: PreviewKey): TastingStyle {
 const spring = { tracking: true, groups: infusions };
 const standard = sceneGeometry({ data: { ...spring, tree: profileTree }, style: 'classic' });
 const minimal = sceneGeometry({ data: { ...spring, tree: minimalTree }, style: 'minimalist' });
-const shared = { ...spring, tree: flowingTree };
+const current = {
+  tracking: dianHong.tracking,
+  groups: dianHong.groups.map((group) => ({ ...group, fields: [] })),
+};
+const shared = { ...current, tree: flowingTree };
 const grouped = sceneGeometry({ data: shared, style: 'lotus' });
 const nested = {
   flowing: sceneGeometry({ data: shared, style: 'minimalist', face: 'flowing' }),
@@ -40,7 +45,7 @@ const nested = {
   }),
 };
 
-export const shino = sceneGeometry({ data: { ...spring, tree: shinoTree }, style: 'shino' });
+export const shino = sceneGeometry({ data: { ...current, tree: shinoTree }, style: 'shino' });
 
 export const view: ProfileState = {
   view: 'profile',

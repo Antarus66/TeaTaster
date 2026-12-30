@@ -27,7 +27,8 @@ async function example(page) {
   await expect(gallery.locator('canvas,input,[data-artwork]')).toHaveCount(0);
   const still = gallery.getByRole('img');
   await still.evaluate((image) => image.decode());
-  await expect(still).toHaveAttribute('src', /spring-mist-v3\/en\/tower\/brush.webp$/);
+  await expect(still).toHaveAttribute('src', /dian-hong-v1\/en\/tower\/brush.webp$/);
+  await expect(gallery.getByText('Yunnan Dian Hong · Eight sample infusions')).toBeVisible();
   await expect(gallery.locator('..')).toHaveCSS('opacity', '1');
   const image = await still.screenshot({ animations: 'disabled' });
   await page.keyboard.press('Escape');

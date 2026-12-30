@@ -154,14 +154,21 @@ const examples = {
     },
   },
   shino: {
-    stories: trio(`${live}shino`, `${scene}shino-profile`, `${scene}shino-tower`),
+    aliases: ['Dian Hong · Honey and malt'],
+    stories: trio(
+      'tea-views-dian-hong--a&args=wheel:shino;initial:wheel',
+      'tea-views-dian-hong--a&args=wheel:shino;initial:profile',
+      'tea-views-dian-hong--a&args=wheel:shino;initial:tower',
+    ),
     variants: {
       wheel: {
+        Original: `${live}shino`,
         'TeaWheel · Spring Mist': 'pages-review--current-shino',
         'Quiet wheel': 'pages-prototypes-quiet-wheel--j',
         'Painted wheel': 'pages-prototypes-painted-wheel--j',
       },
       profile: {
+        Original: `${scene}shino-profile`,
         'Crackle glaze': `${shino}g`,
         'Exposed clay': `${shino}c`,
         'Iron bridge': `${shino}b`,
@@ -169,6 +176,7 @@ const examples = {
         'Pooled glaze': `${shino}a`,
       },
       tower: {
+        Original: `${scene}shino-tower`,
         'Kiln freckles': 'organisms-profile-scene--kiln-freckles',
         'Milk stone': 'tea-views-shino-solid--a',
         'Fluted blossom': 'tea-views-shino-solid--b',
@@ -206,6 +214,15 @@ const revisedAromas = {
   ripple: 'tea-views-revised-aromas--ripple-pools',
 } satisfies Record<Exclude<DesignId, 'classic'>, Story>;
 
+function dianHong(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<string, Story> {
+  if (style !== 'cloudy-mountains') return {};
+
+  const args = '&args=wheel:' + style + ';initial:' + view;
+  return {
+    'Dian Hong · Honey and malt': `tea-views-dian-hong--a${args}`,
+  };
+}
+
 function landing(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<string, Story> {
   if (style !== 'ripple' && style !== 'citrus' && style !== 'cloudy-mountains') return {};
 
@@ -232,10 +249,11 @@ const editions = designs.map(({ style, name }): Row => {
     ...example,
     variants: {
       ...variants,
-      tower: { ...tower, ...landing(style, 'tower') },
+      tower: { ...tower, ...landing(style, 'tower'), ...dianHong(style, 'tower') },
       profile: {
         ...variants.profile,
         ...landing(style, 'profile'),
+        ...dianHong(style, 'profile'),
         'Infusion side column': `pages-review--profile-infusion-column&args=initialWheel:${style}`,
       },
       wheel:
@@ -244,6 +262,7 @@ const editions = designs.map(({ style, name }): Row => {
           : {
               ...variants.wheel,
               'Revised aromas · 128': revisedAromas[style],
+              ...dianHong(style, 'wheel'),
               ...landing(style, 'wheel'),
             },
     },

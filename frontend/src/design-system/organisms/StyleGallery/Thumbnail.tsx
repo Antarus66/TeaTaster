@@ -6,7 +6,7 @@ import s from '@/design-system/organisms/StyleGallery/StyleGallery.module.css';
 
 export function samplePath(language: string, style: TastingStyle, view: View, teaWheel = false) {
   if (teaWheel && (isPremium(style) || (style !== 'classic' && view === 'wheel'))) {
-    return `/styles/spring-mist-v3/${languageFor(language).key}/${view}/${style}.webp`;
+    return `/styles/dian-hong-v1/${languageFor(language).key}/${view}/${style}.webp`;
   }
 
   const file =
