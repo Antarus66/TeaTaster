@@ -7,11 +7,11 @@ Show how one tea develops from infusion to infusion using a consistent, inspecta
 ## Requirements
 
 ### Requirement: Three synchronized tasting views
-A current tasting, an owner review and a public review with views available SHALL offer Full wheel, Taste profile and Taste evolution 3D in that order. The corresponding Ukrainian labels SHALL be Повне коло, Профіль смаку and Розвиток смаку 3D. The first view SHALL open by default. Both projections SHALL inspect the same tasting and retain the same selected infusion, aroma trace and panel tab when switching between them.
+Live, owner and public tastings with views available SHALL offer Full wheel, Taste profile and Taste evolution 3D in order. Ukrainian labels SHALL be Повне коло, Профіль смаку and Розвиток смаку 3D. Full wheel SHALL open first. Entering either projection from Full wheel SHALL show all infusions without changing the working infusion or review filter. Switching projections SHALL retain the tasting, selected infusion, aroma trace and panel tab.
 
 #### Scenario: Move from tasting to inspection and back
 - **WHEN** a taster opens Taste profile from infusion 3, selects infusion 5 and switches to Taste evolution 3D
-- **THEN** the plan initially highlights 3 and the tower highlights 5 with the corresponding control visible
+- **THEN** the plan initially shows all infusions and the tower highlights 5 with the corresponding control visible
 - **WHEN** the taster returns to Full wheel
 - **THEN** the live wheel and visible selection group correspond to the last explicitly chosen infusion, 5
 - **AND** the trace and projection controls disappear and no pick, strength, assignment or brewing field changes
@@ -144,7 +144,7 @@ Profiles SHALL use only visible observations. Inner taste and character choices 
 - **AND** the current empty draft number is never added to the recorded sequence by inspection
 
 ### Requirement: Legible and operable projections
-3D SHALL start with Infusions enabled where applicable and Names enabled except on Shino. Shino 3D SHALL initially hide Names to expose the glaze. The controls MUST remain independent. Both projections SHALL support accessible inspection and camera reset. All relevant observations SHALL remain available without precision pointing, colour discrimination or dragging.
+Taste profile SHALL always show names without a Names checkbox. All 3D styles SHALL start with Names enabled. Both projections SHALL start with Infusions enabled where applicable. The controls MUST remain independent. Both projections SHALL support accessible inspection and camera reset. All relevant observations SHALL remain available without precision pointing, colour discrimination or dragging.
 
 #### Scenario: Read the tower
 - **WHEN** the tower opens
@@ -164,8 +164,8 @@ Profiles SHALL use only visible observations. Inner taste and character choices 
 
 #### Scenario: Inspect the glaze without text
 - **WHEN** a viewer first opens Shino 3D for a tracked tasting
-- **THEN** the freckled surface and available infusion numbers appear with Names off
-- **WHEN** the viewer enables Names, changes the camera or traces an aroma
+- **THEN** the freckled surface and available infusion numbers appear with Names on
+- **WHEN** the viewer disables Names, changes the camera or traces an aroma
 - **THEN** the chosen label visibility persists during inspection and the localized labels remain tied to the same observations
 
 ### Requirement: Continuous view transitions

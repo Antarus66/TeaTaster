@@ -154,7 +154,7 @@ function Stage(props: StageProps) {
             disabled={moving}
             summary={stage.summary}
             plan={plan}
-            names={toggle('names')}
+            names={plan ? undefined : toggle('names')}
             infusions={data.tracking ? toggle('infusions') : undefined}
             onZoomIn={zoomIn}
             onZoomOut={zoomOut}

@@ -6,6 +6,8 @@ See the [proposal](proposal.md) and [behavior contract](specs/tasting-profiles/s
 
 ### Selected design
 
+The reference images document the original column layout. The current 2D bar has only the Infusions checkbox when tracking is enabled. Names remain visible. Entry from Full wheel shows all infusions in either projection.
+
 **A · Side column with All above, revision 1** is export `A` in [Tea views / Profile geometry](http://127.0.0.1:6068/?path=/story/tea-views-profile-geometry--a), ID `tea-views-profile-geometry--a`. The user selected this rendering and confirmed that choices last only for the open tasting.
 
 | Reference | What to compare |
@@ -23,9 +25,9 @@ Preserve one inspection across the scene, table, infusion list and tower. Change
 
 ## Decisions
 
-### 1. Keep two display choices per projection and one selection
+### 1. Keep separate display settings and one selection
 
-Keep both pairs in the identity-scoped inspection owned by `src/shared/models/profile/interaction.ts` and `src/design-system/profile/useProfileController.ts` under `frontend/`. Use an explicit read-only pair of booleans per projected view, keyed by `'profile' | 'tower'`. Keep the resolved `ProfileState.names` and `infusions` booleans for existing scene consumers and fixtures. Derive those fields for the active view. Route the existing toggle events only to that view. Preserve the stored pairs when switching tabs, rebuilding translated data, reconciling valid selections or returning to Full wheel. Reset at a new workspace identity or mount. A single shared pair would let a tower choice override the first 2D entry. No persistence effect is needed.
+Keep both pairs in the identity-scoped inspection owned by `src/shared/models/profile/interaction.ts` and `src/design-system/profile/useProfileController.ts` under `frontend/`. Use an explicit read-only pair of booleans per projected view, keyed by `'profile' | 'tower'`. Keep the resolved `ProfileState.names` and `infusions` booleans for existing scene consumers and fixtures. Derive those fields for the active view. Accept Names events only in 3D. Route Infusions events to the active view. Preserve the stored pairs when switching tabs, rebuilding translated data, reconciling valid selections or returning to Full wheel. Reset at a new workspace identity or mount. A single shared pair would let a tower choice override the first 2D entry. No persistence effect is needed.
 
 Reuse the controller's existing `select` event and `Selection` union. A group button sends its actual number. All sends the existing all selection. Do not duplicate the active number in component state. An active cell indicates its number, an aroma highlights its contributing groups, and a repeated group clears the filter. All clears the inspection while retaining the last explicit live number for the existing return path. Keep pending-save guards, review filtering and automatic recovery intact. Confirm these transitions in controller tests before integrating the scene.
 
@@ -39,7 +41,7 @@ Compose a controlled group beside the plot from `ProfileNumber` in its level var
 
 Use a dedicated column in the 2D scene above the camera bar. Reserve one target width alongside the plot, center short lists vertically and allow long lists to scroll. Fit the complete drawing into the remaining region using the existing stage measurement and projection. Keep the canvas, disk, hints and hit testing on that same frame. Reusing the tower's projected heights would stack numbers on top of each other. Keep 3D slot placement and Full wheel sizing unchanged. Hide inactive controls during motion and respect reduced motion and unavailable renderers.
 
-Drive the 2D rim and any painted name annotations from the same Names setting, scoped to the active projection. Preserve scale markings, pigments, available label data and inspection hints. The stable wheel coordinates contract retains every pinned label even when its visual display is off. Avoid a blanket SVG text rule from the study, which could hide scale markings. Check Cloudy Mountains crest labels, Citrus and the illustrated rims explicitly.
+Keep both the 2D rim labels and painted name annotations visible regardless of the 3D Names setting. Preserve scale markings, pigments, available label data and inspection hints. The stable wheel coordinates contract retains every pinned label even when its visual display is off. Avoid a blanket SVG text rule from the study, which could hide scale markings. Check Cloudy Mountains crest labels, Citrus and the illustrated rims explicitly.
 
 ### 4. Frontend review and integration
 

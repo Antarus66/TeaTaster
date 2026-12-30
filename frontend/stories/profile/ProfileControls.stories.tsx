@@ -245,7 +245,7 @@ function Camera({
 }) {
   const { t } = useTranslation();
   const [zoom, setZoom] = useState(100);
-  const [names, setNames] = useState(!plan);
+  const [names, setNames] = useState(true);
   const [infusions, setInfusions] = useState(true);
 
   const zoomIn = () => setZoom(zoom + 25);
@@ -266,7 +266,7 @@ function Camera({
         onReset={resetZoom}
         summary={t('ui.allInfusions')}
         plan={plan}
-        names={tower || plan ? { checked: names, onChange: setNames } : undefined}
+        names={tower ? { checked: names, onChange: setNames } : undefined}
         infusions={tower || plan ? { checked: infusions, onChange: setInfusions } : undefined}
       />
       <output>{zoom}%</output>
