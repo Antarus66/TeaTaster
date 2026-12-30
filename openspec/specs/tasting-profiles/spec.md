@@ -7,7 +7,7 @@ Show how one tea develops from infusion to infusion using a consistent, inspecta
 ## Requirements
 
 ### Requirement: Three synchronized tasting views
-A current tasting, an owner review and a public review with views available SHALL offer Full wheel, Taste profile and Taste evolution 3D in that order. The corresponding Ukrainian labels SHALL be Повне коло, Профіль смаку and Розвиток смаку 3D. The first view SHALL open by default. Entering either projection from Full wheel SHALL show all infusions without changing the working infusion or review filter. Both projections SHALL inspect the same tasting and retain the same selected infusion, aroma trace and panel tab when switching between them.
+Live, owner and public tastings with views available SHALL offer Full wheel, Taste profile and Taste evolution 3D in order. Ukrainian labels SHALL be Повне коло, Профіль смаку and Розвиток смаку 3D. Full wheel SHALL open first. Entering either projection from Full wheel SHALL show all infusions without changing the working infusion or review filter. Switching projections SHALL retain the tasting, selected infusion, aroma trace and panel tab.
 
 #### Scenario: Move from tasting to inspection and back
 - **WHEN** a taster opens Taste profile from infusion 3, selects infusion 5 and switches to Taste evolution 3D
