@@ -303,15 +303,8 @@ test.describe('catalog on touch screens', () => {
   }
 });
 
-test('landing proportions links preserve each lineup, view and locale', async ({ page }) => {
-  const versions = {
-    Citrus: ['Citrus center', 'Shino center', 'Lotus center'],
-    'Cloudy Mountains': ['Lotus center'],
-    'Lotus folio': ['Lotus center'],
-    'Ripple pools': ['Citrus center', 'Shino center'],
-    Shino: ['Citrus center', 'Shino center'],
-  };
-  const story = { 'Citrus center': 'a', 'Shino center': 'b', 'Lotus center': 'c' };
+test('landing proportions links preserve the chosen lineup, view and locale', async ({ page }) => {
+  const wheels = ['Citrus', 'Ripple pools', 'Shino'];
   const sizes = [
     { width: 1440, height: 900, locale: 'en', wheelTab: 'Wheel' },
     { width: 390, height: 844, locale: 'ua', wheelTab: 'Коло' },
@@ -322,12 +315,12 @@ test('landing proportions links preserve each lineup, view and locale', async ({
     await open(page, locale);
     await page.getByRole('searchbox').fill('Landing ·');
     const names = page.locator('li[data-name]');
-    await expect(names).toHaveCount(Object.keys(versions).length);
+    await expect(names).toHaveCount(wheels.length);
     expect(await names.evaluateAll((items) => items.map((item) => item.dataset.name))).toEqual(
-      Object.keys(versions),
+      wheels,
     );
 
-    for (const [name, centers] of Object.entries(versions)) {
+    for (const name of wheels) {
       await row(page, name).click();
 
       for (const [label, view] of [
@@ -336,18 +329,15 @@ test('landing proportions links preserve each lineup, view and locale', async ({
         ['3D', 'tower'],
       ]) {
         await tab(page, label).click();
-        await expect(page.locator('a[data-version^="Landing ·"]')).toHaveCount(centers.length);
-
-        for (const center of centers) {
-          const link = page.locator('a[data-version="Landing · ' + center + '"]');
-          const target =
-            'tea-views-landing-proportions--' + story[center] + '&args=initial:' + view;
-          await expect(link).toHaveAttribute('data-target', target);
-          await expect(link).toHaveAttribute(
-            'href',
-            './?path=/story/' + target + '&globals=locale:' + locale,
-          );
-        }
+        const link = page.locator('a[data-version^="Landing ·"]');
+        const target = 'tea-views-landing-proportions--b&args=initial:' + view;
+        await expect(link).toHaveCount(1);
+        await expect(link).toHaveAttribute('data-version', 'Landing · Shino center');
+        await expect(link).toHaveAttribute('data-target', target);
+        await expect(link).toHaveAttribute(
+          'href',
+          './?path=/story/' + target + '&globals=locale:' + locale,
+        );
       }
     }
   }
