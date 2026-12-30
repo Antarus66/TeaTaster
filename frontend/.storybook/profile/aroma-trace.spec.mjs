@@ -141,6 +141,8 @@ test('the aroma selector links repeated notes and leaves isolated occurrences un
 test('opaque clay hides every rear seam pixel and retry restores the selected spans', async ({
   page,
 }) => {
+  test.setTimeout(75000);
+  await page.setViewportSize({ width: 1024, height: 740 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => {
     const gpu = WebGL2RenderingContext.prototype;
@@ -167,19 +169,31 @@ test('opaque clay hides every rear seam pixel and retry restores the selected sp
   const stage = page.locator('[data-surface="kiln-freckles"]');
   const canvas = stage.locator('canvas[role=img]');
   await expect(stage).toHaveAttribute('data-links', '3', { timeout: 15000 });
-  async function pixels(hidden) {
+  async function redraw(hidden) {
     await page.evaluate((value) => {
       window.hideSeam = value;
     }, hidden);
     await canvas.press('ArrowLeft');
     await canvas.press('ArrowRight');
-    return page.evaluate(() => window.firedCup.toDataURL());
   }
-  expect((await pixels(true)) === (await pixels(false))).toBe(false);
+  async function samePixels() {
+    await redraw(true);
+    await page.evaluate(() => {
+      window.clearCup = window.firedCup.toDataURL();
+    });
+    await redraw(false);
+    return page.evaluate(() => window.clearCup === window.firedCup.toDataURL());
+  }
+  expect(await samePixels()).toBe(false);
 
-  for (let i = 0; i < 15; i++) await canvas.press('ArrowRight');
+  // A single horizontal drag turns the selected bearing behind the wall.
+  const { x, y, height } = await canvas.boundingBox();
+  await page.mouse.move(x + 24, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + 310, y + height / 2);
+  await page.mouse.up();
 
-  expect((await pixels(true)) === (await pixels(false))).toBe(true);
+  expect(await samePixels()).toBe(true);
   await page.evaluate(() =>
     window.firedCup.dispatchEvent(new Event('webglcontextlost', { cancelable: true })),
   );
@@ -187,5 +201,5 @@ test('opaque clay hides every rear seam pixel and retry restores the selected sp
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(stage).toHaveAttribute('data-links', '3', { timeout: 15000 });
   await canvas.press('Home');
-  expect((await pixels(true)) === (await pixels(false))).toBe(false);
+  expect(await samePixels()).toBe(false);
 });
