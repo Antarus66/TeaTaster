@@ -49,3 +49,14 @@ export const UkrainianPhone: Story = {
   ...Introduction,
   globals: { locale: 'ua', viewport: { value: 'phone' } },
 };
+
+export const SettingsTitle: Story = {
+  args: { title: 'settings.title', subtitle: 'settings.device', compactTitle: true },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const title = canvas.getByRole('heading', { level: 1 });
+    await expect(title).toHaveStyle({ whiteSpace: 'nowrap' });
+    await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+  },
+};
