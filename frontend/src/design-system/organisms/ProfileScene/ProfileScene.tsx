@@ -122,6 +122,7 @@ function Stage(props: StageProps) {
             selection={selection}
             planes={stage.model.planes}
             onSelect={selectLevel}
+            onAll={showAll}
           />
         )}
         {hint && !moving && (

@@ -114,3 +114,8 @@
 .stage[data-surface='kiln-freckles'] .disk {
   visibility: hidden;
 }
+
+.stage button.allLevel {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - var(--tt-space-4)));
+}
