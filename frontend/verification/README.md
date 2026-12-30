@@ -95,7 +95,11 @@ two one-level blue channel differences on the Ripple pools wheel from
 [run 52627836654](https://github.com/Antarus66/TeaTaster/actions/runs/52627836654/job/162858606798).
 A second complete frame differs only at one of those positions. See
 [run 52638751883](https://github.com/Antarus66/TeaTaster/actions/runs/52638751883/job/162894976217).
-Board 5 now places Citrus first and Ripple pools in the center. The reviewed Mac and Linux captures keep Cloudy Mountains on the right. The former left-wheel exceptions are retired. Keep
+Board 5 now places Citrus first and Ripple pools in the center. The reviewed Mac and Linux captures keep Cloudy Mountains on the right. The former left-wheel exceptions are retired.
+[Run 52728909861](https://github.com/Antarus66/TeaTaster/actions/runs/52728909861/job/163193386135)
+shows the two one-level blue differences on the centered Ripple pools wheel,
+433 pixels to the right at (603, 492) and (861, 534). Only this complete
+alternate frame is accepted for the reordered Linux board. Keep
 the reference PNGs and checksums intact.
 
 For a proposed visual change, rebuild Storybook and run
