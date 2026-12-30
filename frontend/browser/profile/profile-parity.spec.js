@@ -1,5 +1,5 @@
 const { enabled, grant, revoke } = require('#browser/profile/premium.js');
-const { roomDefault, wheelDefault } = require('#browser/shared/fixture.js');
+const { roomDefault, wheelDefault, issue, read } = require('#browser/shared/fixture.js');
 const { endpoint } = require('#browser/shared/api/protocol.js');
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { login } = require('#browser/shared/login.js');
@@ -280,3 +280,63 @@ for (const { tracking, flowing } of [
     },
   );
 }
+
+test('Ripple pools retains a repeated aroma in live, saved and shared 3D views', async ({
+  page,
+  newPage,
+}) => {
+  await page.goto('/new-degustation');
+  await login(page);
+  const picker = page.locator('[data-trigger=gallery]');
+
+  if (!enabled) {
+    await expect(page.getByRole('tab', { name: 'Full wheel' })).toBeVisible();
+    await expect(picker).toHaveCount(0);
+    await expect(page.locator('[data-artwork=ripple]')).toHaveCount(0);
+    return;
+  }
+
+  await grant(page);
+  await page.reload();
+  await picker.click();
+  await page.locator('[data-choose=ripple-pools]').click();
+  await expect(page.locator('[data-artwork=ripple]')).toBeVisible();
+  await page.getByLabel('Track infusions').click();
+  await expect(page.getByText('Infusion 1 · current', { exact: true })).toBeVisible();
+  const lemon = page.locator('[data-ring=outer][aria-label=Lemon]');
+  await lemon.press('2');
+  await expect(page.locator('.tray [data-intensity]')).toHaveText('2');
+  const infusion = page.getByLabel('Infusion number');
+  await infusion.fill('2');
+  await infusion.press('Enter');
+  await expect(page.getByText('Infusion 2 · current', { exact: true })).toBeVisible();
+  await lemon.press('5');
+  await expect(page.locator('.tray [data-intensity]')).toHaveText(['2', '5']);
+
+  async function inspect(viewer) {
+    await viewer.getByRole('tab', { name: 'Taste evolution 3D' }).click();
+    const stage = viewer.locator('[data-ready="3d"]');
+    await viewer.getByRole('combobox', { name: 'Trace an aroma' }).selectOption({ label: 'Lemon' });
+    await expect(stage).toHaveAttribute('data-links', '1');
+    await expect(stage).toHaveAttribute('data-points', '2');
+    await stage.locator('canvas[role=img]').press('ArrowRight');
+    await viewer.getByRole('tab', { name: 'Full wheel' }).click();
+  }
+
+  await inspect(page);
+  await page.getByText('New tea', { exact: true }).click();
+  await page.getByLabel('Tea name').fill('Ripple pools ' + Date.now());
+  await page.getByLabel('Tea type').selectOption({ label: 'Green' });
+  await page.getByText('Save tasting', { exact: true }).click();
+  await expect(page).toHaveURL(/saved=/);
+  const id = new URL(page.url()).searchParams.get('saved');
+  const detail = 'tastings/' + id + '/';
+  expect((await read(page, detail)).wheel.edition.key).toBe('ripple-pools');
+  await page.goto('/tastings/' + id);
+  await inspect(page);
+  const share = await issue(page, detail);
+  const visitor = await newPage();
+  await visitor.goto(share.path);
+  await inspect(visitor);
+  await visitor.close();
+});
