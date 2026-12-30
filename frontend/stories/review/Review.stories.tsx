@@ -1,3 +1,4 @@
+import { shinoData } from '@stories/profile/shino';
 import { fineLineWheels, traceGroups } from '@stories/profile/trace';
 import { glazedCup } from '@stories/profile/glazedCup';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
@@ -739,6 +740,12 @@ export const FineLines: Story = {
   ),
   play: followAroma('moss', 3),
 };
+export const SharedIronSeam: Story = {
+  args: { shared: true, result: { ...sharedEdition(traced.wheel), groups: shinoData.groups } },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+  play: followAroma('almond', 3),
+};
+
 export const SharedFineLines: Story = {
   args: { shared: true, result: { ...sharedEdition(traced.wheel), groups: traceGroups } },
   globals: { locale: 'ua', viewport: { value: 'phone' } },

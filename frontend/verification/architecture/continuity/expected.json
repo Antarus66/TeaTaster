@@ -17,7 +17,7 @@
     "/settings"
   ],
   "stories": [
-    "tea-views-shino-glaze-traces--a",
+    "organisms-profile-scene--iron-seam",
     "account-registration--checked",
     "account-registration--notice",
     "account-registration--renewal",
@@ -467,7 +467,8 @@
     "pages-administration-named-wheels--create",
     "pages-administration-named-wheels--conflict",
     "pages-administration-named-wheels--interrupted",
-    "tea-views-dian-hong--a"
+    "tea-views-dian-hong--a",
+    "tea-views-mist-rotation--a"
   ],
   "components": [
     "ActionRow",
@@ -834,7 +835,7 @@
     "browser/visual/tokens.spec.js | theme survives portals, keyboard focus and client navigation"
   ],
   ".storybook": [
-    ".storybook/catalog.spec.mjs | Tea views/Shino glaze traces / A · Iron seam",
+    ".storybook/catalog.spec.mjs | Organisms/Profile scene / Iron Seam",
     ".storybook/catalog.spec.mjs | Atoms / Avatar",
     ".storybook/catalog.spec.mjs | Atoms / Button",
     ".storybook/catalog.spec.mjs | Atoms / Checkbox",
@@ -1316,7 +1317,9 @@
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Edit",
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Create",
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Conflict",
-    ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Interrupted"
+    ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Interrupted",
+    ".storybook/catalog.spec.mjs | Tea views/Mist rotation / A · Ink rim",
+    ".storybook/wheels/mistRotation.spec.mjs | mist rotation keeps full detail through release · a"
   ],
   "verification": [
     "verification/boards.spec.mjs | 1 workspace en 1440 900",

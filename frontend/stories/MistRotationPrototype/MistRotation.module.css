@@ -1,0 +1,70 @@
+.study {
+  box-sizing: border-box;
+  width: min(100%, 1024px);
+  height: 100dvh;
+  min-height: 390px;
+  padding: var(--tt-space-8) var(--tt-space-16);
+  margin-inline: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.header,
+.presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tt-space-6);
+}
+
+.header {
+  justify-content: space-between;
+  padding-block: var(--tt-space-8);
+}
+
+.presets button {
+  padding-inline: var(--tt-space-10);
+}
+
+.presets label {
+  display: flex;
+  gap: var(--tt-space-6);
+  align-items: center;
+  cursor: pointer;
+  min-height: var(--tt-size-target);
+  padding-inline: var(--tt-space-6);
+}
+
+.presets input {
+  min-width: 0;
+  min-height: 0;
+  width: var(--tt-space-16);
+  height: var(--tt-space-16);
+}
+
+.study canvas[role='img'] {
+  cursor: grab;
+}
+
+.study canvas[role='img']:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 700px) {
+  .study {
+    padding-inline: var(--tt-space-8);
+  }
+
+  .header {
+    flex-direction: column;
+  }
+
+  .presets {
+    justify-content: center;
+  }
+
+  .presets button {
+    padding-inline: var(--tt-space-6);
+  }
+}

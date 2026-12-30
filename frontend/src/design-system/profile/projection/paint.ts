@@ -179,7 +179,7 @@ function drawPoints(
   plane: Plane,
   strong: boolean,
   marks: Mark[],
-  stones: boolean,
+  surfaceMarks: boolean,
   paintPoint?: PaintPoint | void,
 ) {
   const { width, scale, lift, unfold } = frame;
@@ -192,7 +192,7 @@ function drawPoints(
     const mark = { point, ...frame.mark(point), ...labels.get(point.id)! };
     marks.push(mark);
 
-    if (stones) continue;
+    if (surfaceMarks) continue;
 
     const focus = active && !!trace;
     const alpha = (active ? 1 : 0.15 * lift) * clamp(unfold * 3);
@@ -279,6 +279,7 @@ export function paint(
     glaze?: Glaze;
     links?: AromaTrace;
     surface?: ProfileSurface;
+    surfaceMarks?: boolean;
     paperTile?: HTMLImageElement;
     preview?: boolean;
     relief?: ReturnType<CreateRelief>;
@@ -388,7 +389,7 @@ export function paint(
 
     if (stones && lift >= 0.5) paintRaisedStones(ctx, frame, plane, selection, tint, hover);
 
-    drawPoints(canvas, plane, strong, marks, stones, paintPoint);
+    drawPoints(canvas, plane, strong, marks, stones || !!appearance.surfaceMarks, paintPoint);
   }
 
   drawAnnotations(canvas, marks, slots, state.names, stones, hover);
