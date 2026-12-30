@@ -53,7 +53,7 @@ test('Cloudy Mountains stays pinned after hiding, a default change and a lost se
     await expect(cloudy).toBeDisabled();
     const guest = await newPage();
     await guest.goto('/');
-    await expect(guest.locator('svg[data-artwork=cloudy-mountains]')).toBeVisible();
+    await expect(guest.locator('[data-guest-journey] [data-wheel=shino]')).toBeVisible();
     await expect(guest.locator('[data-trigger=gallery]')).toHaveCount(0);
     await guest.getByRole('button', { name: 'Start tasting', exact: true }).click();
     await guest.waitForURL(/new-degustation/);

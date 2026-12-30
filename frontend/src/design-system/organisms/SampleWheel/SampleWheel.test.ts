@@ -5,10 +5,12 @@ import {
   sampleNotes,
   sampleProjectionTime,
 } from '@/design-system/organisms/SampleWheel/SampleWheel';
-import { infusions } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { dianHong } from '@/design-system/profile/dianHong';
 import { stops } from '@/design-system/profile/projection/projection';
 
-test('sample edits filter only controlled aromas and preserve all six infusions', () => {
+const infusions = dianHong.groups.map((group) => ({ ...group, fields: [] }));
+
+test('sample edits filter only controlled aromas and preserve all eight infusions', () => {
   const selected = sampleNotes.map((note) => note.id);
   const original = structuredClone(infusions);
 

@@ -89,20 +89,7 @@ and two on each of the phone boards 12 and 13. Each observed difference
 was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
-for that board. Combinations of partial matches are invalid. The previous guest
-landing placed Ripple pools on the left. Its alternate frame recorded
-two one-level blue channel differences on the Ripple pools wheel from
-[run 52627836654](https://github.com/Antarus66/TeaTaster/actions/runs/52627836654/job/162858606798).
-A second complete frame differs only at one of those positions. See
-[run 52638751883](https://github.com/Antarus66/TeaTaster/actions/runs/52638751883/job/162894976217).
-Board 5 now places Citrus first and Ripple pools in the center. The reviewed Mac and Linux captures keep Cloudy Mountains on the right. The former left-wheel exceptions are retired.
-[Run 52728909861](https://github.com/Antarus66/TeaTaster/actions/runs/52728909861/job/163193386135)
-shows the two one-level blue differences on the centered Ripple pools wheel,
-433 pixels to the right at (603, 492) and (861, 534). A second run
-[52747021814](https://github.com/Antarus66/TeaTaster/actions/runs/52747021814/job/163255507132)
-shows only the change at (861, 534). These are the only two complete
-alternate frames accepted for the reordered Linux board. Keep
-the reference PNGs and checksums intact.
+for that board. Combinations of partial matches are invalid. Board 5 uses the selected Shino-center composition and the current Dian Hong sample. Its desktop reference keeps Citrus and Ripple pools at 27% each and Shino at 46%.
 
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under

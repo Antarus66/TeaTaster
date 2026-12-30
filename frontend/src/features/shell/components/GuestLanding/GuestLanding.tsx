@@ -1,13 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Heading, Icon, LegalFooter } from '@/design-system';
-import {
-  SampleWheel,
-  sampleNotes,
-  sampleWheels,
-} from '@/design-system/organisms/SampleWheel/SampleWheel';
-import { wheelDesigns } from '@/design-system/wheels';
+import { SampleWheel, sampleNotes } from '@/design-system/organisms/SampleWheel/SampleWheel';
+import { readCurrentWheel } from '@/features/shell/services/wheel';
 import {
   useJourney,
   views,
@@ -15,6 +11,8 @@ import {
 } from '@/features/shell/components/GuestLanding/useJourney';
 
 import s from '@/features/shell/components/GuestLanding/GuestLanding.module.css';
+
+const featuredWheels = ['citrus', 'shino', 'ripple'] as const;
 
 function SampleNotes({ selected, toggle }: { selected: string[]; toggle: (id: string) => void }) {
   const { i18n } = useTranslation();
@@ -48,6 +46,18 @@ export function GuestLanding({ initialPose = 'wheel', ready, start, resume }: Pr
   const { t } = useTranslation();
   const { track, panel, travel, index, jump, time } = useJourney(initialPose);
   const [selected, setSelected] = useState(() => sampleNotes.map((note) => note.id));
+  const [defaultEdition, setDefaultEdition] = useState<string>();
+  useEffect(() => {
+    let active = true;
+    void readCurrentWheel()
+      .then((wheel) => {
+        if (active) setDefaultEdition(wheel.edition?.key);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const back = index === 2;
   const advance = () => jump(back ? 0 : index + 1);
 
@@ -72,10 +82,16 @@ export function GuestLanding({ initialPose = 'wheel', ready, start, resume }: Pr
     );
   });
 
-  const drawings = sampleWheels.map((wheel) => (
+  const drawings = featuredWheels.map((wheel) => (
     <figure key={wheel} className={s.piece}>
       <SampleWheel wheel={wheel} selected={selected} time={time} />
-      <figcaption>{wheelDesigns[wheel].name}</figcaption>
+      <figcaption>
+        {t('styleGallery.' + wheel)}
+        <small>
+          {t(wheel === 'ripple' ? 'guestLanding.premium' : 'styleGallery.included')}
+          {defaultEdition === wheel && ' · ' + t('guestLanding.default')}
+        </small>
+      </figcaption>
     </figure>
   ));
 
@@ -91,7 +107,9 @@ export function GuestLanding({ initialPose = 'wheel', ready, start, resume }: Pr
               <Heading level={1} size="display" className={s.title} aria-live="polite">
                 {t('guestLanding.titles' + index)}
               </Heading>
-              <p>{t('guestLanding.prompts' + index)}</p>
+              <p>
+                {t(index === 2 ? 'styleGallery.dianHongSample' : 'guestLanding.prompts' + index)}
+              </p>
               <SampleNotes selected={selected} toggle={toggle} />
             </div>
             <div className={s.gallery}>{drawings}</div>

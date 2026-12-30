@@ -313,7 +313,7 @@ test('landing proportions links preserve the chosen lineup, view and locale', as
   for (const { width, height, locale, wheelTab } of sizes) {
     await page.setViewportSize({ width, height });
     await open(page, locale);
-    await page.getByRole('searchbox').fill('Landing ·');
+    await page.getByRole('searchbox').fill('Guest landing');
     const names = page.locator('li[data-name]');
     await expect(names).toHaveCount(wheels.length);
     expect(await names.evaluateAll((items) => items.map((item) => item.dataset.name))).toEqual(
@@ -329,10 +329,13 @@ test('landing proportions links preserve the chosen lineup, view and locale', as
         ['3D', 'tower'],
       ]) {
         await tab(page, label).click();
-        const link = page.locator('a[data-version^="Landing ·"]');
-        const target = 'tea-views-landing-proportions--b&args=initial:' + view;
+        const link = page.locator('a[data-version="Guest landing"]');
+        const target = {
+          wheel: 'pages-history--guest',
+          profile: 'pages-history--guest-profile',
+          tower: 'pages-history--guest-evolution',
+        }[view];
         await expect(link).toHaveCount(1);
-        await expect(link).toHaveAttribute('data-version', 'Landing · Shino center');
         await expect(link).toHaveAttribute('data-target', target);
         await expect(link).toHaveAttribute(
           'href',

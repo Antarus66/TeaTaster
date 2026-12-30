@@ -1,13 +1,13 @@
+import { dianHong } from '@/design-system/profile/dianHong';
+import { useKiln } from '@/design-system/wheels/designs/Shino/profile/useKiln';
+import { ShinoSections } from '@/design-system/wheels/designs/Shino/profile/sections';
+import { usePaintedPetals } from '@/design-system/wheels/designs/Shino/profile/painted';
 import { memo, useCallback, useMemo, useRef, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSampleCamera } from '@/design-system/organisms/SampleWheel/useSampleCamera';
-import { wheelDesigns } from '@/design-system/wheels';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
-import {
-  flowingTree as tree,
-  infusions,
-} from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
+import { flowingTree as tree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import { clamp, projection, stops } from '@/design-system/profile/projection/projection';
@@ -18,16 +18,16 @@ import type { ProfileState } from '@/shared/types/profile';
 import scene from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 import s from '@/design-system/organisms/SampleWheel/SampleWheel.module.css';
 
-export const sampleWheels = ['citrus', 'ripple', 'cloudy-mountains'] as const;
-export type SampleDesign = (typeof sampleWheels)[number];
-export const sampleNotes = ['jasmine', 'pear', 'light-honey'].flatMap((id) =>
+export type SampleDesign = 'citrus' | 'shino' | 'ripple' | 'cloudy-mountains';
+export const sampleNotes = ['dark-honey', 'malt', 'sample-6-4'].flatMap((id) =>
   tree.leaves().filter((leaf) => leaf.id === id),
 );
 export function sampleGroups(selected: readonly string[]) {
   const omitted = new Set(
     sampleNotes.filter((note) => !selected.includes(note.id)).map((note) => note.id),
   );
-  return infusions.map((group) => ({
+  return dianHong.groups.map((group) => ({
+    fields: [],
     ...group,
     picks: group.picks.filter((id) => !omitted.has(id)),
   }));
@@ -64,7 +64,7 @@ const Face = memo(function Face({
         locked
         selected={[...selected]}
         projection={projected}
-        face={wheel === 'ripple' ? undefined : wheel}
+        face={wheel === 'citrus' || wheel === 'cloudy-mountains' ? wheel : undefined}
       />
     </AppearanceContext.Provider>
   );
@@ -76,7 +76,7 @@ export function SampleWheel({ wheel, selected, time }: Props) {
   const disk = useRef<HTMLDivElement>(null);
   const { i18n, t } = useTranslation();
   const [unavailable, setUnavailable] = useState(false);
-  const face = wheel === 'ripple' ? undefined : wheel;
+  const face = wheel === 'citrus' || wheel === 'cloudy-mountains' ? wheel : undefined;
   const interactive = time === stops.tower;
   const { camera, moving, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
   const model = useMemo(
@@ -94,6 +94,9 @@ export function SampleWheel({ wheel, selected, time }: Props) {
   );
   const failed = useCallback(() => setUnavailable(true), []);
   const lifted = wheel === 'cloudy-mountains' && time > stops.profile && !unavailable;
+  const shino = wheel === 'shino' && !unavailable;
+  const { kiln, sections } = useKiln(shino && time > stops.profile ? model : undefined, failed);
+  const petals = usePaintedPetals(shino && time > 0);
   const create = useMistModule(lifted, failed);
   const relief = useMemo(
     () => (lifted ? create?.(model, labels, failed) : undefined),
@@ -129,25 +132,60 @@ export function SampleWheel({ wheel, selected, time }: Props) {
     paper.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     try {
+      const ceramic =
+        frame.lift > 0 ? kiln?.artwork(view, i18n.language, sections.current) : undefined;
+      paper.style.visibility = ceramic ? 'hidden' : '';
       paint(ctx, frame, model, view, labels, [], undefined, {
         style: wheel,
+        surface: ceramic ?? petals.surface,
         preview: true,
         relief,
       });
     } catch (error) {
-      if (!relief) throw error;
+      if (!relief && !shino) throw error;
 
       queueMicrotask(failed);
     }
-  }, [size, wheel, camera, time, model, labels, relief, failed]);
+  }, [
+    size,
+    wheel,
+    camera,
+    time,
+    model,
+    labels,
+    relief,
+    failed,
+    kiln,
+    petals.surface,
+    sections,
+    i18n.language,
+    shino,
+  ]);
 
   return (
-    <div ref={ref} className={s.art} data-wheel={wheel}>
+    <div
+      ref={ref}
+      className={s.art + ' ' + scene.stage}
+      data-ready={time === stops.profile ? '2d' : undefined}
+      data-wheel={wheel}
+    >
       {unavailable && <p role="status">{t('ui.wheelMissing')}</p>}
       {!unavailable && size > 0 && (
         <>
-          <div ref={disk} className={scene.disk} data-names="true" aria-hidden="true" inert>
-            <Face wheel={wheel} selected={selected} projected={wheel !== 'citrus' || time > 0} />
+          <div
+            ref={disk}
+            className={scene.disk}
+            data-names={time < stops.profile}
+            aria-hidden="true"
+            inert
+          >
+            <ShinoSections.Provider value={sections}>
+              <Face
+                wheel={wheel}
+                selected={selected}
+                projected={wheel === 'cloudy-mountains' || time > 0}
+              />
+            </ShinoSections.Provider>
           </div>
           <canvas
             {...handlers}
@@ -155,7 +193,11 @@ export function SampleWheel({ wheel, selected, time }: Props) {
             role={interactive ? 'img' : undefined}
             aria-hidden={!interactive}
             aria-label={
-              interactive ? wheelDesigns[wheel].name + ' · ' + t('profile.rotate') : undefined
+              interactive
+                ? t('styleGallery.' + (wheel === 'cloudy-mountains' ? 'cloudyMountains' : wheel)) +
+                  ' · ' +
+                  t('profile.rotate')
+                : undefined
             }
             ref={canvas}
             width={size * 2}

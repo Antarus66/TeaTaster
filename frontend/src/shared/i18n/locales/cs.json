@@ -561,6 +561,8 @@
     "unknown": "Došlo k neočekávané chybě"
   },
   "guestLanding": {
+    "default": "Výchozí",
+    "premium": "Prémiové",
     "steps0": "Kolo",
     "steps1": "2D profil",
     "steps2": "Vývoj ve 3D",

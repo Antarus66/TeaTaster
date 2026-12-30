@@ -178,7 +178,7 @@ const meta = {
       ? mountainDraft.wheel
       : parameters.shino
         ? catalog.shino.wheel
-        : parameters.citrus
+        : parameters.citrus || name === 'Guest' || parameters.guest
           ? citrusDraft.wheel
           : parameters.flowing
             ? flowingDraft.wheel
@@ -336,8 +336,8 @@ export const Comparison: Story = {
 export const Guest: Story = {
   render: () => <Home />,
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Cloudy Mountains')).toBeVisible();
-    await expect(canvas.getAllByRole('figure')[1]).toHaveTextContent('Ripple pools');
+    await expect(await canvas.findByText(/^(Shino|Шіно|Šino)$/)).toBeVisible();
+    await expect(canvas.getAllByRole('figure')[1]).toHaveTextContent(/Shino|Шіно|Šino/);
   },
 };
 
@@ -374,7 +374,7 @@ export const GuestSampleEdited: Story = {
   ...Guest,
   parameters: { guest: true },
   play: async ({ canvas, userEvent }) => {
-    const note = canvas.getByRole('button', { name: /^(Jasmine|Жасмин|Jasmín)$/ });
+    const note = canvas.getByRole('button', { name: /^(Dark honey|Темний мед|Tmavý med)$/ });
     await userEvent.click(note);
     await expect(note).toHaveAttribute('aria-pressed', 'false');
   },
