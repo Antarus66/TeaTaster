@@ -1,0 +1,200 @@
+{
+  "id": "yunnan-dian-hong",
+  "revision": 1,
+  "illustrative": true,
+  "composition": "TeaWheel",
+  "tea": {
+    "name": "Yunnan Dian Hong",
+    "producer": "",
+    "year": null
+  },
+  "started_at": "2026-12-20T12:15:49",
+  "tracking": true,
+  "rating": null,
+  "translations": {
+    "en": {
+      "type_name": "Black tea",
+      "notes": "Honey and dried apricot give way to malt and cocoa."
+    },
+    "ua": {
+      "type_name": "Червоний чай",
+      "notes": "На зміну меду й куразі приходять солод і какао."
+    },
+    "cs": {
+      "type_name": "Černý čaj",
+      "notes": "Med a sušené meruňky ustupují sladu a kakau."
+    }
+  },
+  "units": {
+    "weight": "g",
+    "volume": "ml",
+    "temperature": "°C",
+    "seconds": "s"
+  },
+  "groups": [
+    {
+      "number": 1,
+      "seconds": 10,
+      "volume": 100,
+      "weight": 5,
+      "temperature": 90,
+      "picks": [
+        "osmanthus",
+        "dried-apricots",
+        "dark-honey",
+        "malt",
+        "sample-6-4"
+      ],
+      "intensities": {
+        "osmanthus": 2,
+        "dried-apricots": 1,
+        "dark-honey": 3,
+        "malt": 2,
+        "sample-6-4": 1
+      }
+    },
+    {
+      "number": 2,
+      "seconds": 12,
+      "volume": 100,
+      "weight": 5,
+      "temperature": 90,
+      "picks": [
+        "osmanthus",
+        "dried-apricots",
+        "dark-honey",
+        "bread-crust",
+        "malt",
+        "sample-6-4"
+      ],
+      "intensities": {
+        "osmanthus": 3,
+        "dried-apricots": 3,
+        "dark-honey": 4,
+        "bread-crust": 1,
+        "malt": 3,
+        "sample-6-4": 2
+      }
+    },
+    {
+      "number": 3,
+      "seconds": 15,
+      "volume": 100,
+      "weight": 5,
+      "temperature": 90,
+      "picks": [
+        "osmanthus",
+        "dried-apricots",
+        "dark-honey",
+        "bread-crust",
+        "malt",
+        "sample-6-4"
+      ],
+      "intensities": {
+        "osmanthus": 2,
+        "dried-apricots": 4,
+        "dark-honey": 5,
+        "bread-crust": 2,
+        "malt": 4,
+        "sample-6-4": 2
+      }
+    },
+    {
+      "number": 4,
+      "seconds": 20,
+      "volume": 100,
+      "weight": 5,
+      "temperature": 90,
+      "picks": [
+        "osmanthus",
+        "dried-apricots",
+        "dark-honey",
+        "bread-crust",
+        "malt",
+        "sample-6-4"
+      ],
+      "intensities": {
+        "osmanthus": 1,
+        "dried-apricots": 3,
+        "dark-honey": 4,
+        "bread-crust": 3,
+        "malt": 5,
+        "sample-6-4": 3
+      }
+    },
+    {
+      "number": 5,
+      "seconds": 25,
+      "volume": 100,
+      "weight": 5,
+      "temperature": 90,
+      "picks": [
+        "dried-apricots",
+        "dark-honey",
+        "bread-crust",
+        "malt",
+        "sample-6-4"
+      ],
+      "intensities": {
+        "dried-apricots": 2,
+        "dark-honey": 3,
+        "bread-crust": 2,
+        "malt": 4,
+        "sample-6-4": 4
+      }
+    },
+    {
+      "number": 6,
+      "seconds": 35,
+      "volume": 100,
+      "weight": 5,
+      "temperature": 90,
+      "picks": [
+        "dried-apricots",
+        "dark-honey",
+        "bread-crust",
+        "malt",
+        "sample-6-4"
+      ],
+      "intensities": {
+        "dried-apricots": 1,
+        "dark-honey": 3,
+        "bread-crust": 1,
+        "malt": 3,
+        "sample-6-4": 3
+      }
+    },
+    {
+      "number": 7,
+      "seconds": 50,
+      "volume": 100,
+      "weight": 5,
+      "temperature": 90,
+      "picks": [
+        "dark-honey",
+        "malt",
+        "sample-6-4"
+      ],
+      "intensities": {
+        "dark-honey": 2,
+        "malt": 3,
+        "sample-6-4": 2
+      }
+    },
+    {
+      "number": 8,
+      "seconds": 75,
+      "volume": 100,
+      "weight": 5,
+      "temperature": 90,
+      "picks": [
+        "dark-honey",
+        "malt"
+      ],
+      "intensities": {
+        "dark-honey": 1,
+        "malt": 2
+      }
+    }
+  ]
+}

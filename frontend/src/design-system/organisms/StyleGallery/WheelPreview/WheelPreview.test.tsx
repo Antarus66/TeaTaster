@@ -14,7 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('keeps the approved localized groups and all retained Spring Mist identities', () => {
+it('keeps the approved localized groups and retained historical Spring Mist identities', () => {
   const original = minimalTree.leaves();
   const current = flowingTree.leaves();
   expect(reviewRoot({ revision: 3, root: flowingTree.raw })).toBe(flowingTree.raw);
