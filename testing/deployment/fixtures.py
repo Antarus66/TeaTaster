@@ -8,6 +8,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 from config.deployment import API_KEYS, DATABASE_KEYS
+from config.social import PRODUCTION_PROVIDERS, PROVIDERS
+
+AUTHENTICATION = {name: name in PRODUCTION_PROVIDERS for name in PROVIDERS}
 
 
 def inputs(folder):

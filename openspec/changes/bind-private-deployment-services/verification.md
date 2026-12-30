@@ -74,3 +74,53 @@ Final local pass: 138 deployment tests including 21 new tests, workflow
 policy checks and 36 strict OpenSpec items passed. Docker Compose found
 both override files and selected compose.override.yml. Group 7 still
 requires the integrated provider checks after installation.
+
+## 29 December 2026 · Neon preflight and setup identity
+
+Task 4.1 is a read-only observation. The signed-in Free project in
+Frankfurt reported PostgreSQL 17.12. We checked the source fingerprint
+from the direct host and database against the recovery source calculation.
+The PostgreSQL TLS 1.3 handshake verified the certificate chain and
+hostname. Supplying a different expected name on the same connection
+target failed certificate verification. No application password was used.
+
+The server reported 901 maximum connections, four reserved for superusers
+and no other reserved slots. Do not treat this as guaranteed capacity.
+The [Free plan](https://neon.com/docs/introduction/plans) provides
+100 CU-hours, 1 GB of database storage and 5 GB of public transfer per
+project, with a maximum of 2 CU. Keep usage, endpoint, fingerprints and
+role readbacks outside Git. Repeat the check before binding credentials.
+
+The setup role exists, owns the database and has role creation rights
+without superuser privileges. The Compose bootstrap role is absent.
+No application tables or managed service roles were present at inspection.
+Check again before migration 0032. The existing AWS prerequisites for
+grants, parameters, migration and protected execution remain open.
+
+### Database setup review
+
+The test for the managed connection reproduced a wrong login on
+`654dd43d`. The caller `config.database.provision` selected the Compose
+user even when it requested Neon transport and backup credentials.
+Configuration owns the supported role names in `config.deployment`.
+The same managed decision now selects the setup owner and backup inputs.
+Compose retains its own user. Both paths use the same setup functions,
+advisory lock and transaction. No credential channel, grant, database
+query, schema, API, owner check or user interface changed.
+
+The new test checks the direct host, database, role, TLS mode, CA path,
+credential set and lock. The old Compose case still passes. The
+disposable PostgreSQL 17 rehearsal now provisions under a database owner
+with role creation rights and no superuser rights. The restricted owner
+passed interrupted setup, repeated concurrent setup, role separation
+and refusal of an elevated backup role. This exercises the configuration
+and role operations separately. It supplies no live grant evidence.
+
+The normal backend check passed 117 harness, 464 application and 36
+compatibility tests. No test was skipped or missing. It checked 181
+historical requests, 38 migrations and 27 schema operations. The 871
+scenarios are inventory only. All 146 deployment tests and the workflow
+checks passed. The controller package includes the role mapping. Its
+new offline SHA-256 is
+`9a206121bedf536df01f374a261f96e9ba2eff1c4b95fa3f12ed6c6316de95e5`.
+Verify this package again on the protected revision before installation.

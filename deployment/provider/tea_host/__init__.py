@@ -88,10 +88,12 @@ def bindings():
     )
     require(profile["controller"] == arn and profile["service"] == env["TEA_SERVICE"])
     require(profile["bucket"] == env["TEA_RELEASE_BUCKET"])
+    site = Site(profile, client, read)
     token = read(profile["github"])
     return SimpleNamespace(
+        coordination_client=client("s3"),
         storage=Evidence(client("s3"), account, profile["bucket"], profile["service"]),
         github_token=lambda: token,
         protections=Authority(token, profile["reviewers_unavailable"]),
-        site=Site(profile, client, read),
+        site=site,
     )

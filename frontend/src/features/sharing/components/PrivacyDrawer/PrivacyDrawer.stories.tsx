@@ -7,6 +7,7 @@ import { Button } from '@/design-system';
 import { Result } from '@/design-system/organisms/Result/Result';
 import { Layout } from '@/features/shell';
 import { SessionContext } from '@/features/account';
+import { guestProviders } from '@stories/shell/discovery';
 
 import { PrivacyDrawer, type Grant } from '@/features/sharing';
 import type { GrantAction } from '@/features/sharing/types/api';
@@ -85,7 +86,14 @@ function PrivacyExample({ state }: { state: State }) {
 
   return (
     <SessionContext.Provider
-      value={{ user, failed: false, refresh: noop, logout: noop, login: noop }}
+      value={{
+        user,
+        offeredProviders: guest ? guestProviders : [],
+        failed: false,
+        refresh: noop,
+        logout: noop,
+        login: noop,
+      }}
     >
       <Layout tasting>
         <Result

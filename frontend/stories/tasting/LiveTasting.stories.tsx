@@ -142,7 +142,7 @@ export const Guest: Story = {
   args: { draft: guestDraft },
 };
 
-async function checkGuestActions(surface: HTMLElement) {
+async function checkGuestActions(surface: HTMLElement, names = ['Google', 'Facebook', 'GitHub']) {
   const scope = within(surface);
   const links = scope.getAllByRole('link');
   const providers = scope.getAllByRole('button', {
@@ -151,7 +151,7 @@ async function checkGuestActions(surface: HTMLElement) {
   await expect(links).toHaveLength(4);
   await expect(
     providers.map((button) => button.getAttribute('aria-label')?.split(' ').at(-1)),
-  ).toEqual(['Google', 'Facebook', 'GitHub']);
+  ).toEqual(names);
   await expect(links[3].compareDocumentPosition(providers[0])).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
@@ -230,6 +230,53 @@ export const GuestSignInUkrainian: Story = {
 export const GuestSignInCzech: Story = {
   ...GuestSignIn,
   globals: { ...phone, locale: 'cs' },
+};
+
+export const GuestFacebookAndGitHub: Story = {
+  args: { draft: guestDraft, expanded: true, providers: ['facebook', 'github'], onProvider: fn() },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const footer = canvas.getByRole('group', {
+      name: /Sign in to keep|Увійдіть|Přihlaste se a ukládejte/,
+    });
+    await checkGuestActions(footer, ['Facebook', 'GitHub']);
+    const trigger = canvas.getByRole('button', { name: /^(Sign in|Увійти|Přihlásit se)$/ });
+    await userEvent.click(trigger);
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog');
+    await checkGuestActions(dialog, ['Facebook', 'GitHub']);
+    await userEvent.click(within(dialog).getByRole('button', { name: /Facebook$/ }));
+    await expect(args.onProvider).toHaveBeenCalledWith('facebook');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(async () => await expect(dialog).not.toBeInTheDocument());
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+export const GuestGitHubOnly: Story = {
+  args: { draft: guestDraft, expanded: true, providers: ['github'], onProvider: fn() },
+  globals: { ...phone, locale: 'ua' },
+  play: async ({ args, canvas, userEvent }) => {
+    const footer = canvas.getByRole('group', { name: /Увійдіть/ });
+    await checkGuestActions(footer, ['GitHub']);
+    await userEvent.click(within(footer).getByRole('button', { name: 'Увійти через GitHub' }));
+    await expect(args.onProvider).toHaveBeenCalledWith('github');
+  },
+};
+
+export const GuestNoProviders: Story = {
+  args: { draft: guestDraft, expanded: true, providers: [] },
+  play: async ({ canvas }) => {
+    const footer = canvas.getByRole('group', {
+      name: /Sign in to keep|Увійдіть|Přihlaste se a ukládejte/,
+    });
+    await expect(within(footer).getAllByRole('link')).toHaveLength(4);
+    await expect(within(footer).getByRole('alert')).toBeVisible();
+    await expect(within(footer).getByRole('button')).toHaveAccessibleName(
+      /Retry session|Повторити вхід|Obnovit relaci/,
+    );
+    await expect(
+      canvas.queryByRole('button', { name: /^(Sign in|Увійти|Přihlásit se)$/ }),
+    ).toBeNull();
+  },
 };
 
 export const GuestSignInSessionFailure: Story = {

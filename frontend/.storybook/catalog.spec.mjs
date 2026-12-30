@@ -49,6 +49,15 @@ for (const story of entries) {
     await expect(page.locator('#storybook-root')).toBeVisible();
     await expect(page.locator('.sb-show-errordisplay')).toHaveCount(0);
 
+    // The provider stories move focus while the previous tooltip fades out.
+    if (story.id.startsWith('molecules-provider-actions--')) {
+      const tooltips = page.getByRole('tooltip');
+      await expect(page.getByRole('status')).toHaveText('github');
+      await expect(tooltips.filter({ hasText: 'GitHub' })).toBeVisible();
+      await expect(tooltips).toHaveCount(1);
+      await expect(tooltips.locator(':scope > *')).toHaveCSS('opacity', '1');
+    }
+
     // Measure contrast after the profile's entrance fade has completed.
     if (story.id === 'pages-history--profile') {
       await expect(page.locator('.account')).toHaveCSS('opacity', '1');

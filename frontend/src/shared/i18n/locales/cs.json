@@ -131,6 +131,8 @@
     "folds": "Sklady papíru",
     "saved": "Uloženo s tímto kolem",
     "minimalHint": "144 vůní v 16 rodinách",
+    "citrus": "Citrus",
+    "shino": "Šino",
     "cloudyMountains": "Hory v oblacích",
     "flowingHint": "128 vůní v 16 rodinách",
     "roomHint": "120 vůní, chuť, textura a charakter",
@@ -556,5 +558,22 @@
     "405": "Tato metoda není povolena",
     "500": "Vnitřní chyba serveru",
     "unknown": "Došlo k neočekávané chybě"
+  },
+  "guestLanding": {
+    "steps0": "Kolo",
+    "steps1": "2D profil",
+    "steps2": "Vývoj ve 3D",
+    "titles0": "Co v čaji cítíte?",
+    "titles1": "Prohlédněte si chuťový profil.",
+    "titles2": "Sledujte každý nálev.",
+    "prompts0": "Zkuste změnit vůně v této ukázkové degustaci.",
+    "prompts1": "Každá značka představuje vybranou vůni.",
+    "prompts2": "Šest nálevů od prvního dole po poslední nahoře.",
+    "cues0": "Posuňte se dolů na 2D profil",
+    "cues1": "Posuňte se dolů na 3D",
+    "cues2": "Zpět ke kolům",
+    "rotate": "Posouváním otočíte profily",
+    "start": "Zahájit degustaci",
+    "guest": "Bez registrace"
   }
 }

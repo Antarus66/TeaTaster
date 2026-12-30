@@ -1,20 +1,17 @@
 # Prepare Tea Wheel for managed hosting
 
-See the [teawheel.com preparation checklist](DOMAIN.md) for the planned host,
+See the [www.teawheel.com preparation checklist](DOMAIN.md) for the planned host,
 mail routing and sign-in callbacks. These values still need verification.
 
 ## Setup checkpoint
 
-On 28 December 2026 read-only inspection found public repository
-Antarus66/TeaTaster, ID 451509933, owner 7629380. The main branch at
-024489a644493a2237e4de6a13024940725801d2 had no branch protection.
-These local changes have no remote CI result. Before applying anything
-read the repository and main branch APIs again. Inspect actual writers,
-rules, environment restrictions, billed usage and available reviewers.
-The December access review found only the owner, no pending invitations,
-no deploy keys and no installed repository apps. The existing public main
-passed all seven checks. Verify the integrated revision separately.
-Stop if either numeric ID changes or trusted workflow protection is missing.
+On 29 December 2026 the public repository Antarus66/TeaTaster, ID
+451509933, owner 7629380, required current PR checks on main. The rule
+also applied to administrators. [Verification](../openspec/changes/deploy-lightsail-neon/verification.md)
+records the passing and blocked merges. Recheck the sole writer, exact
+GitHub Actions checks, branch rules, environments, billed usage and latest
+push before each release. Stop if either numeric ID changes or trusted
+workflow protection is missing.
 
 The [operator record](operator.json) contains the approved public fields.
 The registered office matches the Czech [ARES record](https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/29629594)
@@ -25,10 +22,10 @@ inputs for rehearsal.
 
 The agent checks the signed-in AWS, Neon and DNS identities and the common
 EU region, existing resource tags, previous configuration and effective
-quotas. Save this evidence outside the checkout. The certificate is
-issued and the Route 53 zone is prepared but undelegated. Keep
-Český hosting authoritative until
-[mail continuity](DOMAIN.md#first-dns-migration) is established. Neon has
+quotas. Save this evidence outside the checkout. The prior bare-domain
+certificate does not establish www coverage. Keep the existing Route 53
+zone undelegated. Retain DNS, mail and automatic DKIM rotation at
+Český hosting. Follow the [website procedure](DOMAIN.md#website-record-change). Neon has
 an owner role only. No CloudFront distribution or Lightsail service exists.
 Ask the owner only for provider challenges, legal decisions or specific
 cost and access authorization. Retry read-only inspection after a challenge.
@@ -101,6 +98,24 @@ The six jobs share the work across independent runners.
 
 ## Database and worker checks
 
+Before the first managed migration, confirm the target database and
+inspect its current schema and migration history with read-only access.
+[Migration 0032](../backend/tea/migrations/0032_remove_obsolete_teawheel.py)
+can delete tastings attached to obsolete TeaWheel publications. Its
+deletion query does not distinguish test data from user data.
+
+- For an empty database, record the empty state and verify the fresh
+  installation against the new catalog.
+- For an existing installation with 0032 pending, keep writes stopped.
+  Check the existing publications and linked tastings, including archived
+  and trashed records. Include current versions if the old composition
+  will be replaced. Verify the backup and rehearse on an isolated copy.
+  Compare tasting, sharing and history records before and after the
+  migration. Stop if records would be lost or their status is unknown.
+  Resolve preservation with the owner before running on the real database.
+- For a database that already applied 0032, verify the recorded history.
+  Do not repeat the removal or change the migration record manually.
+
 Compose uses the local database. A managed job needs TEA_DATABASE=neon and
 a direct TEA_NEON_HOST with a verified CA and hostname. The backend refuses
 a pooler or an incomplete profile. Each worker checks pending migrations
@@ -127,7 +142,17 @@ rotation, real wake and idle behavior on the intended service before launch.
 ## Owner decisions
 
 Only the owner may dispatch **Prepare release** for a reviewed main revision.
-This begins a maintenance window, potentially covering the entire private
+Pin the last eligible successful main push by its full SHA. Verify the run,
+seven jobs, both artifact IDs and both digests. A green preview has no
+deployable image archive. Never use a PR build or substitute a newer SHA.
+The selected build must belong to the history of the dispatch commit.
+The dispatch commit must remain on protected main. Check the reviewed
+workflow hashes on the build, dispatch and current tip. An unrelated merge
+can proceed without delaying the selected build. If history or workflow
+trust changes, stop and repeat the review. The identity-only checks still
+use the exact current main SHA.
+
+Preparation begins a maintenance window that can cover the entire private
 verification period. Verify a fresh pre-change recovery point before migration.
 Keep the candidate private until the owner separately starts **Deploy production**
 for that exact candidate. Reject stale, missing or different evidence. Rollback
@@ -156,25 +181,27 @@ region and transfer against the same candidate. A local run grants no approval.
 
 ## Enablement remains blocked
 
-PR checks can run with no cloud identity. **Do not enable either privileged
-switch yet.** The checkout supplies GitHub-side workflows, a locally tested
-[release controller](DELIVERY.md) and recovery operations. No production controller endpoint,
-deployment credentials, edge binding, independent alerts or storage have
-been installed. A preview of the legal text builds for CI and yields no
-eligible image archive. The first public document release needs the approved
+PR checks can run without cloud access. **Keep release, recovery and
+recurring recovery disabled.** The GitHub issuer and the four main-only
+environment destinations are configured. They grant no deployment rights.
+Check existing storage and notification settings before any setup. Verify
+the roles, numbered controllers and jobs, disposable worker, recovery
+delivery and closed edge before enabling each path. Follow
+[delivery](DELIVERY.md) and the [recovery activation procedure](DRILL.md#separate-rehearsal-and-recurring-operation).
+Preview notices yield no eligible image archive. The first public document release needs the approved
 versioned public.json and matching source snapshots in both images.
 
 Before enablement the agent reads the owner and repository IDs, protected
 ref, audiences, reviewer availability and permissions back from the provider.
-Select the common approved region. Create restricted environments tea-prepare,
+Confirm the approved region in the restricted environments tea-prepare,
 tea-admission, tea-backup and tea-drill. Pin the approved reusable workflow
 identity in AWS trust. Check that the OIDC subject is unique to this
 repository and environment, audience is sts.amazonaws.com, owner and actor
 are correct for release roles, and the trusted ref and caller cannot be
 substituted. Test denied assumptions with synthetic inputs. Restrict changes
 to workflow definitions and protected environment variables. If the provider
-cannot enforce that boundary leave TEA_RELEASE_ENABLED and TEA_RECOVERY_ENABLED
-unset. Branch protection alone does not establish this trust.
+cannot enforce that boundary leave TEA_RELEASE_ENABLED, TEA_RECOVERY_ENABLED
+and TEA_RECOVERY_SCHEDULE_ENABLED unset. Branch protection alone does not establish this trust.
 
 Set TEA_REGION, TEA_AWS_ACCOUNT and the individual TEA_ROLE_ARN in each
 protected environment. The two release roles may invoke only their own
@@ -207,9 +234,20 @@ Never supply it to the browser, setup, retention or recovery processes.
 No privilege from bootstrap, migration or backup belongs on the serving node.
 Secrets in deployment history, stale credentials and journal access are live
 blockers. Verify historical read restrictions, CloudTrail and logs with
-canaries. Demonstrate renewable credentials for the restricted removal journal
-before relying on session credentials, including rotation without loss of
-delivery. Fail closed if the provider cannot supply those guarantees.
+canaries. Check both the controller and the private-start inspector.
+Both can read the service configuration. Stop if the provider exposes
+secrets to an unapproved identity or to a log.
+
+Follow the [journal procedure](JOURNAL.md). Use one versioned SecureString
+per entry in the journal group. Give only the API container the six
+`TEA_JOURNAL_` inputs. Replace the three fixed AWS session inputs together.
+Reject a reference shared with any other input. Keep the signing authority
+offline. Verify the [signing helper](https://docs.aws.amazon.com/rolesanywhere/latest/userguide/credential-helper.html)
+version and both published SHA-256 values when you update the image.
+Run a private delivery check across session expiry, then test replacement
+and revocation. Check that the previous identity cannot start a session.
+Confirm that an interrupted delivery leaves a pending event. Retry it
+and compare the bytes before you approve release.
 
 ## Recovery jobs
 
@@ -237,7 +275,10 @@ grant access to the production database to the restore role.
 
 The daily job runs at 03:17 UTC. The monthly isolated restore runs at 04:17
 UTC on the first. Rehearse a backup and restore with the protected workflow
-before enabling scheduling. A valid versioned receipt records the database
+with only `TEA_RECOVERY_ENABLED=true`. Leave `TEA_RECOVERY_SCHEDULE_ENABLED`
+off and the independent hourly rule disabled until the separate
+[recurring operation decision](DRILL.md#separate-rehearsal-and-recurring-operation).
+A valid versioned receipt records the database
 fingerprint, time, size, PostgreSQL version, tables, S3 version and SHA-256.
 The writer checks the [upload response](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html)
 for SSE-S3, version and checksum. The monitor verifies
@@ -276,9 +317,11 @@ one of `preview`, `sessions`, `deliver` or `expire`. Follow the
 Use `TEA_JOB=retention`, the production settings module, the canonical
 origin and the direct Neon configuration. Mount only the runtime password
 at `/run/secrets/RUNTIME_PASSWORD`. Never reuse the API environment.
-The job rejects Lightsail input variables, backup credentials and extra
-secret files. Verify access to the independent removal journal before
-enabling expiration. Disable every timer during recovery.
+The job rejects `TEA_INPUT_` variables, backup credentials and extra
+secret files. Supply the journal group, `TEA_REMOVAL_BUCKET` and
+`AWS_DEFAULT_REGION=eu-central-1` only for managed `deliver` and `expire`.
+Omit them for `preview`, `sessions` and standalone Compose. Verify access
+to the independent removal journal before enabling expiration. Disable every timer during recovery.
 
 Use the [launch scope](../openspec/changes/verify-public-launch-readiness/coverage.md)
 for applicable controls. Keep the public profile in preview while a needed field

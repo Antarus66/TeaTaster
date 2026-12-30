@@ -19,7 +19,187 @@ concurrency:
   group: tea-production
   cancel-in-progress: false
 jobs:
+  identity:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      github.repository == 'Antarus66/TeaTaster' && github.repository_id == '451509933' &&
+      github.repository_owner_id == '7629380' && github.ref == 'refs/heads/main' &&
+      github.ref_protected && github.actor_id == '7629380' &&
+      github.actor == 'Antarus66' && github.actor == github.triggering_actor &&
+      (vars.TEA_RELEASE_ENABLED == '' || vars.TEA_RELEASE_ENABLED == 'false') &&
+      (vars.TEA_RECOVERY_ENABLED == '' || vars.TEA_RECOVERY_ENABLED == 'false') &&
+      (vars.TEA_RECOVERY_SCHEDULE_ENABLED == '' || vars.TEA_RECOVERY_SCHEDULE_ENABLED == 'false') &&
+      inputs.revision == github.sha && github.event.inputs.revision == github.sha &&
+      inputs.maintenance == false &&
+      ((github.workflow_ref == 'Antarus66/TeaTaster/.github/workflows/prepare.yml@refs/heads/main' &&
+      inputs.action == 'check-prepare' && github.event.inputs.identity_only == 'true' &&
+      github.event.inputs.maintenance == 'false' && inputs.candidate == '') ||
+      (github.workflow_ref == 'Antarus66/TeaTaster/.github/workflows/deploy.yml@refs/heads/main' &&
+      inputs.action == 'check-identity' && github.event.inputs.operation == 'check-identity' &&
+      inputs.candidate == 'identity-only' && github.event.inputs.candidate == 'identity-only'))
+    environment: ${{ inputs.action == 'check-prepare' && 'tea-prepare' || 'tea-admission' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - if: >-
+          (vars.TEA_RELEASE_ENABLED == '' || vars.TEA_RELEASE_ENABLED == 'false') &&
+          (vars.TEA_RECOVERY_ENABLED == '' || vars.TEA_RECOVERY_ENABLED == 'false') &&
+          (vars.TEA_RECOVERY_SCHEDULE_ENABLED == '' || vars.TEA_RECOVERY_SCHEDULE_ENABLED == 'false')
+        env:
+          TEA_ENVIRONMENT: ${{ inputs.action == 'check-prepare' && 'tea-prepare' || 'tea-admission' }}
+          TEA_REGION: ${{ vars.TEA_REGION }}
+          TEA_AWS_ACCOUNT: ${{ vars.TEA_AWS_ACCOUNT }}
+        shell: python3 -I {0}
+        # Inline deployment/identity_probe.py so this job never checks out code.
+        run: |
+          """Identity-only check. Mirror in both protected jobs without checking out code."""
+
+          import json
+          import os
+          from pathlib import Path
+          import re
+          from urllib.error import HTTPError
+          from urllib.parse import parse_qsl, urlencode, urlsplit
+          from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+          from xml.etree import ElementTree
+
+          REGION = "eu-central-1"
+          REPO = "Antarus66/TeaTaster"
+          MAIN = "refs/heads/main"
+          AUDIENCE = "sts.amazonaws.com"
+          DENY = {"Effect": "Deny", "Action": "*", "Resource": "*"}
+
+
+          def require(ok):
+              if not ok:
+                  raise ValueError("Unexpected identity")
+
+
+          def targets(env):
+              sha = env["GITHUB_SHA"]
+              require(re.fullmatch("[0-9a-f]{40}", sha))
+              require(re.fullmatch("[0-9]{12}", env["TEA_AWS_ACCOUNT"]))
+              require(re.fullmatch("[1-9][0-9]*", env["GITHUB_RUN_ID"]))
+              require(env["TEA_REGION"] == REGION and env["GITHUB_RUN_ATTEMPT"] == "1")
+              require(env["GITHUB_REF"] == MAIN and env["GITHUB_REF_PROTECTED"] == "true")
+              require(
+                  env["GITHUB_REPOSITORY"] == REPO and env["GITHUB_REPOSITORY_ID"] == "451509933"
+              )
+              require(env["GITHUB_REPOSITORY_OWNER_ID"] == env["GITHUB_ACTOR_ID"] == "7629380")
+              require(env["GITHUB_ACTOR"] == env["GITHUB_TRIGGERING_ACTOR"] == "Antarus66")
+              require(env["GITHUB_EVENT_NAME"] == "workflow_dispatch")
+              modes = {
+                  "tea-prepare": (
+                      "prepare",
+                      dict(revision=sha, identity_only="true", maintenance="false"),
+                  ),
+                  "tea-admission": (
+                      "deploy",
+                      dict(revision=sha, operation="check-identity", candidate="identity-only"),
+                  ),
+                  "tea-backup": ("recovery", dict(operation="check-backup")),
+                  "tea-drill": ("recovery", dict(operation="check-drill")),
+              }
+              caller, inputs = modes[env["TEA_ENVIRONMENT"]]
+              require(
+                  env["GITHUB_WORKFLOW_REF"] == f"{REPO}/.github/workflows/{caller}.yml@{MAIN}"
+              )
+              require(json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes())["inputs"] == inputs)
+              return modes.keys()
+
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  raise ValueError("Redirect denied")
+
+
+          def request_token(env, opener):
+              url = urlsplit(env["ACTIONS_ID_TOKEN_REQUEST_URL"])
+              require(
+                  url.scheme == "https" and url.netloc.endswith(".actions.githubusercontent.com")
+              )
+              require(url.hostname == url.netloc and not url.fragment)
+              require(
+                  not any(
+                      k.lower() == "audience"
+                      for k, _ in parse_qsl(url.query, keep_blank_values=True)
+                  )
+              )
+              query = (url.query + "&" if url.query else "") + "audience=" + AUDIENCE
+              auth = "Bearer " + env["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+              request = Request(
+                  url._replace(query=query).geturl(), headers={"Authorization": auth}
+              )
+              with opener.open(request, timeout=10) as response:
+                  token = json.loads(response.read(65536))["value"]
+              require(isinstance(token, str) and 4 <= len(token) <= 20000)
+              return token
+
+
+          def check_role(env, opener, token, role):
+              account = env["TEA_AWS_ACCOUNT"]
+              session = "tea-check-" + env["GITHUB_RUN_ID"]
+              own = role == env["TEA_ENVIRONMENT"]
+              data = urlencode(
+                  dict(
+                      Action="AssumeRoleWithWebIdentity",
+                      Version="2011-06-15",
+                      RoleArn=f"arn:aws:iam::{account}:role/{role}",
+                      RoleSessionName=session,
+                      WebIdentityToken=token,
+                      DurationSeconds=900,
+                      Policy=json.dumps({"Version": "2012-10-17", "Statement": [DENY]}),
+                  )
+              ).encode()
+              request = Request(f"https://sts.{REGION}.amazonaws.com/", data=data)
+              try:
+                  with opener.open(request, timeout=10) as response:
+                      require(own and response.status == 200)
+                      result = ElementTree.fromstring(response.read(65536)).find(
+                          "{*}AssumeRoleWithWebIdentityResult"
+                      )
+              except HTTPError as error:
+                  with error:
+                      require(not own and error.code == 403)
+                      body = ElementTree.fromstring(error.read(65536))
+                      require(body.findtext("{*}Error/{*}Code") == "AccessDenied")
+                  return
+              require(result.findtext("{*}Audience") == AUDIENCE)
+              require(
+                  result.findtext("{*}SubjectFromWebIdentityToken")
+                  == f"repo:{REPO}:environment:{role}"
+              )
+              require(
+                  result.findtext("{*}AssumedRoleUser/{*}Arn")
+                  == f"arn:aws:sts::{account}:assumed-role/{role}/{session}"
+              )
+
+
+          def main():
+              try:
+                  roles = targets(os.environ)
+                  opener = build_opener(ProxyHandler({}), NoRedirect())
+                  token = request_token(os.environ, opener)
+                  for role in roles:
+                      check_role(os.environ, opener, token, role)
+              except Exception:
+                  raise SystemExit(
+                      "Identity check failed. Review protected role settings."
+                  ) from None
+              print("Matching identity confirmed. Three cross-role requests denied.")
+
+
+          if __name__ == "__main__":
+              main()
   guard:
+    if: >-
+      (inputs.action == 'prepare' && github.event.inputs.identity_only == 'false' &&
+      inputs.maintenance && github.event.inputs.maintenance == 'true') ||
+      ((inputs.action == 'publish' || inputs.action == 'rollback') &&
+      inputs.action == github.event.inputs.operation && inputs.candidate != 'identity-only' &&
+      inputs.candidate == github.event.inputs.candidate)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -41,7 +221,7 @@ jobs:
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
           if [[ "$ACTION" == prepare ]]; then
             test "$MAINTENANCE" = true
-            test "$GITHUB_SHA" = "$REVISION"
+            test -z "$CANDIDATE"
             test "$CALLER" = "Antarus66/TeaTaster/.github/workflows/prepare.yml@refs/heads/main"
           else
             [[ "$ACTION" == publish || "$ACTION" == rollback ]]
@@ -58,28 +238,68 @@ jobs:
       actions: read
       id-token: write
     steps:
+      - name: Verify the selected commit and dispatch remain on protected main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          tip="$(gh api "$api/branches/main" |
+            jq -er 'select(.name=="main" and .protected==true) | .commit.sha | select(test("^[0-9a-f]{40}\\z"))')"
+          require_ancestor() {
+            local base="$1" head="$2"
+            if [[ "$base" == "$head" ]]; then return 0; fi
+            # With no page parameters GitHub includes the comparison head last.
+            gh api "$api/compare/$base...$head" |
+              jq -e --arg base "$base" --arg head "$head" '
+                .status=="ahead" and .behind_by==0 and
+                (.ahead_by | type=="number" and .>0 and floor==.) and
+                .base_commit.sha==$base and .merge_base_commit.sha==$base and
+                .commits[-1].sha==$head
+              ' >/dev/null
+          }
+          require_ancestor "$REVISION" "$GITHUB_SHA"
+          require_ancestor "$GITHUB_SHA" "$tip"
       - name: Resolve only the successful trusted push and immutable image archive
         if: inputs.action == 'prepare'
         env:
           GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$api/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          run="$(gh api "$api/actions/workflows/frontend-architecture.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" |
-            jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | select(.head_sha==$sha and .repository.id==451509933 and .head_repository.id==451509933 and .event=="push" and .head_branch=="main" and .path==".github/workflows/frontend-architecture.yml" and .run_attempt==1 and .status=="completed" and .conclusion=="success")')"
-          id="$(jq -er .id <<< "$run")"
-          attempt="$(jq -er .run_attempt <<< "$run")"
-          gh api "$api/actions/runs/$id/jobs" |
-            jq -e '(.jobs | map(.name) | sort) == ["Backend","Browser","Containers and recovery","Frontend architecture","Live API contract","Tea Taster CI","Workflow integrity"] and all(.jobs[]; .conclusion=="success")'
-          gh api "$api/actions/runs/$id/artifacts" |
-            jq -e --arg sha "$GITHUB_SHA" --arg attempt "$attempt" --arg run "$id" '
+          id="$(gh api "$api/actions/workflows/frontend-architecture.yml/runs?branch=main&event=push&head_sha=$REVISION" |
+            jq -er --arg sha "$REVISION" '
+              def trusted: .id==451509933 and .full_name=="Antarus66/TeaTaster" and .owner.id==7629380;
+              .workflow_runs[0] |
+              select(.head_sha==$sha and (.repository | trusted) and (.head_repository | trusted) and
+                .event=="push" and .head_branch=="main" and .path==".github/workflows/frontend-architecture.yml" and
+                .run_attempt==1 and .status=="completed" and .conclusion=="success") |
+              .id | select(type=="number" and .>0 and floor==.)
+            ')"
+          gh api "$api/actions/runs/$id/jobs?per_page=100" |
+            jq -e --arg sha "$REVISION" --argjson run "$id" '
+              .total_count==(.jobs | length) and
+              (.jobs | map(.name) | sort) == ["Backend","Browser","Containers and recovery","Frontend architecture","Live API contract","Tea Taster CI","Workflow integrity"] and
+              all(.jobs[]; .run_id==$run and .head_sha==$sha and .status=="completed" and .conclusion=="success")
+            ' >/dev/null
+          gh api "$api/actions/runs/$id/artifacts?per_page=100" |
+            jq -e --arg sha "$REVISION" --argjson run "$id" '
               def single($prefix):
-                [.artifacts[] | select(.name==($prefix+"-"+$sha+"-"+$attempt) and .expired==false and
-                  (.digest | test("^sha256:[0-9a-f]{64}$")) and .id>0)] |
-                if length==1 then .[0] else error("Missing or duplicate artifact") end;
+                [.artifacts[] | select(.name==($prefix+"-"+$sha+"-1"))] |
+                if length==1 then .[0] else error("Missing or duplicate artifact") end |
+                now as $time | (.created_at | fromdateiso8601) as $created |
+                select((.id | type=="number" and .>0 and floor==.) and
+                  (.workflow_run==null or (.workflow_run.id==$run and .workflow_run.head_sha==$sha)) and
+                  .expired==false and (.expires_at | fromdateiso8601)>$time and
+                  $created<=$time and $time-$created<(3*86400) and
+                  (.digest | test("^sha256:[0-9a-f]{64}\\z")));
+              select(.total_count==(.artifacts | length)) |
               single("tea") as $image | single("contract") as $api |
-              {run:$run,artifact:$image.id,digest:$image.digest,contract:$api.id,contractDigest:$api.digest}
+              select($image.id!=$api.id) |
+              {run:($run|tostring),artifact:$image.id,digest:$image.digest,contract:$api.id,contractDigest:$api.digest}
             ' > "$RUNNER_TEMP/ci.json"
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
@@ -120,11 +340,23 @@ jobs:
               (.backup_age_seconds==null or (.backup_age_seconds|type)=="number") and
               (.rollback | test("^[0-9a-f]{64}$")) and
               (.candidate | test("^[0-9a-f]{64}$")) and
-              (if $action=="prepare" then .state=="private" and .checks=="private-ready"
+              (if $action=="prepare" then .state=="private" and has("backup_age_seconds") and
+                 .checks==(if .backup_age_seconds==null then "private-recovery-pending" else "private-ready" end)
                else (.candidate==$id and .state=="public" and .checks=="admission-verified") end)) |
-             "### Verified " + .action + " · run " + .run,
+             (if .checks=="private-recovery-pending" then
+                "### First install · private · recovery pending · run " + .run
+              else "### Verified " + .action + " · run " + .run end),
              "* Candidate `" + .candidate + "` at `" + .revision + "` (" + .state + ")",
              "* Checks " + .checks + ", migrations verified, risk " + .risk,
              "* Pre-change backup " + (if .backup_age_seconds==null then "verified empty install" else (.backup_age_seconds|tostring) + " seconds old" end),
              "* Estimated USD " + (.monthly_cents / 100 | tostring) + " monthly, USD " + (.initial_cents / 100 | tostring) + " first payment",
-             "* Recovery target `" + .rollback + "`"' result.json >> "$GITHUB_STEP_SUMMARY"
+             "* Recovery target `" + .rollback + "`",
+             (if .checks=="private-recovery-pending" then
+                "",
+                "**Keep public access closed. Wait for this workflow to finish.**",
+                "1. Run the authorized backup in **Protected recovery**.",
+                "2. Obtain an independent attestation of the removal journal head.",
+                "3. Run the authorized restore drill in **Protected recovery**.",
+                "4. Verify the recovery monitor and alarm are healthy.",
+                "Request admission only after all four checks pass for this candidate."
+              else empty end)' result.json >> "$GITHUB_STEP_SUMMARY"

@@ -1,20 +1,20 @@
 name: Deploy production
-run-name: tea ${{ inputs.operation }} ${{ inputs.revision }} ${{ inputs.candidate }}
+run-name: ${{ inputs.operation == 'check-identity' && format('tea identity tea-admission {0}', github.sha) || format('tea {0} {1} {2}', inputs.operation, inputs.revision, inputs.candidate) }}
 on:
   workflow_dispatch:
     inputs:
       candidate:
-        description: Fingerprint of the verified private candidate
+        description: Fingerprint of the verified private candidate or identity-only for check-identity
         type: string
         required: true
       revision:
-        description: Full SHA of the candidate
+        description: Full candidate SHA or current main SHA for check-identity
         type: string
         required: true
       operation:
         description: Owner decision
         type: choice
-        options: [publish, rollback]
+        options: [publish, rollback, check-identity]
         required: true
 permissions: {}
 jobs:

@@ -28,9 +28,10 @@ The agent SHALL support authorized account, mail, certificate and infrastructure
 - **AND** an unapproved charge, unknown cost or incompatible plan blocks the affected purchase without removing any access control
 - **AND** the agent defers new billed compute until the private test window approaches and its cost is authorized
 
-#### Scenario: First delegation to the closed distribution
-- **WHEN** the owner authorizes moving DNS for the registered domain
-- **THEN** the agent verifies the target zone, renewal record, working mail routes, rollback settings and closed HTTPS edge before changing nameservers
+#### Scenario: First www record for the closed distribution
+- **WHEN** the owner authorizes the website record change at Český hosting
+- **THEN** the agent verifies the certificate, renewal record, mail, rollback and closed HTTPS edge before setting the www CNAME
+- **AND** registration, nameservers, DNSSEC, bare-domain records, mail and automatic DKIM rotation remain unchanged
 - **AND** application traffic can reach only the closed CloudFront entry point through the canonical DNS records
 - **AND** the agent checks external resolution, TLS, access denial and two-way mail after propagation and keeps admission closed during any recovery
 
@@ -79,6 +80,12 @@ Only the designated owner SHALL be able to start production preparation, publica
 - **WHEN** the owner selects a passing main revision and authorizes private preparation with the stated downtime
 - **THEN** only that revision's verified build can be deployed to production with public access closed and the owner receives its identity, checks, risk, backup status and rollback target
 - **AND** ordinary visitors cannot reach that candidate until a separate publish decision
+
+#### Scenario: Another pull request merges during preparation
+- **WHEN** the owner selects a successful protected main push and newer pull requests merge
+- **THEN** preparation uses only the selected SHA, its successful run, verified image archive and matching contract
+- **AND** it need not wait for checks on unrelated later revisions
+- **AND** it stops if ancestry, protected workflow content, approvals, current safety checks or artifact validity cannot be verified
 
 ### Requirement: Evidence-bound publication
 The release system SHALL require successful automated and live checks followed by the owner's authenticated decision for the same immutable candidate. It MUST preserve an audit trail and prevent overlapping or replayed releases.

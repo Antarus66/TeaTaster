@@ -1,6 +1,6 @@
 """Owner-authorized orchestration. Privileged provider clients are injected by setup."""
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from builds import dispatch, register, selected, stage_archives
 from cloud import deployment, edge_transition, inspect_service, inspected_identity, run
 from costs import estimate, pressure
+from dispatch import DISPATCH_WINDOW
 from performance import verify
 from release import decision, digest, launch_identity, template
 from release_store import Lease
@@ -24,17 +25,54 @@ def require(value):
         raise ValueError("Missing protected observation")
 
 
-def launch(intent, environment, github, store, site):
+class ReleaseClock:
+    """Only failure closure may spend the final three minutes of an invocation."""
+
+    RESERVE = 180
+
+    def __init__(self, milliseconds):
+        self.milliseconds = milliseconds
+        self.expires = None
+        self.closing = False
+
+    def limit(self, expiry):
+        if self.expires is None or expiry < self.expires:
+            self.expires = expiry
+
+    def check(self, seconds=0):
+        milliseconds = self.milliseconds()
+        if type(milliseconds) is not int or milliseconds <= 0:
+            raise TimeoutError("Invalid controller clock")
+        left = milliseconds / 1000
+        if not self.closing:
+            if self.expires is not None:
+                left = min(left, self.expires - now().timestamp())
+            left -= self.RESERVE
+        if left <= seconds:
+            raise TimeoutError("Insufficient time to complete release operation")
+        return left
+
+
+def launch(intent, environment, github, store, site, coordination, *, milliseconds):
     """The controller's role sets the environment, never a request parameter."""
+    clock = ReleaseClock(milliseconds)
+    clock.check(30)
+    github.set_deadline(clock.check)
+    site.set_deadline(clock.check)
     event = dispatch(github, intent, environment, now())
-    controls = Controls(intent, environment, github, store, site, event)
-    return run(event, controls)
+    clock.limit((datetime.fromisoformat(event["issued"]) + DISPATCH_WINDOW).timestamp())
+    clock.check(180 if event["action"] == "prepare" else 120)
+    controls = Controls(intent, environment, github, store, site, event, clock)
+    controls.lease.consume()
+    with coordination.hold("release", event["run"]):
+        return run(event, controls)
 
 
 class Controls:
-    def __init__(self, intent, environment, github, store, site, event):
+    def __init__(self, intent, environment, github, store, site, event, clock):
         self.intent, self.environment, self.github = intent, environment, github
         self.store, self.site, self.event = store, site, event
+        self.clock = clock
         self.lease = Lease(store, event)
         self.revision = event["revision"]
         self.issue = datetime.fromisoformat(event["issued"])
@@ -59,12 +97,17 @@ class Controls:
                         or self.manifest["operation"] not in ("publish", "rollback")
                     ):
                         raise ValueError("Unreviewed release")
+                    if type(self.manifest.get("expires")) is not int:
+                        raise ValueError("Missing review expiry")
+                    self.clock.limit(self.manifest["expires"])
+                    self.clock.check(180 if self.event["action"] == "prepare" else 120)
                     self.cost = estimate(self.manifest["prices"])
                     if (
                         not self.cost["within_plan"]
                         or self.manifest["charges_approved"] is not True
                     ):
                         raise ValueError("Cost review required")
+                    self.site.bind_decision(self.event)
                     self.check_capacity()
                     self.validate_config()
                     yield
@@ -74,10 +117,12 @@ class Controls:
                     raise
         except BaseException:
             if self.opening or (self.changed and self.lease.outcome is None):
+                self.clock.closing = True
                 self.site.emergency_close(self.manifest["deployment"])
             raise
 
     def guard(self):
+        self.clock.check(23)
         self.lease.verify()
         if (
             hasattr(self, "manifest")
@@ -86,6 +131,7 @@ class Controls:
             raise ValueError("Reviewed inputs changed")
         if dispatch(self.github, self.intent, self.environment, now()) != self.event:
             raise ValueError("Release authority changed")
+        self.clock.check(23)
 
     def check_capacity(self):
         self.alerts = pressure(self.site.allowances())
@@ -105,14 +151,25 @@ class Controls:
                 self.github, self.revision, archive, Path(folder), self.manifest, now()
             )
             self.guard()
-            self.names, self.digests = register(
-                self.site.worker, self.site.lightsail, self.store.target, ids, images
-            )
+            self.clock.check(180)
+            with closing(self.site.worker) as worker:
+                self.names, self.digests = register(
+                    worker,
+                    self.site.lightsail,
+                    self.store.target,
+                    ids,
+                    images,
+                    check=self.clock.check,
+                )
         self.guard()
         self.revalidate_build()
         return self.names
 
-    def close_and_drain(self):
+    def close_and_drain(self, *, failure=False):
+        if failure:
+            # From here the exception always propagates. No forward work resumes.
+            self.clock.closing = True
+        self.clock.check(60)
         self.lease.verify()
         self.changed = True
         self.lease.outcome = None
@@ -128,7 +185,13 @@ class Controls:
 
     def verified_backup(self, receipt):
         if receipt.get("empty") is True:
-            return self.site.verify_empty(self.manifest["database"]) is True
+            return (
+                set(receipt) == {"empty"}
+                and self.manifest["operation"] == "publish"
+                and self.lease.previous["mode"] == "closed"
+                and not self.lease.previous["candidate"]
+                and self.site.verify_empty(self.manifest["database"]) is True
+            )
         return (
             receipt["database"] == self.manifest["database"]
             and receipt["decision"] == self.event["run"]
@@ -142,12 +205,14 @@ class Controls:
         for job in ("provision", "migrate"):
             self.guard()
             require(self.site.fenced())
+            self.clock.check(180)
             require(self.site.setup(job, image, self.digests["api"], self.event["run"]))
 
     def stage_private(self, images):
         self.guard()
         require(self.site.fenced())
         desired = self.desired()
+        self.clock.check(180)
         require(self.site.start_private(desired))
         return self.inspect()
 
@@ -170,20 +235,11 @@ class Controls:
         """Reconstruct identity from live registry, service, config and edge evidence."""
         manifest = self.manifest
         desired = self.desired()
-        version = inspect_service(self.site.lightsail, desired, self.digests)
+        version = inspect_service(
+            self.site.lightsail, desired, self.digests, check=self.clock.check
+        )
         if type(version) is not int or version < 1:
             raise ValueError("Unversioned service")
-        for observation in (
-            "certificate",
-            "canonical_origin",
-            "policy",
-            "schema",
-            "credentials",
-            "response_headers",
-            "private_gate",
-            "staff",
-        ):
-            require(self.site.observe(observation, manifest, version))
         identity = dict(
             revision=self.revision,
             images=self.digests,
@@ -202,6 +258,45 @@ class Controls:
             input_digest=manifest["input"],
             build=self.proof,
         )
+        if self.event["action"] == "prepare":
+            self.lease.verify()
+            full = identity | {
+                "images": self.digests
+                | dict.fromkeys(("provision", "migrate"), self.digests["api"])
+            }
+            # Publish only correlation data. This never satisfies an inspection.
+            self.clock.check(23)
+            self.store.write(
+                "inspection-requests/" + self.event["run"],
+                dict(
+                    revision=self.revision,
+                    deployment=manifest["deployment"],
+                    manifest=digest(manifest),
+                    version=version,
+                    serving=digest(identity),
+                    candidate=digest(full),
+                    issued=now().isoformat(),
+                ),
+            )
+        for observation in (
+            "certificate",
+            "canonical_origin",
+            "policy",
+            "schema",
+            "credentials",
+            "response_headers",
+            "private_gate",
+            "staff",
+        ):
+            require(self.site.observe(observation, manifest, version))
+        if self.event["action"] == "prepare":
+            self.lease.verify()
+            require(
+                inspect_service(
+                    self.site.lightsail, desired, self.digests, check=self.clock.check
+                )
+                == version
+            )
         return identity
 
     def setup_receipt(self, job, identity):
@@ -212,6 +307,17 @@ class Controls:
 
     def recover(self, identity):
         self.guard()
+        if self.event["action"] != "prepare" and self.backup_time is None:
+            return (
+                self.site.verify_recovery(
+                    identity,
+                    dict(
+                        prepared=self.prepared.isoformat(),
+                        decision=self.issue.isoformat(),
+                    ),
+                )
+                is True
+            )
         return self.site.verify_recovery(identity) is True
 
     def result(self, kind, identity):
@@ -222,7 +328,13 @@ class Controls:
             revision=self.revision,
             action=self.event["action"],
             run=self.event["run"],
-            checks="private-ready" if kind == "private" else "admission-verified",
+            checks=(
+                "admission-verified"
+                if kind != "private"
+                else "private-recovery-pending"
+                if self.backup_time is None
+                else "private-ready"
+            ),
             migrations="verified",
             rollback=identity["rollback"],
             risk="quota-warning" if self.alerts else "single-node",
@@ -261,11 +373,15 @@ class Controls:
             prepared=now().isoformat(),
             manifest=digest(self.manifest),
         )
+        self.revalidate_build()
+        # Include the state and coordination writes after this receipt.
+        self.clock.check(3 * 23)
         self.store.write("candidates/" + key, entry)
         self.lease.outcome = dict(mode="private", candidate=key)
         return self.result("private", identity)
 
     def inspect_private(self, key):
+        self.clock.check(23)
         row, _, _ = self.store.read("candidates/" + key)
         identity = row["identity"]
         if (
@@ -282,6 +398,11 @@ class Controls:
         self.backup_time = (
             datetime.fromisoformat(row["backup_at"]) if row["backup_at"] else None
         )
+        if self.backup_time is None:
+            require(
+                row["receipt"] == digest({"empty": True})
+                and row["operation"] == "publish"
+            )
         self.revalidate_build()
         return self.inspect()
 
@@ -295,6 +416,7 @@ class Controls:
     def receipt(self, key, kind):
         """Each independent writer has its own protected prefix."""
         path = kind + "/" + key
+        self.clock.check(23)
         row, _, version = self.store.read(path)
         if (
             row["candidate"] != key
@@ -372,6 +494,8 @@ class Controls:
         if state["host"] != live["host"] or not etag:
             raise ValueError("Wrong origin")
         self.guard()
+        self.revalidate_build()
+        self.clock.check(120)
         self.changed = self.opening = True
         self.trial_etag = edge_transition(
             self.site.edge,
@@ -394,11 +518,15 @@ class Controls:
         trial, etag = self.site.gate()
         if etag != self.trial_etag or trial["host"] != identity["host"]:
             raise ValueError("Smoke test target changed")
+        self.clock.check(23)
         self.store.write(
             "smoke/" + event["run"],
             dict(candidate=key, verified=now().isoformat(), versions=self.receipts),
         )
         self.guard()
+        self.revalidate_build()
+        # One conditional write, three readbacks, receipt and both lock writes.
+        self.clock.check(7 * 23)
         published = edge_transition(
             self.site.edge,
             self.site.arn,
@@ -417,6 +545,7 @@ class Controls:
             or state["deployment"] != identity["deployment"]
         ):
             raise ValueError("Admission readback failed")
+        self.clock.check(3 * 23)
         self.store.write(
             "approved/" + event["run"],
             dict(

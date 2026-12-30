@@ -126,6 +126,9 @@ function collector(session, events, results, executions) {
         if (path === '/api/v2/session/' && response.status === 200) {
           const current = expected.media === vendor ? data.data : data;
           assert.deepEqual(current.feature_flags, {
+            auth_github: true,
+            auth_google: true,
+            auth_facebook: true,
             tea_taster_probe: process.env.TEA_TEST_FLAGS === 'on',
             tasting_styles: process.env.TEA_TEST_FLAGS === 'on',
             premium_wheels: process.env.TEA_TEST_FLAGS === 'on',

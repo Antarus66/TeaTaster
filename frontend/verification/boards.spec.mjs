@@ -24,7 +24,7 @@ for (const { id, name, story, viewport, locale } of boards) {
     await expect(page.locator('#storybook-root')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', locale === 'ua' ? 'uk' : 'en');
 
-    if ([1, 4, 5, 8, 10, 12, 13, 16, 18].includes(id)) {
+    if ([1, 4, 8, 10, 12, 13, 16, 18].includes(id)) {
       await expect(page.locator('[data-ring]')).toHaveCount(142);
     }
 
@@ -41,7 +41,16 @@ for (const { id, name, story, viewport, locale } of boards) {
 
     if ([11, 15].includes(id)) await expect(page.getByRole('form')).toBeVisible();
 
-    if (id === 5) await expect(page.locator('.hint')).toContainText('Lemon');
+    if (id === 5) {
+      await expect(page.locator('[data-guest-journey] canvas')).toHaveCount(3);
+      await expect(page.getByRole('button', { name: 'Jasmine', exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(
+        page.getByRole('button', { name: 'Scroll to see the 2D profile' }),
+      ).toBeVisible();
+    }
 
     if (id === 6) await expect(page.locator('.editor')).toBeVisible();
 

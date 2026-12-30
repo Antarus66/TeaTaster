@@ -29,6 +29,7 @@ class Preflight(unittest.TestCase):
         self.assertEqual(blob, package(ROOT))
         with tempfile.TemporaryDirectory() as output, ZipFile(BytesIO(blob)) as archive:
             self.assertEqual(set(archive.namelist()), FILES)
+            self.assertIn("backend/config/flag_keys.py", FILES)
             self.assertFalse(
                 any(x.endswith((".json", ".env", ".pem", ".sh")) for x in FILES)
             )
@@ -37,6 +38,8 @@ class Preflight(unittest.TestCase):
 import sys
 sys.path.insert(0,sys.argv[1])
 from deployment.release_runtime import handler
+from config.social import PRODUCTION_PROVIDERS
+assert PRODUCTION_PROVIDERS == ("github",)
 assert handler({"secret":"do-not-return"},None) == {
     "verified":False,"reason":"Release blocked. Check the protected audit trail."
 }
@@ -182,6 +185,23 @@ class Providers(unittest.TestCase):
         self.reader.pins["deploy.yml"] = "f" * 64
         self.assertFalse(self.trusted())
 
+    def test_repository_identity_and_nested_requests_use_canonical_paths(self):
+        reader = GitHub("fixture", {}, self.protections)
+        base = "https://api.github.com/repos/Antarus66/TeaTaster"
+        with patch.object(reader.http, "open") as send:
+            for path, suffix in (
+                ("", ""),
+                ("branches/main", "/branches/main"),
+                ("rulesets?per_page=100", "/rulesets?per_page=100"),
+            ):
+                with self.subTest(path=path):
+                    reader.request(path)
+                    request = send.call_args.args[0]
+                    self.assertEqual(request.full_url, base + suffix)
+                    self.assertEqual(
+                        request.get_header("Authorization"), "Bearer fixture"
+                    )
+
     def test_artifact_redirect_omits_authentication(self):
         request = Request(
             "https://api.github.com/", headers={"Authorization": "Bearer fixture"}
@@ -239,7 +259,7 @@ class EvidencePermissions(unittest.TestCase):
         roles = render("example-evidence", "tea")
         for role, expected in {
             "initialize": {"state"},
-            "prepare": {"decisions", "state", "candidates"},
+            "prepare": {"decisions", "state", "candidates", "inspection-requests"},
             "admission": {"decisions", "state", "smoke", "approved"},
             **{
                 name: {name}

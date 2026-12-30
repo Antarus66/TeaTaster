@@ -5,6 +5,7 @@ import { MenuTrigger, ProfileAvatar } from '@/design-system/overlays';
 import { Button } from '@/design-system';
 
 import { useSession } from '@/features/account/hooks/useSession';
+import { useSignInProviders } from '@/features/account/hooks/session/useSignInProviders';
 import { RegistrationContext } from '@/features/account/hooks/contexts/registrationContext';
 import ProfileMenu, { type ProfileNavigation } from '@/features/account/components/ProfileMenu';
 import ProfileCard from '@/features/account/components/ProfileCard/ProfileCard';
@@ -18,6 +19,7 @@ const LoginControls: React.FC<LoginControlsProps> = ({
   onNavigateSettings,
 }) => {
   const { user, login, failed, refresh } = useSession();
+  const providers = useSignInProviders();
   const review = React.useContext(RegistrationContext);
   const { t } = useTranslation();
   const [menuAnchor, setMenuAnchor] = React.useState<null | HTMLElement>(null);
@@ -69,6 +71,8 @@ const LoginControls: React.FC<LoginControlsProps> = ({
       </>
     );
   }
+
+  if (!providers.length) return null;
 
   return (
     <Button className="btn" color="inherit" onClick={login}>

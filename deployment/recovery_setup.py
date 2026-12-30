@@ -141,7 +141,39 @@ def render(bucket, journal, parameter, alert, database):
     )
     monitor = {
         "AWSTemplateFormatVersion": "2010-09-09",
+        "Parameters": {
+            "HourlyState": {
+                "Type": "String",
+                "AllowedValues": ["DISABLED", "ENABLED"],
+                "Default": "DISABLED",
+            },
+            "AlarmOwner": {
+                "Type": "String",
+                "AllowedValues": ["Existing", "Monitor"],
+                "Description": "Reuse a verified Fresh alarm or create one in this stack.",
+            },
+        },
+        "Conditions": {
+            "CreateAlarm": {"Fn::Equals": [{"Ref": "AlarmOwner"}, "Monitor"]}
+        },
         "Resources": {
+            "Missing": {
+                "Type": "AWS::CloudWatch::Alarm",
+                "Condition": "CreateAlarm",
+                "Properties": {
+                    "AlarmName": {"Fn::Sub": "${AWS::StackName}-Fresh"},
+                    "ActionsEnabled": True,
+                    "Namespace": "TeaTaster/Recovery",
+                    "MetricName": "Fresh",
+                    "Statistic": "Minimum",
+                    "Period": 7200,
+                    "EvaluationPeriods": 1,
+                    "ComparisonOperator": "LessThanThreshold",
+                    "Threshold": 1,
+                    "TreatMissingData": "breaching",
+                    "AlarmActions": [alert],
+                },
+            },
             "MonitorRole": {
                 "Type": "AWS::IAM::Role",
                 "Properties": {
@@ -180,7 +212,7 @@ def render(bucket, journal, parameter, alert, database):
                 "Type": "AWS::Events::Rule",
                 "Properties": {
                     "ScheduleExpression": "rate(1 hour)",
-                    "State": "ENABLED",
+                    "State": {"Ref": "HourlyState"},
                     "Targets": [
                         dict(
                             Arn={"Fn::GetAtt": ["Monitor", "Arn"]}, Id="RecoveryMonitor"

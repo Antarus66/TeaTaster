@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from fixtures import ROOT
+from journal_fixture import journal_inputs
 
 sys.path.insert(0, str(ROOT / "deployment"))
 from cloud import (
@@ -193,6 +194,8 @@ class Launch(unittest.TestCase):
             "account",
             "retention",
             "staging-github",
+            "staging-google",
+            "staging-facebook",
             "reporting-duty",
             "restore-and-rollback",
         ):
@@ -227,24 +230,54 @@ class Launch(unittest.TestCase):
         creds = dict(
             origin=secrets.token_hex(32),
             api={k: secrets.token_hex(32) for k in API_KEYS},
-            journal=dict.fromkeys(
-                ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"],
-                "fixture",
-            ),
+            journal=journal_inputs(),
         )
         with self.assertRaises(ValueError):
             deployment(config | {"canary_verified": False}, images, creds)
         desired = deployment(config, images, creds)
+        fixed = dict.fromkeys(
+            ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"),
+            "old-session",
+        )
+        for invalid in (
+            fixed,
+            creds["journal"] | fixed,
+            *(creds["journal"] | {key: ""} for key in journal_inputs()),
+            creds["journal"] | {"TEA_JOURNAL_CLIENT": "other"},
+            creds["journal"]
+            | {"TEA_JOURNAL_ROLE_ARN": "arn:aws:iam::123456789012:role/admin"},
+            *(
+                creds["journal"] | {key: value.replace("123456789012", "999999999999")}
+                for key, value in journal_inputs().items()
+                if "rolesanywhere" in value
+            ),
+        ):
+            with self.assertRaises(ValueError):
+                deployment(config, images, creds | {"journal": invalid})
+        with self.assertRaises(ValueError):
+            deployment(config | {"region": "eu-west-1"}, images, creds)
+        for key, value in creds["journal"].items():
+            self.assertEqual(desired["containers"]["api"]["environment"][key], value)
+            for name in ("web", "gateway"):
+                self.assertNotIn(value, str(desired["containers"][name]))
         edge = desired["publicEndpoint"]
         self.assertEqual(edge["containerName"], "gateway")
         self.assertEqual(edge["healthCheck"]["path"], "/healthz")
         api = desired["containers"]["api"]["environment"]
         self.assertEqual(serving_inputs(api), creds["api"])
+        for key in ("GOOGLE_ID", "GOOGLE_SECRET", "FACEBOOK_ID", "FACEBOOK_SECRET"):
+            self.assertNotIn("TEA_INPUT_" + key, api)
+            stale = deepcopy(creds)
+            stale["api"][key] = "disabled"
+            with self.assertRaisesRegex(ValueError, "Invalid secret recipients"):
+                deployment(config, images, stale)
         flagged = deepcopy(creds)
         flag_key = secrets.token_hex(32)
         flagged["api"]["LAUNCHDARKLY_SDK_KEY"] = flag_key
         recipients = deployment(config, images, flagged)["containers"]
-        self.assertEqual(serving_inputs(recipients["api"]["environment"]), flagged["api"])
+        self.assertEqual(
+            serving_inputs(recipients["api"]["environment"]), flagged["api"]
+        )
         for recipient in ("web", "gateway"):
             self.assertNotIn(flag_key, str(recipients[recipient]))
         flagged["api"]["LAUNCHDARKLY_SDK_KEY"] = "invalid"
@@ -302,19 +335,61 @@ class Launch(unittest.TestCase):
             inspect_service(client, updated, digests)
 
     def test_gate_requires_exact_generation(self):
+        import hashlib
+        import json
         from cloud import edge_transition
 
-        state = dict(
-            mode="test", host="tea.example.test", version=1, deployment="a" * 64
+        private = dict(
+            host="tea.example.test", version=1, deployment="a" * 64, mode="test"
         )
+        grant = dict(
+            testerDigest=hashlib.sha256(b"b" * 64).hexdigest(),
+            expires=901,
+        )
+        state = private | grant
         client = Mock()
         for candidate, authority in (("b" * 64, True), ("a" * 64, False)):
             with self.assertRaises(ValueError):
                 edge_transition(
-                    client, "arn", "v2", state, candidate, "opening", admission=authority, epoch=1
+                    client,
+                    "arn",
+                    "v2",
+                    state,
+                    candidate,
+                    "opening",
+                    admission=authority,
+                    epoch=1,
                 )
         with self.assertRaises(ValueError):
-            edge_transition(client,"arn","v2",state,"a"*64,"open",admission=True,epoch=1)
+            edge_transition(
+                client, "arn", "v2", state, "a" * 64, "open", admission=True, epoch=1
+            )
+        for invalid in (
+            private,
+            private | dict(testerDigest=grant["testerDigest"]),
+            private | dict(expires=901),
+            state | dict(testerDigest="a" * 63),
+            state | dict(testerDigest="A" * 64),
+            state | dict(testerDigest=123),
+            state | dict(expires=1),
+            state | dict(expires=0),
+            state | dict(expires=902),
+            state | dict(expires=900.0),
+            state | dict(expires="900"),
+            state | dict(version=True),
+            state | dict(extra=True),
+        ):
+            with self.subTest(state=invalid), self.assertRaises(ValueError):
+                edge_transition(
+                    client,
+                    "arn",
+                    "v2",
+                    invalid,
+                    "a" * 64,
+                    "opening",
+                    admission=True,
+                    epoch=1,
+                )
         client.put_key.assert_not_called()
         client.put_key.return_value = {"ETag": "v3"}
         self.assertEqual(
@@ -324,6 +399,27 @@ class Launch(unittest.TestCase):
             "v3",
         )
         self.assertEqual(client.put_key.call_args.kwargs["IfMatch"], "v2")
+        self.assertEqual(
+            json.loads(client.put_key.call_args.kwargs["Value"]),
+            private | dict(mode="opening", expires=121),
+        )
+
+    def test_malformed_tester_grant_can_still_be_closed(self):
+        import json
+        from cloud import edge_transition
+
+        state = dict(
+            mode="test", host="tea.example.test", version=1, deployment="a" * 64
+        )
+        client = Mock()
+        client.put_key.return_value = {"ETag": "v3"}
+        edge_transition(
+            client, "arn", "v2", state, state["deployment"], "closed", admission=False
+        )
+        self.assertEqual(
+            json.loads(client.put_key.call_args.kwargs["Value"]),
+            state | dict(mode="closed"),
+        )
 
     def test_all_three_images_must_be_intact(self):
         import hashlib

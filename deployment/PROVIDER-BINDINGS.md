@@ -21,14 +21,19 @@ claim, unexpected issuer, wildcard trust or failed negative control.
 | --- | --- | --- |
 | tea-prepare | prepare.yml → protected-release.yml | Invoke matching numbered prepare Lambda |
 | tea-admission | deploy.yml → protected-release.yml | Invoke matching numbered admission Lambda |
-| tea-backup | recovery.yml → protected-recovery.yml | Read backup parameter and bucket safety settings, create encrypted archives and receipts once, notify recovery topic |
-| tea-drill | recovery.yml → protected-recovery.yml | Read safety settings, receipts, versioned archive and journal with verified head, create encrypted drill receipt once, notify recovery topic |
+| tea-backup | recovery.yml → protected-recovery.yml | Read backup parameter and bucket safety settings, create encrypted archives and receipts once, notify recovery topic and hold the backup coordination record |
+| tea-drill | recovery.yml → protected-recovery.yml | Read safety settings, receipts, versioned archive and journal with verified head, create encrypted drill receipt once, notify recovery topic and hold the drill coordination record |
 
-Keep TEA_RELEASE_ENABLED and TEA_RECOVERY_ENABLED off during setup.
+Keep TEA_RELEASE_ENABLED, TEA_RECOVERY_ENABLED and
+TEA_RECOVERY_SCHEDULE_ENABLED off during setup. Check that HourlyState
+defaults to DISABLED. Follow the [drill runbook](DRILL.md#separate-rehearsal-and-recurring-operation)
+for manual rehearsal, separate activation and rollback.
 Verify TEA_AWS_ACCOUNT, TEA_REGION (eu-central-1) and TEA_ROLE_ARN
 per environment. Pair TEA_CONTROLLER_VERSION_ARN with its immutable
 function version. For recovery check TEA_BACKUP_BUCKET, TEA_NEON_HOST
-and TEA_ALERT_TOPIC. Scope TEA_BACKUP_PARAMETER to backup access and
+and TEA_ALERT_TOPIC. Verify that TEA_SERVICE and TEA_RELEASE_BUCKET
+match the controllers. Check the [separate coordination policies](DRILL.md#interrupted-preparation)
+and their cancellation behavior before granting access to live data. Scope TEA_BACKUP_PARAMETER to backup access and
 TEA_REMOVAL_BUCKET to drill reads. A variable name alone grants no access.
 Check the 03:17 UTC daily backup and first-of-month 04:17 UTC drill
 independently of the hourly monitor. The monitor may read versions and
@@ -52,7 +57,7 @@ Keep registration on an isolated worker with no evidence or edge rights.
 Scope the seven evidence policies to one service in a separate private
 versioned bucket. Only initialize may create state, after proven closure.
 Prepare and admission conditionally replace state and create decisions.
-Prepare writes candidates. Admission reads candidates and proofs and
+Prepare writes candidates and inspection requests. Admission reads candidates and proofs and
 writes smoke and approval records. Individual submitted, verified, bursts
 and observations writers each own only their folder. Never initialize on
 a failed read. Deny deletes and bucket changes to all seven identities.
@@ -67,6 +72,55 @@ snapshots. Inspect each changed statement before refreshing any digest.
 Neither command proves effective permissions. Test real allow and deny
 cases against isolated resources before enabling the relevant job.
 
+## Test role trust before you grant access
+
+Use this procedure only after the owner approves the four roles and the
+identity checks. Keep release, recovery and scheduled recovery disabled.
+Do not start a production job to test access.
+
+1. Check the protected main revision and the successful CI run.
+2. Check the workflow hashes and the exact trust documents for all four roles.
+3. Use the environment name as the role name. Use the root IAM path.
+4. Check the account and Frankfurt region in each environment.
+5. Check that the roles have no resource permissions.
+6. Start each manual check on main with the inputs in the table.
+7. Wait for each check to finish before you start the next check.
+
+Use the same full main SHA for all four checks. Stop if main changes.
+
+| Workflow | Environment | Inputs |
+| --- | --- | --- |
+| Prepare release | tea-prepare | revision = main SHA, maintenance = false, identity_only = true |
+| Deploy production | tea-admission | revision = main SHA, candidate = identity-only, operation = check-identity |
+| Protected recovery | tea-backup | operation = check-backup |
+| Protected recovery | tea-drill | operation = check-drill |
+
+Each run title must start with `tea identity`. Check the environment and
+the SHA in the title. Check that the identity step ran successfully.
+Reject a skipped step, a rerun or a run of any operational job.
+
+The [probe](identity_probe.py) requests one GitHub identity token per job.
+It sends the token only to the Frankfurt endpoint of AWS STS.
+Each request specifies a 15-minute session with an explicit deny for all actions.
+The probe discards the credentials. It does not use them to access resources.
+
+For each job, require the matching role, subject and audience.
+Require three HTTP 403 responses with the AWS error code `AccessDenied`.
+Require all four positive results and all twelve denials for the same configuration.
+A missing role can also cause a denial. A denial alone cannot prove isolation.
+
+Record the revision, time, run links and results in the private record.
+Never save tokens or returned credentials. Check the AWS audit events.
+Test resource permissions separately with harmless data.
+Keep controller invocation disabled until the numbered targets pass review.
+
+When you edit the probe, copy its exact text into both protected workflows.
+The workflow check compares each copy with the source file.
+The jobs use inline code to avoid a repository checkout.
+
+[GitHub identity tokens](https://docs.github.com/en/actions/reference/security/oidc)
+and [AWS role sessions](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html).
+
 ## Record and reverse
 
 Record UTC time, operator, scope (local, isolated provider or candidate),
@@ -79,7 +133,7 @@ On partial setup keep admission closed, stop newly enabled triggers,
 revoke new role trust and grants, rotate exposed versions and compare
 readbacks to the last verified configuration. Preserve the journal,
 backups, evidence, lock and independent alerts. Confirm a repeat
-comparison has no unplanned changes. Never dispatch to test setup.
+comparison has no unplanned changes. Never start an operational job to test setup.
 
 ## Single-repository source
 
@@ -111,13 +165,24 @@ The secrets entry contains parameter references grouped by origin, api and
 journal. Require a live credentials check before reading these. Confirm
 session renewal and access to Lightsail history before use.
 
-The adapter expects independently reviewed, numbered Lambda job targets.
-This is a transport contract, not authority to create functions. Several
-operations can share a target only if they have the same authority.
-Map reviewed, allowances, alert, credentials, observe, fenced, drain,
-backup, empty, verify_backup, provision, migrate, private_start,
-setup_receipt, ready, recovery, compatible, authority and smoke to
-appropriate targets. Keep preparation writes inaccessible to admission.
+Supply exactly the common operations and the operations for the selected
+controller in each `jobs` map. Admission handles both publication and rollback.
+Both controllers need `drain` and `fenced` for emergency closure.
+
+| Controller | Required operations |
+| --- | --- |
+| Both | `reviewed`, `allowances`, `alert`, `credentials`, `observe`, `fenced`, `drain`, `setup_receipt`, `ready`, `recovery` |
+| `tea-prepare` only | `backup`, `empty`, `verify_backup`, `provision`, `migrate`, `private_start` |
+| `tea-admission` only | `compatible`, `authority`, `smoke` |
+
+Before reading the GitHub token or making any release change, the adapter
+checks the entire map and fixes the selection for that invocation. Each
+value must be a numbered Lambda ARN for a `tea-job-` function in the
+controller account in `eu-central-1`. A missing, extra or malformed entry
+blocks setup. Independently verify that each target exists and implements
+the intended operation. Several operations can share one target only if
+they require the same authority. Keep preparation writes inaccessible to
+admission.
 Restrict each target to the expected caller and operations through IAM
 and target validation. Do not rely on the payload for authentication.
 
@@ -132,17 +197,213 @@ CloudFront readback checks the store version around the admission read.
 See [GetKey](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudfront-keyvaluestore/client/get_key.html)
 and [DescribeKeyValueStore](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudfront-keyvaluestore/client/describe_key_value_store.html).
 
+## Execution time
+
+Install matching controller and layer versions. Use the Lambda
+[remaining time](https://docs.aws.amazon.com/lambda/latest/dg/python-context.html)
+for each invocation. Limit work to the earliest of that timeout, the
+25-minute workflow decision and the reviewed manifest expiry. The last
+180 seconds are for failure handling. A longer CLI wait cannot extend
+any of these limits.
+
+Before consuming a dispatch, require more than 180 working seconds for
+preparation or 120 for admission. Check the time again after review.
+Allow a full 180 seconds before a maintenance request or private start.
+Allow 23 seconds for each checked SDK request and 30 for a GitHub read.
+The permanent opening check also budgets for the readback, receipt and
+two lock writes. The final writes still require conditional success.
+
+These checks cannot interrupt a provider call already in progress.
+Use an independent watchdog. On failure, stop forward work and use the
+remaining invocation time for closure. A missing readback, expired
+review or uncertain job can prevent a complete drain. Verify closure,
+locks and data independently. Never free a slot on a timer.
+Rehearse both slow and successful operations with isolated inputs before
+installation. Measure end-to-end execution and closure time in the real
+environment. Keep access closed if either exceeds its budget.
+
+## Private review and quota jobs
+
+Build `JOB` from [package.py](provider/package.py) and independently
+review its digest and all source hashes. The entrypoint is
+[`job.handler`](provider/job.py). Use one numbered target per operation
+and caller. Use the controller matrix above. Restrict invocation
+to the corresponding controller execution role with IAM. Lambda receives
+the controller ARN in the request for matching only. It cannot authenticate
+the caller from that value. Deny direct invocation by the workflows.
+
+Supply these protected settings for each version.
+
+| Setting | Required value |
+| --- | --- |
+| `TEA_JOB_VERSION_ARN`, `TEA_CONTROLLER_VERSION_ARN` | Exact numbered job and caller ARNs in the same Frankfurt account |
+| `TEA_JOB_OPERATION`, `TEA_SERVICE` | One supported operation and the reviewed service name |
+| `TEA_REVISION`, `TEA_CONFIGURATION_SHA256` | Reviewed Git revision and `release.digest` of the deployed configuration |
+| `TEA_JOB_SOURCE_ARN`, `TEA_JOB_SOURCE_VERSION`, `TEA_JOB_SOURCE_SHA256` | SecureString under `/teawheel/jobs/`, positive parameter version and SHA-256 of the UTF-8 bytes of its value |
+| `TEA_RELEASE_BUCKET` | The approved private versioned evidence bucket |
+
+The protected record contains exactly `service`, `operation`, `revision`,
+`configuration`, `observed`, `expires` and `data`. Use integer UTC epoch
+seconds. Set a short validity period appropriate to the observation. Have
+an independent operator verify and refresh the source before it expires.
+Read the latest parameter on each call and compare its version and digest
+with the approved values. A replacement invalidates the old pin. Review
+and publish new numbered versions before using new inputs. For all jobs
+below except `reviewed`, append the active manifest revision and configuration
+digest to the listed arguments. Reject cross-release records before access.
+
+| Operation | Arguments | Required independent data and result |
+| --- | --- | --- |
+| `reviewed` | Full revision | The reviewed controller manifest, including the same expiry and configuration, approved prices and non-preview notices. Return that manifest after validation. |
+| `allowances` | None | Current storage, compute and transfer measurements with integer `used`, `projected` and `limit` values. Return the checked meters to the controller for alert handling. |
+| `alert` | `release.digest` of the nonempty warnings | The matching independent `meters` and a pinned Frankfurt SNS `topic` ARN. Recompute the warnings and send only meter names and levels. |
+| `credentials` | Rotation label and `release.digest` of the complete reference map | `credential_version` and `references` matching the protected profile. Compare every latest parameter ARN, version and SecureString type before returning true. |
+
+Grant only the alert role [SNS Publish](https://docs.aws.amazon.com/sns/latest/api/API_Publish.html)
+on that one topic. Verify its subscription and independently confirm actual
+receipt. A message ID proves only acceptance by SNS. On missing confirmation
+or unexpected levels stop preparation. Never send test traffic from CI.
+
+Install the matching provider layer with these jobs. The credential job
+uses [GetParameters](https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetParameters.html)
+in groups of up to ten with decryption off. Its role needs that action only for the referenced
+parameters. Grant decryption solely for the approved job record. Verify
+effective denials on the application keys. Never record the returned
+ciphertext. This verifies version metadata. Keep application access,
+actual rotation, secret delivery and canary tests separate.
+
+For replay protection allow only encrypted, conditional
+[PutObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html)
+under `job-nonces/<service>/<operation>/`. Require `If-None-Match: *`
+and AES256. Deny replacement, deletion and access to release records.
+Verify bucket ownership, versioning and public access blocks before use.
+The claim stores only a request digest. A failed read consumes the nonce.
+Retain markers beyond the request lifetime and check storage costs before
+activation. Requests must be younger than 30 seconds at entry and completion.
+Bound the job timeout below the controller's 20-second read timeout and
+measure real latency. An invalid request, replay, provider error or response
+over 65,536 bytes yields no success receipt. Do not retry automatically.
+
+## Maintenance and inspection jobs
+
+The [dispatch table](provider/job.py) covers all 19 operations in the
+controller matrix. These are source packages. Verify installation, caller
+isolation, timing, independent observations and recovery before activation.
+Keep the release switches off if any proof or publisher is unavailable.
+
+Build the SDK runtime separately from the source ZIPs. Pin and test a
+compatible [Boto3 CRT installation](https://docs.aws.amazon.com/boto3/latest/guide/quickstart.html)
+on each target architecture. CloudFront KeyValueStore requires
+[SigV4A and version 2 session tokens](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-function-restrictions.html).
+Use regional STS. Test actual signing from both controllers, the relevant
+jobs and each disposable worker.
+
+### One maintenance request
+
+1. Bind the latest protected record to one operation. In `data`, include
+   the [backup](BACKUP-WORKER.md) or [setup](SETUP-WORKER.md) fields and
+   a separate `relay` object. Set its `bucket` to the release bucket and
+   `edge` to the approved store ARN. For setup also supply
+   `registry_digest`, drain locations and the predecessor source pins in
+   `relay`. Verify the association of the protected
+   CI archive, Docker image ID and registry manifest independently. Stop
+   on an unknown association. Never substitute one digest for another.
+2. The controller submits and polls with the run ID, digest of the closed
+   gate and its ETag, database fingerprint and operation arguments. The
+   [relay](provider/relay.py) checks the active decision, lock version and
+   current closed gate. Use the prefix
+   `maintenance/<service>/<run>/<operation>/`. Only the relay creates
+   `request.json`. Allow it to read the decision, lock, request and result.
+   Limit [ListBucket](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html)
+   to the exact result prefixes. Require versioning, owner checks, AES256,
+   checksums and conditional creation. Deny deletion and replacement.
+3. Launch a disposable worker from a trusted supervisor on request creation.
+   Bind the run independently. Install only the matching `SETUP` or
+   `BACKUP` ZIP. Extract it into an empty protected directory on the
+   reviewed worker. Use `python3 -B -m maintenance_worker` from that directory.
+   Supply the pinned job settings above except the controller ARN, plus
+   `AWS_REGION` and `TEA_WORKER_RUN`. Do not accept arguments from an event.
+   Verify the exact execution role before launch. Only the matching worker
+   may create `claimed.json` and `result.json`. It reads its own request,
+   lock, decision, gate and protected source. Scope any database, registry
+   and archive permissions separately. Never extend GitHub trust to a
+   supervisor or give the relay database access.
+4. The worker claims once before execution. It rechecks the context and
+   request version before returning proof. The controller polls for up to
+   180 seconds. Enforce the earliest of request, source and dispatch expiry.
+   Destroy the host on success, error or timeout using an independent
+   watchdog. A lost response can mean a job started. Keep the durable lock
+   and edge closed. Reconcile requests, running processes, database state
+   and backups before manual recovery. Never retry a claim or clear a lock
+   from elapsed time alone.
+
+### Waiting for independent writers
+
+On activation, the prepare controller conditionally creates
+`releases/<service>/inspection-requests/<run>.json` with the revision,
+deployment, manifest digest, service version, serving identity digest,
+expected candidate digest and issue time. Give the inspection supervisor
+read access to that prefix. Check the decision and lock and reconstruct
+the live identity independently. Never derive success from this request.
+Install the event routing and observe real delivery before releasing.
+The request role cannot write the inspection results.
+
+Give the appropriate preparation readers exact-prefix listing rights to
+their own inspection or release-verification result paths. Only an empty
+listing can signal that a writer is pending. A bad value, unexpected key,
+permission failure or timeout blocks preparation. Allow at most 60 seconds
+for backup proof and a shared 180 seconds for inspection after activation.
+Verify the controller has enough remaining time for closure. A hard timeout
+leaves the lease for reconciliation. Admission never waits for future
+evidence. Follow the [first-install sequence](DRILL.md#first-installation)
+when the pre-change database was independently verified empty.
+
+### Closure and independent evidence
+
+For each closure append a fresh 32-character hex challenge directory to
+the drain prefix. Configure `database`, at least two distinct `locations`
+and `relay`. An independent observer must read the request and verify
+the same closed gate, database and lock. After the issue second collect a
+503 from every configured location and check actual writers and active
+jobs. Only the observer may create the corresponding result. Bind
+`request` to the canonical request digest, `version` to its S3 version,
+`observed` to the UTC epoch second and include the actual `database`,
+`locations`, `active_writers` and `running_jobs`. Require empty lists for
+both activity checks within 60 seconds. Repeat after failure even if the
+gate is unchanged. An uncertain worker blocks release of the lock.
+
+| Reader | Independent source and timing |
+| --- | --- |
+| [Private start](provider/inspection.py) | Check service size, host and deployment through the Frankfurt Lightsail API. Only the prepare controller starts a deployment. Poll for up to 180 seconds under the closed gate. |
+| [Inspection history](provider/inspection.py) | Supply current versioned records below `inspections/<service>/<operation>/`. Produce observations at activation, before candidate storage. Bind setup receipts to the three serving images. Bind readiness and compatibility to the identity that also includes provision and migration. |
+| [Recovery](provider/recovery_jobs.py) | Publish `release-verification/<service>/verify_backup/<run>.json` before backup verification and `release-verification/<service>/recovery/<candidate>.json` before recovery checks. Verify archive versions, inventory, restore drill and the active alarm independently. |
+| [Edge checks](provider/edge_jobs.py) | Pin the host and store. For smoke also pin the release bucket. Verify anonymous denial while closed and the guest journey during opening. |
+| [Authority](dispatch.py) | Use the read-only GitHub credential reference, approved workflow pins and reviewed environment settings. Reconstruct the owner decision in the admission job. |
+
+The protected infrastructure must supply the supervisor and watchdog,
+independent evidence publishers, restricted [staff client and signer](STAFF.md)
+and separate role grants. Rehearse denial, latency, role isolation and
+teardown with the edge closed. Offline tests cannot substitute for these
+checks.
+
 ## Registration and local rollback
 
 The prepare layer streams three files to a single disposable worker over
 TLS. Pin the private host and certificate_sha256 and give this worker
 one 64-character random hex ticket via a versioned parameter reference.
 Use a fresh worker, ticket and empty daemon per attempt. Limit transport
-to the private network. The worker launcher must accept exactly one
-authenticated TLS connection, pass it to receiver.receive with the expected
-service, ticket and teardown callback, and enforce an independent hard
-lifetime. No listener or background job is installed by local tests.
-Require destroy on abrupt termination as well as receiver completion.
+to the private network. The trusted launcher must supply a prebound private listener and a server
+TLS context with the reviewed certificate and key. Call
+`receiver.serve_once(listener, context, service, ticket, destroy)`. It
+accepts one private peer, closes the listener, requires TLS 1.2 or newer
+and passes the session to `receive`. The client checks
+the server certificate. The receiver checks the one-use ticket before
+loading any image. Limit network ingress to the controller separately.
+The controller closes the connection on every registration outcome.
+The worker calls the teardown callback once on normal exit or a handled
+failure. Enforce an independent hard lifetime and destruction after
+abrupt termination. A local callback cannot cover a killed process.
+No persistent listener or background job is installed by local tests.
 The worker owns Docker and restricted Lightsail registration. Keep both
 out of the Lambda layer. The controller reads the registry independently.
 
@@ -150,10 +411,11 @@ Run these from the root to inspect digests and repeat isolated checks.
 
     python3 -B deployment/provider/package.py
     python3 -B -m unittest discover -s testing/deployment -p test_provider_layer.py
+    python3 -B -m unittest discover -s testing/deployment -p test_worker_ingress.py
+    python3 -B -m unittest discover -s testing/deployment -p test_private_jobs.py
 
 Review the complete source list before trusting digests. The build returns
-bytes in memory and prints only digests. The tests use local socket pairs
-and simulated clients. They do not prove network reachability or live IAM.
+bytes in memory and prints only digests. The tests use local socket pairs, loopback TLS and simulated cloud clients. They do not prove network reachability or live IAM.
 Retain approved bytes and their digests separately. If a candidate differs,
 discard it and restore the prior verified controller and layer pair in a
 clean directory. Recheck imports, disabled dispatch and the version pin.

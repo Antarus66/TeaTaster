@@ -41,10 +41,14 @@ the review bundle and the results out of production evidence.
 
 1. **Prepare release** requires the full successful main revision and explicit
    maintenance consent. The controller checks the owner, trusted workflow
-   and latest push, verifies both CI downloads and registers all three
-   images before downtime. It closes the gate, drains writes, requires a new
+   and latest push run for the selected SHA. It verifies both CI downloads
+   and registers all three
+   images before downtime. Follow the [pinning checks](HOSTING.md#owner-decisions). It closes the gate, drains writes, requires a new
    backup or an independently verified empty installation, runs provision
-   and migrate in order, starts the private service and checks recovery.
+   and migrate in order and starts the private service. Existing databases
+   require a recovery check here. A verified empty first installation
+   [requires recovery after this workflow finishes](DRILL.md#first-installation).
+   It returns `private-recovery-pending` and cannot open the service.
    A failed preflight leaves the existing service alone. A failed migration
    leaves access closed. The summary gives the candidate, run, revision,
    checks, pre-change backup age, estimated bills, risk and recovery target.
@@ -57,7 +61,7 @@ the review bundle and the results out of production evidence.
    the same store version. Failure requests immediate closure. An interrupted
    smoke check expires at the edge even without a cleanup callback. Verify
    actual propagation on the authorized host.
-3. For rollback, prepare a reviewed, compatible reversal on current main
+3. For rollback, prepare a reviewed, compatible reversal from protected main
    as a distinct rollback candidate. Repeat all checks and select rollback
    in the second decision. Never restore over newer writes. Follow the
    [recovery procedure](../docs/privacy/recovery.md) if data must be recovered.
@@ -93,9 +97,10 @@ credential or observation from a pull request or an image archive.
   requires a verified sole owner, enforceable workflow protection and the
   same independently pinned hashes. Any gap blocks activation.
 - Supply `storage` as a restricted S3 client. Use a separate private,
-  encrypted, versioned evidence bucket. Render the seven proposed policy
+  encrypted, versioned evidence bucket. Render the proposed policy
   fragments with `evidence_policy.py`. Initialize once under setup authority
-  with `Store.initialize()` after confirmed closure. Never initialize on a
+  with `Store.initialize()` and [the coordination records](DRILL.md#interrupted-preparation)
+  after confirmed closure. Never initialize on a
   failed read. Only conditional changes to the current lock are permitted.
   The two workflow roles can invoke their own controller only. They have
   no direct access to evidence or edge writes. Check effective permissions

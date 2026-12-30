@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 from fixtures import ROOT
+from journal_fixture import journal_inputs
 
 sys.path.insert(0, str(ROOT / "deployment"))
 import builds
@@ -19,7 +20,7 @@ from costs import LINES, METERS
 from cloud import API_KEYS, BUDGETS, fingerprint
 from controller import launch
 from release import template, CONDITIONS
-from release_store import Lease, Store
+from release_store import Coordination, Lease, Store
 from monitor import checksum
 from recovery import source
 import test_recovery
@@ -156,13 +157,15 @@ class Controller(unittest.TestCase):
             staff="staff.example.test",
             endpoint="tea.test.cs.amazonlightsail.com",
             journal="journal",
-            region="eu-west-1",
+            region="eu-central-1",
             canary_verified=True,
             csp="enforce",
             deployment="d" * 64,
             **dict.fromkeys(BUDGETS, "10"),
         )
+        self.remaining = 900000
         self.manifest = dict(
+            expires=int(self.clock.timestamp()) + 3600,
             prices=dict.fromkeys(LINES, 0)
             | {"hosting": 1500, "domain_first_year": 1200},
             charges_approved=True,
@@ -191,10 +194,7 @@ class Controller(unittest.TestCase):
         self.site.secrets.return_value = dict(
             origin=secrets.token_hex(32),
             api={k: secrets.token_hex(32) for k in API_KEYS},
-            journal=dict.fromkeys(
-                ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"],
-                "synthetic",
-            ),
+            journal=journal_inputs(),
         )
         for check in (
             "close_and_drain",
@@ -245,6 +245,8 @@ class Controller(unittest.TestCase):
         self.gate = dict(
             mode="test",
             version=1,
+            testerDigest=hashlib.sha256(b"b" * 64).hexdigest(),
+            expires=int(self.clock.timestamp()) + 600,
             host=self.config["host"],
             deployment=self.config["deployment"],
         )
@@ -297,13 +299,91 @@ class Controller(unittest.TestCase):
             action=action,
             ci=self.ci if prep else {},
         )
+        # Each isolated decision starts with reconciled coordination records.
+        coordination = Coordination(Ledger().s3, "protected", "tea", "123456789012")
+        coordination.initialize()
         return launch(
             hint,
             env or ("tea-prepare" if prep else "tea-admission"),
             self.github,
             self.store,
             self.site,
+            coordination,
+            milliseconds=lambda: self.remaining,
         )
+
+    def test_partial_dispatch_window_cannot_consume_a_decision(self):
+        for age in (1486, 1200, 1140):
+            with self.subTest(age=age), self.assertRaises(TimeoutError):
+                self.invoke(
+                    change={
+                        "created_at": (self.clock - timedelta(seconds=age)).isoformat()
+                    }
+                )
+        self.assertNotIn(self.store.path("decisions/12"), self.client.rows)
+        self.site.reviewed.assert_not_called()
+        self.site.worker.push.assert_not_called()
+
+    def test_invalid_or_short_invocation_cannot_consume_a_decision(self):
+        for remaining in (None, True, 900000.0, -1, 0, 360000):
+            self.remaining = remaining
+            with self.subTest(remaining=remaining), self.assertRaises(TimeoutError):
+                self.invoke()
+        self.assertNotIn(self.store.path("decisions/12"), self.client.rows)
+
+    def test_review_expiry_blocks_registration(self):
+        self.manifest["expires"] = int(self.clock.timestamp()) + 290
+        with self.assertRaises(TimeoutError):
+            self.invoke()
+        self.site.worker.push.assert_not_called()
+        self.site.close_and_drain.assert_not_called()
+
+    def test_controller_cannot_start_migration_with_insufficient_time(self):
+        def provision(*args):
+            self.remaining = 359999
+            return True
+
+        self.site.setup.side_effect = provision
+        with self.assertRaises(TimeoutError):
+            self.invoke()
+        self.assertEqual(
+            [x.args[0] for x in self.site.setup.call_args_list], ["provision"]
+        )
+        self.site.start_private.assert_not_called()
+        self.assertEqual(self.store.read("state")[0]["mode"], "closed")
+
+    def test_late_smoke_cannot_open_and_cleanup_can_use_reserve(self):
+        self.private()
+
+        def late(*args):
+            self.remaining = 110000
+            return True
+
+        def drain(name):
+            check = self.site.set_deadline.call_args.args[0]
+            self.assertEqual(check(60), 110)
+            return self.close(name)
+
+        self.site.smoke.side_effect = late
+        self.site.close_and_drain.side_effect = drain
+        with self.assertRaises(TimeoutError):
+            self.invoke("publish", 13)
+        self.assertEqual(self.site.edge.put_key.call_count, 1)
+        self.assertEqual(self.gate["mode"], "closed")
+        self.assertNotIn(self.store.path("approved/13"), self.client.rows)
+
+    def test_exhausted_cleanup_leaves_lock_for_independent_reconciliation(self):
+        self.private()
+
+        def exhausted(*args):
+            self.remaining = 40000
+            return True
+
+        self.site.smoke.side_effect = exhausted
+        with self.assertRaises(TimeoutError):
+            self.invoke("publish", 13)
+        self.site.emergency_close.assert_called_once()
+        self.assertEqual(self.store.read("state")[0]["mode"], "locked")
 
     def private(self, operation="publish"):
         self.manifest["operation"] = operation
@@ -418,6 +498,42 @@ class Controller(unittest.TestCase):
             self.invoke("publish", 13)
         self.assertEqual(self.invoke("rollback", 14)["state"], "public")
 
+    def test_pin_survives_merges_before_and_during_private_preparation(self):
+        dispatched, tip = "c" * 40, "d" * 40
+        self.github.pinned_ancestor.side_effect = lambda older, newer: (
+            (older, newer) in {(REV, dispatched), (dispatched, tip)}
+        )
+
+        def branch():
+            head = dispatched if self.github.main.call_count == 1 else tip
+            return dict(sha=head, protected=True)
+
+        self.github.main.side_effect = branch
+        result = self.invoke(change={"head_sha": dispatched})
+        self.assertEqual(result["state"], "private")
+        self.github.pinned_ancestor.assert_any_call(REV, dispatched)
+        self.github.pinned_ancestor.assert_any_call(dispatched, tip)
+        self.github.trusted_workflows.assert_any_call(tip, "tea-prepare")
+        self.github.latest_push.assert_called_with(builds.CI, REV)
+        self.assertEqual(
+            self.store.read("candidates/" + result["candidate"])[0]["identity"][
+                "revision"
+            ],
+            REV,
+        )
+
+    def test_pin_rejects_rewrites_or_workflow_drift_at_either_boundary(self):
+        dispatched, tip = "c" * 40, "d" * 40
+        self.github.main.return_value = dict(sha=tip, protected=True)
+        for rejected in (REV, dispatched):
+            self.github.pinned_ancestor.side_effect = (
+                lambda older, newer: older != rejected
+            )
+            with self.assertRaisesRegex(ValueError, "Unverified main"):
+                self.invoke(change={"head_sha": dispatched})
+        self.site.close_and_drain.assert_not_called()
+        self.github.download.assert_not_called()
+
     def test_untrusted_or_changed_dispatch(self):
         for bad in (
             dict(status="cancelled"),
@@ -448,10 +564,15 @@ class Controller(unittest.TestCase):
             actor="7629380",
         )
         lease = Lease(self.store, event)
+        with self.assertRaises(ValueError), lease.hold():
+            self.fail("Accepted an unrecorded dispatch")
+        lease.consume()
         with lease.hold():
             with self.assertRaises(ValueError):
                 self.invoke()
             lease.outcome = lease.previous
+        with self.assertRaises(ValueError), lease.hold():
+            self.fail("Reused a recorded dispatch")
         with self.assertRaises(ValueError):
             self.invoke()
         self.site.close_and_drain.assert_not_called()
@@ -516,6 +637,40 @@ class Controller(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.invoke("publish", 49)
         self.site.edge.put_key.assert_not_called()
+
+    def test_expired_tester_grant_blocks_opening_and_closes(self):
+        self.private()
+        self.gate["expires"] = int(self.clock.timestamp())
+        with self.assertRaises(ValueError):
+            self.invoke("publish", 13)
+        self.site.edge.put_key.assert_not_called()
+        self.site.smoke.assert_not_called()
+        self.assertEqual(self.gate["mode"], "closed")
+        self.assertNotIn(self.store.path("approved/13"), self.client.rows)
+
+    def test_expired_build_during_setup_cannot_be_saved(self):
+        def expire(identity):
+            self.artifacts[0]["expired"] = True
+            return True
+
+        self.site.private_readiness.side_effect = expire
+        with self.assertRaisesRegex(ValueError, "Stale or unverified artifact"):
+            self.invoke()
+        self.assertEqual(self.gate["mode"], "closed")
+        self.assertFalse(any("/candidates/" in k for k in self.client.rows))
+
+    def test_changed_contract_during_smoke_cannot_be_published(self):
+        self.private()
+
+        def supersede(key):
+            self.artifacts[1]["digest"] = "sha256:" + "0" * 64
+            return True
+
+        self.site.smoke.side_effect = supersede
+        with self.assertRaisesRegex(ValueError, "CI proof superseded"):
+            self.invoke("publish", 13)
+        self.assertEqual(self.gate["mode"], "closed")
+        self.assertNotIn(self.store.path("approved/13"), self.client.rows)
 
     def test_expired_smoke_window_cannot_be_committed(self):
         self.private()
@@ -584,8 +739,40 @@ class Controller(unittest.TestCase):
         self.site.setup.assert_not_called()
         self.registry.clear()
         self.site.verify_empty.return_value = True
-        self.assertEqual(self.invoke(run=14)["state"], "private")
-        self.assertTrue(self.site.verify_recovery.called)
+        result = self.invoke(run=14)
+        self.assertEqual(result["state"], "private")
+        self.assertEqual(result["checks"], "private-recovery-pending")
+        self.assertIsNone(result["backup_age_seconds"])
+        self.site.verify_recovery.assert_not_called()
+        request = self.store.read("inspection-requests/14")[0]
+        self.assertEqual(request["candidate"], result["candidate"])
+        self.assertEqual(request["version"], 5)
+
+    def test_initial_install_requires_post_migration_recovery_before_admission(self):
+        self.site.backup.side_effect = lambda run: dict(empty=True)
+        self.site.verify_empty.return_value = True
+        started = self.clock
+        self.private()
+        self.site.verify_recovery.return_value = False
+        with self.assertRaises(ValueError):
+            self.invoke("publish", 13)
+        self.site.edge.put_key.assert_not_called()
+        self.assertEqual(
+            self.site.verify_recovery.call_args.args[1],
+            dict(prepared=started.isoformat(), decision=self.clock.isoformat()),
+        )
+
+    def test_initial_exception_does_not_apply_to_rollback_or_extra_fields(self):
+        self.site.backup.side_effect = lambda run: dict(empty=True, extra=True)
+        self.site.verify_empty.return_value = True
+        with self.assertRaises(ValueError):
+            self.invoke()
+        self.registry.clear()
+        self.manifest["operation"] = "rollback"
+        self.site.backup.side_effect = lambda run: dict(empty=True)
+        with self.assertRaises(ValueError):
+            self.invoke(run=14)
+        self.site.setup.assert_not_called()
 
     def test_stale_backup_and_unavailable_review(self):
         self.github.trusted_workflows.return_value = False
@@ -648,6 +835,27 @@ class Controller(unittest.TestCase):
         with self.assertRaises(ValueError):
             builds.selected(self.github, REV, self.clock)
 
+    def test_registry_lookup_failure_closes_worker_before_maintenance(self):
+        self.site.lightsail.get_container_images.side_effect = TimeoutError
+        with self.assertRaises(TimeoutError):
+            self.invoke()
+        worker = self.site.worker
+        self.assertEqual(worker.load_verified.call_count, 3)
+        worker.push.assert_not_called()
+        worker.close.assert_called_once_with()
+        for call in worker.load_verified.call_args_list:
+            self.assertFalse(call.args[0].exists())
+        self.site.close_and_drain.assert_not_called()
+
+    def test_successful_registration_closes_worker_before_maintenance(self):
+        def drain(name):
+            self.assertEqual(self.site.worker.push.call_count, 3)
+            self.site.worker.close.assert_called_once_with()
+            return self.close(name)
+
+        self.site.close_and_drain.side_effect = drain
+        self.assertEqual(self.invoke()["state"], "private")
+
     def test_reject_stale_contract_or_mutable_registry(self):
         self.manifest["input"] = "e" * 64
         with self.assertRaises(ValueError):
@@ -660,6 +868,7 @@ class Controller(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             self.invoke(run=13)
+        self.site.worker.close.assert_called_once_with()
         self.site.close_and_drain.assert_not_called()
 
     def test_stale_preview_and_extra_artifact_files(self):

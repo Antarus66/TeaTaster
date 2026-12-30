@@ -46,7 +46,9 @@ def render(bucket, service):
     proofs = ("submitted", "verified", "bursts", "observations")
     result = {
         "initialize": policy(metadata, deny, put(state)),
-        "prepare": policy(*lock, put(objects("candidates"))),
+        "prepare": policy(
+            *lock, put(objects("candidates"), objects("inspection-requests"))
+        ),
         "admission": policy(
             *lock,
             read(objects("candidates"), *(objects(k) for k in proofs)),
@@ -57,6 +59,15 @@ def render(bucket, service):
         path = objects(key)
         result[key] = policy(
             metadata, deny, read(path), put(path), put(path, replace=True)
+        )
+    slots = {
+        op: f"{arn}/coordination/{service}/{op}.json"
+        for op in ("release", "backup", "drill")
+    }
+    result["coordinate-initialize"] = policy(metadata, deny, put(*slots.values()))
+    for op, path in slots.items():
+        result["coordinate-" + op] = policy(
+            metadata, deny, read(*slots.values()), put(path, replace=True)
         )
     return result
 

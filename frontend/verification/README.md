@@ -43,7 +43,7 @@ The paper background is shared across all routes. Boards 4 and 8 use the saved t
 Boards 1, 4, 8, 10, 12, 13, 16 and 18 include the three tasting views with
 Full wheel selected. Check the baseline under the tabs and the borderless header. At 1440 × 900 the tabs fit within the 48 px header.
 At 390 × 844 they occupy the next row and the wheel retains its 358 px
-diameter. The guest home preview on board 5 has no tasting tabs.
+diameter. Board 5 shows the three-wheel guest landing with sample controls and numbered steps.
 
 Use the [six Spring Mist stories](../stories/README.md#tasting-profiles) for
 the plan and tower. Check infusion 1 on the wheel, manual selection of 3, then All, both languages, label toggles,
@@ -52,7 +52,7 @@ to compare explicit 4 with unset. The catalog tests check the fitted wheel,
 touch gestures, narrow screens and the fallback if the canvas is unavailable.
 
 The wordmark uses local Shippori Mincho 700 in the header and drawer, 500 elsewhere, and
-headings use Lora 500. Board 5 wraps the English headline and board 9 shows
+headings use Lora 500. Board 5 shows the guest headline and board 9 shows
 the shared heading specimens. Check the rendered fonts before reviewing layout.
 
 All wheel labels use local Source Sans 3. Uppercase families and subgroups keep
@@ -89,8 +89,14 @@ and two on each of the phone boards 12 and 13. Each observed difference
 was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
-for that board. Combinations of partial matches are invalid. Keep the
-reference PNGs and checksums intact.
+for that board. Combinations of partial matches are invalid. The new guest
+landing uses its own reviewed Linux reference. Its alternate frame records
+two one-level blue channel differences on the Ripple pools wheel from
+[run 52627836654](https://github.com/Antarus66/TeaTaster/actions/runs/52627836654/job/162858606798).
+A second complete frame differs only at one of those positions. See
+[run 52638751883](https://github.com/Antarus66/TeaTaster/actions/runs/52638751883/job/162894976217).
+The alternate pixels from the previous guest wheel have been retired. Keep
+the reference PNGs and checksums intact.
 
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under

@@ -188,6 +188,7 @@ it('uses CSS-pixel distances on the boundary and prioritizes a focused occurrenc
     [false, false, 22],
   ] as const) {
     expect(hitTest([a, b], { x: 60 + r, y: 30 }, selection, tower, touch)).toBe(a);
+    expect(hitTest([a, b], a, selection, tower, touch, (point) => point === b.point)).toBe(b);
     expect(hitTest([b, a], { x: 60 + r, y: 30 }, selection, tower, touch)).toBe(a);
     expect(hitTest([a, b], { x: 60 + r + 0.01, y: 30 }, selection, tower, touch)).toBeUndefined();
     expect(hitTest([{ ...a, x: 59 }, b], { x: 60 + r, y: 30 }, selection, tower, touch)).toBe(b);

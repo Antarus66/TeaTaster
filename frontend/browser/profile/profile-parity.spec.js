@@ -7,7 +7,9 @@ const { login } = require('#browser/shared/login.js');
 test.skip(!process.env.MOCK_OAUTH);
 test.afterEach(revoke);
 
-test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+const desktop = { width: 1440, height: 900 };
+const compactDesktop = { width: 1280, height: 800 };
+test.use({ reducedMotion: 'reduce', viewport: desktop });
 
 const tab = (page, name) => page.getByRole('tab', { name, exact: true });
 const pick = (page, name) => page.locator('[data-ring=outer][aria-label="' + name + '"]');
@@ -55,7 +57,18 @@ async function inspect(page, tracking, flowing, live = false) {
   await tab(page, 'Taste evolution 3D').click();
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
   await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-points', String(count));
-  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toBeChecked();
+  const shino = flowing && !enabled;
+  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).toBeChecked({
+    checked: !shino,
+  });
+
+  if (shino) {
+    await expect(page.locator('[data-ready="3d"]')).toHaveAttribute(
+      'data-surface',
+      'kiln-freckles',
+    );
+  }
+
   const stage = page.locator('[data-ready="3d"]');
   const guidance = stage.locator('[role=status]');
 
@@ -133,6 +146,11 @@ for (const { tracking, flowing } of [
       (flowing ? ' · Flowing hues' : ''),
     async ({ page, newPage }) => {
       test.setTimeout(60000);
+      // Use the same desktop canvas for all four software-rendered Shino comparisons.
+      const shino = flowing && !enabled;
+      const viewport = shino ? compactDesktop : desktop;
+
+      if (shino) await page.setViewportSize(viewport);
 
       if (!flowing) await roomDefault(page);
       else if (enabled) await wheelDefault(page, 'minimal');
@@ -246,7 +264,7 @@ for (const { tracking, flowing } of [
       await page.getByText('Create new link').click();
       const url = await page.getByLabel('Public link').inputValue();
       const guest = await newPage({
-        viewport: { width: 1440, height: 900 },
+        viewport,
         reducedMotion: 'reduce',
       });
       try {

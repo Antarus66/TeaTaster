@@ -12,6 +12,7 @@ from openfeature import api
 from openfeature.event import ProviderEvent
 
 from config import feature_flags
+from config.flag_keys import AUTH_FACEBOOK, AUTH_GITHUB, AUTH_GOOGLE
 from config.flag_keys import TEA_TASTER_PROBE as FLAG
 
 DATAFILE = Path(__file__).with_name("flags.json")
@@ -26,6 +27,20 @@ class FeatureFlagTests(SimpleTestCase):
 
     def probe(self, key, **options):
         return call_command("check_feature_flag", key, stdout=StringIO(), **options)
+
+    @override_settings(PROVIDERS=("github", "facebook"))
+    @patch("config.feature_flags.create_provider")
+    def test_release_decisions_are_independent_of_the_sdk(self, factory):
+        for key in (AUTH_GITHUB, AUTH_GOOGLE, AUTH_FACEBOOK):
+            with self.subTest(key=key):
+                enabled = key != AUTH_GOOGLE
+                self.assertEqual(self.probe(key), "enabled" if enabled else "disabled")
+                with self.settings(FEATURE_FLAG_SDK_KEY="sample-environment"):
+                    self.assertIs(
+                        feature_flags.is_enabled(key, subject_id=SUBJECT), enabled
+                    )
+                    self.assertIs(feature_flags.is_enabled(key, subject_id=""), False)
+        factory.assert_not_called()
 
     @patch("config.feature_flags.create_provider")
     def test_unconfigured_never_polls(self, factory):

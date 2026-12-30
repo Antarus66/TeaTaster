@@ -37,6 +37,7 @@ function illustrated(
 const hasCloudStudies =
   Object.keys(import.meta.glob('../../CloudStudiesPrototype/*.stories.tsx')).length > 0;
 
+const lotusPlates = plates('a', ['Open blooms', 'Floating leaves', 'Silk lantern'], 'print:a');
 const examples = {
   brush: illustrated(
     'ink',
@@ -56,7 +57,11 @@ const examples = {
   lotus: illustrated(
     'lotus',
     trio(`${scene}lotus-folio`, `${scene}petals`, `${scene}open-blooms`),
-    plates('a', ['Open blooms', 'Floating leaves', 'Silk lantern'], 'print:a'),
+    {
+      wheel: { ...lotusPlates.wheel, 'Veined paper': `${scene}veined-paper&args=view:wheel` },
+      profile: { ...lotusPlates.profile, 'Veined paper': `${scene}veined-paper&args=view:profile` },
+      tower: { ...lotusPlates.tower, 'Veined paper': `${scene}veined-paper&args=view:tower` },
+    },
     trio(
       'pages-review--saved-lotus',
       'pages-review--historical-lotus-profile',
@@ -149,14 +154,20 @@ const examples = {
     },
   },
   shino: {
-    stories: trio(`${live}shino`, `${scene}shino-profile`, `${scene}shino-tower`),
+    stories: trio(
+      'tea-views-dian-hong--a&args=wheel:shino;initial:wheel',
+      'tea-views-dian-hong--a&args=wheel:shino;initial:profile',
+      'tea-views-dian-hong--a&args=wheel:shino;initial:tower',
+    ),
     variants: {
       wheel: {
+        Original: `${live}shino`,
         'TeaWheel · Spring Mist': 'pages-review--current-shino',
         'Quiet wheel': 'pages-prototypes-quiet-wheel--j',
         'Painted wheel': 'pages-prototypes-painted-wheel--j',
       },
       profile: {
+        Original: `${scene}shino-profile`,
         'Crackle glaze': `${shino}g`,
         'Exposed clay': `${shino}c`,
         'Iron bridge': `${shino}b`,
@@ -164,6 +175,8 @@ const examples = {
         'Pooled glaze': `${shino}a`,
       },
       tower: {
+        Original: `${scene}shino-tower`,
+        'Kiln freckles': 'organisms-profile-scene--kiln-freckles',
         'Crackle glaze': `${shino}h`,
         'Exposed clay': `${shino}f`,
         'Iron bridge': `${shino}e`,
@@ -198,12 +211,19 @@ const revisedAromas = {
 } satisfies Record<Exclude<DesignId, 'classic'>, Story>;
 
 function dianHong(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<string, Story> {
-  if (style !== 'shino' && style !== 'cloudy-mountains') return {};
+  if (style !== 'cloudy-mountains') return {};
 
   const args = '&args=wheel:' + style + ';initial:' + view;
   return {
     'Dian Hong · Honey and malt': `tea-views-dian-hong--a${args}`,
   };
+}
+
+function landing(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<string, Story> {
+  if (style !== 'ripple' && style !== 'citrus' && style !== 'cloudy-mountains') return {};
+
+  const target = { wheel: 'guest', profile: 'guest-profile', tower: 'guest-evolution' } as const;
+  return { 'Guest landing': `pages-history--${target[view]}` };
 }
 
 const editions = designs.map(({ style, name }): Row => {
@@ -225,8 +245,8 @@ const editions = designs.map(({ style, name }): Row => {
     ...example,
     variants: {
       ...variants,
-      tower: { ...tower, ...dianHong(style, 'tower') },
-      profile: { ...variants.profile, ...dianHong(style, 'profile') },
+      tower: { ...tower, ...landing(style, 'tower'), ...dianHong(style, 'tower') },
+      profile: { ...variants.profile, ...landing(style, 'profile'), ...dianHong(style, 'profile') },
       wheel:
         style === 'classic'
           ? variants.wheel
@@ -234,6 +254,7 @@ const editions = designs.map(({ style, name }): Row => {
               ...variants.wheel,
               'Revised aromas · 128': revisedAromas[style],
               ...dianHong(style, 'wheel'),
+              ...landing(style, 'wheel'),
             },
     },
     id: style,

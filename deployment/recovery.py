@@ -15,28 +15,12 @@ import time
 import uuid
 
 from journal import verified_events, verified_head
-from monitor import ENCRYPTION, checksum, latest
+from monitor import ENCRYPTION, REQUIRED, checksum, latest
 from snapshot import capture, inventory
 
 POSTGRES = (
     "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
 )
-REQUIRED = {
-    "auth_user",
-    "django_migrations",
-    "tea_tasting",
-    "tea_wheelversion",
-    "tea_sharelink",
-    "tea_identity",
-    "tea_pick",
-    "tea_purgedreceipt",
-    "tea_removalevent",
-    "tea_recoveryposition",
-    "tea_termsreceipt",
-    "django_session",
-    "tea_tea",
-    "tea_observationgroup",
-}
 UTC = timezone.utc
 
 
@@ -118,10 +102,12 @@ def inspect(data):
     return tables
 
 
-def storage(s3, bucket):
-    if s3.get_bucket_versioning(Bucket=bucket).get("Status") != "Enabled":
+def storage(s3, bucket, **owner):
+    if s3.get_bucket_versioning(Bucket=bucket, **owner).get("Status") != "Enabled":
         raise ValueError("Versioning required")
-    rules = s3.get_public_access_block(Bucket=bucket)["PublicAccessBlockConfiguration"]
+    rules = s3.get_public_access_block(Bucket=bucket, **owner)[
+        "PublicAccessBlockConfiguration"
+    ]
     if not all(
         rules.get(key) is True
         for key in (
@@ -414,8 +400,25 @@ def main():
     host = os.environ["NEON_HOST"]
     db = source(host)
     s3 = boto3.client("s3")
-    started = datetime.now(UTC)
+    from release_store import Coordination
+
     mode = sys.argv[1]
+    if mode not in ("backup", "drill"):
+        raise ValueError("Unsupported operation")
+    coordination = Coordination(
+        s3,
+        os.environ["TEA_RELEASE_BUCKET"],
+        os.environ["TEA_SERVICE"],
+        os.environ["TEA_AWS_ACCOUNT"],
+    )
+    with coordination.hold(mode, os.environ["GITHUB_RUN_ID"]):
+        recover(mode, s3, bucket, db, host)
+
+
+def recover(mode, s3, bucket, db, host):
+    import boto3
+
+    started = datetime.now(UTC)
     if mode == "backup":
         value = boto3.client("ssm").get_parameter(
             Name=os.environ["BACKUP_PARAMETER"], WithDecryption=True

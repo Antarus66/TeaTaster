@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 from aggregate import Usage, verify_active
 from csp import HEADER, check_headers, sample
+from fixtures import AUTHENTICATION
 
 HOST = "tea.example.test"
 ORIGIN = "https://" + HOST
@@ -116,18 +117,25 @@ class Edge:
         headers, body = self.request("/api/v2/session/", 200)
         assert "Secure" in headers["Set-Cookie"]
         assert "Cookie" in headers["Vary"] and "no-store" in headers["Cache-Control"]
-        csrf = json.loads(body)["csrf"]
-        for provider in ("github", "google", "facebook"):
+        session = json.loads(body)
+        csrf = session["csrf"]
+        for provider, enabled in AUTHENTICATION.items():
+            assert session["feature_flags"]["auth_" + provider] is enabled
             path = f"/accounts/{provider}/login/"
-            headers, _ = self.request(path, 302, headers={
+            headers, _ = self.request(path, 302 if enabled else 404, headers={
                 "Cookie": "csrftoken=" + csrf, "Origin": ORIGIN,
             }, form={"csrfmiddlewaretoken": csrf, "next": "/"})
-            redirect = parse_qs(urlsplit(headers["Location"]).query)["redirect_uri"]
-            assert redirect == [ORIGIN + path + "callback/"]
-            session = next(c for c in headers.get_all("Set-Cookie") if c.startswith("sessionid="))
-            assert "Secure" in session and "HttpOnly" in session
-        headers, _ = self.request("/accounts/github/login/callback/?code=fixture-code&state=bad", 302)
-        assert headers["Location"] == "/?signin=retry"
+            callback = path + "callback/?code=fixture-code&state=bad"
+            result, _ = self.request(callback, 302 if enabled else 404)
+            if enabled:
+                redirect = parse_qs(urlsplit(headers["Location"]).query)["redirect_uri"]
+                assert redirect == [ORIGIN + path + "callback/"]
+                cookies = headers.get_all("Set-Cookie")
+                cookie = next(c for c in cookies if c.startswith("sessionid="))
+                assert "Secure" in cookie and "HttpOnly" in cookie
+                assert result["Location"] == "/?signin=retry"
+            else:
+                assert "Location" not in headers and "Location" not in result
 
     def session(self, user):
         code = f"""
@@ -200,8 +208,9 @@ print(client.cookies['sessionid'].value)
         self.request("/api/v2/tastings/", 403, form={"notes": "fixture-private-notes"},
                      observation=sample)
         time.sleep(4.1)
-        routes = [("/accounts/google/login/", 405),
-                  ("/accounts/google/login/callback/?error=access_denied", 302),
+        provider = next(name for name, enabled in AUTHENTICATION.items() if enabled)
+        login = f"/accounts/{provider}/login/"
+        routes = [(login, 405), (login + "callback/?error=access_denied", 302),
                   (public, 200), ("/api/v2/teas/", 403)]
         for path, status in routes:
             burst = (usage, "burst") if path.startswith("/api/") else None

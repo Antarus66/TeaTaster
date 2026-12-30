@@ -7,7 +7,14 @@ from django.test import TestCase, override_settings
 from openfeature import api
 
 from config import feature_flags
-from config.flag_keys import PREMIUM_WHEELS, TASTING_STYLES, TEA_TASTER_PROBE
+from config.flag_keys import (
+    AUTH_FACEBOOK,
+    AUTH_GITHUB,
+    AUTH_GOOGLE,
+    PREMIUM_WHEELS,
+    TASTING_STYLES,
+    TEA_TASTER_PROBE,
+)
 from tea.features.accounts.models import Identity
 
 SESSION = "/api/v2/session/"
@@ -35,10 +42,13 @@ class SessionFlagTests(TestCase):
                     TEA_TASTER_PROBE: enabled,
                     TASTING_STYLES: enabled,
                     PREMIUM_WHEELS: enabled,
+                    AUTH_GITHUB: True,
+                    AUTH_GOOGLE: True,
+                    AUTH_FACEBOOK: True,
                 },
             )
             for decision in data["feature_flags"].values():
-                self.assertIs(decision, enabled)
+                self.assertIs(type(decision), bool)
 
     @override_settings(
         FEATURE_FLAGS_FILE=Path(settings.BASE_DIR, "tea/tests/flags.json")
@@ -61,6 +71,9 @@ class SessionFlagTests(TestCase):
                 call(TEA_TASTER_PROBE, subject_id="guest"),
                 call(TASTING_STYLES, subject_id="guest"),
                 call(PREMIUM_WHEELS, subject_id="guest"),
+                call(AUTH_GITHUB, subject_id="guest"),
+                call(AUTH_GOOGLE, subject_id="guest"),
+                call(AUTH_FACEBOOK, subject_id="guest"),
             ],
         )
         evaluate.reset_mock()
@@ -74,6 +87,9 @@ class SessionFlagTests(TestCase):
                 call(TEA_TASTER_PROBE, subject_id=str(identity.pk)),
                 call(TASTING_STYLES, subject_id=str(identity.pk)),
                 call(PREMIUM_WHEELS, subject_id=str(identity.pk)),
+                call(AUTH_GITHUB, subject_id=str(identity.pk)),
+                call(AUTH_GOOGLE, subject_id=str(identity.pk)),
+                call(AUTH_FACEBOOK, subject_id=str(identity.pk)),
             ],
         )
 

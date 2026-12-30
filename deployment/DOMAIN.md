@@ -1,6 +1,6 @@
 # Tea Wheel domain preparation
 
-The planned canonical address for Tea Wheel is **https://teawheel.com**.
+The planned canonical address for Tea Wheel is **https://www.teawheel.com**.
 Domain control, mail delivery and release
 approval are separate checks. This file records intent only.
 
@@ -13,13 +13,13 @@ a fixture. Never use the preview as a production config or provider approval.
 
 1. Confirm control at the registrar, renewal cost, renewal method, account
    recovery and MFA. Check delegated nameservers and save a private copy
-   of existing DNS records. Keep DNS with the current provider if it
-   supports the required records. Preserve existing mail records.
+   of existing DNS records. Keep DNS with Český hosting. Preserve existing mail records.
 2. Keep registration at Český hosting. Under **E-maily**, confirm that
    the [included mailbox](https://www.cesky-hosting.cz/napoveda/domeny-a-dns/parkovani-domeny/)
-   remains available with external DNS. Use it for `support@teawheel.com`.
+   is active. Use it for `support@teawheel.com`.
    Keep the separate paid mailbox for `privacy@teawheel.com`.
-   Confirm both services continue with external DNS. Keep catch-all off.
+   Verify both local inboxes before disabling personal forwarding.
+   Recheck delivery afterwards. Keep catch-all off.
    Prefer direct IMAP and authenticated SMTP or webmail. The Gmail mobile
    app can show a separate IMAP account in **All inboxes**. Use the full
    address to sign in to [the provider's mail servers](https://www.cesky-hosting.cz/napoveda/e-maily/nastaveni-postovniho-klienta/).
@@ -42,81 +42,156 @@ a fixture. Never use the preview as a production config or provider approval.
    Check the account privacy link during a pending terms update and signed
    out. Confirm someone monitors both addresses and handles deletion requests.
 
+## Website record change
+
+Keep the nameservers, DNSSEC, registration, mail and automatic DKIM
+rotation at Český hosting. On 29 December 2026 support confirmed that it
+does not offer an apex ALIAS, ANAME or CNAME flattening. Use the supported
+[subdomain CNAME](https://www.cesky-hosting.cz/napoveda/domeny-a-dns/sprava-dns/)
+for www. Keep the existing Route 53 zone undelegated. Review its charges
+separately. Do not remove it or its records as part of this procedure.
+
+1. Save all current www records and their TTLs privately. Check each
+   authoritative server, wildcard answers, DNSSEC, mail and both DKIM
+   selectors. Stop if records disagree or an unrelated service uses www.
+2. Check for an issued [CloudFront certificate](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html)
+   covering `www.teawheel.com` in `us-east-1`. The bare name alone is
+   insufficient. After authorization add only the exact ACM validation
+   CNAME at Český hosting and retain it for renewal. Preserve prior
+   validation records. Check the certificate and expiry again.
+3. Bind only the www website name and certificate to the approved
+   distribution. Confirm the closed [edge](EDGE.md) denies application
+   access over HTTPS with the www hostname before changing its DNS.
+   Verify the default distribution and Lightsail endpoints also deny access.
+4. After authorization replace only conflicting website records at www
+   with one CNAME to the verified distribution hostname. Do not use
+   a URL, a fixed IP, the Lightsail endpoint or a CNAME at the bare name.
+   Preserve unrelated records. Check all authoritative servers and
+   independent resolvers. Verify TLS, application denial, certificate
+   validation, DNSSEC and both mail round trips after propagation.
+5. On failure keep the edge closed. Restore the exact previous www records
+   and TTLs under the authorized rollback plan. If www was absent, remove
+   only the new www record. Verify cached answers expire and repeat the
+   denial and mail checks. Do not change nameservers.
+
+The bare address is outside the application. Treat any
+[parked-domain redirect](https://www.cesky-hosting.cz/clanky/novinky/pohodlne-presmerovani-parkovanych-domen-vcetne-https-1258/)
+as a separate operation. Confirm certificate renewal and that www stays
+independent. Verify HTTPS and rule out loops before enabling a redirect.
+Do not pass login codes or private query strings through the bare address.
+
 ## First DNS migration
+
+This section is deferred. It applies only if the owner later authorizes
+a change of nameservers. Do not use it to configure the www release.
+Recheck all targets and certificate names before any future migration.
 
 **Hold delegation until key rotation is coordinated.** On 28 December
 2026 support confirmed that mail can continue with external DNS if the
 provider's records are copied. The [general DKIM guide](https://www.cesky-hosting.cz/napoveda/e-maily/dkim/)
-describes provider-managed DNS. Support offered to stop automatic key
-regeneration on request. Leave regeneration enabled pending a decision.
+describes provider-managed DNS. Leave automatic key regeneration
+enabled pending a decision.
 Copying the current keys alone cannot protect future replies.
 
-On 29 December support confirmed that it cannot rotate keys automatically
-with external DNS. It does not offer CNAME targets or delegation of
-`_domainkey`. Its manual replacement can interrupt outgoing authentication.
-The provider normally replaces keys every six months. This is not a
-guaranteed overlap window.
+On 29 December 2026 support confirmed that automatic replacement cannot
+continue with external DNS. The provider has no CNAME targets, delegation of
+`_domainkey` or option to receive replacement records in advance. The
+provider normally replaces keys every six months. Support can stop this
+on request and confirm completion in writing. The operator must approve
+that change separately. Do not request a new key during delegation.
 
-Before moving the domain, the operator must agree the procedure with
-support for both SMTP and webmail. Keep the current signing service active.
-Stopping automatic replacement requires a separate owner decision.
+Before switching, agree on the handling of both SMTP and webmail. Verify
+the active public TXT values against the panel and every server in both
+zones. Repeat this immediately before delegation. Stop on any mismatch.
+Keep incoming mail and monitoring active.
 
-- Confirm whether the provider can supply new selectors before activation.
-  If so, publish the public TXT records in both zones, verify every server
-  and allow cached negative responses to expire before changing signers.
-  Keep old selectors for the agreed delivery and cache window.
-- If overlap is unavailable, obtain a documented maintenance and recovery
-  procedure. Establish how to hold outbound mail and verify inbound delivery
-  during replacement. Do not rely on an estimated interruption or assume
-  that restoring an old TXT record restores the signing key.
-- Rehearse planned and emergency changes with the provider's instructions.
-  Verify both selectors and full TXT values against the provider panel,
-  test both routes above and record the next review. Stop on any mismatch.
-  Repeat the comparison immediately before switching nameservers.
+For a later planned or emergency replacement with external DNS, use the
+following procedure.
 
-1. Keep the existing delegation while preparing the public Route 53 zone.
-   Request the CloudFront certificate for `teawheel.com` in `us-east-1`.
-   Put the ACM validation CNAME in both zones and retain it for renewal.
-   Copy live mail, verification and unrelated records. Use the new zone's
-   own NS and SOA. Recheck changes immediately before switching.
-2. Replace parking records in the new zone with an apex A alias to the
-   closed distribution. Add the AAAA alias only if IPv6 is enabled. Check
-   answers on each assigned server, certificate validity and denial of
-   application access on the canonical host and default service URLs.
-3. Check TTLs and parent DS records against the [AWS migration guide](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/migrate-dns-domain-in-use.html).
-   After authorization use **DNS → Nameservery → Změnit nameservery** at
-   Český hosting with the four assigned servers. Retain the old zone through
-   propagation. Verify external DNS, TLS and application denial, then repeat
-   both mail tests. If verification fails, keep access closed and follow
-   the approved plan to restore the prior delegation and DNSSEC state.
-   Keep the distribution closed and both zones serving the required mail
-   and validation records while caches expire. Check the parent delegation
-   and DS records again, then retest both addresses and application denial.
-   The observed parent NS TTL was 48 hours. Refresh it before the switch.
+- Arrange access to the provider and DNS with the operator. Record the
+  affected selectors, cached TTLs, contact route and the next review.
+  Hold outgoing messages, including scheduled replies, from both addresses.
+  Confirm the hold before a planned replacement.
+- On an authorized request, support changes the keys first and then sends
+  the new public records. Update the TXT values in all serving zones.
+  Check the full values on every authoritative server and independent
+  resolvers. Support estimates up to an hour after the update. Verify
+  actual answers before resuming mail.
+- Support expects incoming mail to continue. Test it separately for each
+  address. Send only controlled test replies until SPF, DKIM and DMARC
+  pass on both routes. If verification fails, keep the hold and reconcile
+  the active signer and records with support. Restoring an old TXT record
+  cannot restore the signing key.
+- Rehearse this procedure without changing the keys. Record the owner,
+  verification and recovery steps privately. Keep delegation pending if
+  a safe outbound hold or a tested recovery route is unavailable.
+
+Do not reuse the previous apex cutover steps. Rehearse all mail,
+validation, website and rollback records for the selected host first.
 
 ## Website and sign-in
 
-- Bind `PUBLIC_HOST` to `teawheel.com`. Use `https://teawheel.com` without a
-  trailing slash for both `PUBLIC_ORIGIN` and `TEA_PUBLIC_ORIGIN`.
-- After authorization, validate the certificate using the exact DNS values
-  issued for it. Point the apex to the closed CloudFront distribution with
-  the DNS provider's supported apex alias mechanism. Keep the origin private.
-  Follow [edge verification](EDGE.md). Do not point DNS directly at Lightsail.
-- The current edge allows one host. Leave `www` unconfigured unless a
-  separate TLS redirect is approved and tested. Keep sign-in callbacks on
-  the apex. Do not create a public staff hostname from the example config.
+- Bind `PUBLIC_HOST` to `www.teawheel.com`. Use `https://www.teawheel.com`
+  without a trailing slash for `PUBLIC_ORIGIN` and `TEA_PUBLIC_ORIGIN`.
+- Use the exact www URLs for registration and token exchange. Do not
+  register a redirect through the bare domain. Keep staff routes on the
+  same restricted www host. Retain both mail addresses at `@teawheel.com`.
 
 | Provider | Planned exact callback |
 | --- | --- |
-| GitHub | `https://teawheel.com/accounts/github/login/callback/` |
-| Google | `https://teawheel.com/accounts/google/login/callback/` |
-| Facebook | `https://teawheel.com/accounts/facebook/login/callback/` |
+| GitHub | `https://www.teawheel.com/accounts/github/login/callback/` |
+| Google (off for the first release) | `https://www.teawheel.com/accounts/google/login/callback/` |
+| Facebook (off for the first release) | `https://www.teawheel.com/accounts/facebook/login/callback/` |
 
-Use `https://teawheel.com/` as home, `https://teawheel.com/terms` for terms
-and `https://teawheel.com/privacy` for privacy and deletion instructions.
+Use `https://www.teawheel.com/` as home, `https://www.teawheel.com/terms` for terms
+and `https://www.teawheel.com/privacy` for privacy. For Meta select **Data deletion
+instructions URL** and use `https://www.teawheel.com/privacy#data-deletion`.
+Verify public HTTPS access without a session and check the instructions
+in all three languages. Confirm that Meta accepts the link and approves
+the app for public use before enabling Facebook. Do not select the callback
+option for an instructions page.
 Verify the actual published documents and [provider requirements](../backend/tea/features/accounts/README.md#production-urls-and-removal)
-before submitting registrations. Test sign-in, session deletion and provider
-removal with the site closed to the public.
+before submitting registrations. Test enabled sign-in, session deletion and
+provider removal with the site closed to the public. Verify that disabled
+providers have no credentials, sign-in forms or usable callback routes.
+Keep Google off until its [brand review](https://developers.google.com/identity/verification/authentication-policy-compliance)
+and production configuration are complete. Opening the application cannot
+enable either provider. Follow the [release flags](../docs/feature-flags.md#sign-in-providers)
+for later activation.
+
+### Private GitHub-only route check
+
+After authorized private preparation, use the protected candidate ID and its
+stored identity. Supply a read-only function that returns the current
+admission record and ETag, as in `Site.gate()`. Keep cloud credentials
+outside the browser. Follow [tester admission](EDGE.md#admission-and-revocation)
+to give a fresh isolated synchronous Playwright Python context only the
+short-lived tester cookie. Use [APIRequestContext](https://playwright.dev/python/docs/api/class-apirequestcontext#api-request-context-fetch)
+with support for `max_retries` (1.46 or later). Disable tracing, network
+logging and browser state persistence. Invoke the check from the reviewed
+checkout in that same process.
+
+```python
+from deployment.auth_probe import probe
+
+try:
+    result = probe(context, candidate=candidate_id, identity=identity, gate=read_gate)
+finally:
+    context.close()
+```
+
+Record only the returned summary in the restricted record. Stop on failure.
+Revoke tester access under the [edge procedure](EDGE.md#admission-and-revocation).
+The check verifies anonymous GitHub-only discovery, sends a CSRF-protected
+login POST and a callback GET without a code for Facebook and Google,
+and rechecks the guest and gate. It follows no redirects. Both disabled
+routes must return 404. Verify absence of credentials and outbound exchanges,
+both sign-in surfaces, actual GitHub login, logout and deletion independently
+under [provider evidence](../testing/deployment/LAUNCH.md#provider-evidence).
+This check cannot approve release.
+
+Run the offline cases without Playwright or a provider account with
+`python3 -B -m unittest discover -s testing/deployment -p test_auth_probe.py`.
 
 ## Promotion checkpoint
 

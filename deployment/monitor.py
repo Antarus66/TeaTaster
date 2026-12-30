@@ -10,6 +10,22 @@ import re
 
 
 ENCRYPTION = "AES256"
+REQUIRED = {
+    "auth_user",
+    "django_migrations",
+    "tea_tasting",
+    "tea_wheelversion",
+    "tea_sharelink",
+    "tea_identity",
+    "tea_pick",
+    "tea_purgedreceipt",
+    "tea_removalevent",
+    "tea_recoveryposition",
+    "tea_termsreceipt",
+    "django_session",
+    "tea_tea",
+    "tea_observationgroup",
+}
 
 
 def checksum(data):
@@ -63,9 +79,19 @@ def verified_drill(drill, database, now):
         return False
 
 
+def inventory_matches(items, pattern):
+    return (
+        isinstance(items, list)
+        and bool(items)
+        and all(isinstance(item, str) and re.fullmatch(pattern, item) for item in items)
+        and items == sorted(set(items))
+    )
+
+
 def fresh(s3, bucket, database, now, details=None):
     copy = latest(s3, bucket, "receipts")
-    age = now - datetime.fromisoformat(copy["created"])
+    created = datetime.fromisoformat(copy["created"])
+    age = now - created
     if (
         details is not None
         and copy.get("database") == database
@@ -78,9 +104,12 @@ def fresh(s3, bucket, database, now, details=None):
         timedelta(0) <= age < timedelta(hours=26)
         and verified_drill(drill, database, now)
         and re.fullmatch(r"[a-f0-9]{64}", copy["counts"])
-        and isinstance(copy["migrations"], list)
-        and copy["migrations"]
-        and "tea_termsreceipt" in copy["tables"]
+        and inventory_matches(copy["migrations"], r"[0-9]{4}_\w+")
+        and inventory_matches(copy["tables"], r"\w+")
+        and REQUIRED.issubset(copy["tables"])
+        and isinstance(copy["version"], str)
+        and type(copy["bytes"]) is int
+        and type(copy["postgres"]) is int
         and re.fullmatch(r"[a-f0-9]{32}", copy["run"])
         and copy["key"] == f"archives/{copy['run']}.dump"
         and copy["version"] not in (None, "null", "")
@@ -97,6 +126,8 @@ def fresh(s3, bucket, database, now, details=None):
     )
     return (
         info.get("ServerSideEncryption") == ENCRYPTION
+        and created.replace(microsecond=0) <= info["LastModified"] <= now
+        and now - info["LastModified"] < timedelta(hours=26)
         and info["ContentLength"] == copy["bytes"]
         and info["ChecksumSHA256"] == copy["checksum"]
         and info["VersionId"] == copy["version"]
@@ -123,25 +154,43 @@ def check_versions(s3, bucket, now):
 
 def handler(event, context):
     import boto3
+    from botocore.config import Config
 
+    # Leave room for both alert paths inside the 60-second invocation.
+    config = Config(
+        connect_timeout=2, read_timeout=4, retries={"total_max_attempts": 1}
+    )
     details = dict(minutes="unknown", run="unavailable")
     try:
-        s3 = boto3.client("s3")
+        s3 = boto3.client("s3", config=config)
         bucket = os.environ["BACKUP_BUCKET"]
         now = datetime.now(timezone.utc)
         ok = fresh(s3, bucket, os.environ["DATABASE_FINGERPRINT"], now, details)
         ok = ok and check_versions(s3, bucket, now)
     except Exception:
         ok = False
-    boto3.client("cloudwatch").put_metric_data(
-        Namespace="TeaTaster/Recovery",
-        MetricData=[dict(MetricName="Fresh", Value=int(ok))],
-    )
-    if not ok:
-        boto3.client("sns").publish(
+    try:
+        boto3.client("cloudwatch", config=config).put_metric_data(
+            Namespace="TeaTaster/Recovery",
+            MetricData=[dict(MetricName="Fresh", Value=int(ok))],
+        )
+    except Exception:
+        # A failed metric write must not suppress the direct alert.
+        metric_failed = True
+    else:
+        metric_failed = False
+    if ok and not metric_failed:
+        return
+    status = "Recovery metric failed" if metric_failed else "Recovery unverified"
+    try:
+        boto3.client("sns", config=config).publish(
             TopicArn=os.environ["ALERT_TOPIC"],
             Message=(
-                f"Recovery unverified. Backup age {details['minutes']} minutes. "
+                f"{status}. Backup age {details['minutes']} minutes. "
                 f"Recovery reference {details['run']}. Keep admission closed."
             ),
         )
+    except Exception:
+        raise RuntimeError("Recovery notification failed") from None
+    if metric_failed:
+        raise RuntimeError("Recovery metric failed")

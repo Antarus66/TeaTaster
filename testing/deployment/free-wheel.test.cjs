@@ -13,7 +13,7 @@ function sample(composition = 'TeaWheel') {
   const children =
     composition === 'TeaRoom'
       ? [branch('outer', 120), branch('taste', 10), branch('character', 12)]
-      : [branch('outer', 136)];
+      : [branch('outer', 128)];
   const wheel = { id: 8, revision: 14, edition: { composition }, root: { children } };
   const draft = { wheel, picks: { outer0: [] } };
   const saved = { wheel: structuredClone(wheel), groups: [{ picks: ['outer0'] }] };
@@ -26,7 +26,7 @@ function sample(composition = 'TeaWheel') {
 test('published composition determines the complete expected ring membership', () => {
   for (const [composition, size] of [
     ['TeaRoom', 142],
-    ['TeaWheel', 136],
+    ['TeaWheel', 128],
   ]) {
     const { draft, saved, shared } = sample(composition);
     const choices = expectedChoices(draft, saved, shared);
@@ -37,6 +37,15 @@ test('published composition determines the complete expected ring membership', (
     );
     checkRendered(choices, choices.toReversed());
   }
+});
+
+test('an obsolete 136-aroma wheel fails even when every response agrees', () => {
+  const { draft, saved, shared } = sample();
+  for (const { wheel } of [draft, saved, shared]) {
+    const leaves = wheel.root.children[0].children;
+    for (let index = 128; index < 136; index++) leaves.push({ kind: 'leaf', id: 'outer' + index });
+  }
+  assert.throws(() => expectedChoices(draft, saved, shared), assert.AssertionError);
 });
 
 test('missing, extra, repeated, moved or deselected entries fail a public read', () => {

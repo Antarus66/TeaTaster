@@ -11,10 +11,11 @@ from recovery import storage
 
 
 class Store:
-    def __init__(self, client, bucket, target):
+    def __init__(self, client, bucket, target, *, owner=None):
         if not re.fullmatch("[a-z][a-z0-9-]{0,50}", target):
             raise ValueError("Invalid release target")
-        storage(client, bucket)
+        self.owner = {} if owner is None else {"ExpectedBucketOwner": owner}
+        storage(client, bucket, **self.owner)
         self.client, self.bucket, self.target = client, bucket, target
 
     def path(self, key):
@@ -24,7 +25,7 @@ class Store:
 
     def read(self, key):
         row = self.client.get_object(
-            Bucket=self.bucket, Key=self.path(key), ChecksumMode="ENABLED"
+            Bucket=self.bucket, Key=self.path(key), ChecksumMode="ENABLED", **self.owner
         )
         with row["Body"] as stream:
             raw = stream.read(2**20 + 1)
@@ -52,6 +53,7 @@ class Store:
             Body=data,
             ChecksumSHA256=checksum(data),
             ServerSideEncryption="AES256",
+            **self.owner,
             **condition,
         )
         if (
@@ -74,9 +76,9 @@ class Lease:
     def __init__(self, store, event):
         self.store, self.event = store, event
         self.outcome = None
+        self.consumed = False
 
-    @contextmanager
-    def hold(self):
+    def consume(self):
         event = self.event
         run = event["run"]
         # A failed or overlapping attempt also consumes the dispatch.
@@ -91,6 +93,15 @@ class Lease:
                 owner=event["actor"],
             ),
         )
+        self.consumed = True
+
+    @contextmanager
+    def hold(self):
+        if not self.consumed:
+            raise ValueError("Missing or reused dispatch")
+        self.consumed = False
+        event = self.event
+        run = event["run"]
         self.previous, etag, _ = self.store.read("state")
         if self.previous["mode"] not in ("private", "public", "closed"):
             raise ValueError("Target is busy or requires reconciliation")
@@ -119,3 +130,60 @@ class Lease:
             or state.get("run") != self.event["run"]
         ):
             raise ValueError("Lock no longer held")
+
+
+class Coordination(Store):
+    """Claim one role-owned object before checking the other writers."""
+
+    SLOTS = ("release", "backup", "drill")
+
+    def __init__(self, client, bucket, target, account):
+        if not re.fullmatch(r"[0-9]{12}", account) or not re.fullmatch(
+            r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]", bucket
+        ):
+            raise ValueError("Invalid coordination target")
+        super().__init__(client, bucket, target, owner=account)
+
+    def path(self, key):
+        if key not in self.SLOTS:
+            raise ValueError("Unknown maintenance operation")
+        return f"coordination/{self.target}/{key}.json"
+
+    def initialize(self):
+        for slot in self.SLOTS:
+            self.write(slot, self.free(slot))
+
+    def free(self, slot):
+        return dict(slot=slot, run="", generation=uuid4().hex)
+
+    def available(self, slot):
+        value, etag, _ = self.read(slot)
+        if (
+            set(value) != {"slot", "run", "generation"}
+            or value["slot"] != slot
+            or value["run"] != ""
+            or not re.fullmatch("[0-9a-f]{32}", value["generation"])
+        ):
+            raise ValueError("Maintenance busy or unreconciled")
+        return etag
+
+    @contextmanager
+    def hold(self, slot, run):
+        if not re.fullmatch("[1-9][0-9]{0,19}", run):
+            raise ValueError("Invalid workflow run")
+        held = self.write(
+            slot, self.free(slot) | {"run": run}, etag=self.available(slot)
+        )
+        # S3 reads after the successful write see any earlier claim. A
+        # concurrent claimant must also check this slot before it can enter.
+        try:
+            for other in self.SLOTS:
+                if other != slot:
+                    self.available(other)
+        except BaseException:
+            # Work has not started. Only relinquish this exact claim.
+            self.write(slot, self.free(slot), etag=held)
+            raise
+        yield
+        # No finally. Cancelled or uncertain operations need reconciliation.
+        self.write(slot, self.free(slot), etag=held)

@@ -86,19 +86,22 @@
           "Empty": "templates-citrus--empty",
           "Individual segments": "templates-citrus--individual-segments",
           "Mandarin profile": "templates-citrus--mandarin-profile",
-          "Same radius": "templates-citrus--same-radius"
+          "Same radius": "templates-citrus--same-radius",
+          "Guest landing": "pages-history--guest-profile"
         },
         "tower": {
           "Changing aromas": "templates-citrus--changing-aromas",
           "Infusion gaps": "templates-citrus--infusion-gaps",
           "Mandarin phone": "templates-citrus--mandarin-phone",
           "Segment mesh": "templates-citrus--segment-mesh",
-          "Untracked": "templates-citrus--untracked"
+          "Untracked": "templates-citrus--untracked",
+          "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--e",
           "Painted wheel": "pages-prototypes-painted-wheel--e",
-          "Revised aromas · 128": "tea-views-revised-aromas--citrus"
+          "Revised aromas · 128": "tea-views-revised-aromas--citrus",
+          "Guest landing": "pages-history--guest"
         }
       }
     },
@@ -114,19 +117,22 @@
         "profile": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist",
           "Edited mist": "organisms-profile-scene--edited-mist",
-          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:profile"
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:profile",
+          "Guest landing": "pages-history--guest-profile"
         },
         "tower": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist-tower",
           "Edited mist": "organisms-profile-scene--edited-mist-tower",
-          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:tower"
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:tower",
+          "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--f",
           "Painted wheel": "pages-prototypes-painted-wheel--f",
           "Morning light": "pages-prototypes-painted-wheel--morning",
           "Revised aromas · 128": "tea-views-revised-aromas--cloudy-mountains",
-          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:wheel"
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:wheel",
+          "Guest landing": "pages-history--guest"
         }
       }
     },
@@ -231,14 +237,17 @@
       },
       "versions": {
         "wheel": {
+          "Veined paper": "organisms-profile-scene--veined-paper&args=view:wheel",
           "Atlas II": "pages-prototypes-aroma-atlas--a",
           "Atlas I": "print:a",
           "Revised aromas · 128": "tea-views-revised-aromas--lotus-folio"
         },
         "profile": {
+          "Veined paper": "organisms-profile-scene--veined-paper&args=view:profile",
           "Atlas II": "pages-prototypes-aroma-atlas--a&args=initial:profile"
         },
         "tower": {
+          "Veined paper": "organisms-profile-scene--veined-paper&args=view:tower",
           "Atlas II": "pages-prototypes-aroma-atlas--a&args=initial:tower",
           "Open blooms": "pages-prototypes-aroma-atlas--a-1",
           "Floating leaves": "pages-prototypes-aroma-atlas--a-2",
@@ -392,10 +401,15 @@
       "versions": {
         "tower": {
           "Atlas III · F3": "pages-prototypes-aroma-atlas--f-3",
-          "Fine lines": "pages-review--fine-lines&args=initialWheel:ripple"
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:ripple",
+          "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
-          "Revised aromas · 128": "tea-views-revised-aromas--ripple-pools"
+          "Revised aromas · 128": "tea-views-revised-aromas--ripple-pools",
+          "Guest landing": "pages-history--guest"
+        },
+        "profile": {
+          "Guest landing": "pages-history--guest-profile"
         }
       }
     },
@@ -403,9 +417,9 @@
       "name": "Shino",
       "stage": "edition",
       "views": {
-        "wheel": "pages-live-tasting--shino",
-        "profile": "organisms-profile-scene--shino-profile",
-        "tower": "organisms-profile-scene--shino-tower"
+        "wheel": "tea-views-dian-hong--a&args=wheel:shino;initial:wheel",
+        "profile": "tea-views-dian-hong--a&args=wheel:shino;initial:profile",
+        "tower": "tea-views-dian-hong--a&args=wheel:shino;initial:tower"
       },
       "versions": {
         "profile": {
@@ -414,22 +428,23 @@
           "Iron bridge": "pages-prototypes-shino--b",
           "Painted petals": "pages-prototypes-shino--i",
           "Pooled glaze": "pages-prototypes-shino--a",
-          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:shino;initial:profile"
+          "Original": "organisms-profile-scene--shino-profile"
         },
         "tower": {
+          "Kiln freckles": "organisms-profile-scene--kiln-freckles",
           "Crackle glaze": "pages-prototypes-shino--h",
           "Exposed clay": "pages-prototypes-shino--f",
           "Iron bridge": "pages-prototypes-shino--e",
           "Painted petals": "pages-prototypes-shino--j",
           "Pooled glaze": "pages-prototypes-shino--d",
           "Fine lines": "pages-review--fine-lines&args=initialWheel:shino",
-          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:shino;initial:tower"
+          "Original": "organisms-profile-scene--shino-tower"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--j",
           "Painted wheel": "pages-prototypes-painted-wheel--j",
           "Revised aromas · 128": "tea-views-revised-aromas--shino",
-          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:shino;initial:wheel"
+          "Original": "pages-live-tasting--shino"
         }
       }
     },

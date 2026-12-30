@@ -75,6 +75,12 @@ function checkPublicText(kind, blocks, fields, text) {
     !previewMarkers.some((pattern) => pattern.test(text)),
     "Fixture in release",
   );
+  if (kind === "privacy") {
+    requireValid(
+      blocks.at(-1).includes("{privacyEmail}") && !blocks.at(-1).includes("\n\n"),
+      "Missing deletion contact at privacy anchor",
+    );
+  }
   if (kind === "legal") {
     if (!fields.ico) {
       requireValid(

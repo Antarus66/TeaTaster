@@ -66,7 +66,7 @@ class ProviderBindings(unittest.TestCase):
                     claims[prefix + "sub"], f"repo:{repo}:environment:{env}"
                 )
                 self.assertEqual(claims[prefix + "environment"], env)
-                self.assertIn(f'name: {claims[prefix + "workflow"]}\n', text)
+                self.assertIn(f"name: {claims[prefix + 'workflow']}\n", text)
                 self.assertEqual(
                     claims[prefix + "job_workflow_ref"],
                     f"{repo}/{path}@refs/heads/main",
@@ -90,8 +90,12 @@ class ProviderBindings(unittest.TestCase):
         role = policies["monitor"]["Resources"]["MonitorRole"]
         policies["monitor"] = role["Properties"]
         expected = {
+            "coordinate-initialize": "449bf127de861186fc857321f7157498aa435aac32e9073485d04740ce91da6e",
+            "coordinate-release": "7779bcb0ba346482e014e85a1c384a0cc24c09025075b289320974555bbc3577",
+            "coordinate-backup": "4ee43d88235babfaef0a1c68320debfd05db159e495b02103ec67436584f4a1d",
+            "coordinate-drill": "e24a9dfc4d7ebe8862050f4f7d513abd7d34a10e03a85c3a6a4ca1943c77e4f7",
             "initialize": "38c01ac51454eedde90d4cdf021f9d1c2148157b30638af3776499d0dd7670be",
-            "prepare": "daf5db3c38c194dd01b4e6a6c60b0163a91f86daec319e5d5f46514a779458ed",
+            "prepare": "35bc9aff9d4a7fb8a493b4e2965e8eca54d2bcc8e9fb208a3581a518626e614c",
             "admission": "4371f3f4ffc6c26778597207590ff21c1eb2362920a729993d84a848c3e9e496",
             "submitted": "5f85c866ef95e09ec15165403b22b77e31006db41296113f0525644e5d20c02f",
             "verified": "92c40f1564d0a4b2c650a7a364e6f46cc1b127593a5fcdd7cc0ae61d3d04dfc5",
@@ -125,7 +129,10 @@ class ProviderBindings(unittest.TestCase):
             (TARGETS[env], event | {"verified": True}),
         ]:
             with self.assertRaises(ValueError):
-                context = SimpleNamespace(invoked_function_arn=arn)
+                context = SimpleNamespace(
+                    invoked_function_arn=arn,
+                    get_remaining_time_in_millis=lambda: 900000,
+                )
                 release_runtime.invoke(payload, context, bindings, settings)
         self.assertEqual(bindings.mock_calls, [])
 
@@ -202,6 +209,7 @@ class ProviderBindings(unittest.TestCase):
             bound = layer.bindings.return_value
             bound.github_token.return_value = "synthetic-marker"
             s3 = bound.storage
+            bound.coordination_client = s3
             s3.get_bucket_versioning.return_value = {"Status": "Enabled"}
             s3.get_public_access_block.return_value = {
                 "PublicAccessBlockConfiguration": dict(
@@ -211,15 +219,29 @@ class ProviderBindings(unittest.TestCase):
                     RestrictPublicBuckets=True,
                 )
             }
-            context = SimpleNamespace(invoked_function_arn=arn)
-            with self.subTest(env=env), patch.dict(
-                sys.modules, tea_host=layer
-            ), patch.dict("os.environ", settings, clear=True), patch(
-                "release_runtime.launch", return_value={"verified": False}
-            ) as launch:
+            context = SimpleNamespace(
+                invoked_function_arn=arn, get_remaining_time_in_millis=lambda: 900000
+            )
+            with (
+                self.subTest(env=env),
+                patch.dict(sys.modules, tea_host=layer),
+                patch.dict("os.environ", settings, clear=True),
+                patch(
+                    "release_runtime.launch", return_value={"verified": False}
+                ) as launch,
+            ):
                 result = release_runtime.handler(event, context)
                 self.assertTrue(result["run_url"].endswith("/runs/77"))
-                intent, environment, reader, store, site = launch.call_args.args
+                self.assertIs(
+                    launch.call_args.kwargs["milliseconds"],
+                    context.get_remaining_time_in_millis,
+                )
+                intent, environment, reader, store, site, coordination = (
+                    launch.call_args.args
+                )
+                self.assertEqual(coordination.owner, {"ExpectedBucketOwner": ACCOUNT})
+                self.assertEqual(coordination.target, store.target)
+                self.assertEqual(coordination.bucket, store.bucket)
                 self.assertEqual((intent, environment), (event, env))
                 self.assertIs(site, bound.site)
                 self.assertIs(store.client, s3)

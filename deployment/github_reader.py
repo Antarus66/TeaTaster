@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -15,6 +16,10 @@ WORKFLOWS = {
     "deploy.yml",
     "frontend-architecture.yml",
 }
+
+
+class MainAdvanced(ValueError):
+    """Protection was intact but the tip changed between reads."""
 
 
 def protected(observed, revision, environment):
@@ -63,16 +68,25 @@ class GitHub:
     def __init__(self, token, workflow_pins, protections):
         self.token, self.pins, self.protections = token, workflow_pins, protections
         self.http = build_opener(Downloads())
+        self.check = None
+
+    def set_deadline(self, check):
+        self.check = check
+        self.protections.set_deadline(check)
 
     def request(self, path, accept="application/vnd.github+json"):
+        # GitHub returns 404 for a trailing slash on the repository endpoint.
+        base = f"https://api.github.com/repos/{REPO}"
         req = Request(
-            f"https://api.github.com/repos/{REPO}/" + path,
+            f"{base}/{path}" if path else base,
             headers={
                 "Accept": accept,
                 "User-Agent": "TeaTaster-release-controller",
             },
         )
         req.add_unredirected_header("Authorization", "Bearer " + self.token)
+        if self.check:
+            self.check(30)
         return self.http.open(req, timeout=30)
 
     def get(self, path):
@@ -87,9 +101,30 @@ class GitHub:
         return dict(sha=row["commit"]["sha"], protected=row["protected"])
 
     def trusted_workflows(self, revision, environment):
-        if set(self.pins) != WORKFLOWS or not protected(
+        return protected(
             self.protections(revision, environment), revision, environment
-        ):
+        ) and self.pinned_files(revision)
+
+    def pinned_ancestor(self, revision, head):
+        """Check the selected commit against a particular immutable head."""
+        if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (revision, head)):
+            return False
+        # Without pagination GitHub includes the final commit, even for
+        # comparisons longer than 250 commits.
+        result = self.get(f"compare/{revision}...{head}")
+        return (
+            result["status"] == "ahead"
+            and result["base_commit"]["sha"] == revision
+            and result["merge_base_commit"]["sha"] == revision
+            and result["behind_by"] == 0
+            and result["ahead_by"] > 0
+            and bool(result["commits"])
+            and result["commits"][-1]["sha"] == head
+            and self.pinned_files(revision)
+        )
+
+    def pinned_files(self, revision):
+        if set(self.pins) != WORKFLOWS or not re.fullmatch("[0-9a-f]{40}", revision):
             return False
         for path, digest in self.pins.items():
             with self.request(
@@ -128,6 +163,8 @@ class GitHub:
             target.open("xb") as file,
         ):
             while chunk := source.read(1024 * 1024):
+                if self.check:
+                    self.check(30)
                 limit -= len(chunk)
                 if limit < 0:
                     raise ValueError("Artifact size limit exceeded")

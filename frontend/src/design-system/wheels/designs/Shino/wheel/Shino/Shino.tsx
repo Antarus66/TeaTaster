@@ -1,8 +1,15 @@
-import { Fragment, useId, useMemo } from 'react';
+import { ShinoSections } from '@/design-system/wheels/designs/Shino/profile/sections';
+import { useContext, Fragment, useId, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { interpolateRgb } from 'd3';
-import { rimLines, shinoBands, type Aroma, type AromaTree, type ShinoBand } from '@/shared/models/wheel';
+import {
+  rimLines,
+  shinoBands,
+  type Aroma,
+  type AromaTree,
+  type ShinoBand,
+} from '@/shared/models/wheel';
 import { languageFor } from '@/shared/i18n/format';
 import { band } from '@/design-system/organisms/AromaCircle/geometry';
 import type { Editor } from '@/design-system/wheels/interaction/useIntensity';
@@ -227,6 +234,7 @@ function Section({ chart, row }: Omit<SectionProps, 'deep'>) {
 
 export function Shino(props: Props) {
   const { tree, compact, projection, miniature } = props;
+  const print = useContext(ShinoSections);
   const { i18n, t } = useTranslation();
   const bands = useMemo(() => shinoBands(tree, compact), [tree, compact]);
   const { current, inspect, close, escape, shelf } = useShinoInspection(
@@ -245,7 +253,9 @@ export function Shino(props: Props) {
   return (
     <g onKeyDown={escape}>
       <Clay radius={chart.start} />
-      <g data-sections="">{sections}</g>
+      <g ref={print} data-sections="">
+        {sections}
+      </g>
       <Rim />
       {current &&
         shelf &&

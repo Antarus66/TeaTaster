@@ -30,7 +30,7 @@ function controls(_links = {}, _actions = {}) {
   return { _links, _actions };
 }
 
-function discovery(user) {
+function discovery(user, flags) {
   const versions = {
     'current-wheel': link(entry + 'wheels/current/'),
     wheel: link(entry + 'wheels/{id}/'),
@@ -39,11 +39,13 @@ function discovery(user) {
   if (!user) {
     const signIn = (provider) =>
       submit('/accounts/' + provider + '/login/', 'sign-in', 'application/x-www-form-urlencoded');
-    return controls(versions, {
-      'sign-in-google': signIn('google'),
-      'sign-in-facebook': signIn('facebook'),
-      'sign-in-github': signIn('github'),
-    });
+    const actions = {};
+
+    for (const name of ['google', 'facebook', 'github']) {
+      if (flags?.['auth_' + name] !== false) actions['sign-in-' + name] = signIn(name);
+    }
+
+    return controls(versions, actions);
   }
 
   return controls(
@@ -149,7 +151,7 @@ function grant(enabled) {
 export function offered({ path, method }, data) {
   switch (path) {
     case session:
-      return discovery(data.user);
+      return discovery(data.user, data.feature_flags);
     case entry + 'account/':
       return controls(
         { self: link(path) },

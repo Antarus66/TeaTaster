@@ -112,6 +112,18 @@ function publicSources(registered = false) {
   return sources;
 }
 
+test("every published privacy translation keeps the deletion contact at the link target", () => {
+  const profile = documentSubstitutions(publicProfile(input));
+  for (const locale of ["en", "ua", "cs"]) {
+    const sources = publicSources();
+    sources[locale].privacy.push("Unrelated paragraph");
+    assert.throws(
+      () => documentsFor(candidate, sources, profile),
+      /Missing deletion contact/,
+    );
+  }
+});
+
 test("the public allowlist accepts only complete profiles with optional business details", () => {
   for (const registered of [false, true]) {
     const data = registered ? { ...input, ...business } : input;
@@ -234,6 +246,11 @@ test("operator drafts cover each language without creating acceptance records", 
   const { address } = operator;
   assert.ok(address?.trim());
   assert.throws(() => operatorDrafts({ ...operator, address: "" }));
+  assert.equal(plan.host, "www.teawheel.com");
+  assert.equal(plan.supportEmail, "support@teawheel.com");
+  assert.equal(plan.privacyEmail, "privacy@teawheel.com");
+  assert.throws(() => operatorDrafts({ ...operator, origin: "https://teawheel.com" }));
+  assert.throws(() => operatorDrafts({ ...operator, supportEmail: "support@www.teawheel.com" }));
   const drafts = operatorDrafts(operator);
   assert.equal(drafts.length, 12);
   assert.equal(new Set(drafts.map((d) => d.kind + d.language)).size, 12);

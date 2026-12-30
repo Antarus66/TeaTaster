@@ -24,7 +24,6 @@ export function paintMist(
   labels: Labels,
   selection: Selection,
   reveal: number,
-  names: boolean,
   relief?: Relief,
   draft = false,
 ) {
@@ -45,7 +44,6 @@ export function paintMist(
     paintPlan(
       ctx,
       layers(model, labels, selection).flatMap((layer) => layer.points),
-      names,
     );
     ctx.restore();
   }

@@ -20,8 +20,12 @@ def preview(plan, config, manifest):
         raise ValueError("Incomplete business profile")
     host = plan["host"]
     origin = "https://" + host
+    if not host.startswith("www.") or origin != operator["origin"]:
+        raise ValueError("Unexpected website origin")
+    mail_domain = host.removeprefix("www.")
     for role in ("support", "privacy"):
-        if plan[role + "Email"] != role + "@" + host:
+        contact = plan[role + "Email"]
+        if contact != operator[role + "Email"] or contact != role + "@" + mail_domain:
             raise ValueError("Unexpected contact alias")
     urls = registration_urls(config | {"PUBLIC_ORIGIN": origin}, manifest, preview=True)
     return {

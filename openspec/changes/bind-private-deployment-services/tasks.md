@@ -25,12 +25,14 @@ After group 1 one operator owns live provider edits through group 6. Group 2 can
 - [ ] 3.2 Confirm scoped authority and configure GitHub OIDC and separate recovery, execution, audit and setup permissions. Verify supported claim enforcement and denied cross-role access with harmless probes. Leave release invocation ungranted.
 - [ ] 3.3 Configure restricted evidence storage and credential references. Verify TLS, encryption, versioning, conditional writes and denied unrelated reads. Test harmless markers in logs, histories and outputs on each available path and block untested paths.
 - [ ] 3.4 Save private policy readbacks and revocation instructions. Confirm a second comparison proposes no unexpected writes.
+- [x] 3.5 Bind the journal to one certificate, trust anchor, profile and role. Reject fixed AWS sessions. Test role scope and wrong targets with isolated inputs.
+- [ ] 3.6 After separate approval, check the installed trust, credential handling, expiry warnings, replacement, revocation and outstanding sessions. Record redacted evidence.
 
 ## 4. Configure Neon
 
 After group 3 the operator owns Neon grants and database parameters. The parent retains database tooling and production migration ownership.
 
-- [ ] 4.1 Verify the Frankfurt database fingerprint, PG17, Free quotas and direct TLS. Confirm certificate mismatch rejection and document connection limits.
+- [x] 4.1 Verify the Frankfurt database fingerprint, PG17, Free quotas and direct TLS. Confirm certificate mismatch rejection and document connection limits.
 - [ ] 4.2 Use the existing setup functions to provision migration, runtime and backup roles. Check effective privileges, inherited memberships, failed escalation and owner isolation.
 - [ ] 4.3 Exercise transactional retries, repeat migrations and reader grants on isolated data. Verify runtime writes, denied runtime DDL and denied backup mutation.
 - [ ] 4.4 Deliver only verified credential paths through scoped SecureString references. Rehearse rotation and rollback with markers and save a redacted role report.

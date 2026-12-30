@@ -106,3 +106,71 @@ including managed configuration cases, followed by isolated recovery
 and repeated scheduled cleanup. The seven notice builder tests also passed.
 The [shared study decision](../archive/2026-12-28-implement-account-data-management/tasks.md#prototype-ownership)
 is separate from these successful checks.
+
+## 29 December 2026 · account and launch study review
+
+The [account worker’s retention record](../archive/2026-12-28-implement-account-data-management/tasks.md#prototype-ownership)
+still applies. Compared with `c107b2ba`, the shared study retains its
+original story ID. Only the two brand labels now read the common display
+name. The words and review styles are unchanged. Keep all 28 studies.
+The accepted one-page account still groups data, export and deletion.
+The later navigation change moved Account to the profile menu. The study
+shows the earlier drawer. Production checks follow the current menu.
+The notice and registration flows retain the selected layout.
+
+### Ownership and review
+
+The account feature owns the session offers and the hook. The design system
+owns ProviderActions and NoticeBody. The shell composes these on the two
+sign-in surfaces and on full notice pages. No route, token or visual
+baseline changed for this work.
+
+- **Readability.** The sign-in hook keeps three typed decisions and the
+  older-session fallback in one place. Existing labels and icons remain.
+- **Predictability.** The chooser and tasting details use identical order.
+  No providers means no header prompt and an explicit recovery action in
+  Details. Refresh cannot restore stale decisions.
+- **Cohesion.** Read forms from the negotiated session. Reuse the shared
+  button row and the existing notice paragraph. The deletion fragment
+  belongs only to a full page.
+- **Coupling.** No browser vendor dependency, persistent switch or identity
+  inference. The server verifies credentials, offered routes and proof.
+- **TypeScript.** The generated keys and validators agree. A partial set of
+  decisions cannot enable missing providers. The reviewed legacy case
+  requires an actual offered action.
+
+### Verification on `dae5f4f6`
+
+The development Storybook showed the signed-out privacy target in English,
+Ukrainian and Czech at 1440 × 900 and 390 × 844. Six accessibility scans
+passed. Live tasting interactions verified two, one and no providers.
+The catalog includes Molecules / Provider actions, Pages / Live tasting
+guest variants, Member drawer, Notices, Registration and Account. The
+provider stories check keyboard order, focus return and localized names.
+
+Across the built catalog, 51 launch and provider stories passed 258
+checks at those two sizes. The matrix used all three languages except
+where a story fixes its locale. No horizontal overflow, page exceptions
+or axe findings for the WCAG A and AA rules through 2.1 were observed.
+This is automated coverage. It does not certify full conformance.
+The six runs of A · One page opened the account, cancelled removal,
+dismissed a notice with Escape and registered after checking acceptance.
+All twelve disposable free journeys completed sharing, export, permanent
+account erasure and denial of the previous public link. Exchanges used
+simulated providers. No approved release or cloud operation followed.
+
+`npm run verify:frontend` passed lint, types, format, the production build
+and continuity. The architecture inspection reported 206 advisory warnings.
+The run included 786 unit cases, 812 catalog checks and 19 visual boards.
+The separate architecture suite passed 45 tests. The browser check for
+correcting an invalid save timed out on a preliminary checkout. It passed
+unchanged on the combined revision. No baseline or timeout was adjusted.
+
+The separate `npm run verify:design` passed the same 786 unit tests,
+812 Storybook checks and 19 visual boards. The local run of
+`testing/deployment/journeys.sh` used the installed dependencies and
+Chromium. It skipped only the two installation commands. Both halves
+of `npm run verify:journeys` passed, with 174 cases including the 100
+required cases. The extra 13 flag-enabled cases also passed. The gateway
+verified GitHub alone, GitHub with Facebook, Google alone and all three
+providers disabled. Only the GitHub-only combination is for production.
