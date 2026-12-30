@@ -87,7 +87,8 @@
           "Individual segments": "templates-citrus--individual-segments",
           "Mandarin profile": "templates-citrus--mandarin-profile",
           "Same radius": "templates-citrus--same-radius",
-          "Guest landing": "pages-history--guest-profile"
+          "Guest landing": "pages-history--guest-profile",
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:citrus"
         },
         "tower": {
           "Changing aromas": "templates-citrus--changing-aromas",
@@ -117,7 +118,8 @@
         "profile": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist",
           "Edited mist": "organisms-profile-scene--edited-mist",
-          "Guest landing": "pages-history--guest-profile"
+          "Guest landing": "pages-history--guest-profile",
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:cloudy-mountains"
         },
         "tower": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist-tower",
@@ -170,7 +172,8 @@
         },
         "profile": {
           "Pearl trails": "pages-live-tasting--pearl-trails",
-          "Flowing hues": "organisms-profile-scene--flowing-hues-profile"
+          "Flowing hues": "organisms-profile-scene--flowing-hues-profile",
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:minimalist"
         },
         "tower": {
           "Glaze ribbons": "pages-live-tasting--glaze-ribbons",
@@ -201,7 +204,8 @@
           "Revised aromas · 128": "tea-views-revised-aromas--ink-currents"
         },
         "profile": {
-          "Atlas II": "pages-prototypes-aroma-atlas--f&args=initial:profile"
+          "Atlas II": "pages-prototypes-aroma-atlas--f&args=initial:profile",
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:brush"
         },
         "tower": {
           "Atlas II": "pages-prototypes-aroma-atlas--f&args=initial:tower",
@@ -241,7 +245,8 @@
         },
         "profile": {
           "Veined paper": "organisms-profile-scene--veined-paper&args=view:profile",
-          "Atlas II": "pages-prototypes-aroma-atlas--a&args=initial:profile"
+          "Atlas II": "pages-prototypes-aroma-atlas--a&args=initial:profile",
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:lotus"
         },
         "tower": {
           "Veined paper": "organisms-profile-scene--veined-paper&args=view:tower",
@@ -338,7 +343,8 @@
           "Revised aromas · 128": "tea-views-revised-aromas--mountain-fan"
         },
         "profile": {
-          "Atlas II": "pages-prototypes-aroma-atlas--d&args=initial:profile"
+          "Atlas II": "pages-prototypes-aroma-atlas--d&args=initial:profile",
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:folds"
         },
         "tower": {
           "Atlas II": "pages-prototypes-aroma-atlas--d&args=initial:tower",
@@ -406,7 +412,8 @@
           "Guest landing": "pages-history--guest"
         },
         "profile": {
-          "Guest landing": "pages-history--guest-profile"
+          "Guest landing": "pages-history--guest-profile",
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:ripple"
         }
       }
     },
@@ -424,7 +431,8 @@
           "Exposed clay": "pages-prototypes-shino--c",
           "Iron bridge": "pages-prototypes-shino--b",
           "Painted petals": "pages-prototypes-shino--i",
-          "Pooled glaze": "pages-prototypes-shino--a"
+          "Pooled glaze": "pages-prototypes-shino--a",
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:shino"
         },
         "tower": {
           "Kiln freckles": "organisms-profile-scene--kiln-freckles",
@@ -505,7 +513,8 @@
           "Tea Journal II": "pages-prototypes-tea-journal--tasting"
         },
         "profile": {
-          "Tea Journal": "pages-prototypes-tea-journal--profile"
+          "Tea Journal": "pages-prototypes-tea-journal--profile",
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:classic"
         }
       }
     },

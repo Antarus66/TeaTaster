@@ -95,6 +95,22 @@
   gap: var(--tt-space-8);
 }
 
+.scene[data-column='true'] {
+  grid-template-columns: minmax(0, 1fr) var(--tt-size-target);
+}
+
+.controls {
+  grid-column: 1 / -1;
+}
+
+.stage[data-ready='2d']
+  [data-names='false']
+  :is([data-ring], [data-tier], [data-category], [data-rim-label], [data-family], [data-slot])
+  text,
+.stage[data-ready='2d'] [data-names='false'] text:is([data-rim-label], [data-family-label]) {
+  visibility: hidden;
+}
+
 .stage[data-surface='kiln-freckles'] .disk {
   visibility: hidden;
 }

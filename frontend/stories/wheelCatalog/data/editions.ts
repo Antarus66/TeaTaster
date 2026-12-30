@@ -233,7 +233,11 @@ const editions = designs.map(({ style, name }): Row => {
     variants: {
       ...variants,
       tower: { ...tower, ...landing(style, 'tower') },
-      profile: { ...variants.profile, ...landing(style, 'profile') },
+      profile: {
+        ...variants.profile,
+        ...landing(style, 'profile'),
+        'Infusion side column': `pages-review--profile-infusion-column&args=initialWheel:${style}`,
+      },
       wheel:
         style === 'classic'
           ? variants.wheel
