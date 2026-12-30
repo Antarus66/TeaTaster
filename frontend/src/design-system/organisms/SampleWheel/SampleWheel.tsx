@@ -12,6 +12,7 @@ import { clamp, projection, stops } from '@/design-system/profile/projection/pro
 import { createRelief } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/render';
 import { sceneCamera, sceneGeometry, sceneLabels } from '@/design-system/wheels/rendering/scene';
 import { useSquare } from '@/shared/hooks';
+import type { Aroma } from '@/shared/models/wheel';
 import type { ProfileState } from '@/shared/types/profile';
 import scene from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 import s from '@/design-system/organisms/SampleWheel/SampleWheel.module.css';
@@ -63,6 +64,10 @@ const Face = memo(function Face({
   projected,
   onPick,
 }: Pick<Props, 'wheel' | 'selected' | 'onPick'> & { projected: boolean }) {
+  function choose(note: Aroma) {
+    onPick?.(note.id);
+  }
+
   return (
     <AppearanceContext.Provider value={{ style: wheel }}>
       <AromaCircle
@@ -70,7 +75,7 @@ const Face = memo(function Face({
         aromaTree={tree}
         locked={!onPick}
         pickProjected={!!onPick}
-        onPick={onPick && ((note) => onPick(note.id))}
+        onPick={onPick ? choose : undefined}
         selected={[...selected]}
         projection={projected}
         face={wheel === 'ripple' ? undefined : wheel}
