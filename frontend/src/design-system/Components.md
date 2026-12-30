@@ -516,6 +516,12 @@ viewport, with a localized image label and a passive fallback for missing
 artwork. It adds no link, button, camera or selector. The parent card owns
 navigation to the saved tasting.
 
+For Taste profile, pass `plan` to `CameraControls` with the summary and the
+applicable toggles. The camera bar keeps the toggles on the right and omits the
+rotation hint. `ProfileScene` owns the adjacent numbered column and its All
+button. The profile controller remembers each view's display choices for the
+open tasting.
+
 ### Sample wheel
 
 Use `SampleWheel` for a passive illustration of the shared six-infusion gallery sample. Pass a `SampleDesign`, readonly selected aroma IDs, the shared projection time and an azimuth offset in radians. The caller owns stage navigation and selection. The preview owns geometry, the projected face and canvas, and unavailable-artwork feedback. Use Button with `aria-current="step"` for direct navigation and `aria-pressed` for sample toggles.
