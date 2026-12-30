@@ -354,7 +354,11 @@ test.each(['profile', 'tower'] as const)(
         if (this.globalAlpha === 0.72) colors.push(String(this.fillStyle));
       },
       stroke(this: CanvasRenderingContext2D) {
-        if (this.globalAlpha === 0.62) widths.push(this.lineWidth);
+        if (this.globalAlpha === 0.62) {
+          // A stem drawn before the petals disappears as the camera rotates.
+          expect(colors).toHaveLength(model.planes.flatMap((plane) => plane.points).length);
+          widths.push(this.lineWidth);
+        }
       },
     });
     const marks = paint(ctx, frame, model, state, labels, [], undefined, { style: 'lotus' });
