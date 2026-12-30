@@ -157,6 +157,8 @@ test('filtering retains the explicit choice and resets a newly selected design t
   await expect(page.locator('li[data-name]')).toHaveCount(5);
   await search.fill('Sea of mist');
   await expect(row(page, 'Cloudy Mountains')).toContainText('Sea of mist');
+  await search.fill('Ink rim');
+  await expect(row(page, 'Cloudy Mountains')).toContainText('Ink rim');
   await search.fill('Mandarin phone');
   await expect(row(page, 'Citrus')).toContainText('Mandarin phone');
   await search.fill('  sILK tassels   ');

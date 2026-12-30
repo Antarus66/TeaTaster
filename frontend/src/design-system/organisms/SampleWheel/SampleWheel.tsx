@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useLayoutEffect, useState } from 'react';
+import { memo, useCallback, useMemo, useRef, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSampleCamera } from '@/design-system/organisms/SampleWheel/useSampleCamera';
@@ -11,7 +11,7 @@ import {
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import { clamp, projection, stops } from '@/design-system/profile/projection/projection';
-import { createRelief } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/render';
+import { useMistModule } from '@/design-system/wheels/designs/CloudyMountains/profile/useMistModule';
 import { sceneCamera, sceneGeometry, sceneLabels } from '@/design-system/wheels/rendering/scene';
 import { useSquare } from '@/shared/hooks';
 import type { ProfileState } from '@/shared/types/profile';
@@ -92,10 +92,14 @@ export function SampleWheel({ wheel, selected, time }: Props) {
     () => sceneLabels(model, i18n.language, wheel),
     [model, i18n.language, wheel],
   );
+  const failed = useCallback(() => setUnavailable(true), []);
+  const lifted = wheel === 'cloudy-mountains' && time > stops.profile && !unavailable;
+  const create = useMistModule(lifted, failed);
   const relief = useMemo(
-    () => (wheel === 'cloudy-mountains' ? createRelief(model, labels, view.selection) : undefined),
-    [model, labels, wheel],
+    () => (lifted ? create?.(model, labels, failed) : undefined),
+    [model, labels, lifted, create, failed],
   );
+  useLayoutEffect(() => relief?.dispose, [relief]);
 
   useLayoutEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -124,13 +128,18 @@ export function SampleWheel({ wheel, selected, time }: Props) {
     paper.style.setProperty('--unfold', String(frame.unfold));
     paper.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     ctx.setTransform(2, 0, 0, 2, 0, 0);
-    paint(ctx, frame, model, view, labels, [], undefined, {
-      style: wheel,
-      preview: true,
-      relief,
-      draft: !interactive || moving,
-    });
-  }, [size, wheel, camera, time, model, labels, relief, interactive, moving]);
+    try {
+      paint(ctx, frame, model, view, labels, [], undefined, {
+        style: wheel,
+        preview: true,
+        relief,
+      });
+    } catch (error) {
+      if (!relief) throw error;
+
+      queueMicrotask(failed);
+    }
+  }, [size, wheel, camera, time, model, labels, relief, failed]);
 
   return (
     <div ref={ref} className={s.art} data-wheel={wheel}>

@@ -78,6 +78,19 @@ export const Phone: Story = {
   globals: { locale: 'ua', viewport: { value: 'phone' } },
   play: Desktop.play,
 };
+export const InkRimPreview: Story = {
+  args: { granted: true, draft: mountainDraft },
+  play: async ({ canvasElement }) => {
+    const dialog = await open(canvasElement, true);
+    const preview = dialog.querySelector<HTMLElement>('[data-preview=cloudy-mountains]');
+
+    if (!preview) throw new Error('Missing Cloudy Mountains preview');
+
+    preview.closest('button')?.scrollIntoView({ block: 'center' });
+
+    if (preview.clientWidth) await userEvent.hover(preview);
+  },
+};
 export const CloudyMountains: Story = {
   args: { draft: flowingDraft, granted: true },
   play: apply('cloudy-mountains'),

@@ -421,8 +421,10 @@ bank combines all matching readings per aroma. The strongest sets the reach.
 The optional relief module builds one filled cloud per populated infusion
 for an active 3D view or gallery journey. Its rounded lobes overlap at a
 common center. The crown uses the 2D painter's ink crests and pale washes
-for that infusion's picks. Painted curls wrap around the sides and turn
-with the cloud. Tracing a point keeps the full infusion body intact.
+for that infusion's picks. **Ink rim** keeps the crest on the upper surface,
+with a continuous dark contour and plain shaded sides and underside.
+Orbit and lift use the same resolution as rest. The stage, gallery and guest
+sample dispose their lazy 3D surfaces on replacement or teardown. Tracing a point keeps the full infusion body intact.
 The shared scene owns projection, hit targets, annotation
 and the reset camera. An isolated group keeps its original height. Orbit,
 the tracing panel and retry leave observations untouched. Stills use the

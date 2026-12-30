@@ -1,175 +1,133 @@
-import { rgb } from 'd3';
-import { tokens } from '@/design-system/tokens';
+import { Mesh, OrthographicCamera, Scene, WebGLRenderer } from 'three';
 import { matches, type Projection } from '@/design-system/profile/projection/projection';
-import { pigments } from '@/design-system/wheels/designs/CloudyMountains/profile/ink';
 import {
   layers,
   type CreateRelief,
+  type Layer,
+  type Relief,
 } from '@/design-system/wheels/designs/CloudyMountains/profile/model';
 import {
   clouds,
-  type Billow,
+  planeSpacing,
 } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/clouds';
-import { brushwork } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/brushwork';
-import { projectClouds } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/projection';
+import { cloudGeometry } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/geometry';
+import {
+  inkOutline,
+  cloudMaterial,
+  crestTexture,
+} from '@/design-system/wheels/designs/CloudyMountains/profile/volume/material';
 
-function buffer(width: number, height: number) {
+export function alignCamera(camera: OrthographicCamera, frame: Projection) {
+  const { width, height, cx, cy, scale, basis } = frame;
+  camera.left = -cx / scale;
+  camera.top = cy / scale;
+  camera.right = (width - cx) / scale;
+  camera.bottom = (cy - height) / scale;
+  camera.updateProjectionMatrix();
+  camera.rotation.set(-Math.asin(basis.tilt), -Math.atan2(basis.sine, basis.cosine), 0, 'YXZ');
+  camera.position.set(0, 0, 0);
+  camera.translateZ(1400);
+  camera.updateMatrixWorld();
+}
+
+function createSurface(banks: Layer[], lost: () => void) {
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-
-  if (!ctx) throw Error('Cloud surface unavailable');
-
-  return {
-    ctx,
-    width,
-    height,
-    depth: new Float32Array(width * height),
-    image: ctx.createImageData(width, height),
-  };
-}
-
-type BufferSet = ReturnType<typeof buffer>;
-
-function relief(
-  buffers: BufferSet,
-  view: Projection,
-  solid: Billow[],
-  scale: number,
-  paint: ReturnType<typeof brushwork>,
-) {
-  const { ctx, image, depth } = buffers;
-  const { width: w, height: h } = ctx.canvas;
-  image.data.fill(0);
-  projectClouds(view, solid, scale, buffers);
-  const size = scale * view.scale;
-  const pattern = paint(view, scale);
-
-  const [ink, shade, wash] = pigments.map((c) => rgb(c));
-  const paper = rgb(tokens.color.panel);
-
-  const pixels = image.data;
-  const far = Math.max(2, Math.round(6 * size));
-  const edge = Math.max(1, Math.round(1.05 * scale));
-  const clamp = (n: number) => Math.max(0, Math.min(1, n));
-
-  function nearEdge(id: number, dist: number, cutoff: number) {
-    return (
-      Math.min(depth[id - dist], depth[id + dist], depth[id - dist * w], depth[id + dist * w]) <
-      cutoff
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+  const scene = new Scene();
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 3000);
+  const outline = inkOutline();
+  const shapes = clouds(banks);
+  const compression = Math.min(1, planeSpacing(banks) / 85);
+  // Keep the approved six-level resolution and bound total texture memory on long teas.
+  const side = Math.min(1024, Math.floor(1024 * Math.sqrt(8 / banks.length)));
+  function add(bank: Layer, index: number) {
+    const geometry = cloudGeometry(
+      shapes.filter((shape) => shape.layer === index),
+      bank.height,
+      compression,
     );
+    const crest = crestTexture(bank, renderer.capabilities.getMaxAnisotropy(), side);
+    const mesh = new Mesh(geometry, cloudMaterial(crest, compression));
+    mesh.position.y = bank.height;
+    mesh.add(new Mesh(geometry, outline));
+    scene.add(mesh);
+    return { mesh, crest, index };
   }
 
-  for (let j = 1; j < h - 1; j++) {
-    for (let i = 1; i < w - 1; i++) {
-      const id = j * w + i;
-      const d = depth[id];
-
-      if (d < -1e4) continue;
-
-      const dx = (depth[id + 1] - depth[id - 1]) * 0.5;
-      const dy = (depth[id + w] - depth[id - w]) * 0.5;
-      const length = Math.hypot(dx, dy, 1);
-      const light = (0.39 * dx + 0.72 * dy + 0.57) / length;
-      const cutoff = d - Math.max(8, 24 * size);
-      const silhouette = nearEdge(id, edge, cutoff);
-      const highlight = !silhouette && nearEdge(id, edge * 3, cutoff);
-      const occlusion =
-        clamp(((depth[id - w * far] ?? d) - d) / (15 * size)) * 0.34 +
-        clamp(((depth[id - far] ?? d) - d) / (14 * size)) * 0.13;
-      const grain =
-        (((i * 1973 + j * 9277 + i * j * 26699) ^ ((i + j * 7) << 9)) & 255) / 255 - 0.5;
-      const bloom = 0.03 * Math.sin(j / 11 + Math.sin(i / 15)) + 0.023 * Math.sin((i + 2 * j) / 5);
-      const tone = clamp(0.36 + 0.5 * light - occlusion + 0.067 * grain + bloom);
-      const dye = 0.28;
-      const stroke = 0.93;
-      const mark = pattern(i, j, d, pixels[id * 4 + 3]);
-
-      for (let channel = 0; channel < 3; channel++) {
-        const key = channel === 0 ? 'r' : channel === 1 ? 'g' : 'b';
-        const pigment = pixels[id * 4 + channel];
-        const tint = wash[key] * (1 - dye) + pigment * dye;
-        const middle = shade[key] * 0.82 + pigment * 0.18;
-        const luminosity =
-          tone < 0.42
-            ? middle + ((tint - middle) * tone) / 0.42
-            : tint + ((paper[key] - tint) * (tone - 0.42)) / 0.58;
-        const hue = mark.sides[mark.edge + channel];
-        const tintAtTop = mark.top?.[mark.crest + channel] ?? hue;
-        const painted = (hue + (tintAtTop - hue) * mark.mix) * (0.5 + tone * 0.75);
-        const value = silhouette
-          ? ink[key] * stroke + luminosity * (1 - stroke)
-          : highlight
-            ? paper[key] * 0.78 + luminosity * 0.22
-            : luminosity * 0.27 + painted * 0.73;
-        pixels[id * 4 + channel] = value + grain * 10;
-      }
-
-      pixels[id * 4 + 3] = 244;
-    }
+  const surfaces: ReturnType<typeof add>[] = [];
+  canvas.addEventListener('webglcontextlost', lost);
+  try {
+    banks.forEach((bank, index) => {
+      if (bank.points.length) surfaces.push(add(bank, index));
+    });
+  } catch (error) {
+    dispose();
+    throw error;
   }
 
-  ctx.putImageData(image, 0, 0);
-}
-
-// A renderer belongs to one scene and one immutable model. Only its projected
-// pixels change on orbit. Keep a second, smaller buffer for gestures.
-export const createRelief: CreateRelief = (model, labels, selection) => {
-  const banks = layers(model, labels, { kind: 'all' });
-  // Keep the entire infusion together when tracing one of its aromas.
-  // Empty banks still determine the vertical spacing in a dense tasting.
-  const active = banks.map((bank) => bank.points.some((point) => matches(selection, point)));
-  const main = clouds(banks, (i) => active[i]);
-  const rest = clouds(banks, (i) => !active[i]);
-  let paint: ReturnType<typeof brushwork> | undefined;
-  let full: BufferSet | undefined;
-  let quick: BufferSet | undefined;
-  let previous = '';
-  return (ctx, frame, draft) => {
-    if (!main.length) return;
-
-    const { width, height, scale, cx, cy, basis } = frame;
-    const limit = draft ? 360 : 1520;
-    const density = Math.min(
-      draft ? 1 : 2,
-      limit / Math.max(width, height),
-      Math.sqrt(480 / (main.length + rest.length)) / scale,
-    );
+  function draw(ctx: CanvasRenderingContext2D, frame: Projection, active: boolean[]) {
+    const { width, height, scale } = frame;
+    const density = Math.min(ctx.getTransform().a, 2);
     const w = Math.max(1, Math.round(width * density));
     const h = Math.max(1, Math.round(height * density));
-    let target = draft ? quick : full;
-    const key = [draft, w, h, scale, cx, cy, basis.cosine, basis.sine, basis.tilt, density].join(
-      '/',
-    );
 
-    if (!target || target.ctx.canvas.width !== w || target.ctx.canvas.height !== h) {
-      target = buffer(w, h);
+    if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
 
-      if (draft) quick = target;
-      else full = target;
+    outline.uniforms.stroke.value = 1.18 / scale;
+    alignCamera(camera, frame);
+    // Draw the subdued levels first so the inspected bank remains readable.
+    function composite(selected: boolean, opacity: number) {
+      for (const { mesh, index } of surfaces) mesh.visible = active[index] === selected;
 
-      previous = '';
-    }
-
-    function composite(surface: BufferSet, solid: Billow[], alpha: number) {
-      if (!solid.length) return;
-
-      if (rest.length || key !== previous) {
-        paint ??= brushwork(banks);
-        relief(surface, frame, solid, density, paint);
-      }
-
-      ctx.globalAlpha = alpha * frame.lift;
-      ctx.drawImage(surface.ctx.canvas, 0, 0, w / density, h / density);
+      renderer.render(scene, camera);
+      ctx.globalAlpha = opacity * frame.lift;
+      ctx.drawImage(canvas, 0, 0, w / density, h / density);
     }
     ctx.save();
     try {
-      composite(target, rest, 0.18);
-      composite(target, main, 1);
-      previous = key;
+      if (surfaces.some(({ index }) => !active[index])) composite(false, 0.18);
+
+      composite(true, 1);
     } finally {
       ctx.restore();
     }
+  }
+
+  function dispose() {
+    canvas.removeEventListener('webglcontextlost', lost);
+
+    for (const { mesh, crest } of surfaces) {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      crest.dispose();
+    }
+
+    outline.dispose();
+    renderer.dispose();
+
+    if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
+  }
+
+  return { draw, dispose };
+}
+
+// Construct the GPU surface only during painting. A strict-mode effect can
+// dispose and then reuse the same handle. Selection never rebuilds geometry.
+export const createRelief: CreateRelief = (model, labels, failed) => {
+  const banks = layers(model, labels, { kind: 'all' });
+  let surface: ReturnType<typeof createSurface> | undefined;
+  function dispose() {
+    surface?.dispose();
+    surface = undefined;
+  }
+  const draw: Relief = (ctx, frame, selection) => {
+    const active = banks.map((bank) => bank.points.some((point) => matches(selection, point)));
+
+    if (!active.some(Boolean)) return;
+
+    surface ??= createSurface(banks, failed);
+    surface.draw(ctx, frame, active);
   };
+  draw.dispose = dispose;
+  return draw;
 };

@@ -152,6 +152,7 @@ test('held pointer and unconfirmed slider release cannot edit a profile, includi
 test('returning applies only an explicit group once and reveals its wrapped chips', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/new-degustation');
   await page.getByText('Track infusions').click();
   await expect(page.getByLabel('Track infusions')).toBeChecked();
