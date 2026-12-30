@@ -19,6 +19,7 @@ async function projections(page) {
   await view('Taste evolution 3D').click();
   const canvas = page.locator('[data-ready="3d"] canvas');
   await expect(canvas).toBeVisible();
+  await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-links', '0');
   await expect(trace).toHaveCount(2);
   await canvas.press('ArrowRight');
   await canvas.press('Home');

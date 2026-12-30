@@ -239,6 +239,11 @@ Taste profile and Taste evolution 3D SHALL use the complete pinned Cloudy Mounta
 ### Requirement: Shino Painted Petals
 Shino SHALL use Painted Petals for Taste profile and Kiln freckles for Taste evolution 3D. Both views MUST preserve the detailed Shino rim angles, recorded strengths and infusion assignments.
 
+#### Scenario: Move between the Shino wheel and Taste profile
+- **WHEN** the user switches between Full wheel and Taste profile
+- **THEN** the ceramic surface remains visible as the bridge and inner labels crossfade with the painted petals
+- **AND** no white disc replaces the glaze during the transition
+
 #### Scenario: Read a Shino profile
 - **WHEN** a taster opens Taste profile on Shino
 - **THEN** the profile shows translucent colored petals over a warm ceramic ground with fine crackle sampled from the Full wheel
