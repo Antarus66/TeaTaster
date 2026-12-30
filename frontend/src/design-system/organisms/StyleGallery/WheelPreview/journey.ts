@@ -112,7 +112,10 @@ export function play(
       .then((create) => {
         if (!active) return;
 
-        relief = create(model, labels, view.selection);
+        relief = create(model, labels, () => {
+          restore();
+          failed();
+        });
         last = -1;
       })
       .catch(() => {
@@ -197,7 +200,6 @@ export function play(
       paperTile: lotusPaper.read(),
       preview: true,
       relief,
-      draft: true,
     });
   }
   pending = requestAnimationFrame(draw);
@@ -206,6 +208,7 @@ export function play(
     releasePaper?.();
     active = false;
     disk.style.visibility = '';
+    relief?.dispose();
     relief = undefined;
     cancelAnimationFrame(pending);
     disk.style.transform = 'scale(' + size / 1060 + ')';

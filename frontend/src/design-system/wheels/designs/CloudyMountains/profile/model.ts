@@ -38,5 +38,8 @@ export function crowns(points: readonly Mark[]) {
     .map((point) => ({ ...point, fullness: totals.get(point.id) ?? 0 }));
 }
 
-export type Relief = (ctx: CanvasRenderingContext2D, frame: Projection, draft: boolean) => void;
-export type CreateRelief = (model: Geometry, labels: Labels, selection: Selection) => Relief;
+export type Relief = {
+  (ctx: CanvasRenderingContext2D, frame: Projection, selection: Selection): void;
+  dispose(): void;
+};
+export type CreateRelief = (model: Geometry, labels: Labels, failed: () => void) => Relief;

@@ -1,3 +1,4 @@
+import { lineups } from '@stories/LandingProportionsPrototype/lineups';
 import { designs, type DesignId } from '@/design-system/wheels';
 import { fineLineWheels } from '@stories/profile/trace';
 import { layout } from '@/shared/models/wheel';
@@ -37,12 +38,20 @@ function illustrated(
 const hasCloudStudies =
   Object.keys(import.meta.glob('../../CloudStudiesPrototype/*.stories.tsx')).length > 0;
 
+const inkPlates = plates('f', ['Brush wakes', 'Waterfall', 'Ripple pools'], 'print:f');
 const lotusPlates = plates('a', ['Open blooms', 'Floating leaves', 'Silk lantern'], 'print:a');
 const examples = {
   brush: illustrated(
     'ink',
     trio(`${scene}ink-currents`, `${scene}watercolor`, `${scene}brush-wakes`),
-    plates('f', ['Brush wakes', 'Waterfall', 'Ripple pools'], 'print:f'),
+    {
+      ...inkPlates,
+      wheel: {
+        ...inkPlates.wheel,
+        'Flowing labels': 'pages-live-tasting--flowing-labels',
+        'Aroma circle': 'organisms-aroma-circle-ink-currents--flowing-labels',
+      },
+    },
   ),
   folds: illustrated(
     'fan',
@@ -52,7 +61,12 @@ const examples = {
   ripple: illustrated(
     'ripple',
     trio(`${scene}ripple-wheel`, `${scene}ripple-overlay`, `${scene}ripple-evolution`),
-    { tower: { 'Atlas III · F3': 'pages-prototypes-aroma-atlas--f-3' } },
+    {
+      tower: {
+        'Atlas III · F3': 'pages-prototypes-aroma-atlas--f-3',
+        'Beaded fall': 'tea-views-ripple-waterfalls--c',
+      },
+    },
   ),
   lotus: illustrated(
     'lotus',
@@ -87,6 +101,7 @@ const examples = {
         'Same radius': 'templates-citrus--same-radius',
       },
       tower: {
+        'Mesh checkbox': 'templates-citrus--mesh-checkbox',
         'Changing aromas': 'templates-citrus--changing-aromas',
         'Infusion gaps': 'templates-citrus--infusion-gaps',
         'Mandarin phone': 'templates-citrus--mandarin-phone',
@@ -114,6 +129,7 @@ const examples = {
       tower: {
         'Sea of mist': 'organisms-profile-scene--sea-of-mist-tower',
         'Edited mist': 'organisms-profile-scene--edited-mist-tower',
+        'Ink rim': 'organisms-profile-scene--ink-rim',
         ...(hasCloudStudies
           ? { 'Cloud studies': 'pages-prototypes-cloud-studies--b&args=initialView:tower' }
           : {}),
@@ -178,6 +194,14 @@ const examples = {
       tower: {
         Original: `${scene}shino-tower`,
         'Kiln freckles': 'organisms-profile-scene--kiln-freckles',
+        'Iron seam': 'tea-views-shino-glaze-traces--a',
+        'Contour · Soft shoulders': 'tea-views-shino-contours--b',
+        'Open cup': 'organisms-profile-scene--shino-open-cup',
+        'Open cup · Turning': 'organisms-profile-scene--shino-turning',
+        'Open cup · Single note': 'organisms-profile-scene--shino-one-note',
+        'Milk stone': 'tea-views-shino-solid--a',
+        'Fluted blossom': 'tea-views-shino-solid--b',
+        'Iron facets': 'tea-views-shino-solid--c',
         'Crackle glaze': `${shino}h`,
         'Exposed clay': `${shino}f`,
         'Iron bridge': `${shino}e`,
@@ -221,10 +245,21 @@ function dianHong(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<
 }
 
 function landing(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<string, Story> {
-  if (style !== 'ripple' && style !== 'citrus' && style !== 'cloudy-mountains') return {};
-
   const target = { wheel: 'guest', profile: 'guest-profile', tower: 'guest-evolution' } as const;
-  return { 'Guest landing': `pages-history--${target[view]}` };
+  const links: Record<string, Story> = {};
+
+  if (style === 'ripple' || style === 'citrus' || style === 'cloudy-mountains') {
+    links['Guest landing'] = `pages-history--${target[view]}`;
+  }
+
+  for (const [letter, lineup] of Object.entries(lineups)) {
+    if (lineup.wheels.some((wheel) => wheel === style)) {
+      links['Landing · ' + lineup.name] =
+        `tea-views-landing-proportions--${letter}&args=initial:${view}`;
+    }
+  }
+
+  return links;
 }
 
 const editions = designs.map(({ style, name }): Row => {

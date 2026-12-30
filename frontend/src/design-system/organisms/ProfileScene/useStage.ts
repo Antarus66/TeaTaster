@@ -22,6 +22,8 @@ import { aromaTrace } from '@/design-system/wheels/rendering/trace';
 import { sceneGeometry, sceneLabels, sceneCamera } from '@/design-system/wheels/rendering/scene';
 import type { ProfilePoint, SceneProps } from '@/shared/types/profile';
 
+import { tokens } from '@/design-system/tokens';
+
 import { levels } from '@/design-system/profile/projection/annotations';
 import { useKiln } from '@/design-system/wheels/designs/Shino/profile/useKiln';
 import { usePaintedPetals } from '@/design-system/wheels/designs/Shino/profile/painted';
@@ -29,6 +31,9 @@ import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import {
   clamp,
+  dragCamera,
+  dragThreshold,
+  rotateCamera,
   hitTest,
   type initialCamera,
   matches,
@@ -39,12 +44,9 @@ import {
 } from '@/design-system/profile/projection/projection';
 import type { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
 
-// A pointer crossing this distance must never also select a point on release.
 // Avoid drawing the flat petals on lifted planes while WebGL loads.
 const pendingKiln = () => () => {};
 
-const dragThreshold = 6;
-const clampTilt = (tilt: number) => clamp(tilt, 0.045, 1.47);
 const minZoom = 0.68;
 const maxZoom = 2.2;
 type Drag = XY & { id: number; azimuth: number; tilt: number; moved: boolean };
@@ -220,7 +222,6 @@ function useStageCamera(
     if (moving) return;
 
     show(undefined);
-    const { tilt, azimuth } = camera;
     switch (key) {
       case 'Home':
         orient(home);
@@ -233,16 +234,8 @@ function useStageCamera(
       case '=':
         zoomTo(Math.min(maxZoom, zoom * 1.18));
         break;
-      case 'ArrowLeft':
-      case 'ArrowRight':
-        orient({ ...camera, azimuth: azimuth + (key === 'ArrowLeft' ? -0.21 : 0.21) });
-        break;
-      case 'ArrowDown':
-      case 'ArrowUp':
-        orient({
-          ...camera,
-          tilt: clampTilt(tilt + (key === 'ArrowDown' ? -0.08 : 0.08)),
-        });
+      default:
+        orient(rotateCamera(camera, key));
     }
   }
 
@@ -329,13 +322,16 @@ export function useStage({
   const { sections, kiln } = useKiln(needsCeramic ? model : undefined, towerFailed);
   const ceramic = lifted ? kiln : undefined;
   const relief = useMemo(
-    () => (lifted ? createRelief?.(model, labels, selection) : undefined),
-    [lifted, createRelief, model, labels, selection],
+    () => (lifted ? createRelief?.(model, labels, towerFailed) : undefined),
+    [lifted, createRelief, model, labels, towerFailed],
   );
+  useLayoutEffect(() => relief?.dispose, [relief]);
   const showLayer = Boolean(factory && glaze && frame && (tower || frame.lift > 0));
   const layer = useTowerLayer(showLayer ? factory : undefined, frame, glaze, towerFailed);
   const slots =
-    frame && tower && numbered && !moving ? levels(frame, model.planes, state.names) : [];
+    frame && tower && numbered && !moving
+      ? levels(frame, model.planes, state.names, parseFloat(tokens.size.target))
+      : [];
 
   useLayoutEffect(() => {
     const el = canvas.current!;
@@ -369,7 +365,6 @@ export function useStage({
             : petals.surface),
         paperTile,
         relief,
-        draft: moving || !!drag.current?.moved,
       });
       const stage = el.parentElement!;
 
@@ -441,8 +436,7 @@ export function useStage({
     if (tower && start.moved) {
       orient({
         ...camera,
-        azimuth: start.azimuth + dx * 0.011,
-        tilt: clampTilt(start.tilt + dy * 0.006),
+        ...dragCamera(start, dx, dy),
       });
     }
   }
@@ -453,8 +447,6 @@ export function useStage({
     if (!start || e.pointerId !== start.id) return;
 
     drag.current = null;
-
-    if (relief && start.moved) orient({ ...camera });
 
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);

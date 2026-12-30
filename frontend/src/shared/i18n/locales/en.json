@@ -154,6 +154,7 @@
     "zoomOut": "Zoom out",
     "reset": "Reset view",
     "rotate": "Drag to rotate",
+    "mesh": "Mesh",
     "names": "Names",
     "levels": "Infusion levels",
     "panel": "Aromas by infusion",
@@ -572,7 +573,6 @@
     "cues0": "Scroll to see the 2D profile",
     "cues1": "Scroll to explore in 3D",
     "cues2": "Back to the wheels",
-    "rotate": "Scroll to rotate the profiles",
     "start": "Start tasting",
     "guest": "No account needed"
   }

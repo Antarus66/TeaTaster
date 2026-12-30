@@ -1,3 +1,4 @@
+import type { InkBands } from '@/design-system/wheels/designs/InkCurrents/wheel/Currents/Bands';
 import type { AromaTree, layout } from '@/shared/models/wheel';
 import type { Choices } from '@/design-system/wheels/designs/GlazedCup/Flowing/types';
 import type { ProfileGroup } from '@/shared/types/profile';
@@ -12,6 +13,7 @@ export type FaceProps = Readonly<{
   mini?: boolean;
   projection?: boolean;
   intensity?: Editor;
+  inkBands?: InkBands;
   destination: CategoryDestination;
   infusion?: ProfileGroup;
   fanOpening?: number;

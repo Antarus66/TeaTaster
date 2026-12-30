@@ -1,0 +1,23 @@
+.study {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  background: var(--tt-paper-texture) var(--tt-color-paper);
+}
+.tools,
+.tools label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--tt-space-8);
+}
+.tools {
+  padding: var(--tt-space-8);
+}
+.tools select {
+  width: auto;
+}
+.stage {
+  min-height: 0;
+}

@@ -1,0 +1,121 @@
+import { Mesh, OrthographicCamera, Scene, WebGLRenderer } from 'three';
+import { align } from '@/design-system/profile/projection/align';
+import type { ProfileSurface } from '@/design-system/profile/projection/paint';
+import type { ProfileState } from '@/shared/types/profile';
+import type { Geometry } from '@/shared/models/profile';
+import { crazing } from '@stories/ShinoSolidPrototype/crazing';
+import { ridgedBody } from '@stories/ShinoContourPrototype/ridges';
+import { saucer } from '@/design-system/wheels/designs/Shino/profile/kiln/saucer';
+import { glaze } from '@stories/ShinoContourPrototype/glaze';
+
+export function createKiln(model: Geometry, redraw: () => void, failed: () => void) {
+  const geometry = ridgedBody(model);
+
+  if (!geometry) return;
+
+  const renderer = new WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  const scene = new Scene();
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 4000);
+  const texture = crazing();
+  const sculpture = new Mesh(geometry, glaze(texture));
+
+  scene.add(sculpture);
+  let pose = '';
+  const base = saucer(
+    texture,
+    () => {
+      pose = '';
+      redraw();
+    },
+    failed,
+    glaze,
+  );
+
+  scene.add(base.piece);
+
+  const canvas = renderer.domElement;
+  canvas.addEventListener('webglcontextlost', failed);
+  function artwork(
+    state: ProfileState,
+    language: string,
+    sections: SVGGElement | null,
+  ): ProfileSurface {
+    return (ctx, frame, plane) => {
+      if (plane.height === model.planes[0].height) {
+        const { width, height, cx, cy, scale, basis } = frame;
+        const { selection } = state;
+        const focusHeight =
+          'number' in selection
+            ? model.planes.find((g) => g.number === selection.number)?.height
+            : undefined;
+        const material = sculpture.material;
+        material.uniforms.focusHeight.value = focusHeight ?? -1;
+        material.uniforms.dim.value = selection.kind !== 'all';
+
+        base.piece.scale.y = frame.lift;
+        base.print(
+          sections ??
+            ctx.canvas.parentElement?.querySelector<SVGGElement>('[data-sections]') ??
+            null,
+          language,
+          JSON.stringify(state.selection),
+        );
+
+        if (canvas.width !== ctx.canvas.width || canvas.height !== ctx.canvas.height) {
+          renderer.setSize(ctx.canvas.width, ctx.canvas.height, false);
+        }
+
+        const next = [
+          canvas.width,
+          canvas.height,
+          width,
+          height,
+          cx,
+          cy,
+          scale,
+          basis.sine,
+          basis.cosine,
+          basis.tilt,
+          frame.lift,
+          focusHeight,
+          selection.kind,
+        ].join(',');
+
+        if (pose !== next) {
+          align(camera, frame);
+          renderer.render(scene, camera);
+          pose = next;
+        }
+
+        ctx.save();
+        ctx.translate(cx, cy + 42 * basis.rise * scale);
+        ctx.scale(scale, scale * basis.tilt);
+
+        ctx.scale(1.75, 1.75);
+
+        const shadow = ctx.createRadialGradient(0, 0, 45, 18, 0, 177);
+        shadow.addColorStop(0, 'rgba(49,25,11,.84)');
+        shadow.addColorStop(0.42, 'rgba(55,28,12,.42)');
+        shadow.addColorStop(1, 'rgba(56,29,12,0)');
+        ctx.fillStyle = shadow;
+        ctx.fillRect(-180, -180, 390, 360);
+        ctx.restore();
+        ctx.drawImage(canvas, 0, 0, width, height);
+      }
+
+      if (state.selection.kind === 'all') return () => {};
+    };
+  }
+  return {
+    artwork,
+
+    dispose() {
+      canvas.removeEventListener('webglcontextlost', failed);
+      base.dispose();
+      texture.dispose();
+      sculpture.geometry.dispose();
+      sculpture.material.dispose();
+      renderer.dispose();
+    },
+  };
+}

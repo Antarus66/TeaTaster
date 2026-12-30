@@ -107,7 +107,11 @@ function useSliderPosition(anchor?: Anchor) {
   return popup;
 }
 
-export function useIntensity(outer: Aroma[], editor?: Editor) {
+export function useIntensity(
+  outer: Aroma[],
+  editor?: Editor,
+  placement: 'body' | 'dialog' = 'body',
+) {
   const { t, i18n } = useTranslation();
   const [anchor, show] = useState<Anchor>();
   const [message, announce] = useState('');
@@ -258,6 +262,14 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
     },
 
     onKeyDownCapture(e) {
+      // Escape dismisses the inner slider before the surrounding dialog.
+      if (placement === 'dialog' && anchor && e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+        return;
+      }
+
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || !/^[0-5]$/.test(e.key)) {
         return;
       }
@@ -278,6 +290,20 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
     if (anchor) commit(anchor.node, value);
   };
 
+  const control = anchor && editor && (
+    <div className={styles.popup} ref={popup} data-intensity-popup="">
+      <IntensitySlider
+        ref={slider}
+        label={t('ui.intensityFor', { aroma: anchor.node.label(i18n.language) })}
+        labels={strengthLabels(t)}
+        value={editor.values?.[anchor.node.id]}
+        preview={anchor.preview}
+        onChange={commitIntensity}
+        onCancel={close}
+      />
+    </div>
+  );
+
   return {
     handlers: editor ? handlers : undefined,
     overlay: editor && (
@@ -285,21 +311,7 @@ export function useIntensity(outer: Aroma[], editor?: Editor) {
         <span className={styles.announcement} aria-live="polite">
           {message}
         </span>
-        {anchor &&
-          createPortal(
-            <div className={styles.popup} ref={popup} data-intensity-popup="">
-              <IntensitySlider
-                ref={slider}
-                label={t('ui.intensityFor', { aroma: anchor.node.label(i18n.language) })}
-                labels={strengthLabels(t)}
-                value={editor.values?.[anchor.node.id]}
-                preview={anchor.preview}
-                onChange={commitIntensity}
-                onCancel={close}
-              />
-            </div>,
-            document.body,
-          )}
+        {control && (placement === 'dialog' ? control : createPortal(control, document.body))}
       </>
     ),
   };

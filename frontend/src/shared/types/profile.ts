@@ -40,6 +40,7 @@ export type ProfileState = Readonly<{
   view: View;
   panel: PanelTab;
   selection: Selection;
+  mesh?: boolean;
   names: boolean;
   infusions: boolean;
 }>;
@@ -48,7 +49,7 @@ export type ProfileEvent =
   | { type: 'view'; view: View }
   | { type: 'panel'; panel: PanelTab }
   | { type: 'select'; selection: Selection }
-  | { type: 'names' | 'infusions' };
+  | { type: 'names' | 'infusions' | 'mesh' };
 
 export type ProfileProps = Readonly<{
   data: ProfileData;

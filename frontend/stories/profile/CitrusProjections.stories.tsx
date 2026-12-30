@@ -17,9 +17,9 @@ function infusion(
 }
 
 const six = [
-  infusion(1, { 'sample-0-1': 4, jasmine: 5, bergamot: 4, 'light-honey': 2, 'sample-12-0': 3 }),
+  infusion(1, { 'mown-grass': 4, jasmine: 5, bergamot: 4, 'light-honey': 2, 'sample-12-0': 3 }),
   infusion(2, {
-    'sample-0-1': 3,
+    'mown-grass': 3,
     jasmine: 4,
     'sample-3-4': 5,
     'light-honey': 4,
@@ -52,7 +52,7 @@ const six = [
     },
     ['sample-12-0'],
   ),
-  infusion(6, { 'sample-0-1': 2, 'sample-4-8': 1, 'sample-8-4': 3, sandal: 5, 'sample-12-0': 5 }),
+  infusion(6, { 'mown-grass': 2, 'sample-4-8': 1, 'sample-8-4': 3, sandal: 5, 'sample-12-0': 5 }),
 ];
 
 const mandarin = 'sample-3-4';
@@ -103,7 +103,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 const phone = { viewport: { value: 'phone' }, locale: 'ua' };
 
-function openView(view: '2d' | '3d', trace = false): Story['play'] {
+function openView(
+  view: '2d' | '3d',
+  trace = false,
+  enableMesh = false,
+): NonNullable<Story['play']> {
   return async ({ canvas, canvasElement, userEvent, args }) => {
     const tabs = await canvas.findAllByRole('tab');
     await userEvent.click(tabs[view === '2d' ? 1 : 2]);
@@ -119,6 +123,13 @@ function openView(view: '2d' | '3d', trace = false): Story['play'] {
       await expect(canvasElement.querySelectorAll('tbody tr[data-trace]')).toHaveLength(10);
     }
 
+    if (view === '3d') {
+      const mesh = await canvas.findByRole('checkbox', { name: /^(Mesh|Сітка|Síť)$/ });
+      await expect(mesh).not.toBeChecked();
+
+      if (enableMesh) await userEvent.click(mesh);
+    }
+
     if (trace) {
       await userEvent.selectOptions(await canvas.findByRole('combobox'), mandarin);
       await waitFor(() =>
@@ -130,10 +141,30 @@ function openView(view: '2d' | '3d', trace = false): Story['play'] {
 
 export const OrangePeelProfile: Story = { name: 'Orange peel profile', play: openView('2d') };
 export const OrangePeel3D: Story = { name: 'Orange peel 3D', play: openView('3d') };
+export const MeshCheckbox: Story = {
+  name: 'Mesh checkbox',
+  play: async (context) => {
+    await openView('3d')(context);
+    const mesh = context.canvas.getByRole('checkbox', { name: /^(Mesh|Сітка|Síť)$/ });
+    const label = mesh.closest('label')!;
+    const toolbar = mesh.closest('[role="group"]')!;
+    await expect(label.getBoundingClientRect().right).toBeCloseTo(
+      toolbar.getBoundingClientRect().right,
+      0,
+    );
+    await context.userEvent.click(label);
+    await expect(mesh).toBeChecked();
+    await context.userEvent.keyboard(' ');
+    await expect(mesh).not.toBeChecked();
+  },
+};
 export const MandarinPhone: Story = { globals: phone, play: openView('3d', true) };
 export const MandarinProfile: Story = { globals: { locale: 'cs' }, play: openView('2d', true) };
 export const IndividualSegments: Story = { args: { sample: 'segments' }, play: openView('2d') };
-export const SegmentMesh: Story = { args: { sample: 'segments' }, play: openView('3d', true) };
+export const SegmentMesh: Story = {
+  args: { sample: 'segments' },
+  play: openView('3d', true, true),
+};
 export const ChangingAromas: Story = { args: { sample: 'changing' }, play: openView('3d') };
 export const InfusionGaps: Story = { args: { sample: 'gap' }, play: openView('3d') };
 export const SameRadius: Story = { args: { sample: 'coincident' }, play: openView('2d') };

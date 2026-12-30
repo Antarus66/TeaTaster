@@ -12,7 +12,7 @@
   flex: none;
 }
 
-.column button.all {
+button.all {
   min-width: var(--tt-size-target);
   min-height: var(--tt-size-control);
   padding-inline: var(--tt-space-4);
