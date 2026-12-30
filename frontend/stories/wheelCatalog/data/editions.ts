@@ -61,7 +61,12 @@ const examples = {
   ripple: illustrated(
     'ripple',
     trio(`${scene}ripple-wheel`, `${scene}ripple-overlay`, `${scene}ripple-evolution`),
-    { tower: { 'Atlas III · F3': 'pages-prototypes-aroma-atlas--f-3' } },
+    {
+      tower: {
+        'Atlas III · F3': 'pages-prototypes-aroma-atlas--f-3',
+        'Beaded fall': 'tea-views-ripple-waterfalls--c',
+      },
+    },
   ),
   lotus: illustrated(
     'lotus',
