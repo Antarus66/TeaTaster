@@ -28,7 +28,8 @@ Current TeaWheel demonstrations SHALL use one illustrative tasting of Yunnan Dia
 - **WHEN** a guest scrolls through the Ripple pools, Citrus and Cloudy Mountains examples on the landing page
 - **THEN** all three use the standard Yunnan Dian Hong record in the full wheel, profile and evolution views
 - **AND** all eight infusions and 38 observations appear by default
-- **AND** toggling dark honey, malt or cocoa powder removes or restores only that aroma and its scores across the three examples
+- **AND** changing an aroma on any flat wheel edits all three examples and leaves the other aromas and their scores intact. Dark honey, malt and cocoa powder remain available as shortcuts in all three views
+- **AND** an aroma absent from the sample appears in the first infusion when selected
 - **AND** the demonstration leaves the user's own tea and draft data unchanged
 
 #### Scenario: Return to personal work

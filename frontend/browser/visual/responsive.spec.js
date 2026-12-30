@@ -270,10 +270,26 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
   await expect(drawings.and(page.locator('[data-infusions="8"][data-points="38"]'))).toHaveCount(3);
   const widths = await drawings.evaluateAll((items) => items.map((item) => item.clientWidth));
   expect(new Set(widths).size).toBe(1);
-  const honey = page.getByRole('button', { name: 'Dark honey', exact: true });
-  await honey.press('Space');
+  const guest = page.locator('[data-guest-journey]');
+  const picks = (name) => guest.locator('figure').getByRole('button', { name, exact: true });
+  const honey = picks('Dark honey');
+  const orange = picks('Candied orange peel');
+  const draft = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
+  const originalDraft = await draft();
+  await expect(honey).toHaveCount(3);
+  await honey.nth(1).click();
+  await expect(
+    guest.getByRole('button', { name: 'Dark honey', exact: true, pressed: false }),
+  ).toHaveCount(4);
   await expect(drawings.and(page.locator('[data-infusions="8"][data-points="30"]'))).toHaveCount(3);
-  await expect(honey).toHaveAttribute('aria-pressed', 'false');
+  await expect(orange.first()).toHaveAttribute('aria-pressed', 'false');
+  await orange.first().press('Enter');
+  await expect(
+    guest.getByRole('button', { name: 'Candied orange peel', exact: true, pressed: true }),
+  ).toHaveCount(3);
+  await expect(drawings.and(page.locator('[data-infusions="8"][data-points="31"]'))).toHaveCount(3);
+  await expect(page).toHaveURL('/');
+  expect(await draft()).toBe(originalDraft);
   await page.screenshot({ path: info.outputPath('guest.png') });
   await locale(page);
 
@@ -281,10 +297,11 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
     await fit(page, w, h);
   }
 
-  await expect(page.getByRole('button', { name: 'Темний мед', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
+  await expect(
+    page
+      .locator('[data-guest-journey] [data-wheel=citrus]')
+      .getByRole('button', { name: 'Темний мед', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Почати дегустацію', exact: true }).click();
   await page.waitForURL(/new-degustation/);
   await page

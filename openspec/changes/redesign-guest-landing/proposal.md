@@ -2,12 +2,12 @@
 
 ## Why
 
-Guests currently see only the configured wheel, and an exploratory pick starts a real tasting. Showing the same sample across three designs and six infusions lets visitors see what recording a tea will give them before they start.
+Guests currently see only the configured wheel, and an exploratory pick starts a real tasting. Showing the same sample across three designs and eight infusions lets visitors see what recording a tea will give them before they start.
 
 ## What Changes
 
 - Adopt **A · Three in a row, revision 2** (`tea-views-guest-landing--a`, [review evidence](design.md#approved-reference)). Show Citrus, Ripple pools and Cloudy Mountains with equal space on guest home. Omit Tea Room even when it is the live default.
-- Begin with Jasmine, Pear and Light honey selected. Guests can change the sample across all three drawings.
+- Begin with the eight-infusion Dian Hong sample selected. Guests can activate aromas on any of the three flat wheels to change the shared sample. Keep Dark honey, Malt and Cocoa powder as shortcuts.
 - Make the next step visible. Vertical scrolling takes all three wheels through the same 2D and 3D views as Choose a wheel. The 3D view holds its angle as scrolling reaches the footer. Drag an individual sample to rotate it like a tasting or review. Provide direct controls and a reduced-motion path.
 - **BREAKING** for the guest interaction. Replace tap-a-flavor-to-start on home with an explicit Start tasting action. Keep Resume, sign-in, draft recovery and the published default for actual tastings. Leave signed-in home and other routes intact.
 

@@ -188,7 +188,9 @@ test('preview exploration, duplicate activation, resume, stale preview and repla
   page,
 }) => {
   await page.goto('/');
-  const sample = page.getByRole('button', { name: 'Dark honey', exact: true });
+  const sample = page
+    .locator('[data-guest-journey] [data-wheel=citrus]')
+    .getByRole('button', { name: 'Dark honey', exact: true });
   const start = page.getByRole('button', { name: 'Start tasting', exact: true });
   await sample.press('Space');
   await expect(sample).toHaveAttribute('aria-pressed', 'false');

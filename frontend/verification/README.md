@@ -32,7 +32,7 @@ screenshots extracted from the supplied file. Revision 2 of simplify-review-and-
 | 1, 10, 16, 18 | Compact details with tracking above the inline measurements on the left, Selections on the right, validation in both locales, empty state and six crowded groups. Empty Save remains disabled. |
 | 2, 3, 7, 14, 17 | History with funnel and bin, two library destinations with a compact document footer, undimmed Profile with Account and Settings, compact history, Black and Lemon recovery. |
 | 4, 8 | Spring Mist, second infusion versus all, no selection totals, measurements only under the first row. Owner controls depend on access. |
-| 5, 6 | Guest wheel order and sample controls and inline tea correction with archive controls. Board 6 uses the same raised circular bin as history. |
+| 5, 6 | Editable guest wheels and inline tea correction with archive controls. Board 6 uses the same raised circular bin as history. |
 | 9 | Token specimens and live examples on a 1440 × 3200 page, including the archive restore icon between Edit and Archive. |
 | 11, 15 | Inline staged editor and phone sheet. Access to Clear all is retained. |
 | 12, 13 | English and Ukrainian 390 × 844 tasting with a 358 px interactive wheel and 44 px actions. Numbered shortcuts remain available without a manual assignment action. |
@@ -89,20 +89,14 @@ and two on each of the phone boards 12 and 13. Each observed difference
 was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
-for that board. Combinations of partial matches are invalid. The previous guest
-landing placed Ripple pools on the left. Its alternate frame recorded
-two one-level blue channel differences on the Ripple pools wheel from
-[run 52627836654](https://github.com/Antarus66/TeaTaster/actions/runs/52627836654/job/162858606798).
-A second complete frame differs only at one of those positions. See
-[run 52638751883](https://github.com/Antarus66/TeaTaster/actions/runs/52638751883/job/162894976217).
-Board 5 now places Citrus first and Ripple pools in the center. The reviewed Mac and Linux captures keep Cloudy Mountains on the right. The former left-wheel exceptions are retired.
-[Run 52728909861](https://github.com/Antarus66/TeaTaster/actions/runs/52728909861/job/163193386135)
-shows the two one-level blue differences on the centered Ripple pools wheel,
-433 pixels to the right at (603, 492) and (861, 534). A second run
-[52747021814](https://github.com/Antarus66/TeaTaster/actions/runs/52747021814/job/163255507132)
-shows only the change at (861, 534). These are the only two complete
-alternate frames accepted for the reordered Linux board. Keep
-the reference PNGs and checksums intact.
+for that board. Combinations of partial matches are invalid. Board 5 has
+separate reviewed references for macOS and Linux. It shows the original selections
+in the shared eight-infusion Dian Hong sample and retains the Citrus, Ripple pools,
+Cloudy Mountains order. Board 5 retains the two complete alternate frames for the
+centered Ripple pools wheel. The Linux runner can render a one-level blue
+difference at (603, 492) and (861, 534), or at (861, 534) alone. The interactive
+sample capture reproduced the two-pixel variant in
+[run 52832228536](https://github.com/Antarus66/TeaTaster/actions/runs/52832228536/job/163544583665).
 
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under
