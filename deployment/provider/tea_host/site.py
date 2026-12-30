@@ -15,6 +15,12 @@ from .authority_checks import require
 REQUEST_SECONDS = 23
 MAINTENANCE_SECONDS = 180
 
+
+def next_delay(seconds):
+    # Every poll validates the live gate. Reduce polls during long waits.
+    return min(seconds * 2, 12)
+
+
 # Both controllers must be able to close and drain after a failed change.
 COMMON_JOBS = {
     "reviewed",
@@ -280,8 +286,10 @@ class Site:
         deadline = time.monotonic() + seconds
         params = self.run, digest(gate), self.manifest["database"], *args
         require(self._reviewed_job(operation, "submit", *params) == "pending")
+        delay = 3
         while time.monotonic() < deadline:
-            self._wait(3)
+            self._wait(delay)
+            delay = next_delay(delay)
             require(self.gate() == gate and time.monotonic() < deadline)
             result = self._reviewed_job(operation, "poll", *params)
             if result != "pending":
@@ -382,6 +390,7 @@ class Site:
         # Do not retry the create request. Poll only an independently confirmed
         # activation of this exact candidate while its gate stays closed.
         deadline = time.monotonic() + MAINTENANCE_SECONDS
+        delay = 5
         while time.monotonic() < deadline:
             require(self.gate() == (replacement, etag))
             status = self._reviewed_job("private_start", candidate)
@@ -393,7 +402,8 @@ class Site:
                 self._inspection_deadline = time.monotonic() + 180
                 return True
             require(status == "pending")
-            self._wait(5)
+            self._wait(delay)
+            delay = next_delay(delay)
         raise ValueError("Private startup timed out")
 
     def _proof(self, operation, *args):
@@ -407,13 +417,15 @@ class Site:
             gate, deadline = self._drained, time.monotonic() + 60
         if gate is None:
             return False
+        delay = 3
         while time.monotonic() < deadline:
             require(self.gate() == gate)
             result = self._reviewed_job(operation, *args)
             require(self.gate() == gate and time.monotonic() < deadline)
             if result != "pending":
                 return result
-            self._wait(3)
+            self._wait(delay)
+            delay = next_delay(delay)
         raise ValueError("Missing protected observation")
 
     def observe(self, observation, manifest, version):
