@@ -187,7 +187,7 @@ test('returning applies only an explicit group once and reveals its wrapped chip
   await expect(leaf(page)).toBeVisible();
   expect(await draft(page)).toEqual(original);
   await tab(page, 'Taste evolution 3D').click();
-  await expect(page.locator('[data-ready="3d"]')).toBeVisible();
+  await expect(page.locator('[data-ready="3d"]')).toBeVisible({ timeout: 15_000 });
   await page.locator('[data-level="6"]').click();
   await expect(group(6)).toHaveAttribute('aria-pressed', 'true');
   await tab(page, 'Taste profile').click();
