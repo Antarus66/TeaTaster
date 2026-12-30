@@ -61,7 +61,7 @@ export const flowingTree = new AromaTree({
 
 export const shinoTree = flowingTree;
 
-// Only these six Spring Mist infusions feed the previews, including on locked cards.
+// Retain the original Spring Mist infusions for historical previews and studies.
 export const infusions = [
   'forest-fog bamboo mown-grass jasmine bergamot lemon character-fresh',
   'forest-fog bamboo jasmine osmanthus pear bergamot light-honey raspberry taste-sweet',
