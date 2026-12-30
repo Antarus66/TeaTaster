@@ -104,10 +104,16 @@ class DatabaseTests(unittest.TestCase):
         conn.info.user = "tea_owner"
         conn.pgconn.ssl_in_use = True
         conn.execute.return_value.fetchone.side_effect = [
-            None, None, (True,),  # Migrate role, authority, logging
-            None, None, (True,),  # Runtime role, authority, logging
+            None,
+            None,
+            (True,),  # Migrate role, authority, logging
+            None,
+            None,
+            (True,),  # Runtime role, authority, logging
             None,  # Existing object owners
-            None, None, (True,),  # Backup role, authority, logging
+            None,
+            None,
+            (True,),  # Backup role, authority, logging
         ]
 
         db.provision()
@@ -122,19 +128,25 @@ class DatabaseTests(unittest.TestCase):
             sslrootcert="/etc/ssl/certs/ca-certificates.crt",
             connect_timeout=8,
         )
-        self.credentials.assert_called_once_with((*PASSWORDS, "BACKUP_PASSWORD"), neon=True)
+        self.credentials.assert_called_once_with(
+            (*PASSWORDS, "BACKUP_PASSWORD"), neon=True
+        )
         conn.pgconn.encrypt_password.assert_not_called()
         statements = [item.args[0] for item in conn.execute.call_args_list]
         self.assertNotIn("synthetic", str(statements))
         bound = [
-            item.args[1] for item in conn.execute.call_args_list
+            item.args[1]
+            for item in conn.execute.call_args_list
             if item.args[0].startswith("SELECT pg_temp.tea_set_login(")
         ]
-        self.assertEqual(bound, [
-            ["tea_migrate", PASSWORDS["MIGRATE_PASSWORD"]],
-            ["tea_runtime", PASSWORDS["RUNTIME_PASSWORD"]],
-            ["tea_backup", "synthetic"],
-        ])
+        self.assertEqual(
+            bound,
+            [
+                ["tea_migrate", PASSWORDS["MIGRATE_PASSWORD"]],
+                ["tea_runtime", PASSWORDS["RUNTIME_PASSWORD"]],
+                ["tea_backup", "synthetic"],
+            ],
+        )
         self.assertEqual(conn.execute.call_args_list[0], call(LOCK))
         self.assertIn(call("CREATE ROLE tea_backup LOGIN"), conn.execute.call_args_list)
 
