@@ -22,23 +22,6 @@
     calc((100cqh - var(--tt-space-40) - var(--tt-space-12)) * var(--height-use))
   );
   --side: calc(var(--center) * var(--side-ratio));
-}
-
-/* The container units on the figures resolve against the gallery. */
-.gallery[data-share='40'] {
-  --share: 0.4;
-  --side-ratio: 0.75;
-  --height-use: 0.91;
-  --phone-side: 0.5;
-}
-.gallery[data-share='52'] {
-  --share: 0.52;
-  --side-ratio: 0.461538;
-  --height-use: 1;
-  --phone-side: 0.33;
-}
-
-.gallery {
   grid-template-columns: repeat(3, auto);
   column-gap: var(--gap);
 }
