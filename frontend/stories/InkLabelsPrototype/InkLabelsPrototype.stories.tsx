@@ -1,4 +1,4 @@
-// Three disposable treatments of the current 128-aroma Ink currents wheel.
+// Selected A · Flowing labels, revision 1. Disposable review of the 128-aroma Ink currents wheel.
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -8,8 +8,8 @@ import { useDraft } from '@/features/tasting';
 import { toggle } from '@/features/tasting/models/selections';
 import type { AromaTree } from '@/shared/models/wheel';
 import { catalog, LiveFixture, liveDraft } from '@stories/tasting/LiveFixture';
-import { Bands, type Treatment, families } from '@stories/InkLabelsPrototype/Bands';
-import { Reader, GroupDialog } from '@stories/InkLabelsPrototype/Reader';
+import { Bands } from '@stories/InkLabelsPrototype/Bands';
+import { GroupDialog } from '@stories/InkLabelsPrototype/Reader';
 import s from '@stories/InkLabelsPrototype/InkLabels.module.css';
 
 const draft = {
@@ -64,31 +64,11 @@ function useLiveWheel(host: RefObject<HTMLDivElement | null>) {
   return { svg, compact };
 }
 
-function Study({
-  treatment,
-  host,
-}: {
-  treatment: Treatment;
-  host: RefObject<HTMLDivElement | null>;
-}) {
+function Study({ host }: { host: RefObject<HTMLDivElement | null> }) {
   const { svg, compact } = useLiveWheel(host);
   const { draft, edit } = useDraft();
   const { i18n } = useTranslation();
-  const [family, inspect] = useState<AromaTree | undefined>(families[2]);
   const [group, open] = useState<AromaTree>();
-
-  useEffect(() => {
-    if (treatment !== 'reader' || !family || group || !svg) return;
-
-    function escape(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return;
-
-      inspect(undefined);
-      svg?.querySelector<SVGGElement>('[data-ink-study] [aria-expanded="true"]')?.focus();
-    }
-    document.addEventListener('keydown', escape);
-    return () => document.removeEventListener('keydown', escape);
-  }, [family, group, svg, treatment]);
 
   if (!draft || !svg?.parentElement) return null;
 
@@ -98,24 +78,17 @@ function Study({
   const pick = (id: string) => void edit((current) => toggle(current, id));
   const options = { language: i18n.language, selected, pick, compact, open };
   const close = () => open(undefined);
-  const choose = (next: AromaTree) => inspect(next === family ? undefined : next);
   return (
     <>
-      {createPortal(
-        <Bands {...options} treatment={treatment} active={family} choose={choose} />,
-        svg,
-      )}
-      {treatment === 'reader' &&
-        family &&
-        createPortal(<Reader {...options} family={family} choose={choose} />, svg.parentElement)}
+      {createPortal(<Bands {...options} />, svg)}
       {group && <GroupDialog {...options} group={group} close={close} />}
     </>
   );
 }
 
-function Preview({ treatment }: { treatment: Treatment }) {
+function Preview() {
   const host = useRef<HTMLDivElement>(null);
-  const study = <Study treatment={treatment} host={host} />;
+  const study = <Study host={host} />;
   return (
     <div ref={host} className={s.study}>
       <LiveFixture draft={draft} granted stylesEnabled={false} afterWorkspace={study} />
@@ -127,11 +100,8 @@ const meta = {
   title: 'Tea views/Ink currents labels',
   component: Preview,
   parameters: { layout: 'fullscreen', nextjs: { router: { pathname: '/new-degustation' } } },
-  argTypes: { treatment: { control: false } },
 } satisfies Meta<typeof Preview>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const A: Story = { name: 'A · Flowing labels', args: { treatment: 'flow' } };
-export const B: Story = { name: 'B · Paired rim', args: { treatment: 'rim' } };
-export const C: Story = { name: 'C · Family reader', args: { treatment: 'reader' } };
+export const A: Story = { name: 'A · Flowing labels' };

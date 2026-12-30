@@ -48,8 +48,6 @@ const examples = {
       wheel: {
         ...inkPlates.wheel,
         'Flowing labels': 'tea-views-ink-currents-labels--a',
-        'Paired rim': 'tea-views-ink-currents-labels--b',
-        'Family reader': 'tea-views-ink-currents-labels--c',
       },
     },
   ),
