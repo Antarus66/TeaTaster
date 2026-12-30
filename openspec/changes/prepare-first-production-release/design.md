@@ -21,7 +21,7 @@ Release the committed free application through the local and production environm
 
 The [setup plan](../deploy-lightsail-neon/tasks.md) and [provider tasks](../bind-private-deployment-services/tasks.md) remain the records of live work. Attach results to their existing IDs. The source package in `eba709c9` includes the layer and worker. Numbered job handlers, worker transport, trust and private configuration still need verification. Keep account configuration and credentials outside Git. Repeat package checks after edits to the controller or its inputs.
 
-For the current sole-owner branch policy, check reviewer availability and the exact [authority readback](../../../deployment/provider/tea_host/authority_checks.py). Exercise passing and failing pull requests with the required checks and administrator enforcement. Resolve discrepancies before enabling invocation. Keep activation separate from permission tests. Check current costs against the $15 hosting and $25 total monthly limits. These ceilings do not authorize a purchase.
+For the current sole-owner branch policy, check reviewer availability and the exact [authority readback](../../../deployment/provider/tea_host/authority_checks.py). Use existing passing and failing pull requests that show the current required checks and administrator enforcement. Create a test only for a missing case. Resolve discrepancies before enabling invocation. Keep activation separate from permission tests. Check current costs against the $15 hosting and $25 total monthly limits. These ceilings do not authorize a purchase.
 
 ### 2.3 Preserve mail during the DNS change
 
@@ -31,9 +31,15 @@ Use the [website runbook](../../../deployment/DOMAIN.md). The previous apex cert
 
 Review the operator, supplier and transfer facts and all four documents in English, Ukrainian and Czech. Use a new version after the [1.0.4 preview](../../../docs/legal/README.md). Preserve prior documents and receipts. Check the effective date, acceptance decision, profile, version and rendered digests against the UI and API. The authorized administrator sets the reviewed profile fingerprint before the intended protected push. An offline fingerprint is insufficient evidence of approval.
 
+### Reuse verification results
+
+Use one result for the same check across setup, hosting and readiness. For build checks, match the exact revision, workflow, inputs and required outputs. Run any missing checks. For live checks, match the resource, configuration and required time window. A local test cannot replace a live check. Repeat checks after a relevant change or expiry and at each required live decision.
+
+Domain control and working mail can be verified before the www CNAME changes. Build the approved images while preparing the closed distribution. Verify the actual route, TLS and mail after the switch. If any approved fact changes, stop and review the affected notices and build again.
+
 ## Risks / Trade-offs
 
-- A later merge can invalidate the reviewed SHA. Use a fresh protected push, repeat affected checks and rebuild evidence. Never promote a stale successful run.
+- Keep the pinned build if it still passes the ancestry, workflow and artifact checks in deployment 2.8. Replace an invalid build with a verified protected push. Never transfer receipts to another revision.
 - Provisioning too early incurs cost. Postpone the node until mail, trust, budgets and recovery checks are ready. Verify actual charges and alert delivery.
 - Check both mail routes and authoritative DNS after the website change. Keep admission closed and restore the previous www records if verification fails.
 
