@@ -196,8 +196,6 @@ const examples = {
         Original: `${scene}shino-tower`,
         'Kiln freckles': 'organisms-profile-scene--kiln-freckles',
         'Iron seam': 'tea-views-shino-glaze-traces--a',
-        'Speckled trail': 'tea-views-shino-glaze-traces--b',
-        'Glaze run': 'tea-views-shino-glaze-traces--c',
         'Contour · Soft shoulders': 'tea-views-shino-contours--b',
         'Open cup': 'organisms-profile-scene--shino-open-cup',
         'Open cup · Turning': 'organisms-profile-scene--shino-turning',
