@@ -88,10 +88,7 @@
           "Mandarin profile": "templates-citrus--mandarin-profile",
           "Same radius": "templates-citrus--same-radius",
           "Guest landing": "pages-history--guest-profile",
-          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:citrus",
-          "Landing · Citrus center": "tea-views-landing-proportions--a&args=initial:profile",
-          "Landing · Shino center": "tea-views-landing-proportions--b&args=initial:profile",
-          "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:profile"
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:citrus"
         },
         "tower": {
           "Mesh checkbox": "tea-views-citrus-mesh--inline-checkbox",
@@ -100,19 +97,13 @@
           "Mandarin phone": "templates-citrus--mandarin-phone",
           "Segment mesh": "templates-citrus--segment-mesh",
           "Untracked": "templates-citrus--untracked",
-          "Guest landing": "pages-history--guest-evolution",
-          "Landing · Citrus center": "tea-views-landing-proportions--a&args=initial:tower",
-          "Landing · Shino center": "tea-views-landing-proportions--b&args=initial:tower",
-          "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:tower"
+          "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--e",
           "Painted wheel": "pages-prototypes-painted-wheel--e",
           "Revised aromas · 128": "tea-views-revised-aromas--citrus",
-          "Guest landing": "pages-history--guest",
-          "Landing · Citrus center": "tea-views-landing-proportions--a&args=initial:wheel",
-          "Landing · Shino center": "tea-views-landing-proportions--b&args=initial:wheel",
-          "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:wheel"
+          "Guest landing": "pages-history--guest"
         }
       }
     },
@@ -130,16 +121,14 @@
           "Edited mist": "organisms-profile-scene--edited-mist",
           "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:profile",
           "Guest landing": "pages-history--guest-profile",
-          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:cloudy-mountains",
-          "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:profile"
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:cloudy-mountains"
         },
         "tower": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist-tower",
           "Edited mist": "organisms-profile-scene--edited-mist-tower",
           "Ink rim": "organisms-profile-scene--ink-rim",
           "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:tower",
-          "Guest landing": "pages-history--guest-evolution",
-          "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:tower"
+          "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--f",
@@ -147,8 +136,7 @@
           "Morning light": "pages-prototypes-painted-wheel--morning",
           "Revised aromas · 128": "tea-views-revised-aromas--cloudy-mountains",
           "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:wheel",
-          "Guest landing": "pages-history--guest",
-          "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:wheel"
+          "Guest landing": "pages-history--guest"
         }
       }
     },
@@ -260,14 +248,12 @@
           "Veined paper": "organisms-profile-scene--veined-paper&args=view:wheel",
           "Atlas II": "pages-prototypes-aroma-atlas--a",
           "Atlas I": "print:a",
-          "Revised aromas · 128": "tea-views-revised-aromas--lotus-folio",
-          "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:wheel"
+          "Revised aromas · 128": "tea-views-revised-aromas--lotus-folio"
         },
         "profile": {
           "Veined paper": "organisms-profile-scene--veined-paper&args=view:profile",
           "Atlas II": "pages-prototypes-aroma-atlas--a&args=initial:profile",
-          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:lotus",
-          "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:profile"
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:lotus"
         },
         "tower": {
           "Veined paper": "organisms-profile-scene--veined-paper&args=view:tower",
@@ -275,8 +261,7 @@
           "Open blooms": "pages-prototypes-aroma-atlas--a-1",
           "Floating leaves": "pages-prototypes-aroma-atlas--a-2",
           "Silk lantern": "pages-prototypes-aroma-atlas--a-3",
-          "Fine lines": "pages-review--fine-lines&args=initialWheel:lotus",
-          "Landing · Lotus center": "tea-views-landing-proportions--c&args=initial:tower"
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:lotus"
         }
       }
     },
@@ -427,21 +412,15 @@
         "tower": {
           "Atlas III · F3": "pages-prototypes-aroma-atlas--f-3",
           "Fine lines": "pages-review--fine-lines&args=initialWheel:ripple",
-          "Guest landing": "pages-history--guest-evolution",
-          "Landing · Citrus center": "tea-views-landing-proportions--a&args=initial:tower",
-          "Landing · Shino center": "tea-views-landing-proportions--b&args=initial:tower"
+          "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
           "Revised aromas · 128": "tea-views-revised-aromas--ripple-pools",
-          "Guest landing": "pages-history--guest",
-          "Landing · Citrus center": "tea-views-landing-proportions--a&args=initial:wheel",
-          "Landing · Shino center": "tea-views-landing-proportions--b&args=initial:wheel"
+          "Guest landing": "pages-history--guest"
         },
         "profile": {
           "Guest landing": "pages-history--guest-profile",
-          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:ripple",
-          "Landing · Citrus center": "tea-views-landing-proportions--a&args=initial:profile",
-          "Landing · Shino center": "tea-views-landing-proportions--b&args=initial:profile"
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:ripple"
         }
       }
     },
@@ -461,12 +440,13 @@
           "Painted petals": "pages-prototypes-shino--i",
           "Pooled glaze": "pages-prototypes-shino--a",
           "Original": "organisms-profile-scene--shino-profile",
-          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:shino",
-          "Landing · Citrus center": "tea-views-landing-proportions--a&args=initial:profile",
-          "Landing · Shino center": "tea-views-landing-proportions--b&args=initial:profile"
+          "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:shino"
         },
         "tower": {
           "Kiln freckles": "organisms-profile-scene--kiln-freckles",
+          "Iron seam": "tea-views-shino-glaze-traces--a",
+          "Speckled trail": "tea-views-shino-glaze-traces--b",
+          "Glaze run": "tea-views-shino-glaze-traces--c",
           "Contour · Soft shoulders": "tea-views-shino-contours--b",
           "Open cup": "organisms-profile-scene--shino-open-cup",
           "Open cup · Turning": "organisms-profile-scene--shino-turning",
@@ -480,17 +460,13 @@
           "Milk stone": "tea-views-shino-solid--a",
           "Fluted blossom": "tea-views-shino-solid--b",
           "Iron facets": "tea-views-shino-solid--c",
-          "Original": "organisms-profile-scene--shino-tower",
-          "Landing · Citrus center": "tea-views-landing-proportions--a&args=initial:tower",
-          "Landing · Shino center": "tea-views-landing-proportions--b&args=initial:tower"
+          "Original": "organisms-profile-scene--shino-tower"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--j",
           "Painted wheel": "pages-prototypes-painted-wheel--j",
           "Revised aromas · 128": "tea-views-revised-aromas--shino",
-          "Original": "pages-live-tasting--shino",
-          "Landing · Citrus center": "tea-views-landing-proportions--a&args=initial:wheel",
-          "Landing · Shino center": "tea-views-landing-proportions--b&args=initial:wheel"
+          "Original": "pages-live-tasting--shino"
         }
       }
     },

@@ -13,7 +13,7 @@ test('distinguish every original wheel study, print and argument', () => {
   const ids = [...new Set(stories.map((story) => story.split('&')[0]))];
   expect(rows).toHaveLength(32);
   expect(rows.flatMap((row) => Object.keys(row.views))).toHaveLength(58);
-  expect(stories).toHaveLength(222);
+  expect(stories).toHaveLength(216);
   expect(ids).toHaveLength(185);
   expect(
     ids.filter((id) =>
