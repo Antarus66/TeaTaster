@@ -230,7 +230,7 @@ test('published locked sheets follow enabled names and collection with no tempor
   expect(dialog.querySelectorAll('[data-style]')).toHaveLength(3);
   fireEvent.click(within(dialog).getByRole('button', { name: /Evening/ }));
   expect(screen.getByRole('img').getAttribute('src')).toBe(
-    '/styles/spring-mist-v3/en/tower/brush.webp',
+    '/styles/dian-hong-v1/en/tower/brush.webp',
   );
   expect(dialog.querySelectorAll('[data-sample]')).toHaveLength(3);
   fireEvent.click(screen.getByRole('button', { name: 'Spring' }));
