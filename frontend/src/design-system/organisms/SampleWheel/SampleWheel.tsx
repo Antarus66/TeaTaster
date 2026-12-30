@@ -1,6 +1,8 @@
-import { memo, useMemo, useRef, useLayoutEffect, useState } from 'react';
+import { memo, useCallback, useMemo, useRef, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useSampleCamera } from '@/design-system/organisms/SampleWheel/useSampleCamera';
+import { wheelDesigns } from '@/design-system/wheels';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import {
   flowingTree as tree,
@@ -9,7 +11,7 @@ import {
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import { clamp, projection, stops } from '@/design-system/profile/projection/projection';
-import { createRelief } from '@/design-system/wheels/designs/CloudyMountains/profile/volume/render';
+import { useMistModule } from '@/design-system/wheels/designs/CloudyMountains/profile/useMistModule';
 import { sceneCamera, sceneGeometry, sceneLabels } from '@/design-system/wheels/rendering/scene';
 import { useSquare } from '@/shared/hooks';
 import type { Aroma } from '@/shared/models/wheel';
@@ -17,7 +19,7 @@ import type { ProfileState } from '@/shared/types/profile';
 import scene from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 import s from '@/design-system/organisms/SampleWheel/SampleWheel.module.css';
 
-export const sampleWheels = ['ripple', 'citrus', 'cloudy-mountains'] as const;
+export const sampleWheels = ['citrus', 'ripple', 'cloudy-mountains'] as const;
 export type SampleDesign = (typeof sampleWheels)[number];
 export const sampleNotes = ['jasmine', 'pear', 'light-honey'].flatMap((id) =>
   tree.leaves().filter((leaf) => leaf.id === id),
@@ -53,7 +55,6 @@ type Props = {
   wheel: SampleDesign;
   selected: readonly string[];
   time: number;
-  radians: number;
   onPick?: (id: string) => void;
 };
 
@@ -84,7 +85,7 @@ const Face = memo(function Face({
   );
 });
 
-export function SampleWheel({ wheel, selected, time, radians, onPick }: Props) {
+export function SampleWheel({ wheel, selected, time, onPick }: Props) {
   const pick = time === 0 ? onPick : undefined;
   const { ref, size } = useSquare();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -92,6 +93,8 @@ export function SampleWheel({ wheel, selected, time, radians, onPick }: Props) {
   const { i18n, t } = useTranslation();
   const [unavailable, setUnavailable] = useState(false);
   const face = wheel === 'ripple' ? undefined : wheel;
+  const interactive = time === stops.tower;
+  const { camera, moving, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
   const model = useMemo(
     () =>
       sceneGeometry({
@@ -105,10 +108,14 @@ export function SampleWheel({ wheel, selected, time, radians, onPick }: Props) {
     () => sceneLabels(model, i18n.language, wheel),
     [model, i18n.language, wheel],
   );
+  const failed = useCallback(() => setUnavailable(true), []);
+  const lifted = wheel === 'cloudy-mountains' && time > stops.profile && !unavailable;
+  const create = useMistModule(lifted, failed);
   const relief = useMemo(
-    () => (wheel === 'cloudy-mountains' ? createRelief(model, labels, view.selection) : undefined),
-    [model, labels, wheel],
+    () => (lifted ? create?.(model, labels, failed) : undefined),
+    [model, labels, lifted, create, failed],
   );
+  useLayoutEffect(() => relief?.dispose, [relief]);
 
   useLayoutEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -122,11 +129,10 @@ export function SampleWheel({ wheel, selected, time, radians, onPick }: Props) {
     }
 
     const bounds = { width: size, height: size, top: 0, left: 0 };
-    const camera = sceneCamera(wheel, face);
     const frame = projection(
       bounds,
       bounds,
-      { ...camera, azimuth: camera.azimuth - radians },
+      camera,
       time,
       view,
       model.planes.at(-1)?.height ?? 0,
@@ -138,26 +144,18 @@ export function SampleWheel({ wheel, selected, time, radians, onPick }: Props) {
     paper.style.setProperty('--unfold', String(frame.unfold));
     paper.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     ctx.setTransform(2, 0, 0, 2, 0, 0);
-    function draw(draft: boolean) {
-      if (!ctx) return;
-
+    try {
       paint(ctx, frame, model, view, labels, [], undefined, {
         style: wheel,
         preview: true,
         relief,
-        draft,
       });
+    } catch (error) {
+      if (!relief) throw error;
+
+      queueMicrotask(failed);
     }
-
-    // Reuse the gallery's moving cloud surface until scrolling settles.
-    const turning = !!relief && radians > 0;
-    draw(time < stops.tower || turning);
-
-    if (!turning) return;
-
-    const timer = window.setTimeout(() => draw(false), 120);
-    return () => window.clearTimeout(timer);
-  }, [size, wheel, face, time, radians, model, labels, relief]);
+  }, [size, wheel, camera, time, model, labels, relief, failed]);
 
   return (
     <div ref={ref} className={s.art} data-wheel={wheel}>
@@ -179,7 +177,18 @@ export function SampleWheel({ wheel, selected, time, radians, onPick }: Props) {
               onPick={pick}
             />
           </div>
-          <canvas aria-hidden="true" ref={canvas} width={size * 2} height={size * 2} />
+          <canvas
+            {...handlers}
+            tabIndex={interactive ? 0 : undefined}
+            role={interactive ? 'img' : undefined}
+            aria-hidden={!interactive}
+            aria-label={
+              interactive ? wheelDesigns[wheel].name + ' · ' + t('profile.rotate') : undefined
+            }
+            ref={canvas}
+            width={size * 2}
+            height={size * 2}
+          />
         </>
       )}
     </div>

@@ -28,6 +28,7 @@ export function cameraLabels(t: TFunction) {
     reset: t('profile.reset'),
     rotate: t('profile.rotate'),
     names: t('profile.names'),
+    mesh: t('profile.mesh'),
     infusions: t('ui.reviewTitle'),
   };
 }

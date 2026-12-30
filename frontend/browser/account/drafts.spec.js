@@ -87,9 +87,13 @@ test('cancel, claim, switch accounts and resolve guest collision', async ({ page
   await page.goto('/new-degustation');
   await page.getByLabel('Raspberry').press('Enter');
   await login(page);
-  await expect(page.getByText(/Choose a tasting/)).toBeVisible();
+  const chooser = page.getByRole('dialog', { name: /Choose a tasting/ });
+  await expect(chooser).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(chooser.getByRole('button')).toHaveCount(2);
   expect(await active(page)).toBeUndefined();
-  await page.getByText(/Keep account/).click();
+  await chooser.getByRole('button', { name: /Keep account/ }).click();
+  await expect(chooser).toBeHidden();
   await expect(page.locator('[data-ring][aria-pressed=true]')).toHaveText('Lemon');
 });
 

@@ -5,7 +5,6 @@ import type { ProfileEvent, ProfileProps } from '@/shared/types/profile';
 
 export function useProfileController(
   route: Input,
-  hideTowerNames = false,
 ): ProfileProps & { requestFullWheel: () => void } {
   const { identity, data } = route;
   const [inspection, set] = useState(() => initial(identity));
@@ -17,18 +16,16 @@ export function useProfileController(
   const requestFullWheel = useCallback(() => {
     set((previous) =>
       previous.identity === identity && previous.view !== 'wheel'
-        ? { ...previous, view: 'wheel', manual: undefined, selection: all }
+        ? { ...previous, view: 'wheel', manual: undefined, selection: all, selectionTouched: false }
         : previous,
     );
   }, [identity]);
 
   const current = data.tracking ? route.current || undefined : undefined;
   const state =
-    inspection.view === 'wheel' ? { ...inspection, selection: group(current) } : inspection;
-  const visibleState =
-    hideTowerNames && state.view === 'tower' && !state.namesTouched
-      ? { ...state, names: false }
-      : state;
+    inspection.view === 'wheel'
+      ? { ...inspection, selection: group(current) }
+      : { ...inspection, ...inspection.display[inspection.view] };
   const { selection } = state;
   const number = 'number' in selection ? selection.number : undefined;
   const numbers = data.tracking
@@ -42,7 +39,8 @@ export function useProfileController(
       if (event.view === state.view) return;
 
       if (event.view !== 'wheel') {
-        set({ ...state, view: event.view });
+        // The wheel derives its own group. Inspection starts at All and persists across projections.
+        set({ ...inspection, view: event.view });
         return;
       }
 
@@ -53,7 +51,7 @@ export function useProfileController(
         if (!route.pending && manual && manual !== current && numbers.includes(manual)) {
           route.onCurrent(manual);
         }
-      } else if (number !== current) {
+      } else if (inspection.selectionTouched && number !== current) {
         route.onFilter(number);
       }
 
@@ -64,14 +62,27 @@ export function useProfileController(
     if (state.view === 'wheel') return;
 
     switch (event.type) {
+      case 'mesh':
+        if (state.view === 'tower') set({ ...inspection, mesh: !inspection.mesh });
+
+        break;
       case 'panel':
         set({ ...state, panel: event.panel });
         break;
       case 'names':
-        set({ ...state, names: !visibleState.names, namesTouched: true });
-        break;
       case 'infusions':
-        set({ ...state, [event.type]: !state[event.type] });
+        if (event.type === 'names' && state.view !== 'tower') return;
+
+        set({
+          ...inspection,
+          display: {
+            ...inspection.display,
+            [state.view]: {
+              ...inspection.display[state.view],
+              [event.type]: !state[event.type],
+            },
+          },
+        });
         break;
       case 'select': {
         const choice = repeated(selection, event.selection) ? all : event.selection;
@@ -81,6 +92,7 @@ export function useProfileController(
         set({
           ...state,
           selection: choice,
+          selectionTouched: true,
           manual: choice.kind === 'group' ? choice.number : state.manual,
         });
         break;
@@ -88,5 +100,5 @@ export function useProfileController(
     }
   }
 
-  return { data, state: visibleState, dispatch, requestFullWheel };
+  return { data, state, dispatch, requestFullWheel };
 }

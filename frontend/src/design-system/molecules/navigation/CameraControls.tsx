@@ -14,6 +14,7 @@ type CameraProps = {
     zoomOut: string;
     reset: string;
     rotate: string;
+    mesh: string;
     names: string;
     infusions: string;
   };
@@ -24,6 +25,8 @@ type CameraProps = {
   zoomInDisabled?: boolean;
   zoomOutDisabled?: boolean;
   summary?: string;
+  plan?: boolean;
+  mesh?: Toggle;
   names?: Toggle;
   infusions?: Toggle;
 };
@@ -71,7 +74,9 @@ function ZoomControls({
 }
 
 export function CameraControls(props: CameraProps) {
-  const { labels, disabled, names, infusions, summary } = props;
+  const { labels, disabled, names, infusions, mesh, summary, plan } = props;
+
+  const hasToggles = names || infusions || mesh;
 
   function toggle(label: string, control: Toggle) {
     const toggleControl = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,23 +92,27 @@ export function CameraControls(props: CameraProps) {
   }
 
   return (
-    <div role="group" aria-label={labels.camera} className={s.camera}>
+    <div role="group" aria-label={labels.camera} className={s.camera} data-plan={plan}>
       <ZoomControls {...props} />
-      {names || infusions ? (
-        <>
-          <span className={s.rotate}>
-            <Move aria-hidden="true" size={14} />
-            {labels.rotate}
-          </span>
-          <div className={s.toggles}>
-            {names && toggle(labels.names, names)}
-            {infusions && toggle(labels.infusions, infusions)}
-          </div>
-        </>
-      ) : (
+      {(plan || !hasToggles) && (
         <span className={s.summary} title={summary}>
           {summary}
         </span>
+      )}
+      {hasToggles && (
+        <>
+          {!plan && (
+            <span className={s.rotate}>
+              <Move aria-hidden="true" size={14} />
+              {labels.rotate}
+            </span>
+          )}
+          <div className={s.toggles}>
+            {names && toggle(labels.names, names)}
+            {infusions && toggle(labels.infusions, infusions)}
+            {mesh && toggle(labels.mesh, mesh)}
+          </div>
+        </>
       )}
     </div>
   );

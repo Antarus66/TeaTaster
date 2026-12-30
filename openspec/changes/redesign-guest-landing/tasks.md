@@ -7,7 +7,7 @@ This group can start independently on the current design system. It owns the sha
 - [x] 1.1 Check the [approved reference](design.md#approved-reference) against the shared component API, tokens and gallery. Record the chosen reuse boundaries and typed inputs for design, sample selection, progress and angle in the component documentation.
 - [x] 1.2 Reuse or extend the smallest shared controls for stage, sample and cue states. Add typed examples with the real theme and check keyboard focus, current step, pressed and unpressed states and localized wrapping. If tokens change, run `npm run tokens` and verify generated CSS and Foundations.
 - [x] 1.3 Share the fixed six-infusion sample with the controlled preview. Test removing and restoring each ID and all three together across every drawing, including preservation of unrelated picks, layers and the original gallery fixture.
-- [x] 1.4 Implement the shared projection using the existing face, scene, camera and cloud relief. Verify wheel, profile, tower, half-turn and full-turn examples for all three designs, including alignment, idle detail, failure feedback and unchanged Choose a wheel behavior.
+- [x] 1.4 Implement the shared projection using the existing face, scene, camera and cloud relief. Verify wheel, profile, tower and manually rotated examples for all three designs, including alignment, idle detail, failure feedback and unchanged Choose a wheel behavior.
 - [x] 1.5 From `frontend/`, run the affected component tests, typecheck and `npm run storybook`. Review the shared examples at phone and desktop sizes and record the passing interface checks before the shell consumes them.
 
 ## 2. Guest home and draft boundary
@@ -15,10 +15,10 @@ This group can start independently on the current design system. It owns the sha
 This group depends on group 1. It owns the shell guest branch, localized copy, page stories and colocated tests. Serialize edits to Home and history stories with member history work.
 
 - [x] 2.1 Compose the guest page using the existing header, actions and footer. Add the English, Ukrainian and Czech resources and update the typed `pages-history--guest` story. Verify the three equal drawings, captions, initial selections, title and visible cue at 1440 × 900 and the two-over-one layout at 390 × 844.
-- [x] 2.2 Drive one sticky sequence from native scroll as specified in [Decisions](design.md#decisions). Test 0, 82.5, 165, 222.5 and 280 svh, endpoint rounding, pause, reversal, direct navigation, reduced motion changes, resize and cleanup. Confirm that the last cue returns to the wheels and the footer stays reachable.
+- [x] 2.2 Drive one sticky sequence from native scroll as specified in [Decisions](design.md#decisions). Test 0, 82.5, and 165 svh, endpoint rounding, pause, reversal, direct navigation, reduced motion changes, resize and cleanup. Confirm that the last cue returns to the wheels and the footer stays reachable.
 - [x] 2.3 Bind sample buttons and accessible step states. Check by keyboard and touch that changes reach all three scenes, persist through language and stage changes, reset on fresh load and leave storage and the tasting clock untouched.
 - [x] 2.4 Replace home leaf activation with real Start, Resume and sign-in actions. Test readiness, provider cancellation, empty Start on the latest validated default, replacement confirmation, recovery, storage failure and unchanged Resume. Check session loading, failed identity and signed-in history.
-- [x] 2.5 Add permanent production page examples for direct stages, the rotated pose, partial and empty toggle selection, returning guests, disabled Start, failure and reduced motion. Verify localized desktop and phone examples against all eight captures and the selected A revision 2 interaction. Document any justified differences.
+- [x] 2.5 Add permanent production page examples for direct stages, direct 3D rotation, partial and empty toggle selection, returning guests, disabled Start, failure and reduced motion. Verify localized desktop and phone examples against the approved reference and follow-up interaction. Document any justified differences.
 
 ## 3. Catalog and gateway coverage
 

@@ -40,13 +40,17 @@ it('opens on the current group, traces by ID and retains inspection when labels 
     1,
   );
   expect(state()).toMatchObject({ view: 'wheel', names: true, infusions: true });
-  view('profile');
   expect(state().selection).toEqual(group(1));
+  view('profile');
+  expect(state()).toMatchObject({ selection: all, names: true, infusions: true });
+  send({ type: 'names' });
+  send({ type: 'infusions' });
   select(lemon);
   expect(state().selection).toEqual(lemon);
   expect(result.current.data.groups.filter((g) => g.picks.includes(lemon.id))).toHaveLength(2);
   send({ type: 'panel', panel: 'infusions' });
   view('tower');
+  expect(state()).toMatchObject({ names: true, infusions: true });
   send({ type: 'names' });
   update({ data: { ...fixtures.rated, groups: fixtures.rated.groups.map((g) => ({ ...g })) } });
   expect(state()).toMatchObject({
@@ -66,8 +70,27 @@ it('opens on the current group, traces by ID and retains inspection when labels 
   view('wheel');
   expect(state().selection).toEqual(group(1));
   view('profile');
-  expect(state()).toMatchObject({ names: false, panel: 'infusions', selection: group(1) });
+  expect(state()).toMatchObject({
+    names: true,
+    infusions: false,
+    panel: 'infusions',
+    selection: all,
+  });
   expect(onCurrent).not.toHaveBeenCalled();
+});
+
+it('retains the mesh setting across tabs and resets it for a different tasting', () => {
+  const { view, send, state, update } = open({ mode: 'review', onFilter: vi.fn() });
+  view('tower');
+  expect(state().mesh).toBe(false);
+  send({ type: 'mesh' });
+  view('wheel');
+  view('profile');
+  view('tower');
+  expect(state()).toMatchObject({ mesh: true, infusions: true, names: true });
+  update({ identity: 'another tasting' });
+  view('tower');
+  expect(state().mesh).toBe(false);
 });
 
 it('applies only the last changed manual number on return to an eligible live draft', () => {
@@ -85,7 +108,7 @@ it('applies only the last changed manual number on return to an eligible live dr
   expect(onCurrent).toHaveBeenCalledExactlyOnceWith(20);
   update({ current: 20 });
   view('tower');
-  expect(state().selection).toEqual(group(20));
+  expect(state().selection).toEqual(all);
   select(group(3));
   update({ current: 20 }, { mode: 'live', pending: true, onCurrent });
   view('wheel');
@@ -105,6 +128,9 @@ it('returns a selected group or All to the review filter only', () => {
   view('wheel');
   expect(onFilter).toHaveBeenCalledExactlyOnceWith(20);
   update({ current: 20 });
+  view('tower');
+  view('wheel');
+  expect(onFilter).toHaveBeenCalledTimes(1);
   view('profile');
   select(all);
   view('wheel');
@@ -131,7 +157,7 @@ it('keeps manual selections across projections without scheduling any advancemen
   );
   view('tower');
   // The current draft can be empty, even when earlier groups have observations.
-  expect(state().selection).toEqual(group(7));
+  expect(state().selection).toEqual(all);
 
   for (const choice of [group(1), all, lemon]) {
     select(choice);
@@ -244,30 +270,15 @@ it('forgets manual numbers when tracking changes in another window', () => {
   expect(onCurrent).not.toHaveBeenCalled();
 });
 
-it('limits the Shino Names default to 3D while preserving explicit choices', () => {
-  const { result } = renderHook(() =>
-    useProfileController(
-      {
-        identity: 'tea',
-        data: fixtures.rated,
-        current: 1,
-        mode: 'live',
-        onCurrent: vi.fn(),
-        pending: false,
-      },
-      true,
-    ),
-  );
-  const send = (event: ProfileEvent) => act(() => result.current.dispatch(event));
-  send({ type: 'view', view: 'tower' });
-  expect(result.current.state).toMatchObject({ names: false, infusions: true });
-  send({ type: 'panel', panel: 'infusions' });
-  send({ type: 'view', view: 'profile' });
-  expect(result.current.state.names).toBe(true);
-  send({ type: 'view', view: 'tower' });
+it('always shows profile names and remembers independent 3D choices', () => {
+  const { state, view, send } = open({ mode: 'review', onFilter: vi.fn() });
+  view('tower');
+  expect(state()).toMatchObject({ names: true, infusions: true, selection: all });
   send({ type: 'names' });
-  expect(result.current.state.names).toBe(true);
-  send({ type: 'view', view: 'profile' });
-  send({ type: 'view', view: 'tower' });
-  expect(result.current.state.names).toBe(true);
+  send({ type: 'infusions' });
+  view('profile');
+  send({ type: 'names' });
+  expect(state()).toMatchObject({ names: true, infusions: true });
+  view('tower');
+  expect(state()).toMatchObject({ names: false, infusions: false });
 });

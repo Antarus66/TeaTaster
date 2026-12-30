@@ -154,8 +154,8 @@ def validate_config(values):
     return host
 
 
-def credentials(keys, folder=Path("/run/secrets")):
-    return validate_inputs(values_from_files(keys, folder))
+def credentials(keys, folder=Path("/run/secrets"), *, neon=False):
+    return validate_inputs(values_from_files(keys, folder), neon=neon)
 
 
 def values_from_files(keys, folder):
@@ -169,17 +169,25 @@ def values_from_files(keys, folder):
     return result
 
 
-def validate_inputs(values):
+def minimum_length(key, value, neon):
+    if key == "DJANGO_SECRET_KEY":
+        return 50
+    if (
+        key == "BOOTSTRAP_PASSWORD"
+        and neon
+        and re.fullmatch(r"npg_[A-Za-z0-9_-]{12,27}", value)
+        and len(set(value[4:])) >= 5
+    ):
+        return 16
+    if key in DATABASE_KEYS or key == "BACKUP_PASSWORD":
+        return 32
+    return 1 if key.endswith("_ID") else 16
+
+
+def validate_inputs(values, *, neon=False):
     result = {}
     for key, value in values.items():
-        if key == "DJANGO_SECRET_KEY":
-            minimum = 50
-        elif key in DATABASE_KEYS or key == "BACKUP_PASSWORD":
-            minimum = 32
-        elif key.endswith("_ID"):
-            minimum = 1
-        else:
-            minimum = 16
+        minimum = minimum_length(key, value, neon)
         if (
             len(value) < minimum
             or not value.isprintable()

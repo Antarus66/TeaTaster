@@ -87,6 +87,20 @@ test('runner edge patterns are exact and bound to the reviewed board size', asyn
   }
 });
 
+test('the reordered guest board rejects legacy Ripple pools edge changes', async () => {
+  const path = referenceHost('linux', 'x64') + '5-guest.png';
+  const original = await sharp(path).ensureAlpha().raw().toBuffer();
+  const runner = Buffer.from(original);
+
+  for (const [x, y] of [
+    [428, 534],
+    [170, 492],
+  ]) {
+    runner[(y * 1440 + x) * 4 + 2]--;
+    assert.equal(matchesRunnerWheel(path, original, runner, 1440, 900), false);
+  }
+});
+
 test('one unexpected pixel is a failure with all three artifacts', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'tea-pixel-'));
   const path = (file) => join(folder, file);

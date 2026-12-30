@@ -89,9 +89,11 @@ and two on each of the phone boards 12 and 13. Each observed difference
 was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
-for that board. Combinations of partial matches are invalid. Board 5 has separate reviewed references for macOS and Linux that show
-all selected aromas in the shared guest sample. The alternate pixels from
-the previous guest artwork have been retired.
+for that board. Combinations of partial matches are invalid. Board 5 has
+separate reviewed references for macOS and Linux. It shows all selected
+aromas in the shared guest sample and retains the Citrus, Ripple pools,
+Cloudy Mountains order. The selection highlights are the only visual
+change. The alternate pixels for the earlier guest artwork are retired.
 
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under
@@ -410,3 +412,16 @@ The dimmed drawer on 3 changes 20 pixels on macOS and 16 on Linux in
 the same bounds, with a maximum channel change of one. Each original RGBA value must match
 and every other pixel must stay identical. The reference-host tests
 reject subsets, extra changes, other boards and other dimensions.
+
+## Dian Hong preview review
+
+Use **Tea views → Wheel catalog** to find **Dian Hong · Honey and malt** under Shino
+and Cloudy Mountains. Compare Wheel, 2D and 3D with the approved captures linked
+from the showcase design. Check 38 observations, seven links when tracing Malt,
+and access to infusion 8 on a phone. Compare with the names and infusion labels
+in the same state and use the same camera and locale.
+
+Use the edition capture script to refresh the affected offline images when a
+branch changes a wheel's design. Verify the current gallery displays the
+corresponding localized images and sample caption. See the [capture
+command](../src/design-system/Components.md#tasting-wheels) for the per-wheel filter.

@@ -1,5 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
-import { mix, polar, smooth, turn, type Geometry } from '@/shared/models/profile';
+import { polar, turn, type Geometry } from '@/shared/models/profile';
+import { contour } from '@/design-system/wheels/designs/Shino/profile/kiln/body/contours';
+import { cup } from '@/design-system/wheels/designs/Shino/profile/kiln/body/cup';
 import type { ProfilePoint } from '@/shared/types/profile';
 
 function sampling(planes: Geometry['planes']) {
@@ -13,27 +15,9 @@ function sampling(planes: Geometry['planes']) {
     return Array.from({ length: count }, (_, j) => angle + (span * j) / count);
   });
 }
-// Close a contour around each infusion. The measured bearings are vertices,
-// including closely spaced neighbors. Leave room for flutes between the tips.
-function contour(angles: number[], points: readonly ProfilePoint[], level: number) {
-  return angles.map((angle) => {
-    const right = points.findIndex((p) => p.angle > angle);
-    const q = points[right < 0 ? 0 : right];
-    const p = points[(right <= 0 ? points.length : right) - 1];
-    const span = q.angle - p.angle + (p.angle >= q.angle ? turn : 0);
-    const u = (angle - p.angle + (angle < p.angle ? turn : 0)) / span;
-    const hollow = (1 - Math.cos(turn * u)) / 2;
-    const flute = (1 + Math.cos(6 * angle - 6.4 * level + 0.5 * Math.sin(3 * angle))) / 2;
-    return Math.max(
-      16,
-      mix(p.radius, q.radius, smooth(u)) + hollow * Math.min(1, span) * (8 - 34 * flute),
-    );
-  });
-}
-
 // Interpolate the offset from a measurement across the local triangles.
 // The fourth coordinate prevents marks at seams between distant neighbors.
-function tasteOffsets(positions: number[], planes: Geometry['planes']) {
+function tasteOffsets(positions: number[], exterior: number, planes: Geometry['planes']) {
   // Bucket by measured height. No stain extends beyond 17 model units.
   const buckets = new Map<number, ProfilePoint[]>();
 
@@ -47,7 +31,7 @@ function tasteOffsets(positions: number[], planes: Geometry['planes']) {
 
   const values = new Float32Array((positions.length / 3) * 4);
 
-  for (let i = 0; i < positions.length; i += 3) {
+  for (let i = 0; i < exterior; i += 3) {
     const start = (i / 3) * 4;
     let nearest = 54 * 54;
     const points = buckets.get(Math.floor(positions[i + 1] / 18)) ?? [];
@@ -69,14 +53,13 @@ function tasteOffsets(positions: number[], planes: Geometry['planes']) {
     values[start + 3] = Math.sqrt(nearest);
   }
 
+  for (let i = (exterior / 3) * 4 + 3; i < values.length; i += 4) values[i] = 54;
+
   return new Float32BufferAttribute(values, 4);
 }
 
 export function ridgedBody(model: Geometry) {
-  const planes = model.planes
-    .filter((p) => p.points.length)
-    .map((p) => ({ ...p, points: [...p.points].sort((a, b) => a.angle - b.angle) }))
-    .sort((a, b) => a.height - b.height);
+  const planes = model.planes.filter((p) => p.points.length).sort((a, b) => a.height - b.height);
 
   if (!planes.length) return;
 
@@ -89,72 +72,40 @@ export function ridgedBody(model: Geometry) {
   const uv: number[] = [];
   const indices: number[] = [];
   const distances: number[] = [];
-  const profiles = planes.map((plane) => contour(angles, plane.points, plane.height / extent));
+  const rings = cup(
+    planes.map((plane) => ({ height: plane.height, radii: contour(angles, plane) })),
+  );
+  let exterior = 0;
 
-  const rows = Math.max(4, Math.min(40, Math.floor(240 / planes.length)));
-  function ring(radius: number[], y: number, distance: number, cap = 0, petals = 0) {
+  for (const { radii, height, gap, depth } of rings) {
     const base = positions.length / 3;
     angles.forEach((angle, i) => {
-      const relief = petals * Math.cos(6 * angle - 6.4 + 0.5 * Math.sin(3 * angle));
-      const p = polar(angle, radius[i], y + relief);
+      const p = polar(angle, radii[i], height);
       positions.push(p.x, p.y, p.z);
-      uv.push(cap, y / extent);
-      distances.push(distance);
+      uv.push(-depth, height / extent);
+      distances.push(gap);
 
       if (!base) return;
 
       const k = base - count + i;
       const n = base - count + ((i + 1) % count);
-      indices.push(k, k + count, n, n, k + count, n + count);
+
+      // Use the same physical diagonal on both sides of the thin wall.
+      if (depth > 0) indices.push(k, k + count, n + count, k, n + count, n);
+      else indices.push(k, k + count, n, n, k + count, n + count);
     });
+
+    if (!depth && height <= last + 17) exterior = positions.length;
   }
 
-  for (let group = 0; group < planes.length - 1; group++) {
-    const lower = planes[group].height;
-    const upper = planes[group + 1].height;
-
-    for (let j = 0; j < rows; j++) {
-      const u = j / rows;
-      const y = mix(lower, upper, u);
-      const distance = Math.min(y - lower, upper - y);
-      const blend = mix(u, smooth(u), 0.56);
-      const radius = angles.map((angle, i) => {
-        const t = y / extent;
-        const flute = Math.cos(6 * angle - 6.4 * t + 0.5 * Math.sin(3 * angle));
-        const between = Math.sin(Math.PI * u) ** 2;
-        const folded = mix(profiles[group][i], profiles[group + 1][i], blend);
-        const ridge = 4 * (1 - Math.exp(-distance / 7));
-        return Math.max(
-          8,
-          folded - ridge + between * (4 - 7 * flute + 1.4 * Math.sin(3 * angle + 12 * t)),
-        );
-      });
-      ring(radius, y, distance);
-    }
-  }
-
-  // The last measured line is the shoulder. Shallow doming seals the top.
-  const crown = profiles[profiles.length - 1];
-  const rise = planes.length === 1 ? 12 : 28;
-
-  for (let j = 0; j <= 32; j++) {
-    const u = j / 33;
-    ring(
-      crown.map((r) => r * (1 - u)),
-      last + rise * (1 - (1 - u) ** 3),
-      u * 132,
-      Math.min(1, u * 2.7),
-      (planes.length === 1 ? -3 : -8) * Math.sin(Math.PI * u) * (1 - u * u),
-    );
-  }
-
+  const floor = rings[rings.length - 1];
   const lastRing = positions.length / 3 - count;
 
   for (const top of [false, true]) {
     const pole = positions.length / 3;
     const offset = top ? lastRing : 0;
-    positions.push(0, top ? last + rise : planes[0].height, 0);
-    uv.push(1, top ? 1 : 0);
+    positions.push(0, top ? floor.height : planes[0].height, 0);
+    uv.push(top ? -floor.depth : 1, top ? 1 : 0);
     distances.push(140);
 
     for (let i = 0; i < count; i++) {
@@ -169,7 +120,7 @@ export function ridgedBody(model: Geometry) {
   clay.setAttribute('position', new Float32BufferAttribute(positions, 3));
   clay.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   clay.setAttribute('toRidge', new Float32BufferAttribute(distances, 1));
-  clay.setAttribute('toTaste', tasteOffsets(positions, planes));
+  clay.setAttribute('toTaste', tasteOffsets(positions, exterior, planes));
   clay.computeVertexNormals();
   return clay;
 }

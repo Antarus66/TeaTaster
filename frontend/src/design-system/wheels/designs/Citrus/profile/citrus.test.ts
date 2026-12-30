@@ -77,11 +77,12 @@ function inspect(
   model: ReturnType<typeof geometry>,
   time: number,
   selection: Selection = { kind: 'all' },
+  mesh = false,
 ) {
   const labels = new Map(
     model.outer.map((leaf) => [leaf.id, { name: leaf.name, color: citrusPigment(leaf) }]),
   );
-  const state = { ...profileState, selection, names: false };
+  const state = { ...profileState, selection, mesh, names: false };
   const bounds = { width: 832, height: 830, left: 0, top: 0 };
   const frame = projection(
     bounds,
@@ -171,7 +172,10 @@ test('one continuous mesh passes through every tip when all the aromas change', 
   expect(model.washes).toHaveLength(1);
   const mesh = model.washes[0];
   expect([mesh.lower, mesh.upper]).toEqual([1, 2]);
-  const { marks, strokes, lineCount } = inspect(model, stops.tower);
+  const { marks, strokes, lineCount } = inspect(model, stops.tower, { kind: 'all' }, true);
+  const hidden = inspect(model, stops.tower);
+  expect(hidden.strokes.filter((part) => part.length > 2)).toHaveLength(0);
+  expect(hidden.marks).toEqual(marks);
   expect(marks).toHaveLength(6);
   expect(strokes.filter((part) => part.length > 2)).toHaveLength(1);
   expect(lineCount).toBeGreaterThan(model.planes[0].outline.length);
@@ -196,7 +200,11 @@ test('isolated mesh threads meet matching segment edges and stop at gaps and cha
     reading(3, 4, 'jasmine'),
     reading(5, 2, 'jasmine'),
   );
-  const { strokes, marks, fills } = inspect(model, stops.tower, { kind: 'aroma', id: mandarin });
+  const selection = { kind: 'aroma', id: mandarin } as const;
+  const { strokes, marks, fills, stems } = inspect(model, stops.tower, selection, true);
+  const hidden = inspect(model, stops.tower, selection);
+  expect(hidden.stems).toEqual(stems);
+  expect(hidden.fills.filter((path) => path.length === 4)).toHaveLength(0);
   const surfaces = fills.filter((path) => path.length === 4);
   expect(surfaces).toHaveLength(2);
   const [lower, upper] = marks;
@@ -205,7 +213,7 @@ test('isolated mesh threads meet matching segment edges and stop at gaps and cha
   const threads = strokes.find((part) => part.length === 6);
   expect(threads?.[3].slice(-2)).toEqual([upper.x, upper.y]);
   expect(
-    inspect(model, stops.tower, { kind: 'aroma', id: 'jasmine' }).strokes.every(
+    inspect(model, stops.tower, { kind: 'aroma', id: 'jasmine' }, true).strokes.every(
       (path) => path.length === 2,
     ),
   ).toBe(true);

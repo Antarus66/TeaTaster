@@ -157,6 +157,15 @@ test('filtering retains the explicit choice and resets a newly selected design t
   await expect(page.locator('li[data-name]')).toHaveCount(5);
   await search.fill('Sea of mist');
   await expect(row(page, 'Cloudy Mountains')).toContainText('Sea of mist');
+  await search.fill('Ink rim');
+  await expect(row(page, 'Cloudy Mountains')).toContainText('Ink rim');
+  await search.fill('Mesh checkbox');
+  await expect(row(page, 'Citrus')).toBeVisible();
+  await tab(page, '3D').click();
+  await expect(page.locator('a[data-version="Mesh checkbox"]')).toHaveAttribute(
+    'data-target',
+    'templates-citrus--mesh-checkbox',
+  );
   await search.fill('Mandarin phone');
   await expect(row(page, 'Citrus')).toContainText('Mandarin phone');
   await search.fill('  sILK tassels   ');
@@ -183,7 +192,7 @@ test('filtering retains the explicit choice and resets a newly selected design t
   await expect(page.getByRole('link', { name: /Open print/ })).toBeVisible();
 });
 
-test('published illustrations share the same 39 observations and release their rotating surface', async ({
+test('published illustrations share the same 38 observations and release their rotating surface', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -206,13 +215,13 @@ test('published illustrations share the same 39 observations and release their r
     reference ??= await identities();
     expect(new Set(reference).size).toBe(128);
     expect(await identities()).toEqual(reference);
-    await expect(page.getByRole('tabpanel')).toContainText('TeaWheel · 128 aromas · 6 infusions');
+    await expect(page.getByRole('tabpanel')).toContainText('TeaWheel · 128 aromas · 8 infusions');
     await tab(page, '2D').click();
-    await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '39');
+    await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '38');
     expect(await identities()).toEqual(reference);
     await tab(page, '3D').click();
     const stage = page.locator('[data-ready="3d"]');
-    await expect(stage).toHaveAttribute('data-points', '39');
+    await expect(stage).toHaveAttribute('data-points', '38');
     expect(await identities()).toEqual(reference);
     const initial = await stage.getAttribute('data-angle');
     await stage.locator('canvas[role=img]').press('ArrowRight');
@@ -291,5 +300,45 @@ test.describe('catalog on touch screens', () => {
         );
       },
     );
+  }
+});
+
+test('landing proportions links preserve the chosen lineup, view and locale', async ({ page }) => {
+  const wheels = ['Citrus', 'Ripple pools', 'Shino'];
+  const sizes = [
+    { width: 1440, height: 900, locale: 'en', wheelTab: 'Wheel' },
+    { width: 390, height: 844, locale: 'ua', wheelTab: 'Коло' },
+  ];
+
+  for (const { width, height, locale, wheelTab } of sizes) {
+    await page.setViewportSize({ width, height });
+    await open(page, locale);
+    await page.getByRole('searchbox').fill('Landing ·');
+    const names = page.locator('li[data-name]');
+    await expect(names).toHaveCount(wheels.length);
+    expect(await names.evaluateAll((items) => items.map((item) => item.dataset.name))).toEqual(
+      wheels,
+    );
+
+    for (const name of wheels) {
+      await row(page, name).click();
+
+      for (const [label, view] of [
+        [wheelTab, 'wheel'],
+        ['2D', 'profile'],
+        ['3D', 'tower'],
+      ]) {
+        await tab(page, label).click();
+        const link = page.locator('a[data-version^="Landing ·"]');
+        const target = 'tea-views-landing-proportions--b&args=initial:' + view;
+        await expect(link).toHaveCount(1);
+        await expect(link).toHaveAttribute('data-version', 'Landing · Shino center');
+        await expect(link).toHaveAttribute('data-target', target);
+        await expect(link).toHaveAttribute(
+          'href',
+          './?path=/story/' + target + '&globals=locale:' + locale,
+        );
+      }
+    }
   }
 });

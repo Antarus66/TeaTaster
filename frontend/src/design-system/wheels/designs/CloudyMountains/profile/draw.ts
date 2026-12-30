@@ -25,7 +25,6 @@ export function paintMist(
   selection: Selection,
   reveal: number,
   relief?: Relief,
-  draft = false,
 ) {
   const { lift, scale, cx, cy, basis } = frame;
 
@@ -48,7 +47,7 @@ export function paintMist(
     ctx.restore();
   }
 
-  if (lift > 0) relief?.(ctx, frame, draft || lift < 1);
+  if (lift > 0) relief?.(ctx, frame, selection);
 
   return (mark: Mark, radius: number, opacity: number) => {
     ctx.save();

@@ -19,6 +19,15 @@ async function projections(page) {
   await view('Taste evolution 3D').click();
   const canvas = page.locator('[data-ready="3d"] canvas');
   await expect(canvas).toBeVisible();
+  const mesh = page.getByRole('checkbox', { name: 'Mesh', exact: true });
+  await expect(mesh).not.toBeChecked();
+  await mesh.check();
+  await view('Taste profile').click();
+  await expect(mesh).toHaveCount(0);
+  await view('Taste evolution 3D').click();
+  await expect(mesh).toBeChecked();
+  await mesh.uncheck();
+  await expect(page.locator('[data-ready="3d"]')).toHaveAttribute('data-links', '0');
   await expect(trace).toHaveCount(2);
   await canvas.press('ArrowRight');
   await canvas.press('Home');

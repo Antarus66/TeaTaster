@@ -184,3 +184,27 @@ export function hitTest(
     )
   );
 }
+
+// A drag must not also select an aroma when the pointer is released.
+export const dragThreshold = 6;
+const clampTilt = (tilt: number) => clamp(tilt, 0.045, 1.47);
+
+export function dragCamera(start: Pick<Camera, 'azimuth' | 'tilt'>, dx: number, dy: number) {
+  return {
+    azimuth: start.azimuth + dx * 0.011,
+    tilt: clampTilt(start.tilt + dy * 0.006),
+  };
+}
+
+export function rotateCamera(camera: Camera, key: string) {
+  switch (key) {
+    case 'ArrowLeft':
+    case 'ArrowRight':
+      return { ...camera, azimuth: camera.azimuth + (key === 'ArrowLeft' ? -0.21 : 0.21) };
+    case 'ArrowDown':
+    case 'ArrowUp':
+      return { ...camera, tilt: clampTilt(camera.tilt + (key === 'ArrowDown' ? -0.08 : 0.08)) };
+    default:
+      return camera;
+  }
+}

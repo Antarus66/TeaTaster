@@ -6,9 +6,9 @@ Guests currently see only the configured wheel, and an exploratory pick starts a
 
 ## What Changes
 
-- Adopt **A · Three in a row, revision 2** (`tea-views-guest-landing--a`, [review evidence](design.md#approved-reference)). Show Ripple pools, Citrus and Cloudy Mountains with equal space on guest home. Omit Tea Room even when it is the live default.
-- Begin with the six-infusion sample selected. Guests can tap or click an aroma on any of the three wheels to change the shared sample. Keep Jasmine, Pear and Light honey as shortcuts.
-- Make the next step visible. Vertical scrolling takes all three wheels through the same 2D and 3D views as Choose a wheel. Further scrolling turns the three scenes slowly through 75°. The turn stops at rest and reverses on scroll up. Provide direct controls and a reduced-motion path.
+- Adopt **A · Three in a row, revision 2** (`tea-views-guest-landing--a`, [review evidence](design.md#approved-reference)). Show Citrus, Ripple pools and Cloudy Mountains with equal space on guest home. Omit Tea Room even when it is the live default.
+- Begin with the six-infusion sample selected. Guests can activate aromas on any of the three flat wheels to change the shared sample. Keep Jasmine, Pear and Light honey as shortcuts.
+- Make the next step visible. Vertical scrolling takes all three wheels through the same 2D and 3D views as Choose a wheel. The 3D view holds its angle as scrolling reaches the footer. Drag an individual sample to rotate it like a tasting or review. Provide direct controls and a reduced-motion path.
 - **BREAKING** for the guest interaction. Replace tap-a-flavor-to-start on home with an explicit Start tasting action. Keep Resume, sign-in, draft recovery and the published default for actual tastings. Leave signed-in home and other routes intact.
 
 ## Capabilities

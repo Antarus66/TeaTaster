@@ -17,6 +17,7 @@
     "/settings"
   ],
   "stories": [
+    "tea-views-shino-glaze-traces--a",
     "account-registration--checked",
     "account-registration--notice",
     "account-registration--renewal",
@@ -465,7 +466,8 @@
     "pages-administration-named-wheels--edit",
     "pages-administration-named-wheels--create",
     "pages-administration-named-wheels--conflict",
-    "pages-administration-named-wheels--interrupted"
+    "pages-administration-named-wheels--interrupted",
+    "tea-views-dian-hong--a"
   ],
   "components": [
     "ActionRow",
@@ -561,7 +563,7 @@
     "3-drawer.png aa5aaffa6026c39cfa5fc254ec8b7a89481af4e18658cbaf1deab1673501b226",
     "3-member-drawer.png 83d67840e7164071f2ec28c0320a02b6490173b01b3afa52f7c80b59026970c9",
     "4-review-single.png f06bcaa26d41e0c21a55510c25a9c958b35cb299c8258d1f632e920088e3868f",
-    "5-guest.png 682e3d3b628ea49c8dfe308e963705f7d6f80a9c7216c1610c10a1b8e0c14028",
+    "5-guest.png 2c83ab68417b2637940a52c6ec55e07f98683b87dd6ee5eb2aa06271c3f7d3ea",
     "6-library.png 801fbb39dfd5895a7cc79f4963fec9bca7b5cb7130490acde19330ea2c0aa33f",
     "7-profile.png 0c5b1ca87b240dba075d3f9e5dc26e1d9b39fcfbd86494c27ad30c065047dce3",
     "8-review-all.png f05d261aee48510055eccd442588826ec89678c68688658724c96b9cade275fc",
@@ -832,6 +834,7 @@
     "browser/visual/tokens.spec.js | theme survives portals, keyboard focus and client navigation"
   ],
   ".storybook": [
+    ".storybook/catalog.spec.mjs | Tea views/Shino glaze traces / A · Iron seam",
     ".storybook/catalog.spec.mjs | Atoms / Avatar",
     ".storybook/catalog.spec.mjs | Atoms / Button",
     ".storybook/catalog.spec.mjs | Atoms / Checkbox",
@@ -1152,7 +1155,7 @@
     ".storybook/wheels/originals.spec.mjs | reject equal-size substitutes for original wheel destinations",
     ".storybook/wheels/readingPane.spec.mjs | one sorted catalog keeps all original views, localized links and version-only prints at a nested base",
     ".storybook/wheels/readingPane.spec.mjs | filtering retains the explicit choice and resets a newly selected design to its first tab",
-    ".storybook/wheels/readingPane.spec.mjs | published illustrations share the same 39 observations and release their rotating surface",
+    ".storybook/wheels/readingPane.spec.mjs | published illustrations share the same 38 observations and release their rotating surface",
     ".storybook/wheels/readingPane.spec.mjs | a failed still or interactive canvas keeps the links and list usable",
     ".storybook/wheels/readingPane.spec.mjs | catalog on touch screens | language and order at both sides of the phone breakpoint in en",
     ".storybook/wheels/readingPane.spec.mjs | catalog on touch screens | language and order at both sides of the phone breakpoint in cs",

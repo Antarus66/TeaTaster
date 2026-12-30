@@ -55,8 +55,11 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   await page.getByRole('button', { name: /^Infusion 3\b/ }).click();
   await tab(page, 'Taste profile').click();
   const table = page.getByRole('table');
-  await expect(table.locator('thead [aria-pressed=true]')).toHaveText('3');
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(
+    page
+      .getByRole('group', { name: 'Infusion levels', exact: true })
+      .getByRole('button', { name: 'All', exact: true }),
+  ).toBeDisabled();
   await expect(page.locator("[data-ready='2d']")).toHaveAttribute('data-points', '4');
 
   if (enabled) {
@@ -91,7 +94,10 @@ test('saved review uses its own wheel, reads overlapping Lemon points and restor
   await expect(selected).toBeInViewport();
   await expect(strength).toHaveText(['4', '2']);
   await tab(page, 'Taste profile').click();
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'All', exact: true })
+    .and(page.locator('[aria-pressed]'))
+    .click();
   await tab(page, 'Full wheel').click();
   await expect(selected).toHaveText('All infusions');
   expect(await draft()).toBe(original);
@@ -134,6 +140,7 @@ test('missing historical wheel can retry without losing details, readings or arc
   await expect(page.getByText('After a second taste')).toBeVisible();
   await expect(page.locator('.tray [aria-pressed=true]')).toContainText('Infusion 3');
   await tab(page, 'Taste profile').click();
+  await page.getByRole('table').getByRole('button', { name: 'Infusion 3', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('25 s');
   expect((await read()).groups).toEqual(before.groups);
 });

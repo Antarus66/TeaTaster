@@ -282,7 +282,6 @@ export function paint(
     paperTile?: HTMLImageElement;
     preview?: boolean;
     relief?: ReturnType<CreateRelief>;
-    draft?: boolean;
   } = { style: 'classic' },
 ) {
   const { style, glaze, links } = appearance;
@@ -301,7 +300,12 @@ export function paint(
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
 
   if (style === 'citrus') {
-    const observations = paintCitrus({ ...canvas, links }, model, reveal, hover);
+    const observations = paintCitrus(
+      { ...canvas, links, mesh: state.mesh ?? false },
+      model,
+      reveal,
+      hover,
+    );
     // Attach each leader to its strongest visible tip, keeping hit testing in
     // drawing order when different infusions happen to share a radius.
     const ordered = [...observations].sort(
@@ -332,7 +336,7 @@ export function paint(
   const contours = style === 'classic' || style === 'minimalist' || style === 'shino';
   const mist =
     style === 'cloudy-mountains'
-      ? paintMist(ctx, frame, model, labels, selection, reveal, appearance.relief, appearance.draft)
+      ? paintMist(ctx, frame, model, labels, selection, reveal, appearance.relief)
       : undefined;
 
   if (!surface && contours) {
@@ -345,6 +349,8 @@ export function paint(
   if (stones && lift < 0.5) {
     paintFlatPools(ctx, frame, model.planes, selection, tint, hover);
   }
+
+  appearance.surface?.ground?.(ctx, frame);
 
   // Paint points with their plane. Later planes must occlude earlier points.
   for (const plane of model.planes) {
