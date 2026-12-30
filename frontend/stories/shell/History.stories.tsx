@@ -337,6 +337,7 @@ export const Guest: Story = {
   render: () => <Home />,
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('Cloudy Mountains')).toBeVisible();
+    await expect(canvas.getAllByRole('figure')[1]).toHaveTextContent('Ripple pools');
   },
 };
 
@@ -354,11 +355,9 @@ export const GuestProfile: Story = {
 export const GuestEvolution: Story = {
   parameters: { guest: true },
   render: () => <Home initialPose="tower" />,
-};
-
-export const GuestTurned: Story = {
-  parameters: { guest: true },
-  render: () => <Home initialPose="turned" />,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('img', { name: /Ripple pools/ })).toBeVisible();
+  },
 };
 
 export const GuestPreparing: Story = {

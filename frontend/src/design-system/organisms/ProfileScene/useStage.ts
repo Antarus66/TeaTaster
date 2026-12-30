@@ -29,6 +29,9 @@ import { useAppearance } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import {
   clamp,
+  dragCamera,
+  dragThreshold,
+  rotateCamera,
   hitTest,
   type initialCamera,
   matches,
@@ -39,12 +42,9 @@ import {
 } from '@/design-system/profile/projection/projection';
 import type { useMotion } from '@/design-system/organisms/ProfileScene/useMotion';
 
-// A pointer crossing this distance must never also select a point on release.
 // Avoid drawing the flat petals on lifted planes while WebGL loads.
 const pendingKiln = () => () => {};
 
-const dragThreshold = 6;
-const clampTilt = (tilt: number) => clamp(tilt, 0.045, 1.47);
 const minZoom = 0.68;
 const maxZoom = 2.2;
 type Drag = XY & { id: number; azimuth: number; tilt: number; moved: boolean };
@@ -220,7 +220,6 @@ function useStageCamera(
     if (moving) return;
 
     show(undefined);
-    const { tilt, azimuth } = camera;
     switch (key) {
       case 'Home':
         orient(home);
@@ -233,16 +232,8 @@ function useStageCamera(
       case '=':
         zoomTo(Math.min(maxZoom, zoom * 1.18));
         break;
-      case 'ArrowLeft':
-      case 'ArrowRight':
-        orient({ ...camera, azimuth: azimuth + (key === 'ArrowLeft' ? -0.21 : 0.21) });
-        break;
-      case 'ArrowDown':
-      case 'ArrowUp':
-        orient({
-          ...camera,
-          tilt: clampTilt(tilt + (key === 'ArrowDown' ? -0.08 : 0.08)),
-        });
+      default:
+        orient(rotateCamera(camera, key));
     }
   }
 
@@ -441,8 +432,7 @@ export function useStage({
     if (tower && start.moved) {
       orient({
         ...camera,
-        azimuth: start.azimuth + dx * 0.011,
-        tilt: clampTilt(start.tilt + dy * 0.006),
+        ...dragCamera(start, dx, dy),
       });
     }
   }

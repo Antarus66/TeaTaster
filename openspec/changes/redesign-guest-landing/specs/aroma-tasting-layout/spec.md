@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Wheel navigation
-The guest preview and the Full wheel view in current, saved and public tastings SHALL fit the complete circle to their region without application zoom, pan, reset or family magnification. Native browser zoom SHALL remain available. Taste profile and 3D SHALL confine camera controls to the projected scene.
+The flat guest preview and the Full wheel view in current, saved and public tastings SHALL fit the complete circle to their region without application zoom, pan, reset or family magnification. Native browser zoom SHALL remain available. Taste profile and 3D SHALL confine camera controls to the projected scene.
 
 #### Scenario: Narrow screen
 - **WHEN** a taster taps the fruit family on a phone and then selects lemon
@@ -17,4 +17,4 @@ The guest preview and the Full wheel view in current, saved and public tastings 
 #### Scenario: Scroll over the guest artwork
 - **WHEN** a guest scrolls or swipes vertically over a sample wheel
 - **THEN** the page advances the shared demonstration without capturing the gesture for individual pan, drag, zoom or family selection
-- **AND** the artwork has no interactive leaf targets or independent camera controls and native browser zoom remains available
+- **AND** the artwork has no interactive leaf targets. Native browser zoom remains available and only a fully lifted 3D sample accepts independent rotation
