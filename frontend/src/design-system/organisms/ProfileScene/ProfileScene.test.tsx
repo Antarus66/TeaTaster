@@ -433,3 +433,32 @@ it('projects recorded mountain occurrences at the approved angles in both camera
     expect(first.angle).toBe(last.angle);
   }
 });
+
+it('reserves room for All above twenty infusion markers on a short phone stage', () => {
+  const data = {
+    ...profileFixtures.spring,
+    groups: Array.from({ length: 20 }, (_, i) => ({
+      ...profileFixtures.spring.groups[0],
+      number: i + 1,
+    })),
+  };
+  const { planes } = profileGeometry(data);
+  const frame = projection(
+    { ...viewport, width: 320, height: 300 },
+    wheel,
+    initialCamera,
+    stops.tower,
+    profileState,
+    planes.at(-1)!.height,
+    planes.length,
+  );
+  const clearance = parseFloat(tokens.size.target);
+  const markers = levels(frame, planes, true, clearance);
+  expect(markers).toHaveLength(20);
+  expect(Math.min(...markers.map((slot) => slot.y - slot.size / 2))).toBeGreaterThanOrEqual(
+    clearance,
+  );
+  expect(Math.max(...markers.map((slot) => slot.y + slot.size / 2))).toBeLessThanOrEqual(
+    frame.height,
+  );
+});
