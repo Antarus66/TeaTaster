@@ -207,7 +207,8 @@ target interactive. The selected tab keeps its wash and underline on hover. Use
   no infusion or aroma is selected. Omit it for unnumbered sessions.
 - `CameraControls` takes `labels={cameraLabels(t)}`, `onZoomIn`, `onZoomOut` and
   `onReset`. Pass `summary` for the plan or `names` and optional `infusions`
-  as independent `{ checked, onChange }` toggles for the tower. Apply
+  as independent `{ checked, onChange }` toggles for the tower. Pass the optional
+  `mesh` toggle after these controls for Citrus 3D. Apply
   `zoomInDisabled` and `zoomOutDisabled` at the zoom limits.
 
 The projection actions accept `disabled`. Localized helpers come from
@@ -439,9 +440,9 @@ section wraps at narrow widths and shows one card per row on phones.
 For Citrus, use `resolveDrawing(edition, revision) === 'citrus'` with key and style `citrus`,
 artwork 1 and revision 5. Public reviews need only the revision and tree.
 Both Orange peel projections always use the wide positions. The flat view draws one filled
-segment per observation. In 3D a common mesh runs through all the leaf tips
-on consecutive populated infusions. Selecting an aroma isolates its segment
-mesh and breaks its trace at missing readings. The fruit and paper are
+segment per observation. In 3D the mesh starts hidden. Checking Mesh joins the leaf tips
+on consecutive populated infusions. With an aroma selected, Mesh shows its segment
+connections. Its trace breaks at missing readings in either display state. The fruit and paper are
 decorative and allow pointer input to pass through.
 
 See Organisms / Aroma circle / Citrus, Organisms / Style gallery / Citrus

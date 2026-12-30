@@ -300,7 +300,12 @@ export function paint(
   const canvas: Drawing = { ...drawing(ctx, frame), labels, selection, group, trace };
 
   if (style === 'citrus') {
-    const observations = paintCitrus({ ...canvas, links }, model, reveal, hover);
+    const observations = paintCitrus(
+      { ...canvas, links, mesh: state.mesh ?? false },
+      model,
+      reveal,
+      hover,
+    );
     // Attach each leader to its strongest visible tip, keeping hit testing in
     // drawing order when different infusions happen to share a radius.
     const ordered = [...observations].sort(

@@ -79,6 +79,20 @@ it('opens on the current group, traces by ID and retains inspection when labels 
   expect(onCurrent).not.toHaveBeenCalled();
 });
 
+it('retains the mesh setting across tabs and resets it for a different tasting', () => {
+  const { view, send, state, update } = open({ mode: 'review', onFilter: vi.fn() });
+  view('tower');
+  expect(state().mesh).toBe(false);
+  send({ type: 'mesh' });
+  view('wheel');
+  view('profile');
+  view('tower');
+  expect(state()).toMatchObject({ mesh: true, infusions: true, names: true });
+  update({ identity: 'another tasting' });
+  view('tower');
+  expect(state().mesh).toBe(false);
+});
+
 it('applies only the last changed manual number on return to an eligible live draft', () => {
   const onCurrent = vi.fn();
   const { view, select, state, update } = open({ mode: 'live', onCurrent, pending: false });

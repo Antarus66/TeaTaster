@@ -20,13 +20,14 @@ import s from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 
 function Stage(props: StageProps) {
   const { data, state, dispatch, moving, zoom } = props;
+  const { style } = useAppearance();
   const { view, selection } = state;
   const { canvas, tip, layer, ...stage } = useStage(props);
   const { t, tower, frame, hint, show, slots, act } = stage;
 
   const infusion = stage.group ? data.groups.find((g) => g.number === stage.group) : undefined;
-  const toggle = (type: 'names' | 'infusions') => ({
-    checked: state[type],
+  const toggle = (type: 'names' | 'infusions' | 'mesh') => ({
+    checked: state[type] ?? false,
     onChange: () => dispatch({ type }),
   });
 
@@ -154,6 +155,7 @@ function Stage(props: StageProps) {
             disabled={moving}
             summary={stage.summary}
             plan={plan}
+            mesh={tower && style === 'citrus' ? toggle('mesh') : undefined}
             names={plan ? undefined : toggle('names')}
             infusions={data.tracking ? toggle('infusions') : undefined}
             onZoomIn={zoomIn}

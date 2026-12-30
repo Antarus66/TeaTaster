@@ -159,6 +159,13 @@ test('filtering retains the explicit choice and resets a newly selected design t
   await expect(row(page, 'Cloudy Mountains')).toContainText('Sea of mist');
   await search.fill('Ink rim');
   await expect(row(page, 'Cloudy Mountains')).toContainText('Ink rim');
+  await search.fill('Mesh checkbox');
+  await expect(row(page, 'Citrus')).toBeVisible();
+  await tab(page, '3D').click();
+  await expect(page.locator('a[data-version="Mesh checkbox"]')).toHaveAttribute(
+    'data-target',
+    'templates-citrus--mesh-checkbox',
+  );
   await search.fill('Mandarin phone');
   await expect(row(page, 'Citrus')).toContainText('Mandarin phone');
   await search.fill('  sILK tassels   ');
