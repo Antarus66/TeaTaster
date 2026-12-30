@@ -12,7 +12,9 @@ test('Flowing hues preview and inspection preserve only the chosen aromas across
   const data = () => page.evaluate(() => localStorage.getItem('tea.drafts'));
   await wheelDefault(page, 'minimal');
   await page.goto('/');
-  const sample = page.getByRole('button', { name: 'Pear', exact: true });
+  const sample = page
+    .locator('[data-sample-notes]')
+    .getByRole('button', { name: 'Pear', exact: true });
   const before = await data();
   await sample.tap();
   await expect(sample).toHaveAttribute('aria-pressed', 'false');
