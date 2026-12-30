@@ -5,7 +5,7 @@ import { crowns, type Mark } from '@/design-system/wheels/designs/CloudyMountain
 
 type Pen = CanvasRenderingContext2D;
 type XY = { x: number; y: number };
-const { ink, paper, panel, star } = tokens.color;
+const { paper, panel, star } = tokens.color;
 // Illustration pigments only. The measured dots always use the source colour.
 export const pigments = ['#253f4c', '#51797e', '#92a8a0'] as const;
 const xy = (a: number, r: number) => ({ x: r * Math.sin(a), y: -r * Math.cos(a) });
@@ -229,7 +229,7 @@ export function paintCrests(ctx: Pen, tips: ReturnType<typeof crowns>, size = 1)
   }
 }
 
-export function paintPlan(ctx: Pen, points: readonly Mark[], names: boolean) {
+export function paintPlan(ctx: Pen, points: readonly Mark[]) {
   const tips = crowns(points);
 
   if (!tips.length) return;
@@ -247,43 +247,6 @@ export function paintPlan(ctx: Pen, points: readonly Mark[], names: boolean) {
   bank(ctx, tips);
 
   paintCrests(ctx, tips);
-
-  // Reserve room on concentric arcs, including across the zero-degree seam.
-  if (!names) {
-    ctx.restore();
-    return;
-  }
-
-  ctx.font = '600 13.5px ' + tokens.font.wheel;
-  const occupied: { radius: number; angle: number; half: number }[] = [];
-
-  for (const p of tips.slice().sort((a, b) => b.radius - a.radius)) {
-    const half = Math.min(ctx.measureText(p.name).width, 94) / 2 + 7;
-    const ring = [208, 188, 168].find((radius) => {
-      if (radius < p.radius + 9) return false;
-
-      return occupied.every((label) => {
-        const gap = Math.abs(label.angle - p.angle);
-        return radius !== label.radius || Math.min(gap, turn - gap) * radius > half + label.half;
-      });
-    });
-
-    if (!ring) continue;
-
-    occupied.push({ radius: ring, angle: p.angle, half });
-    const pos = xy(p.angle, ring);
-    ctx.save();
-    ctx.translate(pos.x, pos.y);
-    ctx.rotate(p.angle + (Math.cos(p.angle) < 0 ? Math.PI : 0));
-    ctx.fillStyle = ink;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.strokeStyle = paper;
-    ctx.lineWidth = 3.5;
-    ctx.strokeText(p.name, 0, 0, 94);
-    ctx.fillText(p.name, 0, 0, 94);
-    ctx.restore();
-  }
 
   ctx.restore();
 }
