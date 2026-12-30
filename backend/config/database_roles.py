@@ -3,9 +3,10 @@
 from psycopg import sql
 
 from .deployment import DATABASE_USERS
+from .neon_roles import set_neon_password
 
 
-def configure_role(conn, name, password):
+def configure_role(conn, name, password, *, neon=False):
     role = sql.Identifier(name)
     if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", [name]).fetchone():
         conn.execute(sql.SQL("CREATE ROLE {} LOGIN").format(role))
@@ -19,7 +20,10 @@ def configure_role(conn, name, password):
         [name],
     ).fetchone():
         raise RuntimeError("Unexpected deployment role authority")
-    # Keep passwords out of SQL and database diagnostics.
+    if neon:
+        set_neon_password(conn, name, password)
+        return
+    # Standard PostgreSQL accepts a client-generated verifier.
     verifier = conn.pgconn.encrypt_password(
         password.encode(), name.encode(), b"scram-sha-256"
     ).decode()
@@ -28,9 +32,13 @@ def configure_role(conn, name, password):
     )
 
 
-def provision_roles(conn, passwords):
-    configure_role(conn, DATABASE_USERS["migrate"], passwords["MIGRATE_PASSWORD"])
-    configure_role(conn, DATABASE_USERS["api"], passwords["RUNTIME_PASSWORD"])
+def provision_roles(conn, passwords, *, neon=False):
+    configure_role(
+        conn, DATABASE_USERS["migrate"], passwords["MIGRATE_PASSWORD"], neon=neon
+    )
+    configure_role(
+        conn, DATABASE_USERS["api"], passwords["RUNTIME_PASSWORD"], neon=neon
+    )
     conn.execute("REVOKE ALL ON DATABASE tea FROM PUBLIC")
     conn.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC")
     conn.execute("GRANT CONNECT ON DATABASE tea TO tea_migrate, tea_runtime")
@@ -46,9 +54,9 @@ def provision_roles(conn, passwords):
         )
 
 
-def provision_reader(conn, password):
+def provision_reader(conn, password, *, neon=False):
     """Grant no ownership or elevated role to the backup login."""
-    configure_role(conn, "tea_backup", password)
+    configure_role(conn, "tea_backup", password, neon=neon)
     conn.execute("REVOKE ALL ON DATABASE tea FROM tea_backup")
     conn.execute("REVOKE ALL ON SCHEMA public FROM tea_backup")
     conn.execute("GRANT CONNECT ON DATABASE tea TO tea_backup")

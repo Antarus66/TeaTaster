@@ -22,7 +22,7 @@ LOCK = "SELECT pg_advisory_lock(791530421)"
 def provision():
     managed = os.environ.get("TEA_DATABASE") == "neon"
     keys = (*DATABASE_KEYS, "BACKUP_PASSWORD") if managed else DATABASE_KEYS
-    passwords = credentials(keys)
+    passwords = credentials(keys, neon=managed)
     with psycopg.connect(
         **{"connect_timeout": 5, **connection_options(os.environ)},
         dbname="tea",
@@ -30,9 +30,9 @@ def provision():
         password=passwords["BOOTSTRAP_PASSWORD"],
     ) as conn:
         conn.execute(LOCK)
-        provision_roles(conn, passwords)
+        provision_roles(conn, passwords, neon=managed)
         if managed:
-            provision_reader(conn, passwords["BACKUP_PASSWORD"])
+            provision_reader(conn, passwords["BACKUP_PASSWORD"], neon=True)
 
 
 def tables():
