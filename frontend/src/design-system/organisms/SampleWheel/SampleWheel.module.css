@@ -15,3 +15,18 @@
 .art > :is(canvas, [inert]) {
   pointer-events: none;
 }
+
+.art canvas[tabindex] {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+
+.art canvas[tabindex]:active {
+  cursor: grabbing;
+}
+
+.art canvas:focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: calc(-1 * var(--tt-state-focus-offset));
+}
