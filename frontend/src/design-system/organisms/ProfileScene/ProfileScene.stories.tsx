@@ -470,6 +470,11 @@ function verifyCup(view: '2d' | '3d', count: number): Story['play'] {
 const mist = { style: 'cloudy-mountains', face: 'cloudy-mountains', sample: 'reference' } as const;
 export const SeaOfMist: Story = { args: { ...mist, view: 'profile' }, play: verifyCup('2d', 39) };
 export const SeaOfMistTower: Story = { args: mist, play: verifyCup('3d', 39) };
+export const InkRim: Story = {
+  name: 'Ink rim',
+  args: { ...mist, names: false },
+  play: verifyCup('3d', 39),
+};
 export const SingleInfusionMist: Story = {
   args: { ...mist, sample: 'single', names: false },
   play: verifyCup('3d', 8),

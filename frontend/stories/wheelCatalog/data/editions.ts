@@ -114,6 +114,7 @@ const examples = {
       tower: {
         'Sea of mist': 'organisms-profile-scene--sea-of-mist-tower',
         'Edited mist': 'organisms-profile-scene--edited-mist-tower',
+        'Ink rim': 'organisms-profile-scene--ink-rim',
         ...(hasCloudStudies
           ? { 'Cloud studies': 'pages-prototypes-cloud-studies--b&args=initialView:tower' }
           : {}),

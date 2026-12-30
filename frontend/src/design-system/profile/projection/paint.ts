@@ -282,7 +282,6 @@ export function paint(
     paperTile?: HTMLImageElement;
     preview?: boolean;
     relief?: ReturnType<CreateRelief>;
-    draft?: boolean;
   } = { style: 'classic' },
 ) {
   const { style, glaze, links } = appearance;
@@ -332,7 +331,7 @@ export function paint(
   const contours = style === 'classic' || style === 'minimalist' || style === 'shino';
   const mist =
     style === 'cloudy-mountains'
-      ? paintMist(ctx, frame, model, labels, selection, reveal, appearance.relief, appearance.draft)
+      ? paintMist(ctx, frame, model, labels, selection, reveal, appearance.relief)
       : undefined;
 
   if (!surface && contours) {

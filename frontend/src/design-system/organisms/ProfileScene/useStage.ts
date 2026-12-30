@@ -329,9 +329,10 @@ export function useStage({
   const { sections, kiln } = useKiln(needsCeramic ? model : undefined, towerFailed);
   const ceramic = lifted ? kiln : undefined;
   const relief = useMemo(
-    () => (lifted ? createRelief?.(model, labels, selection) : undefined),
-    [lifted, createRelief, model, labels, selection],
+    () => (lifted ? createRelief?.(model, labels, towerFailed) : undefined),
+    [lifted, createRelief, model, labels, towerFailed],
   );
+  useLayoutEffect(() => relief?.dispose, [relief]);
   const showLayer = Boolean(factory && glaze && frame && (tower || frame.lift > 0));
   const layer = useTowerLayer(showLayer ? factory : undefined, frame, glaze, towerFailed);
   const slots =
@@ -369,7 +370,6 @@ export function useStage({
             : petals.surface),
         paperTile,
         relief,
-        draft: moving || !!drag.current?.moved,
       });
       const stage = el.parentElement!;
 
@@ -453,8 +453,6 @@ export function useStage({
     if (!start || e.pointerId !== start.id) return;
 
     drag.current = null;
-
-    if (relief && start.moved) orient({ ...camera });
 
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
