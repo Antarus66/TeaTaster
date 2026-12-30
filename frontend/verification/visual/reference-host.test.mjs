@@ -52,11 +52,11 @@ test('runner edge patterns are exact and bound to the reviewed board size', asyn
       1440,
       900,
       [
-        [170, 492, -1],
-        [428, 534, -1],
+        [603, 492, -1],
+        [861, 534, -1],
       ],
     ],
-    ['5-guest.png', 1440, 900, [[428, 534, -1]]],
+    ['5-guest.png', 1440, 900, [[861, 534, -1]]],
     [
       '12-phone-tasting.png',
       390,
@@ -94,6 +94,20 @@ test('runner edge patterns are exact and bound to the reviewed board size', asyn
     await compare(path, png, () => assert.fail('Reviewed frame rejected'));
     runner[0] ^= 1;
     assert.equal(matches(), false);
+  }
+});
+
+test('the reordered guest board rejects legacy Ripple pools edge changes', async () => {
+  const path = referenceHost('linux', 'x64') + '5-guest.png';
+  const original = await sharp(path).ensureAlpha().raw().toBuffer();
+  const runner = Buffer.from(original);
+
+  for (const [x, y] of [
+    [428, 534],
+    [170, 492],
+  ]) {
+    runner[(y * 1440 + x) * 4 + 2]--;
+    assert.equal(matchesRunnerWheel(path, original, runner, 1440, 900), false);
   }
 });
 
