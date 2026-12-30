@@ -271,7 +271,7 @@ it('limits the Shino Names default to 3D while preserving explicit choices', () 
   expect(result.current.state).toMatchObject({ names: false, infusions: true });
   send({ type: 'panel', panel: 'infusions' });
   send({ type: 'view', view: 'profile' });
-  expect(result.current.state.names).toBe(true);
+  expect(result.current.state.names).toBe(false);
   send({ type: 'view', view: 'tower' });
   send({ type: 'names' });
   expect(result.current.state.names).toBe(true);
