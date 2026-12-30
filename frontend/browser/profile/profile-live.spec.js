@@ -399,7 +399,7 @@ test.describe('phone profile', () => {
     await page.locator('.picks button').filter({ hasText: /^2$/ }).first().tap();
     await expect(page.locator('.tray [aria-current=true]')).toContainText('Пролив 2');
     await tab(page, 'Профіль смаку').tap();
-    await expect(page.getByText('Ароматів не вибрано').first()).toBeVisible();
+    await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '1');
     await expect(page.getByRole('table').getByRole('button', { name: 'Пролив 2' })).toHaveCount(0);
   });
 });
