@@ -8,11 +8,12 @@
 2. Run the applicable checks, commit the task's changes, and push the branch.
    Open a separate pull request against `main` for each task. Merge it once
    required checks and approvals are satisfied and conflicts are resolved.
-3. After the pull request merges, update the local `main` checkout from
-   `origin/main` with `git pull --ff-only origin main`. Preserve existing local
-   edits. If the update is blocked, report the files or branch divergence
-   preventing it. Verify local `main` contains the merge before reporting it
-   as updated.
+3. Immediately after GitHub confirms a pull request has merged into `main`,
+   run `git pull --ff-only origin main` in the local `main` checkout. Do this
+   before reporting completion or starting another task. Preserve local edits.
+   If the update is blocked, report the files or branch divergence preventing it.
+   Verify the merge is present with `git merge-base --is-ancestor <merge-sha> HEAD`
+   in that checkout before reporting it as updated.
 4. Include the pull request link, verification results, and local `main`
    status in the handoff.
 
