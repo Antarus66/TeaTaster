@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
 
-import { DialogTitle } from '@/design-system/overlays';
-import { Button, Dialog } from '@/design-system';
+import { ChooseDraftDialog } from '@/features/tasting/components/ChooseDraftDialog/ChooseDraftDialog';
 import { readCurrentWheel } from '@/features/tasting/services/api';
 import type { Draft } from '@/features/tasting/models/draft';
 import { publishedWheel, validateWheel } from '@/shared/models/wheel';
@@ -128,16 +127,9 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
     }
   };
 
-  const draftButtons = records?.map((record, i) => {
-    const selectDraft = () => persist([record]);
-
-    return (
-      <Button key={record.id} onClick={selectDraft}>
-        {i === 0 ? t('ui.keepAccount') : t('ui.keepGuest')} · {record.started} ·{' '}
-        {t('ui.picks', { total: Object.keys(record.picks).length })}
-      </Button>
-    );
-  });
+  function keepDraft(record: Draft) {
+    void persist([record]);
+  }
 
   return (
     <DraftContext.Provider
@@ -154,10 +146,7 @@ function Workspace({ children, owner }: { children: ReactNode; owner: string }) 
       }}
     >
       {children}
-      <Dialog open={choosing}>
-        <DialogTitle>{t('ui.chooseDraft')}</DialogTitle>
-        {draftButtons}
-      </Dialog>
+      <ChooseDraftDialog records={records ?? []} onKeep={keepDraft} />
       <ContinueTastingDialog
         open={confirm}
         onClose={closeDialog}
