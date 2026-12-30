@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { expect, fn, within } from 'storybook/test';
 
+import { Button } from '@/design-system';
 import {
   ChooseDraftDialog,
   type DraftChoice,
@@ -14,13 +17,23 @@ const records: DraftChoice[] = [
 const keep = fn();
 
 function Fixture() {
-  return <ChooseDraftDialog records={records} onKeep={keep} />;
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const showChoices = () => setOpen(true);
+
+  return (
+    <>
+      <Button onClick={showChoices}>{t('ui.resume')}</Button>
+      {open && <ChooseDraftDialog records={records} onKeep={keep} />}
+    </>
+  );
 }
 
 const meta = {
   title: 'Pages/Live tasting/Choose draft',
   component: Fixture,
-  play: async ({ canvasElement, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button'));
     const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog');
     await expect(dialog).toHaveAccessibleName(within(dialog).getByRole('heading').innerText);
     await userEvent.keyboard('{Escape}');
