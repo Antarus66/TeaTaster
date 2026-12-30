@@ -13,14 +13,6 @@ import { PreviewBoundary } from '@stories/wheelCatalog/Scene';
 import type { FeaturedWheel } from '@stories/LandingProportionsPrototype/lineups';
 import s from '@stories/LandingProportionsPrototype/landing.module.css';
 
-const wheelLabels = {
-  citrus: 'citrus',
-  shino: 'shino',
-  ripple: 'ripple',
-  lotus: 'lotus',
-  'cloudy-mountains': 'cloudyMountains',
-} as const;
-
 const captions = {
   en: { default: 'Free · Default', premium: 'Premium' },
   ua: { default: 'Безкоштовне · Типове', premium: 'Преміум' },
@@ -66,7 +58,7 @@ export function Drawing({ wheel, view, selected, data }: Props) {
                   width={1060}
                   aromaTree={tree}
                   locked
-                  projection={wheel === 'cloudy-mountains'}
+                  projection={false}
                   selected={selected}
                 />
               </div>
@@ -82,7 +74,7 @@ export function Drawing({ wheel, view, selected, data }: Props) {
         </PreviewBoundary>
       </div>
       <figcaption>
-        {t('styleGallery.' + wheelLabels[wheel])}
+        {t('styleGallery.' + wheel)}
         <small>{tier}</small>
       </figcaption>
     </figure>

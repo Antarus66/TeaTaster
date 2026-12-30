@@ -12,16 +12,15 @@ import g from '@/features/shell/components/GuestLanding/GuestLanding.module.css'
 import { languageFor } from '@/shared/i18n/format';
 import type { View } from '@/shared/types/profile';
 import { Drawing } from '@stories/LandingProportionsPrototype/Drawing';
-import { lineups, type Lineup } from '@stories/LandingProportionsPrototype/lineups';
+import { featuredWheels } from '@stories/LandingProportionsPrototype/lineups';
 import s from '@stories/LandingProportionsPrototype/landing.module.css';
 
 const notes = tree
   .leaves()
   .filter((leaf) => ['dark-honey', 'malt', 'sample-6-4'].includes(leaf.id));
-const shares = ['40', '46', '52'] as const;
-type Props = { lineup: Lineup; centerShare: (typeof shares)[number]; initial: View };
+type Props = { initial: View };
 
-function Landing({ lineup, centerShare, initial }: Props) {
+function Landing({ initial }: Props) {
   const { t, i18n } = useTranslation();
   const { track, panel, travel, index, jump } = useJourney(initial);
   const [selected, setSelected] = useState(() => notes.map((note) => note.id));
@@ -74,7 +73,7 @@ function Landing({ lineup, centerShare, initial }: Props) {
       </Button>
     );
   });
-  const drawings = lineups[lineup].wheels.map((wheel) => (
+  const drawings = featuredWheels.map((wheel) => (
     <Drawing key={wheel} wheel={wheel} view={view} selected={selected} data={data} />
   ));
   return (
@@ -98,9 +97,7 @@ function Landing({ lineup, centerShare, initial }: Props) {
               </p>
               <div className={g.notes}>{noteButtons}</div>
             </div>
-            <div className={s.gallery} data-share={centerShare}>
-              {drawings}
-            </div>
+            <div className={s.gallery}>{drawings}</div>
             <div className={g.actions}>
               <div>
                 <Button variant="primary" className={g.start} onClick={start}>
@@ -144,16 +141,12 @@ const meta = {
   title: 'Tea views/Landing proportions',
   component: Landing,
   parameters: { layout: 'fullscreen' },
-  args: { lineup: 'a', centerShare: '46', initial: 'wheel' },
+  args: { initial: 'wheel' },
   argTypes: {
-    lineup: { control: false },
-    centerShare: { name: 'Center share (%)', options: shares, control: 'inline-radio' },
     initial: { options: views, control: 'select' },
   },
 } satisfies Meta<typeof Landing>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const A: Story = { name: 'A · Citrus center', args: { lineup: 'a', centerShare: '40' } };
-export const B: Story = { name: 'B · Shino center', args: { lineup: 'b', centerShare: '46' } };
-export const C: Story = { name: 'C · Lotus center', args: { lineup: 'c', centerShare: '52' } };
+export const B: Story = { name: 'B · Shino center' };
