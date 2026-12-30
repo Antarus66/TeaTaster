@@ -56,3 +56,9 @@ The [Reading pane](../../../../frontend/stories/wheelCatalog/data/editions.ts) l
 - After cleanup, `npm run verify:source` passed. The isolated gateway passed all 14 cases covering release settings, review and profile parity with the picker enabled. The complete profile directory passed 29 cases with the picker disabled. The one skipped case requires an enabled Ink currents picker and passed in the enabled run.
 - The first post-cleanup suite had one failure in the desktop header hover check after pointer exit. Merged `origin/main` at `5a25fc74` with its existing fix for the resting screenshot. The focused header tests passed three times at each size. No baselines or tolerances changed.
 - On `b371b923`, `npm run verify:design` passed 815 unit tests, 861 Storybook checks and 19 visual comparisons. After its Storybook build, `npm run test:storybook -- wheels/` passed 21 checks for the catalog with 204 destinations and 173 distinct story IDs. Repeated source checks, production build and continuity all passed. No outstanding Ink currents verification gaps remain.
+
+### Merge verification
+
+The browser coverage check rejected the skipped disabled-picker case on `0ef02e55`. The test now uses the published Ink currents wheel as the default fixture when the picker is off. It verifies that the picker stays hidden and checks both infusions across reflow and reload. With the picker enabled, it still uses the account grant and selects the wheel in the gallery. All six style-release cases passed in each mode, including the coverage comparison, with no skips. The production implementation and coverage rules remain unchanged.
+
+Merged the Shino studies from `41c96ca7` and reconciled the catalog totals against the combined entries. All 21 wheel checks passed with 207 destinations and 176 distinct story IDs. Reopened the live wheel, component, Watercolor and Brush wakes from the Reading pane on desktop and phone with the expected locales.

@@ -1,7 +1,7 @@
 const { test, expect } = require('#browser/shared/api/traffic.js');
 const { randomUUID } = require('node:crypto');
 const { enabled: premiumEnabled, grant, revoke } = require('#browser/profile/premium.js');
-const { fixture, issue, send } = require('#browser/shared/fixture.js');
+const { fixture, issue, send, wheelDefault } = require('#browser/shared/fixture.js');
 const { pattern, matches } = require('#browser/shared/api/protocol.js');
 const { session: memberSession } = require('#browser/shared/contracts.js');
 const { currentTerms, respond } = require('#browser/shared/api/mocks.js');
@@ -263,15 +263,23 @@ test('illustrated publications retain their measurements, artwork and sharing pe
 test('Ink currents keeps strengths on their own infusion across compact and detailed views', async ({
   page,
 }) => {
-  test.skip(!process.env.MOCK_OAUTH || !premiumEnabled);
+  test.skip(!process.env.MOCK_OAUTH);
   await page.setViewportSize({ width: 1440, height: 900 });
   await fixture(page);
   try {
-    await grant(page);
+    if (premiumEnabled) await grant(page);
+    else await wheelDefault(page, 'ink-currents');
+
     await page.goto('/new-degustation');
-    await page.locator('[data-trigger=gallery]').click();
-    await page.locator('[data-choose=ink-currents]').press('Enter');
+    const picker = page.locator('[data-trigger=gallery]');
+
+    if (premiumEnabled) {
+      await picker.click();
+      await page.locator('[data-choose=ink-currents]').press('Enter');
+    }
+
     await expect(page.locator('[data-ink-bands=detail]')).toBeVisible();
+    await expect(picker).toHaveCount(premiumEnabled ? 1 : 0);
     await page.getByLabel('Track infusions').click();
     await expect(page.getByLabel('Track infusions')).toBeChecked();
     await page.locator('[data-ring=outer][aria-label=Rose]').press('3');
