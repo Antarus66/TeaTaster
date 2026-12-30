@@ -17,7 +17,7 @@ export function useProfileController(
   const requestFullWheel = useCallback(() => {
     set((previous) =>
       previous.identity === identity && previous.view !== 'wheel'
-        ? { ...previous, view: 'wheel', manual: undefined, selection: all }
+        ? { ...previous, view: 'wheel', manual: undefined, selection: all, selectionTouched: false }
         : previous,
     );
   }, [identity]);
@@ -44,7 +44,8 @@ export function useProfileController(
       if (event.view === state.view) return;
 
       if (event.view !== 'wheel') {
-        set({ ...state, view: event.view });
+        // The wheel derives its own group. Inspection starts at All and persists across projections.
+        set({ ...inspection, view: event.view });
         return;
       }
 
@@ -55,7 +56,7 @@ export function useProfileController(
         if (!route.pending && manual && manual !== current && numbers.includes(manual)) {
           route.onCurrent(manual);
         }
-      } else if (number !== current) {
+      } else if (inspection.selectionTouched && number !== current) {
         route.onFilter(number);
       }
 
@@ -92,6 +93,7 @@ export function useProfileController(
         set({
           ...state,
           selection: choice,
+          selectionTouched: true,
           manual: choice.kind === 'group' ? choice.number : state.manual,
         });
         break;

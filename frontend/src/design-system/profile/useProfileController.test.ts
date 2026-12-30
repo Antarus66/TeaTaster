@@ -32,7 +32,7 @@ const group = (number: number): Selection => ({ kind: 'group', number });
 const all = { kind: 'all' } as const;
 const lemon = { kind: 'aroma', id: '0' } as const;
 
-it('opens on the current group, traces by ID and retains inspection when labels change', () => {
+it('opens on all infusions, traces by ID and retains inspection when labels change', () => {
   const onCurrent = vi.fn();
   const { state, view, select, send, update, result } = open(
     { mode: 'live', onCurrent, pending: false },
@@ -41,7 +41,7 @@ it('opens on the current group, traces by ID and retains inspection when labels 
   );
   expect(state()).toMatchObject({ view: 'wheel', names: true, infusions: true });
   view('profile');
-  expect(state()).toMatchObject({ selection: group(1), names: false, infusions: true });
+  expect(state()).toMatchObject({ selection: all, names: false, infusions: true });
   send({ type: 'names' });
   send({ type: 'infusions' });
   select(lemon);
@@ -73,7 +73,7 @@ it('opens on the current group, traces by ID and retains inspection when labels 
     names: true,
     infusions: false,
     panel: 'infusions',
-    selection: group(1),
+    selection: all,
   });
   expect(onCurrent).not.toHaveBeenCalled();
 });
@@ -93,7 +93,7 @@ it('applies only the last changed manual number on return to an eligible live dr
   expect(onCurrent).toHaveBeenCalledExactlyOnceWith(20);
   update({ current: 20 });
   view('tower');
-  expect(state().selection).toEqual(group(20));
+  expect(state().selection).toEqual(all);
   select(group(3));
   update({ current: 20 }, { mode: 'live', pending: true, onCurrent });
   view('wheel');
@@ -113,6 +113,9 @@ it('returns a selected group or All to the review filter only', () => {
   view('wheel');
   expect(onFilter).toHaveBeenCalledExactlyOnceWith(20);
   update({ current: 20 });
+  view('tower');
+  view('wheel');
+  expect(onFilter).toHaveBeenCalledTimes(1);
   view('profile');
   select(all);
   view('wheel');
@@ -139,7 +142,7 @@ it('keeps manual selections across projections without scheduling any advancemen
   );
   view('tower');
   // The current draft can be empty, even when earlier groups have observations.
-  expect(state().selection).toEqual(group(7));
+  expect(state().selection).toEqual(all);
 
   for (const choice of [group(1), all, lemon]) {
     select(choice);

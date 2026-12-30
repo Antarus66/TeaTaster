@@ -7,6 +7,7 @@ type Inspection = ProfileState & {
   display: Record<'profile' | 'tower', Pick<ProfileState, 'names' | 'infusions'>>;
   // Only an explicit number choice may change the live editing group.
   manual?: number;
+  selectionTouched?: boolean;
   namesTouched?: boolean;
 };
 

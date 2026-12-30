@@ -37,6 +37,10 @@ test('Profile workspace keeps the private header, one active view and the last m
   await expect(tabs.nth(1)).toBeFocused();
   await expect(page.getByRole('tabpanel', { name: 'Taste profile' })).toBeVisible();
   await expect(wheel).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Infusion 1', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
   await expect(page.getByLabel('Notes')).toHaveCount(1);
   await expect(page.getByRole('textbox')).toHaveCount(0);
   await page.locator('.details textarea').evaluate((node) => node.focus());
