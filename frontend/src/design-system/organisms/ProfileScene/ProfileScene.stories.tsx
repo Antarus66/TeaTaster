@@ -164,7 +164,7 @@ function SceneExample({
                 state={state}
                 dispatch={dispatch}
                 mode="review"
-                title="Tieguanyin"
+                title={traced ? 'Spring Mist' : 'Tieguanyin'}
               />
             </div>
           </div>
@@ -571,5 +571,15 @@ export const IronSeam: Story = {
         ),
       { timeout: 15000 },
     );
+  },
+};
+
+export const BeadedFall: Story = {
+  args: {
+    style: 'ripple',
+    traced: true,
+    reviewPanel: true,
+    names: false,
+    selection: { kind: 'aroma', id: 'jasmine' },
   },
 };
