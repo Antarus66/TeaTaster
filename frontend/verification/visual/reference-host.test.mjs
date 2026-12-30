@@ -56,6 +56,7 @@ test('runner edge patterns are exact and bound to the reviewed board size', asyn
         [861, 534, -1],
       ],
     ],
+    ['5-guest.png', 1440, 900, [[861, 534, -1]]],
     [
       '12-phone-tasting.png',
       390,
