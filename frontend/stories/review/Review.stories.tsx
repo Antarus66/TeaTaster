@@ -70,7 +70,7 @@ function Review({
   fail,
 }: {
   result: Display;
-  initialWheel?: (typeof fineLineWheels)[number];
+  initialWheel?: keyof typeof catalog.editions;
   shared?: boolean;
   granted?: boolean;
   stylesEnabled?: boolean;
@@ -742,4 +742,28 @@ export const SharedFineLines: Story = {
   args: { shared: true, result: { ...sharedEdition(traced.wheel), groups: traceGroups } },
   globals: { locale: 'ua', viewport: { value: 'phone' } },
   play: followAroma('lemon', 2),
+};
+
+export const ProfileInfusionColumn: Story = {
+  args: { result: springCup, initialWheel: 'shino' },
+  render: ({ initialWheel = 'shino', result, ...props }) => (
+    <Review
+      key={initialWheel}
+      {...props}
+      result={{ ...result, wheel: catalog.editions[initialWheel] }}
+    />
+  ),
+  play: projection('2d'),
+};
+
+export const SharedProfileInfusionColumn: Story = {
+  args: { shared: true, result: sharedEdition(catalog.editions.shino) },
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+  play: projection('2d'),
+};
+
+export const LongProfileInfusionColumn: Story = {
+  args: { result: longProfile },
+  globals: { viewport: { value: 'phone' } },
+  play: projection('2d'),
 };

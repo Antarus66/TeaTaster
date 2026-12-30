@@ -405,3 +405,9 @@ button.action.row {
     min-height: var(--tt-size-control);
   }
 }
+
+@container (max-width: 640px) {
+  .camera[data-plan='true'] .summary {
+    display: none;
+  }
+}

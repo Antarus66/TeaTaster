@@ -76,7 +76,10 @@ test('live 3D rests on the wheel until a second infusion has choices', async ({ 
   await expect(caption).toHaveCount(0);
   const raised = await level.boundingBox();
   expect(raised.y + raised.height / 2).toBeLessThan(await wheelCenter());
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'All', exact: true })
+    .and(page.locator('[aria-pressed]'))
+    .click();
   await expect(level).toHaveAttribute('aria-pressed', 'false');
   expect(await level.boundingBox()).toEqual(raised);
   await page.getByRole('table').getByRole('button', { name: 'Lemon', exact: true }).click();
@@ -170,9 +173,12 @@ test('returning applies only an explicit group once and reveals its wrapped chip
     page.getByRole('table').getByRole('button', { name: 'Infusion ' + n, exact: true });
   await expect(group(3)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
-  const all = page.getByRole('button', { name: 'All', exact: true });
+  const column = page.getByRole('group', { name: 'Infusion levels', exact: true });
+  const all = column.getByRole('button', { name: 'All', exact: true });
+  await expect(page.getByRole('checkbox', { name: 'Names', exact: true })).not.toBeChecked();
   await all.click();
-  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await expect(all).toBeDisabled();
+  await expect(group(3)).toHaveAttribute('aria-pressed', 'false');
   await tab(page, 'Full wheel').click();
   await expect(leaf(page)).toBeVisible();
   expect(await draft(page)).toEqual(original);
@@ -297,7 +303,10 @@ test.describe('Watercolor', () => {
       'aria-pressed',
       'true',
     );
-    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'All', exact: true })
+      .and(page.locator('[aria-pressed]'))
+      .click();
     await expect(flat).toHaveAttribute('data-points', '2');
     await expect(
       table.getByRole('button', { name: /Jasmine · Infusion 1 · Intensity unset/ }),
