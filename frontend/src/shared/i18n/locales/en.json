@@ -557,5 +557,22 @@
     "405": "Method Not Allowed",
     "500": "Internal Server Error",
     "unknown": "An unexpected error has occurred"
+  },
+  "guestLanding": {
+    "steps0": "Wheel",
+    "steps1": "2D profile",
+    "steps2": "3D evolution",
+    "titles0": "Name what you taste.",
+    "titles1": "See your taste profile.",
+    "titles2": "Follow each infusion.",
+    "prompts0": "Try adding or removing aromas from this sample.",
+    "prompts1": "Each mark shows one aroma in the tasting.",
+    "prompts2": "Read the six infusions from bottom to top.",
+    "cues0": "Scroll to see the 2D profile",
+    "cues1": "Scroll to explore in 3D",
+    "cues2": "Back to the wheels",
+    "rotate": "Scroll to rotate the profiles",
+    "start": "Start tasting",
+    "guest": "No account needed"
   }
 }

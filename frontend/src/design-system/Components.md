@@ -515,6 +515,10 @@ viewport, with a localized image label and a passive fallback for missing
 artwork. It adds no link, button, camera or selector. The parent card owns
 navigation to the saved tasting.
 
+### Sample wheel
+
+Use `SampleWheel` for a passive illustration of the shared six-infusion gallery sample. Pass a `SampleDesign`, readonly selected aroma IDs, the shared projection time and an azimuth offset in radians. The caller owns stage navigation and selection. The preview owns geometry, the projected face and canvas, and unavailable-artwork feedback. Use Button with `aria-current="step"` for direct navigation and `aria-pressed` for sample toggles.
+
 ### Shino 3D
 
 ProfileScene uses Painted Petals in the plan and lazy-loads Kiln freckles for the Shino tower. Supply the published tree and actual groups through the existing profile props. The ceramic uses the stage geometry, localized wheel sections and standard camera. Each measured occurrence anchors a fired mark. The table keeps hidden occurrences accessible. Shino 3D starts with Names off and Infusions on where applicable. ProfileWorkspace owns explicit toggles. The gallery uses only its fixed sample.

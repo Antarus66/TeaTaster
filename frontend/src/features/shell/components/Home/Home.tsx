@@ -1,99 +1,17 @@
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import dynamic from 'next/dynamic';
-
-import type { WheelEdition } from '@/shared/types/wheel';
-import { Button, LegalFooter, FlowingProvider, FamilyBrowser, ShinoShelf } from '@/design-system';
 import { MemberHeading, Timeline } from '@/features/history';
 import { useDraft } from '@/features/tasting';
-import { readCurrentWheel } from '@/features/shell/services/wheel';
 import { useSession } from '@/features/account';
-import { AromaTree, publishedWheel, type Aroma } from '@/shared/models/wheel';
-import { useSquare } from '@/shared/hooks';
+import { GuestLanding } from '@/features/shell/components/GuestLanding/GuestLanding';
+import type { GuestPose } from '@/features/shell/components/GuestLanding/useJourney';
 
 import homeStyles from '@/features/shell/components/Home/Home.module.css';
 import listingStyles from '@/design-system/styles/layout/listing.module.css';
 
-const Circle = dynamic(() => import('@/design-system/organisms/AromaCircle/AromaCircle'), {
-  ssr: false,
-});
-
-function Preview() {
-  const { t } = useTranslation();
-  const { ready, start } = useDraft();
-  const [preview, set] = useState<{ tree: AromaTree; edition?: WheelEdition }>();
-  const [failed, fail] = useState(false);
-  const { ref, size } = useSquare();
-
-  useEffect(() => {
-    let active = true;
-    readCurrentWheel()
-      .then((response) => {
-        if (!active) return;
-
-        const { root, edition } = publishedWheel(response);
-        set({ tree: new AromaTree(root), edition });
-      })
-      .catch(() => {
-        if (active) fail(true);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const startWithAroma = (n: Aroma) => start(undefined, n.id);
-
-  return (
-    <FlowingProvider width={size} preview={{ edition: preview?.edition }}>
-      <div className={homeStyles.sample}>
-        <div ref={ref} className={`preview ${homeStyles.preview}`}>
-          {failed ? (
-            <p role="alert">{t('ui.wheelMissing')}</p>
-          ) : preview && size > 0 ? (
-            <Circle
-              width={size}
-              aromaTree={preview.tree}
-              preview
-              previewEdition={preview.edition}
-              onPick={ready ? startWithAroma : undefined}
-            />
-          ) : (
-            t('ui.loading')
-          )}
-        </div>
-        <ShinoShelf />
-        {preview && size > 0 && (
-          <FamilyBrowser
-            tree={preview.tree}
-            selected={[]}
-            onPick={ready ? startWithAroma : undefined}
-          />
-        )}
-      </div>
-    </FlowingProvider>
-  );
-}
-
-function TastingSteps() {
-  const { t } = useTranslation();
-  const instructions = [1, 2, 3].map((n) => (
-    <li key={n}>
-      <b>{t('ui.step' + n)}</b>
-      <div>{t('ui.help' + n)}</div>
-    </li>
-  ));
-
-  return <ol>{instructions}</ol>;
-}
-
-export default function Home() {
-  const { user, login, failed } = useSession();
+export default function Home({ initialPose }: { initialPose?: GuestPose }) {
+  const { user, failed, checking } = useSession();
   const { ready, start, resume, draft } = useDraft();
-  const { t } = useTranslation();
 
-  if (user === undefined || failed) return null;
+  if (user === undefined || failed || checking) return null;
 
   const startTasting = () => start();
 
@@ -108,34 +26,14 @@ export default function Home() {
     );
   }
 
-  const actions = (
-    <div className={`actions ${listingStyles.actions}`}>
-      {draft && (
-        <Button className="btn" onClick={resume}>
-          {t('ui.resume')}
-        </Button>
-      )}
-      <Button variant="primary" className="btn primary" disabled={!ready} onClick={startTasting}>
-        {t('degustation.start-degustation')}
-      </Button>
-      <Button variant="quiet" className="quiet" onClick={login}>
-        {t('ui.keep')}
-      </Button>
-    </div>
-  );
+  const resumeTasting = () => resume();
 
   return (
-    <>
-      <main className={`paper guest ${listingStyles.paper} ${homeStyles.guest}`}>
-        <section>
-          <h1>{t('ui.headline')}</h1>
-          <p>{t('ui.intro')}</p>
-          {actions}
-          <TastingSteps />
-        </section>
-        <Preview />
-      </main>
-      <LegalFooter />
-    </>
+    <GuestLanding
+      initialPose={initialPose}
+      ready={ready}
+      start={startTasting}
+      resume={draft ? resumeTasting : undefined}
+    />
   );
 }

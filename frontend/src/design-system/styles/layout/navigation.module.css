@@ -143,3 +143,10 @@
     font-size: var(--tt-type-brand);
   }
 }
+
+.guestHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--tt-color-paper) var(--tt-paper-texture);
+}

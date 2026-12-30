@@ -276,7 +276,8 @@ const meta = {
         >
           <DraftContext.Provider
             value={{
-              ready: true,
+              ready: ctx.parameters.draftReady !== false,
+              draft: ctx.parameters.returning ? liveDraft : undefined,
               start: noop,
               resume: noop,
               edit: ignoreChanges,
@@ -335,127 +336,61 @@ export const Comparison: Story = {
 export const Guest: Story = {
   render: () => <Home />,
   play: async ({ canvas }) => {
-    (await canvas.findByLabelText(/^(Lemon|Лимон|Citron)$/)).focus();
+    await expect(await canvas.findByText('Cloudy Mountains')).toBeVisible();
   },
 };
 
-export const MinimalistGuest: Story = {
-  parameters: { guest: true, minimalist: true },
-  render: () => <Home />,
-  play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      expect(canvasElement.querySelector('svg[data-artwork=minimalist]')).toBeVisible(),
-    );
-    await expect(canvasElement.querySelectorAll('[data-ring]')).toHaveLength(144);
-  },
-};
-
-export const ShinoGuest: Story = {
-  parameters: { guest: true, shino: true },
-  render: () => <Home />,
-};
-export const ShinoGuestPhone: Story = {
-  ...ShinoGuest,
+export const GuestPhone: Story = {
+  ...Guest,
+  parameters: { guest: true },
   globals: { viewport: { value: 'phone' }, locale: 'ua' },
-  play: async ({ canvasElement, userEvent }) => {
-    const group = await waitFor(() => {
-      const item = canvasElement.querySelector<SVGGElement>(
-        '[data-artwork=shino] [data-tier=group]',
-      );
+};
 
-      if (!item) throw Error('Waiting for Shino');
+export const GuestProfile: Story = {
+  parameters: { guest: true },
+  render: () => <Home initialPose="profile" />,
+};
 
-      return item;
-    });
+export const GuestEvolution: Story = {
+  parameters: { guest: true },
+  render: () => <Home initialPose="tower" />,
+};
 
-    if (group.getAttribute('role') === 'button') {
-      await userEvent.click(group);
-      await expect(canvasElement.querySelector('[data-list-note]')).toBeVisible();
-    } else {
-      await expect(canvasElement.querySelector('[data-tier=note]')).toBeVisible();
+export const GuestTurned: Story = {
+  parameters: { guest: true },
+  render: () => <Home initialPose="turned" />,
+};
+
+export const GuestPreparing: Story = {
+  ...Guest,
+  parameters: { guest: true, draftReady: false },
+};
+
+export const GuestReturning: Story = {
+  ...GuestPhone,
+  parameters: { guest: true, returning: true },
+};
+
+export const GuestSampleEdited: Story = {
+  ...Guest,
+  parameters: { guest: true },
+  play: async ({ canvas, userEvent }) => {
+    const note = canvas.getByRole('button', { name: /^(Jasmine|Жасмин|Jasmín)$/ });
+    await userEvent.click(note);
+    await expect(note).toHaveAttribute('aria-pressed', 'false');
+  },
+};
+
+export const GuestSampleCleared: Story = {
+  ...GuestPhone,
+  play: async ({ canvas, userEvent }) => {
+    const notes = canvas.getAllByRole('button', { pressed: true });
+    await expect(notes).toHaveLength(3);
+
+    for (const note of notes) {
+      await userEvent.click(note);
+      await expect(note).toHaveAttribute('aria-pressed', 'false');
     }
-  },
-};
-
-export const CitrusGuest: Story = {
-  parameters: { guest: true, citrus: true },
-  render: () => <Home />,
-  play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      expect(
-        canvasElement.querySelectorAll('svg[data-artwork=citrus] [data-tier=group]'),
-      ).toHaveLength(32),
-    );
-  },
-};
-export const CitrusGuestPhone: Story = {
-  ...CitrusGuest,
-  globals: { viewport: { value: 'phone' }, locale: 'ua' },
-};
-
-export const FlowingGuest: Story = {
-  parameters: { guest: true, flowing: true },
-  render: () => <Home />,
-  play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      expect(
-        canvasElement.querySelectorAll('svg[data-flowing=true] [data-tier=group]'),
-      ).toHaveLength(32),
-    );
-  },
-};
-
-export const FlowingGuestPhone: Story = {
-  ...FlowingGuest,
-  globals: { viewport: { value: 'phone' }, locale: 'ua' },
-  play: async ({ canvasElement, userEvent }) => {
-    const fruit = await within(canvasElement).findByRole('button', {
-      name: /^(Bright fruit|Свіжі фрукти|Svěží ovoce)$/,
-    });
-    await userEvent.click(fruit);
-
-    if (canvasElement.querySelector('[data-tier=note]')) {
-      await expect(canvasElement.querySelector('[data-tier=detail]')).toBeVisible();
-      return;
-    }
-
-    await expect(
-      canvasElement.querySelectorAll('[data-family-browser] [data-strength-id]'),
-    ).toHaveLength(8);
-  },
-};
-
-export const CloudyMountains: Story = {
-  parameters: { guest: true, mountains: true },
-  render: () => <Home />,
-  play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      expect(
-        canvasElement.querySelectorAll('svg[data-artwork=cloudy-mountains] [data-tier=group]'),
-      ).toHaveLength(32),
-    );
-  },
-};
-
-export const CloudyMountainsPhone: Story = {
-  ...CloudyMountains,
-  globals: { viewport: { value: 'phone' }, locale: 'ua' },
-  play: async (context) => {
-    await waitFor(() =>
-      expect(
-        context.canvasElement.querySelector('[data-artwork=cloudy-mountains] [data-tier=group]'),
-      ).toBeVisible(),
-    );
-
-    if (context.canvasElement.querySelector('[data-tier=note]')) {
-      await expect(context.canvasElement.querySelector('[data-tier=group]')).toHaveAttribute(
-        'role',
-        'img',
-      );
-      return;
-    }
-
-    await FlowingGuestPhone.play?.(context);
   },
 };
 
