@@ -13,8 +13,8 @@ test('distinguish every original wheel study, print and argument', () => {
   const ids = [...new Set(stories.map((story) => story.split('&')[0]))];
   expect(rows).toHaveLength(32);
   expect(rows.flatMap((row) => Object.keys(row.views))).toHaveLength(58);
-  expect(stories).toHaveLength(197);
-  expect(ids).toHaveLength(171);
+  expect(stories).toHaveLength(203);
+  expect(ids).toHaveLength(172);
   expect(
     ids.filter((id) =>
       /^pages-prototypes-(aroma-atlas|shino|ink-wheel|independent-wheel)--/.test(id),

@@ -313,11 +313,13 @@ changes display order. A refresh updates the menu independently of the draft.
 Glazed Cup, Lotus folio, Ink currents, Ripple pools and Mountain fan are
 premium editions. With the grant and premium flag, choosing a card passes the
 full publication to `choose`. Locked Glazed Cup and Lotus folio cards show a
-static wheel specimen. The other three open local Spring Mist sample sheets.
-`samplePath(language, style, view, true)` selects the 128-aroma wheel prints
-and the three illustrated profile and tower samples. Generate them with
-`STORYBOOK_PORT=6024 node verification/visual/editionPrints.mjs` against
-Storybook running on that port. TeaRoom retains its original prints.
+static wheel specimen. The other three open local sample sheets.
+Current TeaWheel prints use Yunnan Dian Hong. Generate all 42 with
+`STORYBOOK_PORT=6024 node verification/visual/editionPrints.mjs`.
+Each branch that changes a wheel's design must regenerate that wheel's
+current prints in the same branch. Set `PRINT_STYLES` to the relevant design ID
+or comma-separated IDs. The capture uses the canonical eight-infusion record.
+Earlier compositions keep their original print paths and captions.
 Only a hovered illustration above 740 px animates the sample. Phones,
 touch, keyboard focus and reduced motion keep previews still.
 

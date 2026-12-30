@@ -118,12 +118,14 @@
         "profile": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist",
           "Edited mist": "organisms-profile-scene--edited-mist",
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:profile",
           "Guest landing": "pages-history--guest-profile",
           "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:cloudy-mountains"
         },
         "tower": {
           "Sea of mist": "organisms-profile-scene--sea-of-mist-tower",
           "Edited mist": "organisms-profile-scene--edited-mist-tower",
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:tower",
           "Guest landing": "pages-history--guest-evolution"
         },
         "wheel": {
@@ -131,6 +133,7 @@
           "Painted wheel": "pages-prototypes-painted-wheel--f",
           "Morning light": "pages-prototypes-painted-wheel--morning",
           "Revised aromas · 128": "tea-views-revised-aromas--cloudy-mountains",
+          "Dian Hong · Honey and malt": "tea-views-dian-hong--a&args=wheel:cloudy-mountains;initial:wheel",
           "Guest landing": "pages-history--guest"
         }
       }
@@ -422,9 +425,9 @@
       "name": "Shino",
       "stage": "edition",
       "views": {
-        "wheel": "pages-live-tasting--shino",
-        "profile": "organisms-profile-scene--shino-profile",
-        "tower": "organisms-profile-scene--shino-tower"
+        "wheel": "tea-views-dian-hong--a&args=wheel:shino;initial:wheel",
+        "profile": "tea-views-dian-hong--a&args=wheel:shino;initial:profile",
+        "tower": "tea-views-dian-hong--a&args=wheel:shino;initial:tower"
       },
       "versions": {
         "profile": {
@@ -433,6 +436,7 @@
           "Iron bridge": "pages-prototypes-shino--b",
           "Painted petals": "pages-prototypes-shino--i",
           "Pooled glaze": "pages-prototypes-shino--a",
+          "Original": "organisms-profile-scene--shino-profile",
           "Infusion side column": "pages-review--profile-infusion-column&args=initialWheel:shino"
         },
         "tower": {
@@ -442,12 +446,14 @@
           "Iron bridge": "pages-prototypes-shino--e",
           "Painted petals": "pages-prototypes-shino--j",
           "Pooled glaze": "pages-prototypes-shino--d",
-          "Fine lines": "pages-review--fine-lines&args=initialWheel:shino"
+          "Fine lines": "pages-review--fine-lines&args=initialWheel:shino",
+          "Original": "organisms-profile-scene--shino-tower"
         },
         "wheel": {
           "Quiet wheel": "pages-prototypes-quiet-wheel--j",
           "Painted wheel": "pages-prototypes-painted-wheel--j",
-          "Revised aromas · 128": "tea-views-revised-aromas--shino"
+          "Revised aromas · 128": "tea-views-revised-aromas--shino",
+          "Original": "pages-live-tasting--shino"
         }
       }
     },

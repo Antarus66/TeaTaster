@@ -1,4 +1,4 @@
-// Capture the permanent Spring Mist story in an empty, local browser context.
+// Capture the Dian Hong showcase story in an empty, local browser context.
 // No API, cookies, user record or active draft can enter the printed sample.
 import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
@@ -21,31 +21,22 @@ try {
 
   for (const language of ['en', 'ua', 'cs']) {
     for (const view of ['wheel', 'profile', 'tower']) {
-      const designs = {
-        ...(view === 'wheel'
-          ? {
-              lotus: 'lotus',
-              shino: 'shino',
-              citrus: 'citrus',
-              minimalist: 'glaze',
-              'cloudy-mountains': 'cloudy',
-            }
-          : {}),
-        brush: 'ink',
-        ripple: 'ripple',
-        folds: 'fan',
-      };
+      const designs = ['brush', 'ripple', 'folds'];
 
-      for (const [key, story] of Object.entries(designs)) {
+      if (view === 'wheel') {
+        designs.push('lotus', 'shino', 'citrus', 'minimalist', 'cloudy-mountains');
+      }
+
+      for (const key of designs) {
         if (process.env.PRINT_STYLES && !process.env.PRINT_STYLES.split(',').includes(key)) {
           continue;
         }
 
-        const path = `public/styles/spring-mist-v3/${language}/${view}`;
+        const path = `public/styles/dian-hong-v1/${language}/${view}`;
         await mkdir(path, { recursive: true });
-        const suffix = view === 'wheel' ? '' : '-' + view;
         await page.goto(
-          `${base}/iframe.html?viewMode=story&id=pages-review--current-${story}${suffix}&globals=locale:${language}`,
+          `${base}/iframe.html?viewMode=story&id=tea-views-dian-hong--a&args=wheel:${key};initial:${view}&globals=locale:${language}`,
+          { waitUntil: 'domcontentloaded', timeout: 45_000 },
         );
         const stage = page.locator(
           view === 'wheel'
@@ -77,7 +68,7 @@ try {
           throw Error('Wrong illustration: ' + key);
         }
 
-        if (view !== 'wheel' && (await stage.getAttribute('data-points')) !== '39') {
+        if (view !== 'wheel' && (await stage.getAttribute('data-points')) !== '38') {
           throw Error('Missing sample observations');
         }
 
