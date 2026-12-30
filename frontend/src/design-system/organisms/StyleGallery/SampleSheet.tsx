@@ -22,7 +22,6 @@ function Still({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-// The only content source is the offline Spring Mist asset set.
 export function SampleSheet({
   sample,
   allowed,
@@ -57,7 +56,7 @@ export function SampleSheet({
   });
   return (
     <div className={s.sheet} data-print={style}>
-      <p>{t('styleGallery.sample')}</p>
+      <p>{t(teaWheel ? 'styleGallery.dianHongSample' : 'styleGallery.sample')}</p>
       <Tabs<View>
         id={id}
         placement="panel"

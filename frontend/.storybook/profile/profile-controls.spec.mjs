@@ -94,9 +94,21 @@ for (const width of [1440, 390]) {
     const header = page.getByRole('tablist').first();
     const tabs = header.getByRole('tab');
     await expect(tabs).toHaveCount(3);
+    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+    await page.mouse.move(0, 0);
+    await expect(header).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const capture = () => header.screenshot({ animations: 'disabled' });
-    const resting = await capture();
+    // Establish the resting pixels only after two consecutive frames agree.
+    let resting = await capture();
+    await expect
+      .poll(async () => {
+        const next = await capture();
+        const stable = next.equals(resting);
+        resting = next;
+        return stable;
+      })
+      .toBe(true);
     // Include the 1px rule and the rest of the target below it.
     const rows = width > 470 ? 7 : 2;
     const bottom = async (image) => {
