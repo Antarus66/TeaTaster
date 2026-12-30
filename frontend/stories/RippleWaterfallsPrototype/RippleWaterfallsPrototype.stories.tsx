@@ -1,4 +1,4 @@
-// Disposable waterfall studies on the six-infusion Ripple pools review.
+// Selected C · Beaded fall study on the six-infusion Ripple pools review.
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useMemo, useState } from 'react';
 import ProfilePanel from '@/design-system/organisms/ProfilePanel/ProfilePanel';
@@ -12,7 +12,7 @@ import { adjacentPairs, repeated } from '@/shared/models/profile';
 import type { ProfileEvent, ProfileState } from '@/shared/types/profile';
 import { traceGroups } from '@stories/profile/trace';
 import { editionSample } from '@stories/tasting/wheelCatalog';
-import { drawFall, type Waterfall } from '@stories/RippleWaterfallsPrototype/paint';
+import { drawBeadedFall } from '@stories/RippleWaterfallsPrototype/paint';
 
 const data = { tree: editionSample('ripple').tree, tracking: true, groups: traceGroups };
 const model = sceneGeometry({ style: 'ripple', data });
@@ -25,14 +25,14 @@ const initial: ProfileState = {
   view: 'tower',
 };
 
-function Study({ waterfall }: { waterfall: Waterfall }) {
+function Study() {
   const [state, set] = useState(initial);
   const surface = useMemo<ProfileSurface>(
     () => (ctx, frame, plane, labels, opacity, trace) => {
       if (state.selection.kind === 'aroma') {
         const pair = pairs.find(({ to }) => to.number === plane.number && to.id === trace);
 
-        if (pair) drawFall(ctx, frame, pair, waterfall);
+        if (pair) drawBeadedFall(ctx, frame, pair);
       }
 
       // Use the ordinary lake and stone painter, including its filtered inspection view.
@@ -40,7 +40,7 @@ function Study({ waterfall }: { waterfall: Waterfall }) {
       const tint = (id: string) => labels.get(id)!.color;
       paintSurface(ctx, frame, 'ripple', points, trace ? [] : plane.outline, tint, opacity);
     },
-    [state.selection.kind, waterfall],
+    [state.selection.kind],
   );
 
   function dispatch(event: ProfileEvent) {
@@ -90,6 +90,4 @@ const meta = {
 } satisfies Meta<typeof Study>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const A: Story = { name: 'A · Ink stream', args: { waterfall: 'stream' } };
-export const B: Story = { name: 'B · Silk curtain', args: { waterfall: 'curtain' } };
-export const C: Story = { name: 'C · Beaded fall', args: { waterfall: 'beads' } };
+export const C: Story = { name: 'C · Beaded fall' };
