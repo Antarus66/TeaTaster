@@ -154,6 +154,7 @@ const examples = {
     },
   },
   shino: {
+    aliases: ['Dian Hong · Honey and malt'],
     stories: trio(
       'tea-views-dian-hong--a&args=wheel:shino;initial:wheel',
       'tea-views-dian-hong--a&args=wheel:shino;initial:profile',
