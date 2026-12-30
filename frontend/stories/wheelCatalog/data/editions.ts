@@ -170,6 +170,9 @@ const examples = {
       },
       tower: {
         'Kiln freckles': 'organisms-profile-scene--kiln-freckles',
+        'Milk stone': 'tea-views-shino-solid--a',
+        'Fluted blossom': 'tea-views-shino-solid--b',
+        'Iron facets': 'tea-views-shino-solid--c',
         'Crackle glaze': `${shino}h`,
         'Exposed clay': `${shino}f`,
         'Iron bridge': `${shino}e`,
