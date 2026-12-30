@@ -1,0 +1,6 @@
+# actionlint 1.7.12 predates the GitHub Actions concurrency queue option.
+# testing/deployment/workflows.py checks the full concurrency mappings.
+paths:
+  ".github/workflows/{deploy,protected-release,recovery}.yml":
+    ignore:
+      - '^unexpected key "queue" for "concurrency" section\.'

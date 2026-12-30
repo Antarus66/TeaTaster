@@ -2,7 +2,7 @@
 
 ## Why
 
-Tea Taster needs an affordable first launch with automated checks on every pull request. The owner wants the agent to handle setup and operations while retaining personal control of when a tested revision reaches users.
+Tea Taster needs an affordable first launch with automated checks on every pull request. The owner wants the agent to handle setup and operations while authorizing the first launch, then deploying each verified merge automatically.
 
 ## What Changes
 
@@ -15,13 +15,13 @@ Tea Taster needs an affordable first launch with automated checks on every pull 
 - Remove five-second database polling from production Compose and exclude it from Lightsail. Keep private startup readiness and database-free liveness. Verify Neon can sleep and wake.
 - Block publication unless five simultaneous visitors can make an aroma selection within 2.5 seconds at the 75th percentile. Verify mobile and desktop separately with Neon both awake and waking.
 - Schedule encrypted, independent database backups and check recovery. Require a verified pre-migration backup of existing data.
-- Reserve production changes for the owner. **Prepare release** authorizes deployment to the single production service with public access closed and any maintenance window. **Deploy production** opens traffic only after the owner reviews passing evidence for that exact candidate. Merges, tags, timers and a successful build never deploy.
+- After a verified first public release, enable automatic deployment for every PR merged into protected `main`. Queue the exact commits, verify each merge and its CI artifacts and stage it privately. Admit that candidate automatically only after independent live checks. Keep rollback and recovery under owner control.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `release-automation` covers agent-operated setup, continuous verification, trusted candidate selection and owner-controlled release and rollback.
+- `release-automation` covers agent-operated setup, continuous verification, trusted candidate selection and deployment on merge and owner-controlled rollback.
 - `database-recovery` covers independent backups, freshness alerts, restore tests and safe recovery.
 
 ### Modified Capabilities
@@ -38,4 +38,4 @@ The observables are CI results, deployment status, operator approvals and servic
 
 ### Handoff from the launch changes
 
-Develop CI, the closed hosting profile and isolated recovery fixtures in parallel. Use the [launch scope](../verify-public-launch-readiness/coverage.md) and [implementation order](../verify-public-launch-readiness/parallel-plan.md) to review the combined revision before producing a release artifact. Preview notices are suitable for CI only. Repeat affected checks on the final integrated revision. Keep public access closed through private verification until the owner authorizes publication of that exact candidate. No archive is required for this decision.
+Develop CI, the closed hosting profile and isolated recovery fixtures in parallel. Use the [launch scope](../verify-public-launch-readiness/coverage.md) and [implementation order](../verify-public-launch-readiness/parallel-plan.md) to review the combined revision before producing a release artifact. Preview notices are suitable for CI only. Repeat affected checks on the final integrated revision. Keep public access closed through private verification until the owner authorizes the first publication of that exact candidate. No archive is required for this decision.

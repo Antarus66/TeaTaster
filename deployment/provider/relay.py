@@ -100,7 +100,11 @@ def current(record, run, client, account):
     base = f"releases/{record['service']}/"
     state, version = load(s3, target, base + "state.json")
     require(state["mode"] == "locked" and state["run"] == run)
-    decision, decision_version = load(s3, target, base + "decisions/" + run + ".json")
+    key = state.get("decision", run)
+    require(key == run or (record["operation"] == "drain" and key == run + "-publish"))
+    decision, decision_version = load(s3, target, base + "decisions/" + key + ".json")
+    if key != run:
+        require(decision["action"] == "publish" and decision["source"] == "push")
     require(decision["run"] == run and decision["revision"] == record["revision"])
     require(decision["owner"] == "7629380")
     require(

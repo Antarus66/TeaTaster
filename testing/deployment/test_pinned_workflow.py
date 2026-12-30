@@ -182,3 +182,79 @@ class PinnedWorkflow(unittest.TestCase):
                 reply | dict(artifacts=[image, contract | change]),
                 **args,
             )
+
+
+class MergeTrigger(unittest.TestCase):
+    def setUp(self):
+        source = (ROOT / ".github/workflows/deploy.yml").read_text()
+        self.command = source.split("        run: |\n", 1)[1].split(
+            "  prepare-merge:", 1
+        )[0]
+        self.pull = dict(
+            state="closed",
+            merged_at="2026-01-02T03:04:05Z",
+            merge_commit_sha=SELECTED,
+            base=dict(ref="main", repo=dict(id=451509933)),
+        )
+        self.run = dict(
+            repository=dict(id=451509933),
+            head_repository=dict(id=451509933),
+            event="push",
+            head_branch="main",
+            head_sha=SELECTED,
+            run_attempt=1,
+            path=".github/workflows/frontend-architecture.yml",
+            status="completed",
+            conclusion="success",
+        )
+
+    def eligible(self, pulls, run):
+        # Exercise the actual shell and jq without a token, network or AWS session.
+        script = (
+            """
+        gh() {
+          case "$2" in
+            "repos/Antarus66/TeaTaster/commits/$GITHUB_SHA/pulls?per_page=100") echo "$PULLS" ;;
+            "repos/Antarus66/TeaTaster/actions/workflows/frontend-architecture.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA") echo "$CI" ;;
+            *) exit 11 ;;
+          esac
+        }
+        sleep() { exit 12; }
+        """
+            + self.command
+        )
+        result = subprocess.run(
+            ["bash", "-c", script],
+            timeout=5,
+            capture_output=True,
+            env=dict(
+                GITHUB_SHA=SELECTED,
+                GITHUB_REPOSITORY="Antarus66/TeaTaster",
+                PULLS=json.dumps(pulls),
+                CI=json.dumps(dict(total_count=1, workflow_runs=[run])),
+            ),
+        )
+        return result.returncode
+
+    def test_exact_merge_and_ci(self):
+        self.assertEqual(self.eligible([self.pull], self.run), 0)
+        self.assertEqual(
+            self.eligible([self.pull], self.run | dict(status="queued")), 12
+        )
+        for rows in (
+            [],
+            [self.pull, self.pull],
+            [self.pull | dict(merged_at=None)],
+            [self.pull | dict(merge_commit_sha=TIP)],
+            [self.pull | dict(state="open")],
+        ):
+            self.assertNotEqual(self.eligible(rows, self.run), 0)
+        for change in (
+            dict(event="pull_request"),
+            dict(head_sha=TIP),
+            dict(run_attempt=2),
+            dict(conclusion="failure"),
+            dict(conclusion="cancelled"),
+            dict(head_repository=dict(id=4)),
+        ):
+            self.assertNotEqual(self.eligible([self.pull], self.run | change), 0)

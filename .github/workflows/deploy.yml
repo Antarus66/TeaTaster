@@ -1,6 +1,8 @@
 name: Deploy production
-run-name: ${{ inputs.operation == 'check-identity' && format('tea identity tea-admission {0}', github.sha) || format('tea {0} {1} {2}', inputs.operation, inputs.revision, inputs.candidate) }}
+run-name: ${{ github.event_name == 'push' && format('tea merge {0}', github.sha) || inputs.operation == 'check-identity' && format('tea identity tea-admission {0}', github.sha) || format('tea {0} {1} {2}', inputs.operation, inputs.revision, inputs.candidate) }}
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       candidate:
@@ -17,8 +19,12 @@ on:
         options: [publish, rollback, check-identity]
         required: true
 permissions: {}
+concurrency:
+  group: tea-merge-releases
+  queue: max
 jobs:
   admit:
+    if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/protected-release.yml
     permissions:
       contents: read
@@ -28,3 +34,78 @@ jobs:
       revision: ${{ inputs.revision }}
       candidate: ${{ inputs.candidate }}
       action: ${{ inputs.operation }}
+  eligible:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.repository == 'Antarus66/TeaTaster' && github.repository_id == '451509933' &&
+      github.repository_owner_id == '7629380' && github.actor_id == '7629380' &&
+      github.actor == 'Antarus66' && github.actor == github.triggering_actor && github.run_attempt == 1 &&
+      vars.TEA_RELEASE_ENABLED == 'true' && vars.TEA_AUTO_DEPLOY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      pull-requests: read
+      actions: read
+    steps:
+      - name: Require a merged PR and wait for CI on its exact main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh api "$api/commits/$GITHUB_SHA/pulls?per_page=100" |
+            jq -e --arg sha "$GITHUB_SHA" '
+              length < 100 and
+              ([.[] | select(.base.ref=="main" and .base.repo.id==451509933 and
+                .state=="closed" and .merged_at!=null and .merge_commit_sha==$sha)] | length==1)
+            ' >/dev/null
+          while true; do
+            result="$(gh api "$api/actions/workflows/frontend-architecture.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" |
+              jq -er --arg sha "$GITHUB_SHA" '
+                if .total_count==0 then "wait" else
+                .workflow_runs[0] |
+                select(.head_sha==$sha and .repository.id==451509933 and .head_repository.id==451509933 and
+                  .path==".github/workflows/frontend-architecture.yml" and .run_attempt==1 and
+                  .head_branch=="main" and .event=="push") |
+                if .status=="completed" then .conclusion else "wait" end end
+              ')"
+            case "$result" in
+              success) break ;;
+              wait) sleep 30 ;;
+              *) echo "CI did not pass for this merge." >&2; exit 1 ;;
+            esac
+          done
+  prepare-merge:
+    needs: eligible
+    uses: ./.github/workflows/protected-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      revision: ${{ github.sha }}
+      maintenance: true
+      action: prepare
+  observe-merge:
+    needs: prepare-merge
+    uses: ./.github/workflows/protected-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      revision: ${{ github.sha }}
+      candidate: ${{ needs.prepare-merge.outputs.candidate }}
+      action: observe
+  publish-merge:
+    needs: [prepare-merge, observe-merge]
+    uses: ./.github/workflows/protected-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      revision: ${{ github.sha }}
+      candidate: ${{ needs.prepare-merge.outputs.candidate }}
+      action: publish

@@ -176,18 +176,18 @@ reviewed schema translations and their removal conditions.
 
 ### Production
 
-See the [managed hosting and CI guide](deployment/HOSTING.md) for Lightsail Small, Neon Free and owner-controlled releases.
+See the [managed hosting and CI guide](deployment/HOSTING.md) for Lightsail Small, Neon Free and deployment on merge.
 Run `python3 -B deployment/preflight.py` from the root to check the local
 revision, public inputs and workflow hashes without signing in. The
 [offline release guide](deployment/DELIVERY.md) covers rehearsal, costs
 and the remaining provider connections.
 
-Pull requests and main run **Tea Taster CI**. A pass never changes the running service.
-Only the owner can start **Prepare release**, which closes access for maintenance
-and requires a verified recovery point before changing existing data. The service
-stays private during testing. The owner separately starts **Deploy production**
-for the verified candidate. Check the workflow summary and protected evidence
-before admission or rollback. The planned node costs $15 per month with a monthly
+Pull requests and main run **Tea Taster CI**. The first public launch requires
+owner authorization. After [activation](deployment/HOSTING.md#deployment-on-merge),
+each PR merged into protected main queues its own deployment. The workflow
+checks that revision, prepares it privately, waits for independent evidence
+and verifies the public result. Each deployment can interrupt service.
+Rollback and recovery require operator action. The planned node costs $15 per month with a monthly
 project limit of $25. Recheck all charges before provisioning. The live setup and
 [recovery drill](deployment/DRILL.md) still need verification.
 

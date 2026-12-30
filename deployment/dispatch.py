@@ -12,7 +12,15 @@ HEX = r"[a-f0-9]{64}"
 
 def authorize(event):
     operation = event["action"]
-    caller = "prepare" if operation == "prepare" else "deploy"
+    automatic = event["event"] == "push"
+    caller = "prepare" if operation == "prepare" and not automatic else "deploy"
+    if automatic and (
+        operation not in {"prepare", "observe", "publish"}
+        or event["revision"] != event["main"]
+        or type(event.get("pull")) is not int
+        or event["pull"] <= 0
+    ):
+        raise ValueError("Invalid merge stage")
     if (
         event["repository"] != REPOSITORY
         or event["owner"] != OWNER
@@ -21,10 +29,10 @@ def authorize(event):
         or event["caller"] != f".github/workflows/{caller}.yml"
         or event["ref"] != "refs/heads/main"
         or event["attempt"] != 1
-        or event["event"] != "workflow_dispatch"
+        or event["event"] not in {"workflow_dispatch", "push"}
         or event["protected"] is not True
         or event["trusted"] is not True
-        or operation not in {"prepare", "publish", "rollback"}
+        or (not automatic and operation not in {"prepare", "publish", "rollback"})
         or not re.fullmatch("[a-f0-9]{40}", event["main"])
         or not re.fullmatch("[a-f0-9]{40}", event["revision"])
         or not re.fullmatch("[1-9][0-9]*", event["run"])
@@ -75,6 +83,78 @@ def verified_tip(github, environment):
     raise ValueError("Unstable main")
 
 
+def merge_stage(github, run, action, revision):
+    """Use the live protected job start as the decision time, never the CI wait."""
+    if (
+        run["head_sha"] != revision
+        or run["path"] != ".github/workflows/deploy.yml"
+        or action not in {"prepare", "observe", "publish"}
+        or not re.fullmatch("[a-f0-9]{40}", revision)
+    ):
+        raise ValueError("Invalid merge source")
+    for name in ("TEA_RELEASE_ENABLED", "TEA_AUTO_DEPLOY"):
+        switch = github.get("actions/variables/" + name)
+        if (
+            switch["name"] != name
+            or switch["value"] != "true"
+            or (
+                datetime.fromisoformat(switch["updated_at"])
+                > datetime.fromisoformat(run["created_at"])
+            )
+        ):
+            raise ValueError("Release switch disabled or changed")
+    rows = github.get(f"commits/{revision}/pulls?per_page=100")
+    if len(rows) >= 100:
+        raise ValueError("Incomplete pull request inventory")
+    (pull,) = [
+        row["number"]
+        for row in rows
+        if row["merge_commit_sha"] == revision
+        and row["base"]["ref"] == "main"
+        and str(row["base"]["repo"]["id"]) == REPOSITORY
+        and row["state"] == "closed"
+        and row["merged_at"]
+    ]
+    if type(pull) is not int or pull <= 0:
+        raise ValueError("Missing merge")
+    detail = github.get(f"pulls/{pull}")
+    if (
+        detail["number"] != pull
+        or detail["merged"] is not True
+        or detail["merge_commit_sha"] != revision
+        or detail["base"]["ref"] != "main"
+        or str(detail["base"]["repo"]["id"]) != REPOSITORY
+        or str(detail["merged_by"]["id"]) != OWNER
+        or detail["merged_by"]["type"] != "User"
+    ):
+        raise ValueError("Untrusted PR merge")
+    jobs = github.jobs(run["id"])
+    stages = ("prepare", "observe", "publish")
+    issued = None
+    for stage in stages[: stages.index(action) + 1]:
+        (job,) = [item for item in jobs if item["name"] == stage + "-merge / dispatch"]
+        if (
+            job["run_id"] != run["id"]
+            or job["head_sha"] != revision
+            or job.get("run_attempt", 1) != 1
+        ):
+            raise ValueError("Wrong deployment job")
+        start = datetime.fromisoformat(job["started_at"])
+        if start < datetime.fromisoformat(run["created_at"]) or (
+            issued and start < issued
+        ):
+            raise ValueError("Out-of-order deployment")
+        if stage == action:
+            if job["status"] != "in_progress" or job["conclusion"] is not None:
+                raise ValueError("Inactive deployment job")
+            return pull, start
+        if job["status"] != "completed" or job["conclusion"] != "success":
+            raise ValueError("Missing successful predecessor")
+        issued = datetime.fromisoformat(job["completed_at"])
+        if issued < start:
+            raise ValueError("Invalid stage timing")
+
+
 def dispatch(github, intent, environment, now):
     """Treat the invocation as a lookup hint. Re-read the run and protected policy."""
     action = intent["action"]
@@ -90,7 +170,11 @@ def dispatch(github, intent, environment, now):
     title = f"tea {action} {intent['revision']} " + (
         "maintenance" if preparing else intent["candidate"]
     )
-    issued = datetime.fromisoformat(run["created_at"])
+    if run["event"] == "push":
+        title = f"tea merge {intent['revision']}"
+        pull, issued = merge_stage(github, run, action, intent["revision"])
+    else:
+        issued = datetime.fromisoformat(run["created_at"])
     if (
         str(run["id"]) != intent["run"]
         or run["status"] != "in_progress"
@@ -134,6 +218,8 @@ def dispatch(github, intent, environment, now):
         run=intent["run"],
         issued=issued.isoformat(),
     )
+    if run["event"] == "push":
+        event["pull"] = pull
     if selected != dispatched:
         event["selection"] = [selected, dispatched]
     authorize(event)

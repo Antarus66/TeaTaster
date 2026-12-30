@@ -141,7 +141,7 @@ rotation, real wake and idle behavior on the intended service before launch.
 
 ## Owner decisions
 
-Only the owner may dispatch **Prepare release** for a reviewed main revision.
+For bootstrap and recovery, the owner dispatches **Prepare release** for a reviewed main revision.
 Pin the last eligible successful main push by its full SHA. Verify the run,
 seven jobs, both artifact IDs and both digests. A green preview has no
 deployable image archive. Never use a PR build or substitute a newer SHA.
@@ -158,6 +158,42 @@ Keep the candidate private until the owner separately starts **Deploy production
 for that exact candidate. Reject stale, missing or different evidence. Rollback
 requires another owner decision, validated compatibility and reconciliation
 of newer writes. Never replace the database in place.
+
+## Deployment on merge
+
+Leave the repository variable `TEA_AUTO_DEPLOY` unset for the first release.
+Set it to `true` only after successful public smoke, the verified open gate,
+a public state with its matching approval record, and a review of actual
+costs and downtime. Keep `TEA_RELEASE_ENABLED` on. Do not duplicate these
+repository variables in environments. The controller checks both switches
+and rejects runs queued before activation or a switch change.
+
+Before activation verify the updated workflow pins, numbered controllers,
+provider job packages, read permissions and role trust in
+[provider bindings](PROVIDER-BINDINGS.md). Verify independent publishers
+produce current inputs for each revision, including the exact revision in
+the protected job settings, reviewed notices, current monthly projection
+including earlier releases, backup and live observations. Static first-run
+records cannot approve subsequent commits.
+
+Every owner merge queues **Deploy production** on the resulting main push.
+No production credentials are available to the job that verifies the PR
+and waits up to 90 minutes for that commit's CI. Each run prepares privately,
+waits up to 60 polls for independent evidence, then publishes the same
+candidate. The admission controller rechecks the evidence, tests public
+access for up to 120 seconds and records the result. A failed check blocks
+publication. A failure during maintenance can leave the site closed.
+
+GitHub queues up to [100 pending runs](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#example-queueing-multiple-pending-runs).
+Monitor cancelled and failed runs. Each merge keeps its own SHA. An older
+commit cannot replace a newer release. A direct push, tag, unmerged PR,
+rerun or expired artifact cannot authorize maintenance.
+
+To stop automatic changes set `TEA_AUTO_DEPLOY` to `false`. Check the gate,
+lock, migration, backup and last successful revision before recovery.
+Stopping cannot undo a write already in progress. For rollback leave
+automation off and use the owner procedure above. Reconcile all failed
+attempts before a new launch. Never reuse an earlier decision.
 
 ## Interaction evidence
 
@@ -207,7 +243,7 @@ Set TEA_REGION, TEA_AWS_ACCOUNT and the individual TEA_ROLE_ARN in each
 protected environment. The two release roles may invoke only their own
 reviewed, version-qualified TEA_CONTROLLER_VERSION_ARN. They cannot modify
 the function or the edge directly. Each controller must independently load
-the GitHub run by ID, verify the authenticated dispatch, repository, actor,
+the GitHub run by ID, verify the protected push or owner dispatch, repository, actor,
 triggering account, revision, attempt and maintenance decision and bind
 immutable evidence and role policies. The Actions payload is a lookup hint.
 Do not allow the caller to supply trusted observations. The provider layer,

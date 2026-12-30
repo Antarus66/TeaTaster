@@ -119,11 +119,17 @@ CALLERS = {
     for name in ("prepare", "deploy", "recovery")
 }
 RELEASE_OPERATIONS = (
+    "(github.event_name == 'push' && vars.TEA_AUTO_DEPLOY == 'true' && "
+    + CALLERS["deploy"]
+    + " && inputs.revision == github.sha && "
+    "((inputs.action == 'prepare' && inputs.maintenance && inputs.candidate == '') || "
+    "((inputs.action == 'observe' || inputs.action == 'publish') && !inputs.maintenance && inputs.candidate != ''))) || "
+    "(github.event_name == 'workflow_dispatch' && vars.TEA_AUTO_DEPLOY != 'true' && ("
     "(inputs.action == 'prepare' && github.event.inputs.identity_only == 'false' && "
     "inputs.maintenance && github.event.inputs.maintenance == 'true') || "
     "((inputs.action == 'publish' || inputs.action == 'rollback') && "
     "inputs.action == github.event.inputs.operation && inputs.candidate != 'identity-only' && "
-    "inputs.candidate == github.event.inputs.candidate)"
+    "inputs.candidate == github.event.inputs.candidate)))"
 )
 
 
@@ -164,6 +170,7 @@ def identity_callers(flows):
         ),
         (
             deploy,
+            "github.event_name == 'push' && format('tea merge {0}', github.sha) || "
             "inputs.operation == 'check-identity' && format('tea identity tea-admission {0}', github.sha) || "
             "format('tea {0} {1} {2}', inputs.operation, inputs.revision, inputs.candidate)",
         ),
@@ -323,6 +330,67 @@ def pinned_release(jobs):
         raise ValueError("Unpinned release evidence")
 
 
+def merge_policy(flow, permissions):
+    jobs = flow["jobs"]
+    if (
+        flow["on"]["push"] != {"branches": ["main"]}
+        or flow["concurrency"] != {"group": "tea-merge-releases", "queue": "max"}
+        or set(jobs)
+        != {"admit", "eligible", "prepare-merge", "observe-merge", "publish-merge"}
+        or jobs["admit"]["if"] != "github.event_name == 'workflow_dispatch'"
+    ):
+        raise ValueError("Unsafe deployment trigger")
+    check = jobs["eligible"]
+    (step,) = check["steps"]
+    if (
+        check["permissions"] != {"pull-requests": "read", "actions": "read"}
+        or set(check) != {"permissions", "steps", "timeout-minutes", "runs-on", "if"}
+        or set(step) != {"name", "env", "run"}
+        or step["env"] != {"GH_TOKEN": "${{ github.token }}"}
+        or "||" in check["if"]
+        or not all(
+            key in check["if"]
+            for key in (
+                "github.event_name == 'push'",
+                "github.ref_protected",
+                "github.actor_id == '7629380'",
+                "github.run_attempt == 1",
+                "vars.TEA_RELEASE_ENABLED == 'true'",
+                "vars.TEA_AUTO_DEPLOY == 'true'",
+            )
+        )
+        or not all(
+            key in step["run"]
+            for key in (
+                "commits/$GITHUB_SHA/pulls",
+                ".merge_commit_sha==$sha",
+                ".merged_at!=null",
+                "event=push&head_sha=$GITHUB_SHA",
+                "success) break",
+                "exit 1",
+            )
+        )
+    ):
+        raise ValueError("Missing merge validation")
+    for action, needs in (
+        ("prepare", "eligible"),
+        ("observe", "prepare-merge"),
+        ("publish", ["prepare-merge", "observe-merge"]),
+    ):
+        inputs = {"revision": "${{ github.sha }}", "action": action}
+        if action == "prepare":
+            inputs["maintenance"] = "true"
+        else:
+            inputs["candidate"] = "${{ needs.prepare-merge.outputs.candidate }}"
+        if jobs[action + "-merge"] != {
+            "uses": "./.github/workflows/protected-release.yml",
+            "needs": needs,
+            "permissions": permissions,
+            "with": inputs,
+        }:
+            raise ValueError("Unbound merge stage")
+
+
 def privileged(flows, source):
     identity(flows, source)
     recovery_permissions = {"contents": "read", "id-token": "write"}
@@ -330,7 +398,11 @@ def privileged(flows, source):
     for name in ("prepare", "deploy", "recovery"):
         backup = name == "recovery"
         target = "protected-recovery" if backup else "protected-release"
-        (job,) = flows[name]["jobs"].values()
+        if name == "deploy":
+            merge_policy(flows[name], release_permissions)
+            job = flows[name]["jobs"]["admit"]
+        else:
+            (job,) = flows[name]["jobs"].values()
         if (
             job.get("uses") != f"./.github/workflows/{target}.yml"
             or "secrets" in job
@@ -341,7 +413,7 @@ def privileged(flows, source):
     for name in ("protected-release", "recovery"):
         if flows[name]["concurrency"] != {
             "group": "tea-production",
-            "cancel-in-progress": "false",
+            "queue": "max",
         }:
             raise ValueError("Maintenance must be serialized")
     dispatch = flows["protected-release"]["jobs"]["dispatch"]
@@ -532,7 +604,7 @@ if __name__ == "__main__":
     release = {}
     for name, triggers in {
         "prepare": {"workflow_dispatch"},
-        "deploy": {"workflow_dispatch"},
+        "deploy": {"workflow_dispatch", "push"},
         "protected-release": {"workflow_call"},
         "recovery": {"schedule", "workflow_dispatch"},
         "protected-recovery": {"workflow_call"},
@@ -553,6 +625,16 @@ if __name__ == "__main__":
         lambda d: d["prepare"]["jobs"]["prepare"]["with"].update(action="prepare"),
         lambda d: d["deploy"]["jobs"]["admit"]["with"].update(action="publish"),
         lambda d: d["deploy"].update({"run-name": "tea publish"}),
+        lambda d: d["deploy"]["jobs"]["publish-merge"].update(needs="prepare-merge"),
+        lambda d: d["deploy"]["jobs"]["eligible"].update({"if": "true"}),
+        lambda d: d["deploy"]["jobs"]["eligible"]["permissions"].update(
+            {"id-token": "write"}
+        ),
+        lambda d: d["deploy"]["jobs"]["observe-merge"]["with"].update(
+            candidate="different"
+        ),
+        lambda d: d["deploy"]["concurrency"].update(queue="single"),
+        lambda d: d["deploy"]["on"]["push"].update(branches=["other"]),
         lambda d: d["recovery"]["on"]["workflow_dispatch"]["inputs"]["operation"][
             "options"
         ].pop(),
@@ -608,7 +690,6 @@ if __name__ == "__main__":
     for clause in (
         "github.ref_protected",
         "github.run_attempt == 1",
-        "github.event_name == 'workflow_dispatch'",
         "github.actor_id == '7629380'",
         "github.repository_id == '451509933'",
         "github.repository_owner_id == '7629380'",

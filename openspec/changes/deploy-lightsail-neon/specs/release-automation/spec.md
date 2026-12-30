@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Give Tea Taster continuous verification and agent-operated setup while reserving every production release decision for the designated owner.
+Give Tea Taster continuous verification and agent-operated setup with automatic releases after the first verified launch.
 
 ## ADDED Requirements
 
@@ -61,38 +61,53 @@ GitHub Actions SHALL check every pull request and update, including changes to w
 - **WHEN** the generated pair differs from the development schema, a required real v2 variant is missing or a retired product route is reachable
 - **THEN** CI denies eligibility for that revision without rewriting the generated files or falling back to v1
 
-### Requirement: Owner-only release authority
-Only the designated owner SHALL be able to start production preparation, publication or rollback through fresh manual GitHub Actions decisions. The release system MUST deny any other path before privileged changes.
+### Requirement: Release authority after the first launch
+The system SHALL queue a production release for every PR merged into protected main after the first successful public release and activation. Routine releases MUST NOT require a workflow dispatch or per-merge approval. The owner SHALL retain the first launch, stop, recovery and rollback controls.
 
-#### Scenario: Automated events
-- **WHEN** a push, merge, tag, pull request, passing workflow, schedule or backup occurs
-- **THEN** no deployment, maintenance window, production migration, traffic switch or rollback starts
+#### Scenario: Activation and stop
+- **WHEN** the current state lacks a successful public release, either release switch is off, or protected evidence cannot be read
+- **THEN** a merge cannot start production maintenance
+- **AND** disabling automation prevents a pending automatic admission
+
+#### Scenario: Verified merge
+- **WHEN** the owner merges a PR and the resulting main commit passes its own trusted push checks
+- **THEN** the workflow prepares that exact revision, waits for independent evidence and submits the same candidate for publication without an operator action
+- **AND** the release records the PR, actor, run, revision, candidate and automatic decision
+
+#### Scenario: Ineligible source
+- **WHEN** a PR closes without merging, a direct push has no matching merged PR, or a required job, budget check or artifact fails verification
+- **THEN** the workflow cannot start maintenance or admit a candidate for that revision
+
+#### Scenario: Overlapping merges
+- **WHEN** another merge lands during a release
+- **THEN** queue each merge without cancelling an active release or replacing pending work
+- **AND** reject a stale revision that would move production backwards, a replay or an unresolved private release
 
 #### Scenario: Unauthorized dispatch
 - **WHEN** another writer, a bot, a rerun, an untrusted workflow, a different repository or a non-main ref attempts to release
 - **THEN** release authority is denied even if the request supplies the owner's name and a valid candidate ID
 
 #### Scenario: Local and production only
-- **WHEN** the owner prepares a release after local and CI checks
+- **WHEN** a release starts after local and CI checks
 - **THEN** the system MUST use the single production deployment for private verification and subsequent public access without requiring a separate staging environment
 
 #### Scenario: Explicit maintenance decision
-- **WHEN** the owner selects a passing main revision and authorizes private preparation with the stated downtime
+- **WHEN** the owner selects the first passing main revision and authorizes private preparation with the stated downtime
 - **THEN** only that revision's verified build can be deployed to production with public access closed and the owner receives its identity, checks, risk, backup status and rollback target
 - **AND** ordinary visitors cannot reach that candidate until a separate publish decision
 
 #### Scenario: Another pull request merges during preparation
-- **WHEN** the owner selects a successful protected main push and newer pull requests merge
+- **WHEN** a release pins a successful protected main push and newer pull requests merge
 - **THEN** preparation uses only the selected SHA, its successful run, verified image archive and matching contract
 - **AND** it need not wait for checks on unrelated later revisions
 - **AND** it stops if ancestry, protected workflow content, approvals, current safety checks or artifact validity cannot be verified
 
 ### Requirement: Evidence-bound publication
-The release system SHALL require successful automated and live checks followed by the owner's authenticated decision for the same immutable candidate. It MUST preserve an audit trail and prevent overlapping or replayed releases.
+The release system SHALL require successful automated and live checks followed by a fresh protected decision for the same immutable candidate. It MUST preserve an audit trail and prevent overlapping or replayed releases.
 
 #### Scenario: Approved release
-- **WHEN** the owner manually publishes the exact privately tested candidate with complete current evidence
-- **THEN** the system records who approved it and when, confirms the deployed images and configuration, and admits public verification for at most 120 seconds without rebuilding or rerunning migrations
+- **WHEN** the first launch has owner approval or an eligible automated release has complete current evidence for the privately tested candidate
+- **THEN** the system records the decision source and time, confirms the deployed images and configuration, and admits public verification for at most 120 seconds without rebuilding or rerunning migrations
 - **AND** sustained access requires a successful public check on the same deployment and unchanged gate version. Failure closes access and an interrupted check expires closed
 - **AND** the release reports the live identity and the result of public verification
 
@@ -112,7 +127,7 @@ The release system SHALL require successful automated and live checks followed b
 - **AND** restoring public access or publishing an earlier version requires a fresh owner decision for a verified compatible candidate
 
 ### Requirement: Combined launch evidence
-The release controller SHALL require approved public inputs for promotion and all applicable launch and hardening outcomes for the exact inspected candidate before admitting traffic. It MUST permit isolated verification with development fixtures while preventing preview promotion and automated release.
+The release controller SHALL require approved public inputs for promotion and all applicable launch and hardening outcomes for the exact inspected candidate before admitting traffic. It MUST permit isolated verification with development fixtures while preventing preview promotion and unverified release.
 
 #### Scenario: Preview or incomplete release inputs
 - **WHEN** CI passes with preview notices, unverified contact details or mismatched application and document identities
@@ -121,4 +136,4 @@ The release controller SHALL require approved public inputs for promotion and al
 #### Scenario: A private candidate awaits evidence
 - **WHEN** an authorized private preparation succeeds but a launch control, conditional determination, recovery proof, security check or performance group is missing, expired or for a different candidate
 - **THEN** both publication and rollback remain blocked and a successful rehearsal cannot supply the missing evidence
-- **AND** admission requires complete current observations followed by a separate owner decision for the same candidate
+- **AND** admission requires complete current observations followed by a separate protected decision for the same candidate

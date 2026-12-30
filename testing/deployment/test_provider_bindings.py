@@ -66,7 +66,14 @@ class ProviderBindings(unittest.TestCase):
                     claims[prefix + "sub"], f"repo:{repo}:environment:{env}"
                 )
                 self.assertEqual(claims[prefix + "environment"], env)
-                self.assertIn(f"name: {claims[prefix + 'workflow']}\n", text)
+                names = claims[prefix + "workflow"]
+                if env == "tea-prepare":
+                    self.assertEqual(names, ["Prepare release", "Deploy production"])
+                    self.assertIn(
+                        f"name: {names[1]}\n", (directory / "deploy.yml").read_text()
+                    )
+                    names = names[0]
+                self.assertIn(f"name: {names}\n", text)
                 self.assertEqual(
                     claims[prefix + "job_workflow_ref"],
                     f"{repo}/{path}@refs/heads/main",
@@ -95,7 +102,7 @@ class ProviderBindings(unittest.TestCase):
             "coordinate-backup": "4ee43d88235babfaef0a1c68320debfd05db159e495b02103ec67436584f4a1d",
             "coordinate-drill": "e24a9dfc4d7ebe8862050f4f7d513abd7d34a10e03a85c3a6a4ca1943c77e4f7",
             "initialize": "38c01ac51454eedde90d4cdf021f9d1c2148157b30638af3776499d0dd7670be",
-            "prepare": "35bc9aff9d4a7fb8a493b4e2965e8eca54d2bcc8e9fb208a3581a518626e614c",
+            "prepare": "cc102822a76e9b2c4c45ba7bd06f3816bd03af23673ee9a0ed1674cb6422c2a2",
             "admission": "4371f3f4ffc6c26778597207590ff21c1eb2362920a729993d84a848c3e9e496",
             "submitted": "5f85c866ef95e09ec15165403b22b77e31006db41296113f0525644e5d20c02f",
             "verified": "92c40f1564d0a4b2c650a7a364e6f46cc1b127593a5fcdd7cc0ae61d3d04dfc5",

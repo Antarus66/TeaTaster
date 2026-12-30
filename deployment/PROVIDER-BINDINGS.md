@@ -19,7 +19,7 @@ claim, unexpected issuer, wildcard trust or failed negative control.
 
 | Environment | Caller → reusable workflow | Sole operational scope |
 | --- | --- | --- |
-| tea-prepare | prepare.yml → protected-release.yml | Invoke matching numbered prepare Lambda |
+| tea-prepare | prepare.yml or deploy.yml → protected-release.yml | Invoke matching numbered prepare Lambda |
 | tea-admission | deploy.yml → protected-release.yml | Invoke matching numbered admission Lambda |
 | tea-backup | recovery.yml → protected-recovery.yml | Read backup parameter and bucket safety settings, create encrypted archives and receipts once, notify recovery topic and hold the backup coordination record |
 | tea-drill | recovery.yml → protected-recovery.yml | Read safety settings, receipts, versioned archive and journal with verified head, create encrypted drill receipt once, notify recovery topic and hold the drill coordination record |
@@ -52,12 +52,20 @@ Verify the installed layer and ZIP independently of the caller. The only
 request fields are owner, action, run, candidate, revision and ci.
 Read the protections, workflow hashes, push and dispatch from GitHub with
 independent read-only access. Reject missing or contradictory evidence.
+For automatic releases grant the independent readers read access to
+repository Actions variables and pull requests. Verify the merged PR,
+actor and stage job IDs from the Actions API. Test the actual job names
+`prepare-merge / dispatch`, `observe-merge / dispatch` and
+`publish-merge / dispatch` against the protected run. Only the preparation
+role adds **Deploy production** as a caller. It still requires the
+`tea-prepare` environment and pinned reusable workflow. The admission role
+has no preparation authority. Recheck both trust policies before activation.
 Keep registration on an isolated worker with no evidence or edge rights.
 
 Scope the seven evidence policies to one service in a separate private
 versioned bucket. Only initialize may create state, after proven closure.
 Prepare and admission conditionally replace state and create decisions.
-Prepare writes candidates and inspection requests. Admission reads candidates and proofs and
+Prepare reads prior approval records and writes candidates and inspection requests. Admission reads candidates and proofs and
 writes smoke and approval records. Individual submitted, verified, bursts
 and observations writers each own only their folder. Never initialize on
 a failed read. Deny deletes and bucket changes to all seven identities.
@@ -378,7 +386,7 @@ gate is unchanged. An uncertain worker blocks release of the lock.
 | [Inspection history](provider/inspection.py) | Supply current versioned records below `inspections/<service>/<operation>/`. Produce observations at activation, before candidate storage. Bind setup receipts to the three serving images. Bind readiness and compatibility to the identity that also includes provision and migration. |
 | [Recovery](provider/recovery_jobs.py) | Publish `release-verification/<service>/verify_backup/<run>.json` before backup verification and `release-verification/<service>/recovery/<candidate>.json` before recovery checks. Verify archive versions, inventory, restore drill and the active alarm independently. |
 | [Edge checks](provider/edge_jobs.py) | Pin the host and store. For smoke also pin the release bucket. Verify anonymous denial while closed and the guest journey during opening. |
-| [Authority](dispatch.py) | Use the read-only GitHub credential reference, approved workflow pins and reviewed environment settings. Reconstruct the owner decision in the admission job. |
+| [Authority](dispatch.py) | Use the read-only GitHub credential reference, approved workflow pins and reviewed environment settings. Reconstruct the owner or merge decision in the admission job. |
 
 The protected infrastructure must supply the supervisor and watchdog,
 independent evidence publishers, restricted [staff client and signer](STAFF.md)

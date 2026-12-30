@@ -37,7 +37,17 @@ Use [the recovery rehearsal](DRILL.md) and [the edge tests](EDGE.md) for
 database and container checks. These use separate disposable projects. Keep
 the review bundle and the results out of production evidence.
 
-## What the owner decides
+## After activation
+
+Follow [deployment on merge](HOSTING.md#deployment-on-merge). The protected
+push triggers preparation and publication for each merged PR. A separate
+read-only stage waits for candidate evidence. The two decision records
+use the run ID and the run ID with a `-publish` suffix. Each stage has its
+own time window. The audit trail distinguishes a policy decision from a
+personal one. Avoid deploying unreviewed configuration or weakening live
+checks to advance a queue.
+
+## First launch and recovery
 
 1. **Prepare release** requires the full successful main revision and explicit
    maintenance consent. The controller checks the owner, trusted workflow
@@ -128,7 +138,7 @@ Store each independent record under
 `releases/<service>/<kind>/<candidate>.json`. Use a separate writer for
 each of `submitted`, `verified`, `bursts` and `observations`. Each object
 carries the exact candidate, scope `host`, observation and expiry timestamps
-with time zones, and its data. Checklist writers omit approval. The owner
+with time zones, and its data. Checklist writers omit approval. The protected
 decision supplies it. Do not mix independent database observations with
 browser timings. Require the four [performance groups](HOSTING.md) and the
 [combined launch checks](../testing/deployment/LAUNCH.md). A new version

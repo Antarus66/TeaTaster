@@ -385,9 +385,187 @@ class Controller(unittest.TestCase):
         self.site.emergency_close.assert_called_once()
         self.assertEqual(self.store.read("state")[0]["mode"], "locked")
 
-    def private(self, operation="publish"):
+    def merged(self):
+        self.created = self.clock - timedelta(hours=1)
+        self.pull = dict(
+            number=42,
+            base=dict(repo=REPO, ref="main"),
+            state="closed",
+            merged=True,
+            merged_at=self.created.isoformat(),
+            merged_by=OWNER,
+            merge_commit_sha=REV,
+        )
+        self.enabled = "true"
+        self.pulls = [self.pull]
+
+        def get(path):
+            if path.startswith("actions/variables/"):
+                return dict(
+                    name=path.split("/")[-1],
+                    value=self.enabled,
+                    updated_at=self.created.isoformat(),
+                )
+            if path == f"commits/{REV}/pulls?per_page=100":
+                return self.pulls
+            if path == "pulls/42":
+                return self.pull
+            self.fail(path)
+
+        self.github.get.side_effect = get
+        self.github.pinned_ancestor.side_effect = lambda old, new: (old, new) == (
+            "a" * 40,
+            REV,
+        )
+        self.release_jobs = []
+        self.github.jobs.side_effect = (
+            lambda run: self.jobs if run == 11 else self.release_jobs
+        )
+        self.gate = dict(mode="open", deployment="9" * 64, host=self.config["host"])
+        state = dict(
+            mode="public", published_by="7", revision="a" * 40, candidate="1" * 64
+        )
+        self.store.write(
+            "approved/7",
+            dict(
+                run="7",
+                action="publish",
+                deployment="9" * 64,
+                revision=state["revision"],
+                candidate=state["candidate"],
+            ),
+        )
+        self.store.write("state", state, etag=self.store.read("state")[1])
+
+    def automatic(self, action="prepare", run=12):
+        start = self.clock.isoformat()
+        for job in self.release_jobs:
+            if job["status"] == "in_progress":
+                job.update(status="completed", conclusion="success", completed_at=start)
+        self.release_jobs.append(
+            dict(
+                name=f"{action}-merge / dispatch",
+                started_at=start,
+                run_id=run,
+                run_attempt=1,
+                head_sha=REV,
+                status="in_progress",
+                conclusion=None,
+            )
+        )
+        return self.invoke(
+            action,
+            run,
+            change=dict(
+                event="push",
+                display_title=f"tea merge {REV}",
+                path=".github/workflows/deploy.yml",
+                created_at=self.created.isoformat(),
+            ),
+        )
+
+    def test_merge_prepares_waits_and_publishes_without_dispatch(self):
+        self.merged()
+        self.private(automatic=True)
+        self.assertEqual(self.automatic("observe")["status"], "ready")
+        self.site.edge.put_key.assert_not_called()
+        self.assertEqual(self.automatic("publish")["state"], "public")
+        self.assertEqual(self.store.read("decisions/12")[0]["action"], "prepare")
+        self.assertEqual(
+            self.store.read("decisions/12-publish")[0]["action"], "publish"
+        )
+        receipt = self.store.read("approved/12")[0]
+        self.assertEqual(
+            (receipt["source"], receipt["pull"], receipt["revision"]), ("push", 42, REV)
+        )
+        self.assertEqual(self.store.read("state")[0]["published_by"], "12")
+        with self.assertRaises(ValueError):
+            self.automatic("publish")
+
+    def test_merge_cannot_bootstrap_or_replace_private_state(self):
+        self.merged()
+        for run, mode in enumerate(("closed", "private", "locked"), 20):
+            self.release_jobs.clear()
+            self.store.write(
+                "state", dict(mode=mode, candidate=""), etag=self.store.read("state")[1]
+            )
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                self.automatic(run=run)
+        self.site.close_and_drain.assert_not_called()
+
+    def test_no_merge_no_privilege(self):
+        self.merged()
+        for change in (
+            dict(merged=False),
+            dict(merged_at=None),
+            dict(merge_commit_sha="c" * 40),
+            dict(merged_by=dict(id=1, type="Bot")),
+            dict(base=dict(repo=REPO, ref="other")),
+        ):
+            self.release_jobs.clear()
+            with (
+                self.subTest(change=change),
+                patch.dict(self.pull, change),
+                self.assertRaises(ValueError),
+            ):
+                self.automatic()
+        self.pulls.clear()
+        self.release_jobs.clear()
+        with self.assertRaises(ValueError):
+            self.automatic()
+        self.site.reviewed.assert_not_called()
+
+    def test_merge_never_moves_back_or_stages_failed_ci(self):
+        self.merged()
+        self.github.pinned_ancestor.side_effect = None
+        self.github.pinned_ancestor.return_value = False
+        with self.assertRaises(ValueError):
+            self.automatic()
+        self.github.pinned_ancestor.return_value = True
+        self.release_jobs.clear()
+        self.push["conclusion"] = "failure"
+        with self.assertRaises(ValueError):
+            self.automatic(run=13)
+        self.site.close_and_drain.assert_not_called()
+
+    def test_switch_stops_admission(self):
+        self.merged()
+        self.private(automatic=True)
+        self.automatic("observe")
+        self.enabled = "false"
+        with self.assertRaises(ValueError):
+            self.automatic("publish")
+        self.site.edge.put_key.assert_not_called()
+
+    def test_observation_waits_and_publication_checks_every_proof(self):
+        self.merged()
+        self.private(automatic=True)
+        missing = RuntimeError()
+        missing.response = {"Error": {"Code": "NoSuchKey"}}
+        read = self.store.read
+
+        def delayed(key):
+            if key.startswith("verified/"):
+                raise missing
+            return read(key)
+
+        with patch.object(self.store, "read", side_effect=delayed):
+            self.assertEqual(self.automatic("observe")["status"], "pending")
+        self.evidence("verified", self.inputs["verified"], candidate="2" * 64)
+        with self.assertRaises(ValueError):
+            self.automatic("publish")
+        self.site.edge.put_key.assert_not_called()
+
+    def test_merge_cannot_publish_another_preparation_or_skip_observations(self):
+        self.merged()
+        self.private()
+        with self.assertRaises(ValueError):
+            self.automatic("publish", run=13)
+        self.site.edge.put_key.assert_not_called()
+
+    def private(self, operation="publish", automatic=False):
         self.manifest["operation"] = operation
-        result = self.invoke()
+        result = self.automatic() if automatic else self.invoke()
         self.assertEqual(result["state"], "private")
         self.key = result["candidate"]
         self.assertEqual(self.gate["mode"], "test")
