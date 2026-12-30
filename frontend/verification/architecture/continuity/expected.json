@@ -465,7 +465,10 @@
     "pages-administration-named-wheels--edit",
     "pages-administration-named-wheels--create",
     "pages-administration-named-wheels--conflict",
-    "pages-administration-named-wheels--interrupted"
+    "pages-administration-named-wheels--interrupted",
+    "tea-views-mist-rotation--a",
+    "tea-views-mist-rotation--b",
+    "tea-views-mist-rotation--c"
   ],
   "components": [
     "ActionRow",
@@ -1313,7 +1316,13 @@
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Edit",
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Create",
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Conflict",
-    ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Interrupted"
+    ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Interrupted",
+    ".storybook/catalog.spec.mjs | Tea views/Mist rotation / A · Ink rim",
+    ".storybook/wheels/mistRotation.spec.mjs | mist rotation keeps full detail through release · a",
+    ".storybook/catalog.spec.mjs | Tea views/Mist rotation / B · Soft mist",
+    ".storybook/wheels/mistRotation.spec.mjs | mist rotation keeps full detail through release · b",
+    ".storybook/catalog.spec.mjs | Tea views/Mist rotation / C · Aroma washes",
+    ".storybook/wheels/mistRotation.spec.mjs | mist rotation keeps full detail through release · c"
   ],
   "verification": [
     "verification/boards.spec.mjs | 1 workspace en 1440 900",
