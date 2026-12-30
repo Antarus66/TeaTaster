@@ -162,7 +162,7 @@ export const BrushWakes: Story = {
 
     await expect(canvasElement.querySelector('[data-level="3"]')).toHaveAttribute(
       'aria-pressed',
-      'true',
+      'false',
     );
   },
 };
