@@ -73,13 +73,13 @@ def run():
     options = db.connection_options(os.environ)
     check(options["sslmode"] == "verify-full" and options["host"] == host)
     if job == "provision":
-        passwords = db.credentials(keys)
+        passwords = db.credentials(keys, neon=True)
         with db.psycopg.connect(**options, dbname="tea", user="tea_owner",
                                  password=passwords["BOOTSTRAP_PASSWORD"]) as conn:
             with conn.cursor() as cursor:
                 lock(db, conn, cursor, "tea_owner", host, deadline)
-            db.provision_roles(conn, passwords)
-            db.provision_reader(conn, passwords["BACKUP_PASSWORD"])
+            db.provision_roles(conn, passwords, neon=True)
+            db.provision_reader(conn, passwords["BACKUP_PASSWORD"], neon=True)
         return
 
     import django
@@ -181,7 +181,11 @@ def passwords(ssm, refs, *, decrypt):
         if decrypt:
             value = row["Value"]
             require(
-                32 <= len(value) <= 8192
+                (32 <= len(value) <= 8192 or (
+                    key == "BOOTSTRAP_PASSWORD"
+                    and re.fullmatch(r"npg_[A-Za-z0-9_-]{12,27}", value)
+                    and len(set(value[4:])) >= 5
+                ))
                 and value.isprintable()
                 and value == value.strip()
             )

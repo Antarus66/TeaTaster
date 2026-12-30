@@ -141,6 +141,24 @@ in traces, diagnostics, container inspection, histories or receipts.
 Check direct verify-full TLS, PostgreSQL 17, database, session and effective
 role and public schema before writes. Provision uses the existing role
 functions inside one transaction under the backend advisory lock.
+
+Use the existing provider credential for `tea_owner` only. On the Neon
+provisioning path, the worker and backend accept the provider's `npg_`
+format with at least twelve suffix characters. This checks format only.
+Verify the account and the pinned parameter version separately. Keep the
+32-character minimum for migration, runtime, backup and local initialization.
+Never copy the owner password into an application setting.
+
+[Neon rejects precomputed password verifiers](https://neon.com/docs/manage/roles#manage-roles-with-sql).
+The client binds the role and password separately over TLS. A temporary
+invoker function constructs the nested password statement on the server.
+It accepts only the three restricted roles. It runs with the owner's
+existing rights. The worker drops the function after each use. Keep
+nested statement tracking and SQL logging off for this operation. Stop if
+the logging checks fail. Use synthetic values to check statement history
+and failure reporting. Recheck provider diagnostics separately.
+After commit, test each login and its effective privileges before migration.
+
 Migration checks the schema under the same session lock as the backend
 migration and seed. A fresh schema can proceed. A populated schema must
 have exactly one record of `0032_remove_obsolete_teawheel` and consistent
