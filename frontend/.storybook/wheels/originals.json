@@ -204,7 +204,9 @@
         "wheel": {
           "Atlas II": "pages-prototypes-aroma-atlas--f",
           "Atlas I": "print:f",
-          "Flowing labels": "tea-views-ink-currents-labels--a",
+          "Flowing labels": "pages-live-tasting--flowing-labels",
+          "Aroma circle": "organisms-aroma-circle-ink-currents--flowing-labels",
+          "Flowing labels · Study": "tea-views-ink-currents-labels--a",
           "Revised aromas · 128": "tea-views-revised-aromas--ink-currents"
         },
         "profile": {

@@ -47,7 +47,9 @@ const examples = {
       ...inkPlates,
       wheel: {
         ...inkPlates.wheel,
-        'Flowing labels': 'tea-views-ink-currents-labels--a',
+        'Flowing labels': 'pages-live-tasting--flowing-labels',
+        'Aroma circle': 'organisms-aroma-circle-ink-currents--flowing-labels',
+        'Flowing labels · Study': 'tea-views-ink-currents-labels--a',
       },
     },
   ),
