@@ -356,7 +356,9 @@ export const GuestEvolution: Story = {
   parameters: { guest: true },
   render: () => <Home initialPose="tower" />,
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('img', { name: /Ripple pools/ })).toBeVisible();
+    await expect(
+      await canvas.findByRole('img', { name: /Ripple pools|Брижі|Kruhy na vodě/ }),
+    ).toBeVisible();
   },
 };
 
