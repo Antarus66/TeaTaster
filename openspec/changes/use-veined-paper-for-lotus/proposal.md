@@ -7,7 +7,7 @@ The bright wash across Lotus petals makes the flowers look glossy beside the pap
 ## What Changes
 
 - Adopt **C · Veined paper, revision 1** (`tea-views-paper-lotus--c`) for Taste profile and Taste evolution 3D. Use the existing wheel fibres, fine curved veins and matte versioned pigments.
-- Connect the 3D blooms with one softly bending stem behind the petals. Keep infusion gaps and measured tips intact. The overhead view stays stem-free.
+- Anchor the fibres to the curved 3D petals as the camera moves. Keep one softly bending stem visible over the lower petals. Keep infusion gaps and measured tips intact. The overhead view stays stem-free.
 - Preserve Full wheel artwork, selection, aroma traces, saved observations, camera behavior and other editions. Compare permanent Storybook views with the [approved captures](design.md#approved-reference) before retiring the prototype.
 
 ## Capabilities
