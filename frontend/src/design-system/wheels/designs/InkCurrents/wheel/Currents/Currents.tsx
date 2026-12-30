@@ -18,24 +18,23 @@ import { Inner } from '@/design-system/wheels/rendering/Illustrated/details/Inne
 import type { Plate, Family } from '@/design-system/wheels/rendering/Illustrated/families';
 import s from '@/design-system/wheels/rendering/Illustrated/Illustrated.module.css';
 
-function stream(offset: number, inner: number, outer: number, reverse = false) {
-  const points = series(37).map((i) => {
-    const r = inner + ((outer - inner) * i) / 36;
-    return polar(offset + 46 * ((425 - r) / 300) ** 2, r);
-  });
-  return (reverse ? points.reverse() : points).join(' ');
-}
-function lane(offset: number, half: number, inside: number, outside: number) {
-  return (
-    'M' +
-    stream(offset - half, inside, outside) +
-    ' L' +
-    stream(offset + half, inside, outside, true) +
-    ' Z'
-  );
-}
+import { lane, stream } from '@/design-system/wheels/designs/InkCurrents/wheel/Currents/geometry';
+import {
+  Bands,
+  type InkBands,
+} from '@/design-system/wheels/designs/InkCurrents/wheel/Currents/Bands';
 
-function Current({ plate, family, open }: { plate: Plate; family: Family; open: boolean }) {
+function Current({
+  plate,
+  family,
+  open,
+  bands,
+}: {
+  plate: Plate;
+  family: Family;
+  open: boolean;
+  bands?: InkBands;
+}) {
   const prefix = useId();
   const { node, color, angle, spread, leaves } = family;
   const label = node.label(plate.language);
@@ -44,31 +43,34 @@ function Current({ plate, family, open }: { plate: Plate; family: Family; open: 
   const active = leaves.some((n) => plate.selected.includes(n.id));
   const reverse = Math.sin((angle + 8) * rad) < 0;
   const groups = family.rows.filter((n) => n instanceof AromaTree);
-  const fields = leaves.map((leaf, index) => {
-    const mid = (index + 0.5) * step - half;
-    const path = prefix + '-' + index;
-    const value = leaf.label(plate.language);
-    const font = Math.min(14, step * 4.12);
-    return (
-      <Choice key={leaf.id} plate={plate} family={family} node={leaf}>
-        <path className={s.hit} d={lane(mid, step * 0.475, 234, 417)} />
-        <defs>
-          <path id={path} d={'M' + stream(mid, 256, 413, reverse)} />
-        </defs>
-        <text
-          fontSize={font}
-          textLength={Math.min(152, value.length * font * 0.53)}
-          dominantBaseline="central"
-          textAnchor="middle"
-          lengthAdjust="spacingAndGlyphs"
-        >
-          <textPath href={'#' + path} startOffset="50%">
-            {value}
-          </textPath>
-        </text>
-      </Choice>
-    );
-  });
+  const fields =
+    !open &&
+    !bands?.open &&
+    leaves.map((leaf, index) => {
+      const mid = (index + 0.5) * step - half;
+      const path = prefix + '-' + index;
+      const value = leaf.label(plate.language);
+      const font = Math.min(14, step * 4.12);
+      return (
+        <Choice key={leaf.id} plate={plate} family={family} node={leaf}>
+          <path className={s.hit} d={lane(mid, step * 0.475, 234, 417)} />
+          <defs>
+            <path id={path} d={'M' + stream(mid, 256, 413, reverse)} />
+          </defs>
+          <text
+            fontSize={font}
+            textLength={Math.min(152, value.length * font * 0.53)}
+            dominantBaseline="central"
+            textAnchor="middle"
+            lengthAdjust="spacingAndGlyphs"
+          >
+            <textPath href={'#' + path} startOffset="50%">
+              {value}
+            </textPath>
+          </text>
+        </Choice>
+      );
+    });
   const name =
     node instanceof AromaTree ? { 'data-category': node.id, role: 'img', 'aria-label': label } : {};
   const strokes = series(17).map((i) => (
@@ -84,6 +86,7 @@ function Current({ plate, family, open }: { plate: Plate; family: Family; open: 
   ));
   const subgroups =
     !open &&
+    !bands &&
     groups.map((group) => {
       const children = group.leaves();
       const first = leaves.indexOf(children[0]);
@@ -130,21 +133,30 @@ function Current({ plate, family, open }: { plate: Plate; family: Family; open: 
         <Caption angle={angle} label={label} size={24} r={449} width={half * rad * 850} />
         <Beads family={family} plate={plate} spread={2 * half} r={423} />
       </g>
-      {!open && fields}
+      {fields}
       {subgroups}
     </g>
   );
 }
 
-export function Currents({ plate, open = false }: { plate: Plate; open?: boolean }) {
+export function Currents({
+  plate,
+  open = false,
+  inkBands,
+}: {
+  plate: Plate;
+  open?: boolean;
+  inkBands?: InkBands;
+}) {
   const clip = useId();
   const streams = plate.families.map((f) => (
-    <Current key={f.node.id} plate={plate} family={f} open={open} />
+    <Current key={f.node.id} plate={plate} family={f} open={open} bands={inkBands} />
   ));
   return (
     <>
       <Frame />
       {streams}
+      {inkBands && <Bands plate={plate} open={inkBands.open} />}
       {!open && (
         <>
           <Inner plate={plate} shape="current" />

@@ -15,6 +15,7 @@ function illustrated(motif: 'lotus' | 'ink' | 'mountain' | 'ripple') {
     tree,
     choices,
     destination,
+    inkBands,
     infusion,
     projection,
     fanOpening,
@@ -24,6 +25,7 @@ function illustrated(motif: 'lotus' | 'ink' | 'mountain' | 'ripple') {
         tree={tree}
         selected={choices.selected}
         onPick={choices.onPick}
+        inkBands={inkBands}
         inspectFan={destination === 'fan'}
         motif={motif}
         infusion={infusion}

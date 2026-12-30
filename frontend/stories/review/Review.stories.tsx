@@ -693,6 +693,7 @@ function illustrated(
   };
 }
 export const CurrentInk: Story = illustrated('brush');
+export const PublicInk: Story = illustrated('brush', undefined, true);
 export const CurrentInkProfile: Story = illustrated('brush', '2d');
 export const CurrentInkTower: Story = illustrated('brush', '3d');
 export const PublicInkTower: Story = illustrated('brush', '3d', true);
