@@ -2,8 +2,8 @@
 
 The API uses one IAM Roles Anywhere client to deliver removal events.
 The [recovery operator](DRILL.md) verifies the journal head separately.
-Only the offline checks below have approval. Get separate approval before
-you issue a certificate, grant access, or change any live service.
+The local checks do not authorize changes to AWS. Get separate approval
+before you issue a certificate, grant access, or change any live service.
 
 ## Check the policy offline
 
@@ -49,12 +49,38 @@ The API renews on demand in the final 90 seconds of a session. It allows
 five seconds of clock difference when checking the response and caps local
 use at 900 seconds or the certificate expiry, whichever comes first.
 
+## Protect the authority key
+
+Only the owner can create or use the authority key. Use a disconnected
+device by default. The owner can approve a trusted Mac that stays online
+for this operation. Other programs on that Mac can still access the
+network. Stop if you suspect exposure. Disable screen sharing and session
+recording. Do not use a synced folder or clipboard.
+
+On a connected Mac, complete these checks before you use the key.
+
+1. Check the launcher and signing tool against the reviewed versions.
+   Use an operating system rule that denies all network access to the
+   signing process and its children. Disable core dumps.
+2. With test data, confirm that the tool stops if the rule is absent or
+   the verifier changes. Never retry without the rule.
+3. Require the tool to check both IPv4 and IPv6 loopback connections
+   before it prompts for a password, creates or uses a key, or saves
+   files. Both attempts must fail with `EPERM`. Stop on any other result.
+   These checks test the rule. They do not isolate the rest of the Mac.
+
+Use a private terminal and hidden password prompts. Store the encrypted
+authority key and public certificate in a separate secure backup. Keep
+the password separate. Confirm that you can recover both files and the
+password. Share only the public issuer certificate for trust registration.
+Never send the authority key or password to AWS, a repository or a chat.
+
 ## Verify the private installation
 
 1. Confirm the account, Frankfurt region, and separate journal bucket.
    Verify versioning, default SSE-S3 encryption, blocked public access and no expiration or deletion of events.
    Reject any extra grant to the role or its sessions.
-2. Keep the dedicated authority key offline. Use the issuer common name (CN) `tea-journal-ca`.
+2. Follow the [authority key procedure](#protect-the-authority-key). Use the issuer common name (CN) `tea-journal-ca`.
    Give each client a new ECDSA P-256 key, serial and unique subject CN.
    Use `tea-journal-` followed by 16 lowercase hexadecimal characters.
    Set the leaf certificate extensions to include `BasicConstraints CA:FALSE`

@@ -21,9 +21,14 @@ Prove each workload can reach exactly its intended resources. Distinguish local 
    to one trust anchor, profile and role in Frankfurt. Restrict its role
    to conditional creation and readback under the removal prefix.
    Deny access to verified heads, backup contents and release records.
-   Check the certificate identity and the account before use. Keep the
-   signing key for the authority offline. Use separate approval for live
-   keys, grants and provider changes. Revoke the previous identity after
+   Check the certificate identity and the account before use. Only the owner
+   can use the authority key. Use a disconnected device by default. With
+   explicit owner approval, use a trusted connected device if the operating
+   system denies network access to the signing process and its children.
+   Stop if the tool or the network restriction fails verification. Other
+   programs on the device can still connect and may expose sensitive data.
+   Keep the encrypted backup separate from its password. Require separate
+   approval for live keys, grants and provider changes. Revoke the previous identity after
    the replacement passes a delivery check. Account for existing sessions
    during revocation. Verify history and log redaction with harmless markers.
 
