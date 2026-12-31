@@ -86,6 +86,9 @@ def main():
     elif job == "migrate" and os.environ["TEA_JOB"] == "migrate":
         migrate()
     elif job == "serve" and os.environ["TEA_JOB"] == "api":
+        if os.environ.get("TEA_SECRET_SOURCE") == "lightsail":
+            # Do not let the platform credential provider reach the API.
+            os.environ.pop("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", None)
         verify_runtime()
         os.execvp(
             "gunicorn",

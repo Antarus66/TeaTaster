@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from django.test import TestCase
 
+from config import database as database_job
 from config import journal_identity
 from tea.features.retention.models import RecoveryPosition
 from tea.features.retention.services import (
@@ -186,6 +187,35 @@ class JournalIdentityTests(TestCase):
             journal_identity.validate_client(values)
         self.assertNotIn("private diagnostic", str(error.exception))
         self.helper.assert_not_called()
+
+    def test_lightsail_metadata_and_credential_provider_isolation(self):
+        values = dict(os.environ) | {
+            "TEA_SECRET_SOURCE": "lightsail",
+            "TEA_JOB": "api",
+            "AWS_REGION": "eu-central-1",
+            "AWS_EXECUTION_ENV": "container",
+            "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI": "/synthetic",
+        }
+        with (
+            patch.dict(os.environ, values, clear=True),
+            patch.object(database_job.sys, "argv", ["database", "serve"]),
+            patch.object(database_job, "verify_runtime") as verify,
+            patch.object(database_job.os, "execvp") as execute,
+        ):
+            database_job.main()
+            self.assertNotIn("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", os.environ)
+            journal_identity.validate_client(os.environ)
+            verify.assert_called_once()
+            execute.assert_called_once()
+            for name in ("AWS_ACCESS_KEY_ID", "AWS_CONTAINER_CREDENTIALS_FULL_URI"):
+                with patch.dict(os.environ, {name: "synthetic"}):
+                    with self.assertRaises(
+                        journal_identity.UnexpectedAwsEnvironmentError
+                    ):
+                        journal_identity.validate_client(os.environ)
+            with patch.dict(os.environ, {"AWS_REGION": "us-east-1"}):
+                with self.assertRaises(journal_identity.UnexpectedAwsEnvironmentError):
+                    journal_identity.validate_client(os.environ)
 
     def test_rejects_untrusted_inputs_without_calling_helper(self):
         for change in (
