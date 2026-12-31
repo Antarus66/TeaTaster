@@ -66,6 +66,8 @@ HEADLESS_FRONTEND_URLS = {
     key: "https://" + host + link for key, link in base.HEADLESS_FRONTEND_URLS.items()
 }
 PASSWORD_AUTH = job == "api" and os.getenv("TEA_PASSWORD_AUTH") == "1"
+# The production gateway replaces this header with its verified peer.
+ALLAUTH_TRUSTED_CLIENT_IP_HEADER = "X-Real-IP" if PASSWORD_AUTH else None
 PASSWORD_AUTH_MAIL = PASSWORD_AUTH and os.getenv("TEA_PASSWORD_AUTH_MAIL") == "1"
 if PASSWORD_AUTH_MAIL:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
