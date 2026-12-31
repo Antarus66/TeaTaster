@@ -62,7 +62,7 @@ GitHub Actions SHALL check every pull request and update, including changes to w
 - **THEN** CI denies eligibility for that revision without rewriting the generated files or falling back to v1
 
 ### Requirement: Owner-only release authority
-Only the designated owner SHALL be able to start production preparation, publication or rollback through fresh manual GitHub Actions decisions. The release system MUST deny any other path before privileged changes.
+Only the designated owner SHALL be able to start production preparation, publication or rollback through a fresh owner-initiated GitHub Actions run. The release system MUST deny any other path before privileged changes.
 
 #### Scenario: Automated events
 - **WHEN** a push, merge, tag, pull request, passing workflow, schedule or backup occurs
@@ -79,7 +79,7 @@ Only the designated owner SHALL be able to start production preparation, publica
 #### Scenario: Explicit maintenance decision
 - **WHEN** the owner selects a passing main revision and authorizes private preparation with the stated downtime
 - **THEN** only that revision's verified build can be deployed to production with public access closed and the owner receives its identity, checks, risk, backup status and rollback target
-- **AND** ordinary visitors cannot reach that candidate until a separate publish decision
+- **AND** ordinary visitors cannot reach that candidate until admission verifies publication authority for that candidate
 
 #### Scenario: Another pull request merges during preparation
 - **WHEN** the owner selects a successful protected main push and newer pull requests merge
@@ -88,7 +88,7 @@ Only the designated owner SHALL be able to start production preparation, publica
 - **AND** it stops if ancestry, protected workflow content, approvals, current safety checks or artifact validity cannot be verified
 
 ### Requirement: Evidence-bound publication
-The release system SHALL require successful automated and live checks followed by the owner's authenticated decision for the same immutable candidate. It MUST preserve an audit trail and prevent overlapping or replayed releases.
+The release system SHALL require successful automated and live checks and the owner's authenticated authority for the same immutable candidate. It MUST preserve an audit trail and prevent overlapping or replayed releases.
 
 #### Scenario: Approved release
 - **WHEN** the owner manually publishes the exact privately tested candidate with complete current evidence
@@ -97,8 +97,8 @@ The release system SHALL require successful automated and live checks followed b
 - **AND** the release reports the live identity and the result of public verification
 
 #### Scenario: Invalidated approval
-- **WHEN** a build, domain, configuration, policy, credential version or required result changes, a live check is missing, or a decision predates the checks
-- **THEN** publication stays blocked with a redacted explanation and requires new evidence and approval
+- **WHEN** a build, domain, configuration, policy, credential version or required result changes, a live check is missing, or the admission stage predates the checks
+- **THEN** publication stays blocked with a redacted explanation and requires current evidence and a fresh authorized operation
 - **AND** local substitutes cannot satisfy live OAuth, staff MFA, browser policy, recovery, monitoring or transport checks
 
 #### Scenario: Performance evidence
@@ -112,7 +112,7 @@ The release system SHALL require successful automated and live checks followed b
 - **AND** restoring public access or publishing an earlier version requires a fresh owner decision for a verified compatible candidate
 
 ### Requirement: Combined launch evidence
-The release controller SHALL require approved public inputs for promotion and all applicable launch and hardening outcomes for the exact inspected candidate before admitting traffic. It MUST permit isolated verification with development fixtures while preventing preview promotion and automated release.
+The release controller SHALL require approved public inputs for promotion and all applicable launch and hardening outcomes for the exact inspected candidate before admitting traffic. It MUST permit isolated verification with development fixtures while preventing preview promotion and release from unattended events.
 
 #### Scenario: Preview or incomplete release inputs
 - **WHEN** CI passes with preview notices, unverified contact details or mismatched application and document identities
@@ -121,4 +121,4 @@ The release controller SHALL require approved public inputs for promotion and al
 #### Scenario: A private candidate awaits evidence
 - **WHEN** an authorized private preparation succeeds but a launch control, conditional determination, recovery proof, security check or performance group is missing, expired or for a different candidate
 - **THEN** both publication and rollback remain blocked and a successful rehearsal cannot supply the missing evidence
-- **AND** admission requires complete current observations followed by a separate owner decision for the same candidate
+- **AND** admission requires complete current observations for the same candidate and either a same-run release authorization or a candidate-specific owner dispatch

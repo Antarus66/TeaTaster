@@ -53,6 +53,38 @@ class ReleaseClock:
         return left
 
 
+def evidence_status(store, event):
+    """Read-only readiness signal. Publication independently validates all receipts."""
+    key = event["candidate"]
+    state, _, _ = store.read("state")
+    require(state["mode"] == "private" and state["candidate"] == key)
+    row, _, _ = store.read("candidates/" + key)
+    require(row["prepared_by"] == event["run"] and row["operation"] == "publish")
+    require(
+        row["identity"]["revision"] == event["revision"]
+        and digest(row["identity"]) == key
+    )
+    result = dict(action="observe", run=event["run"], candidate=key)
+    for kind in ("submitted", "verified", "bursts", "observations"):
+        try:
+            proof, _, _ = store.read(kind + "/" + key)
+        except Exception as error:
+            # S3 can report AccessDenied for an absent object without ListBucket.
+            # A persistent denial times out closed. Never grant listing to poll.
+            code = getattr(error, "response", {}).get("Error", {}).get("Code")
+            if code in ("NoSuchKey", "AccessDenied"):
+                return result | dict(status="pending")
+            raise
+        require(proof["candidate"] == key and proof["scope"] == "host")
+        require(
+            datetime.fromisoformat(row["prepared"])
+            <= datetime.fromisoformat(proof["observed"])
+            <= now()
+            < datetime.fromisoformat(proof["expires"])
+        )
+    return result | dict(status="ready")
+
+
 def launch(intent, environment, github, store, site, coordination, *, milliseconds):
     """The controller's role sets the environment, never a request parameter."""
     clock = ReleaseClock(milliseconds)
@@ -62,6 +94,8 @@ def launch(intent, environment, github, store, site, coordination, *, millisecon
     event = dispatch(github, intent, environment, now())
     clock.limit((datetime.fromisoformat(event["issued"]) + DISPATCH_WINDOW).timestamp())
     clock.check(180 if event["action"] == "prepare" else 120)
+    if event["action"] == "observe":
+        return evidence_status(store, event)
     controls = Controls(intent, environment, github, store, site, event, clock)
     controls.lease.consume()
     with coordination.hold("release", event["run"]):
@@ -107,6 +141,8 @@ class Controls:
                         or self.manifest["charges_approved"] is not True
                     ):
                         raise ValueError("Cost review required")
+                    if self.event.get("release"):
+                        require(self.manifest["operation"] == "publish")
                     self.site.bind_decision(self.event)
                     self.check_capacity()
                     self.validate_config()
@@ -371,6 +407,7 @@ class Controls:
             if self.backup_time is not None
             else None,
             prepared=now().isoformat(),
+            prepared_by=self.event["run"],
             manifest=digest(self.manifest),
         )
         self.revalidate_build()
@@ -386,6 +423,10 @@ class Controls:
         identity = row["identity"]
         if (
             digest(identity) != key
+            or (
+                self.event.get("release")
+                and row["prepared_by"] != self.event["run"]
+            )
             or row["operation"] != self.event["action"]
             or self.issue <= datetime.fromisoformat(row["prepared"])
             or row["manifest"] != digest(self.manifest)
@@ -552,6 +593,7 @@ class Controls:
                 candidate=key,
                 action=event["action"],
                 actor=event["actor"],
+                authorization="release" if event.get("release") else "manual",
                 url="https://github.com/Antarus66/TeaTaster/actions/runs/"
                 + event["run"],
                 run=event["run"],
