@@ -18,6 +18,9 @@ on:
         default: false
         required: true
 permissions: {}
+concurrency:
+  group: tea-production
+  cancel-in-progress: false
 jobs:
   prepare:
     uses: ./.github/workflows/protected-release.yml

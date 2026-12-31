@@ -119,11 +119,17 @@ CALLERS = {
     for name in ("prepare", "deploy", "recovery")
 }
 RELEASE_OPERATIONS = (
-    "(inputs.action == 'prepare' && github.event.inputs.identity_only == 'false' && "
+    "(github.event_name == 'workflow_dispatch' && github.event.inputs.operation == 'release' && "
+    "github.event.inputs.revision == '' && github.event.inputs.candidate == '' && "
+    f"{CALLERS['deploy']} && inputs.revision == github.sha && "
+    "((inputs.action == 'prepare' && inputs.maintenance && inputs.candidate == '') || "
+    "((inputs.action == 'observe' || inputs.action == 'publish') && !inputs.maintenance && inputs.candidate != ''))) || "
+    "(github.event_name == 'workflow_dispatch' && "
+    "((inputs.action == 'prepare' && github.event.inputs.identity_only == 'false' && "
     "inputs.maintenance && github.event.inputs.maintenance == 'true') || "
     "((inputs.action == 'publish' || inputs.action == 'rollback') && "
     "inputs.action == github.event.inputs.operation && inputs.candidate != 'identity-only' && "
-    "inputs.candidate == github.event.inputs.candidate)"
+    "inputs.candidate == github.event.inputs.candidate)))"
 )
 
 
@@ -150,7 +156,7 @@ def identity_callers(flows):
     ):
         raise ValueError("Mismatched identity dispatch")
     for caller, choices in (
-        (deploy, ["publish", "rollback", "check-identity"]),
+        (deploy, ["release", "publish", "rollback", "check-identity"]),
         (recovery, ["backup", "drill", "check-backup", "check-drill"]),
     ):
         operation = caller["on"]["workflow_dispatch"]["inputs"]["operation"]
@@ -164,6 +170,7 @@ def identity_callers(flows):
         ),
         (
             deploy,
+            "inputs.operation == 'release' && format('tea release {0}', github.sha) || "
             "inputs.operation == 'check-identity' && format('tea identity tea-admission {0}', github.sha) || "
             "format('tea {0} {1} {2}', inputs.operation, inputs.revision, inputs.candidate)",
         ),
@@ -323,6 +330,35 @@ def pinned_release(jobs):
         raise ValueError("Unpinned release evidence")
 
 
+
+def one_click(flow, permissions):
+    jobs = flow["jobs"]
+    inputs = flow["on"]["workflow_dispatch"]["inputs"]
+    outputs = {"candidate": "${{ needs.prepare-release.outputs.candidate }}"}
+    stage_inputs = (
+        ("prepare", "eligible", {"maintenance": "true"}),
+        ("observe", "prepare-release", outputs),
+        ("publish", ["prepare-release", "observe-release"], outputs),
+    )
+    if (
+        set(jobs) != {"admit", "eligible", "prepare-release", "observe-release", "publish-release"}
+        or inputs["operation"].get("default") != "release"
+        or any(inputs[field].get("required") != "false" for field in ("revision", "candidate"))
+        or jobs["admit"].get("if") != "inputs.operation != 'release'"
+        or jobs["eligible"].get("if") != "inputs.operation == 'release'"
+        or jobs["eligible"].get("permissions") != {"actions": "read"}
+        or "head_sha=$GITHUB_SHA" not in jobs["eligible"]["steps"][-1]["run"]
+    ):
+        raise ValueError("Invalid one-click release selection")
+    for action, needs, arguments in stage_inputs:
+        if jobs[action + "-release"] != {
+            "needs": needs,
+            "uses": "./.github/workflows/protected-release.yml",
+            "permissions": permissions,
+            "with": {"revision": "${{ github.sha }}", "action": action} | arguments,
+        }:
+            raise ValueError("Invalid one-click release stage")
+
 def privileged(flows, source):
     identity(flows, source)
     recovery_permissions = {"contents": "read", "id-token": "write"}
@@ -330,7 +366,7 @@ def privileged(flows, source):
     for name in ("prepare", "deploy", "recovery"):
         backup = name == "recovery"
         target = "protected-recovery" if backup else "protected-release"
-        (job,) = flows[name]["jobs"].values()
+        job = flows[name]["jobs"][{"deploy": "admit", "prepare": "prepare", "recovery": "recovery"}[name]]
         if (
             job.get("uses") != f"./.github/workflows/{target}.yml"
             or "secrets" in job
@@ -338,12 +374,15 @@ def privileged(flows, source):
             != (recovery_permissions if backup else release_permissions)
         ):
             raise ValueError("Unexpected caller privileges")
-    for name in ("protected-release", "recovery"):
+    for name in ("prepare", "deploy", "recovery"):
         if flows[name]["concurrency"] != {
             "group": "tea-production",
             "cancel-in-progress": "false",
         }:
             raise ValueError("Maintenance must be serialized")
+    if "concurrency" in flows["protected-release"]:
+        raise ValueError("Nested release stages would contend with their caller")
+    one_click(flows["deploy"], release_permissions)
     dispatch = flows["protected-release"]["jobs"]["dispatch"]
     pinned_release(flows["protected-release"]["jobs"])
     if (
@@ -553,6 +592,10 @@ if __name__ == "__main__":
         lambda d: d["prepare"]["jobs"]["prepare"]["with"].update(action="prepare"),
         lambda d: d["deploy"]["jobs"]["admit"]["with"].update(action="publish"),
         lambda d: d["deploy"].update({"run-name": "tea publish"}),
+        lambda d: d["deploy"]["jobs"]["publish-release"].update(needs="prepare-release"),
+        lambda d: d["deploy"]["jobs"]["publish-release"]["with"].update(
+            candidate="${{ inputs.candidate }}"
+        ),
         lambda d: d["recovery"]["on"]["workflow_dispatch"]["inputs"]["operation"][
             "options"
         ].pop(),

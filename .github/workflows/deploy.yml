@@ -1,24 +1,29 @@
 name: Deploy production
-run-name: ${{ inputs.operation == 'check-identity' && format('tea identity tea-admission {0}', github.sha) || format('tea {0} {1} {2}', inputs.operation, inputs.revision, inputs.candidate) }}
+run-name: ${{ inputs.operation == 'release' && format('tea release {0}', github.sha) || inputs.operation == 'check-identity' && format('tea identity tea-admission {0}', github.sha) || format('tea {0} {1} {2}', inputs.operation, inputs.revision, inputs.candidate) }}
 on:
   workflow_dispatch:
     inputs:
       candidate:
         description: Fingerprint of the verified private candidate or identity-only for check-identity
         type: string
-        required: true
+        required: false
       revision:
         description: Full candidate SHA or current main SHA for check-identity
         type: string
-        required: true
+        required: false
       operation:
         description: Owner decision
         type: choice
-        options: [publish, rollback, check-identity]
+        options: [release, publish, rollback, check-identity]
+        default: release
         required: true
 permissions: {}
+concurrency:
+  group: tea-production
+  cancel-in-progress: false
 jobs:
   admit:
+    if: inputs.operation != 'release'
     uses: ./.github/workflows/protected-release.yml
     permissions:
       contents: read
@@ -28,3 +33,87 @@ jobs:
       revision: ${{ inputs.revision }}
       candidate: ${{ inputs.candidate }}
       action: ${{ inputs.operation }}
+  eligible:
+    if: inputs.operation == 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      actions: read
+    steps:
+      - name: Require an authorized release from protected main
+        env:
+          AUTHORIZED: >-
+            ${{ inputs.operation == 'release' &&
+                inputs.revision == '' &&
+                inputs.candidate == '' &&
+                github.ref == 'refs/heads/main' &&
+                github.ref_protected &&
+                github.repository == 'Antarus66/TeaTaster' &&
+                github.repository_id == '451509933' &&
+                github.repository_owner_id == '7629380' &&
+                github.actor_id == '7629380' &&
+                github.actor == 'Antarus66' &&
+                github.actor == github.triggering_actor &&
+                github.run_attempt == 1 &&
+                vars.TEA_RELEASE_ENABLED == 'true' }}
+        run: |
+          if [[ "$AUTHORIZED" != true ]]; then
+            echo "Release requires the owner, protected main, empty revision and candidate, and TEA_RELEASE_ENABLED." >&2
+            exit 1
+          fi
+      - name: Wait for CI on the exact dispatch revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          while true; do
+            result="$(gh api "$api/actions/workflows/frontend-architecture.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" |
+              jq -er --arg sha "$GITHUB_SHA" '
+                if .total_count==0 then "wait" else
+                .workflow_runs[0] |
+                select(.head_sha==$sha and .repository.id==451509933 and .head_repository.id==451509933 and
+                  .path==".github/workflows/frontend-architecture.yml" and .run_attempt==1 and
+                  .head_branch=="main" and .event=="push") |
+                if .status=="completed" then .conclusion else "wait" end end
+              ')"
+            case "$result" in
+              success) break ;;
+              wait) sleep 30 ;;
+              *) echo "CI did not pass for the dispatched revision." >&2; exit 1 ;;
+            esac
+          done
+  prepare-release:
+    needs: eligible
+    uses: ./.github/workflows/protected-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      revision: ${{ github.sha }}
+      maintenance: true
+      action: prepare
+  observe-release:
+    needs: prepare-release
+    uses: ./.github/workflows/protected-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      revision: ${{ github.sha }}
+      candidate: ${{ needs.prepare-release.outputs.candidate }}
+      action: observe
+  publish-release:
+    needs: [prepare-release, observe-release]
+    uses: ./.github/workflows/protected-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      revision: ${{ github.sha }}
+      candidate: ${{ needs.prepare-release.outputs.candidate }}
+      action: publish

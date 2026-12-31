@@ -385,9 +385,123 @@ class Controller(unittest.TestCase):
         self.site.emergency_close.assert_called_once()
         self.assertEqual(self.store.read("state")[0]["mode"], "locked")
 
-    def private(self, operation="publish"):
+    def start_release(self):
+        self.release_created = self.clock - timedelta(hours=1)
+        self.release_switch = {
+            "name": "TEA_RELEASE_ENABLED",
+            "value": "true",
+            "updated_at": self.release_created.isoformat(),
+        }
+        self.github.get.return_value = self.release_switch
+        self.release_jobs = []
+        self.github.jobs.side_effect = (
+            lambda run: self.jobs if run == 11 else self.release_jobs
+        )
+
+    def release_stage(self, action="prepare", *, run=12, **change):
+        start = self.clock.isoformat()
+        for job in self.release_jobs:
+            if job["status"] == "in_progress":
+                job.update(status="completed", conclusion="success", completed_at=start)
+        self.release_jobs.append(
+            dict(
+                name=f"{action}-release / dispatch",
+                started_at=start,
+                run_id=run,
+                run_attempt=1,
+                head_sha=REV,
+                status="in_progress",
+                conclusion=None,
+            )
+        )
+        return self.invoke(
+            action,
+            run,
+            change=dict(
+                display_title=f"tea release {REV}",
+                path=".github/workflows/deploy.yml",
+                created_at=self.release_created.isoformat(),
+            ) | change,
+        )
+
+    def test_release_publishes_only_same_run_candidate(self):
+        self.start_release()
+        self.private(one_click=True)
+        self.assertEqual(self.release_stage("observe")["status"], "ready")
+        self.site.edge.put_key.assert_not_called()
+        self.assertEqual(self.release_stage("publish")["state"], "public")
+        self.assertEqual(self.store.read("decisions/12")[0]["action"], "prepare")
+        self.assertEqual(
+            self.store.read("decisions/12-publish")[0]["action"], "publish"
+        )
+        self.assertEqual(self.store.read("approved/12")[0]["authorization"], "release")
+        self.release_jobs.pop()
+        with self.assertRaises(ValueError):
+            self.release_stage("publish")
+        self.assertEqual(self.site.edge.put_key.call_count, 2)
+
+    def test_release_observation_pending_and_publish_rechecks_evidence(self):
+        self.start_release()
+        self.private(one_click=True)
+        missing = RuntimeError()
+        missing.response = {"Error": {"Code": "NoSuchKey"}}
+        read = self.store.read
+
+        def delayed(key):
+            if key.startswith("verified/"):
+                raise missing
+            return read(key)
+
+        with patch.object(self.store, "read", side_effect=delayed):
+            self.assertEqual(self.release_stage("observe")["status"], "pending")
+        self.evidence("verified", self.inputs["verified"], candidate="2" * 64)
+        with self.assertRaises(ValueError):
+            self.release_stage("publish")
+        self.site.edge.put_key.assert_not_called()
+
+    def test_release_cannot_skip_observation_or_substitute_an_old_candidate(self):
+        self.start_release()
+        self.private()
+        self.release_jobs.clear()
+        with self.assertRaises(ValueError):
+            self.release_stage("publish")
+        self.release_jobs.clear()
+        self.clock -= timedelta(seconds=1)
+        self.release_jobs.append(
+            dict(
+                name="prepare-release / dispatch",
+                started_at=(self.clock - timedelta(seconds=10)).isoformat(),
+                run_id=13,
+                head_sha=REV,
+                status="completed",
+                conclusion="success",
+                completed_at=self.clock.isoformat(),
+            )
+        )
+        with self.assertRaises(ValueError):
+            self.release_stage("observe", run=13)
+        self.site.edge.put_key.assert_not_called()
+
+    def test_release_denies_switched_off_and_untrusted_dispatches(self):
+        self.start_release()
+        for change in (
+            dict(event="push"),
+            dict(run_attempt=2),
+            dict(head_sha="c" * 40),
+            dict(triggering_actor={"id": 2, "type": "User"}),
+        ):
+            self.release_jobs.clear()
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.release_stage(**change)
+        self.release_jobs.clear()
+        self.release_switch["value"] = "false"
+        with self.assertRaises(ValueError):
+            self.release_stage()
+        self.site.close_and_drain.assert_not_called()
+
+    def private(self, operation="publish", *, one_click=False):
         self.manifest["operation"] = operation
-        result = self.invoke()
+        result = self.release_stage() if one_click else self.invoke()
         self.assertEqual(result["state"], "private")
         self.key = result["candidate"]
         self.assertEqual(self.gate["mode"], "test")

@@ -12,7 +12,13 @@ HEX = r"[a-f0-9]{64}"
 
 def authorize(event):
     operation = event["action"]
-    caller = "prepare" if operation == "prepare" else "deploy"
+    release = event.get("release") is True
+    caller = "prepare" if operation == "prepare" and not release else "deploy"
+    allowed = {"prepare", "observe", "publish"} if release else {
+        "prepare", "publish", "rollback"
+    }
+    if release and event["revision"] != event["main"]:
+        raise ValueError("Release requires the dispatched main revision")
     if (
         event["repository"] != REPOSITORY
         or event["owner"] != OWNER
@@ -24,7 +30,7 @@ def authorize(event):
         or event["event"] != "workflow_dispatch"
         or event["protected"] is not True
         or event["trusted"] is not True
-        or operation not in {"prepare", "publish", "rollback"}
+        or operation not in allowed
         or not re.fullmatch("[a-f0-9]{40}", event["main"])
         or not re.fullmatch("[a-f0-9]{40}", event["revision"])
         or not re.fullmatch("[1-9][0-9]*", event["run"])
@@ -75,6 +81,51 @@ def verified_tip(github, environment):
     raise ValueError("Unstable main")
 
 
+
+def release_stage(github, run, action, revision):
+    """Use the verified job start after the prerequisite stages as the cutoff."""
+    stages = ("prepare", "observe", "publish")
+    if (
+        run["head_sha"] != revision
+        or run["path"] != ".github/workflows/deploy.yml"
+        or action not in stages
+    ):
+        raise ValueError("Invalid one-click release")
+    switch = github.get("actions/variables/TEA_RELEASE_ENABLED")
+    created = datetime.fromisoformat(run["created_at"])
+    if (
+        switch["name"] != "TEA_RELEASE_ENABLED"
+        or switch["value"] != "true"
+        or datetime.fromisoformat(switch["updated_at"]) > created
+    ):
+        raise ValueError("Release switch disabled or changed")
+
+    jobs = github.jobs(run["id"])
+    previous = created
+    for stage in stages[:stages.index(action) + 1]:
+        (job,) = [
+            item for item in jobs
+            if item["name"] == stage + "-release / dispatch"
+        ]
+        start = datetime.fromisoformat(job["started_at"])
+        if (
+            job["run_id"] != run["id"]
+            or job["head_sha"] != revision
+            or job.get("run_attempt", 1) != 1
+            or start < previous
+        ):
+            raise ValueError("Wrong deployment job or order")
+        if stage == action:
+            if job["status"] != "in_progress" or job["conclusion"] is not None:
+                raise ValueError("Inactive deployment job")
+            return start
+        if job["status"] != "completed" or job["conclusion"] != "success":
+            raise ValueError("Missing successful predecessor")
+        previous = datetime.fromisoformat(job["completed_at"])
+        if previous < start:
+            raise ValueError("Invalid stage timing")
+    raise ValueError("Missing release job")
+
 def dispatch(github, intent, environment, now):
     """Treat the invocation as a lookup hint. Re-read the run and protected policy."""
     action = intent["action"]
@@ -90,7 +141,12 @@ def dispatch(github, intent, environment, now):
     title = f"tea {action} {intent['revision']} " + (
         "maintenance" if preparing else intent["candidate"]
     )
-    issued = datetime.fromisoformat(run["created_at"])
+    release = run["display_title"] == f"tea release {intent['revision']}"
+    if release:
+        title = run["display_title"]
+        issued = release_stage(github, run, action, intent["revision"])
+    else:
+        issued = datetime.fromisoformat(run["created_at"])
     if (
         str(run["id"]) != intent["run"]
         or run["status"] != "in_progress"
@@ -134,6 +190,8 @@ def dispatch(github, intent, environment, now):
         run=intent["run"],
         issued=issued.isoformat(),
     )
+    if release:
+        event["release"] = True
     if selected != dispatched:
         event["selection"] = [selected, dispatched]
     authorize(event)
