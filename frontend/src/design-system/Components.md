@@ -548,7 +548,7 @@ open tasting.
 
 ### Sample wheel
 
-Use `SampleWheel` to show the shared eight-infusion Dian Hong sample. Pass a `SampleDesign`, readonly selected aroma IDs and the shared projection time. Use `sampleSelection` for the default aromas and supply `onPick` to receive a leaf ID when a guest activates it in the flat view. At full 3D lift, drag or use the arrow keys to rotate each sample independently. Home restores its camera. The caller owns stage navigation and selection. The preview owns geometry, the projected face and canvas, and unavailable-artwork feedback. Use Button with `aria-current="step"` for direct navigation and `aria-pressed` for sample toggles.
+Use `SampleWheel` to show the shared eight-infusion Dian Hong sample. Pass a `SampleDesign`, readonly selected aroma IDs and the shared projection time. Use `sampleSelection` for the default aromas and supply `onPick` to receive a leaf ID when a guest activates it in the flat view. At full 3D lift, drag or use the arrow keys to rotate each sample independently. Home restores its camera. Shino uses Painted Petals at the overhead stop and Kiln freckles during lift. The caller owns stage navigation and selection. The preview owns geometry, the projected face and canvas, and unavailable-artwork feedback. Use Button with `aria-current="step"` for direct navigation and `aria-pressed` for sample toggles.
 
 ### Shino 3D
 

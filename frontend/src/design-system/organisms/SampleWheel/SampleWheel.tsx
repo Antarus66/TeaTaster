@@ -1,11 +1,13 @@
+import { dianHong } from '@/design-system/profile/dianHong';
+import { useKiln } from '@/design-system/wheels/designs/Shino/profile/useKiln';
+import { ShinoSections } from '@/design-system/wheels/designs/Shino/profile/sections';
+import { usePaintedPetals } from '@/design-system/wheels/designs/Shino/profile/painted';
 import { memo, useCallback, useMemo, useRef, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSampleCamera } from '@/design-system/organisms/SampleWheel/useSampleCamera';
-import { wheelDesigns } from '@/design-system/wheels';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { flowingTree as tree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
-import { dianHong } from '@/design-system/profile/dianHong';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
 import { clamp, projection, stops } from '@/design-system/profile/projection/projection';
@@ -17,8 +19,8 @@ import type { ProfileState } from '@/shared/types/profile';
 import scene from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
 import s from '@/design-system/organisms/SampleWheel/SampleWheel.module.css';
 
-export const sampleWheels = ['citrus', 'ripple', 'cloudy-mountains'] as const;
-export type SampleDesign = (typeof sampleWheels)[number];
+export const sampleWheels = ['citrus', 'shino', 'ripple'] as const;
+export type SampleDesign = (typeof sampleWheels)[number] | 'cloudy-mountains';
 export const sampleNotes = ['dark-honey', 'malt', 'sample-6-4'].flatMap((id) =>
   tree.leaves().filter((leaf) => leaf.id === id),
 );
@@ -81,7 +83,7 @@ const Face = memo(function Face({
         onPick={onPick ? choose : undefined}
         selected={[...selected]}
         projection={projected}
-        face={wheel === 'ripple' ? undefined : wheel}
+        face={wheel === 'citrus' || wheel === 'cloudy-mountains' ? wheel : undefined}
       />
     </AppearanceContext.Provider>
   );
@@ -94,7 +96,7 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
   const disk = useRef<HTMLDivElement>(null);
   const { i18n, t } = useTranslation();
   const [unavailable, setUnavailable] = useState(false);
-  const face = wheel === 'ripple' ? undefined : wheel;
+  const face = wheel === 'citrus' || wheel === 'cloudy-mountains' ? wheel : undefined;
   const groups = useMemo(() => sampleGroups(selected), [selected]);
   const interactive = time === stops.tower;
   const { camera, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
@@ -114,6 +116,9 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
   );
   const failed = useCallback(() => setUnavailable(true), []);
   const lifted = wheel === 'cloudy-mountains' && time > stops.profile && !unavailable;
+  const shino = wheel === 'shino' && !unavailable;
+  const { kiln, sections } = useKiln(shino && time > stops.profile ? model : undefined, failed);
+  const petals = usePaintedPetals(shino && time > 0);
   const create = useMistModule(lifted, failed);
   const relief = useMemo(
     () => (lifted ? create?.(model, labels, failed) : undefined),
@@ -149,37 +154,62 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
     paper.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     try {
+      const ceramic =
+        frame.lift > 0 ? kiln?.artwork(view, i18n.language, sections.current) : undefined;
+      paper.style.visibility = ceramic ? 'hidden' : '';
       paint(ctx, frame, model, view, labels, [], undefined, {
         style: wheel,
+        surface: ceramic ?? petals.surface,
         preview: true,
         relief,
       });
     } catch (error) {
-      if (!relief) throw error;
+      if (!relief && !shino) throw error;
 
       queueMicrotask(failed);
     }
-  }, [size, wheel, camera, time, model, labels, relief, failed]);
+  }, [
+    size,
+    wheel,
+    camera,
+    time,
+    model,
+    labels,
+    relief,
+    failed,
+    kiln,
+    petals.surface,
+    sections,
+    i18n.language,
+    shino,
+  ]);
 
   return (
-    <div ref={ref} className={s.art} data-wheel={wheel}>
+    <div
+      ref={ref}
+      className={s.art + ' ' + scene.stage}
+      data-ready={time === stops.profile ? '2d' : undefined}
+      data-wheel={wheel}
+    >
       {unavailable && <p role="status">{t('ui.wheelMissing')}</p>}
       {!unavailable && size > 0 && (
         <>
           <div
             ref={disk}
             className={scene.disk}
-            data-names="true"
+            data-names={time < stops.profile}
             data-sample-picks={pick ? '' : undefined}
             aria-hidden={pick ? undefined : true}
             inert={!pick}
           >
-            <Face
-              wheel={wheel}
-              selected={selected}
-              projected={wheel !== 'citrus' || time > 0}
-              onPick={pick}
-            />
+            <ShinoSections.Provider value={sections}>
+              <Face
+                wheel={wheel}
+                selected={selected}
+                onPick={pick}
+                projected={wheel === 'cloudy-mountains' || time > 0}
+              />
+            </ShinoSections.Provider>
           </div>
           <canvas
             {...handlers}
@@ -187,7 +217,11 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
             role={interactive ? 'img' : undefined}
             aria-hidden={!interactive}
             aria-label={
-              interactive ? wheelDesigns[wheel].name + ' · ' + t('profile.rotate') : undefined
+              interactive
+                ? t('styleGallery.' + (wheel === 'cloudy-mountains' ? 'cloudyMountains' : wheel)) +
+                  ' · ' +
+                  t('profile.rotate')
+                : undefined
             }
             ref={canvas}
             width={size * 2}

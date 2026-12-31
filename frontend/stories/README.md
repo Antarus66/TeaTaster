@@ -251,7 +251,7 @@ to switch defaults without altering the samples.
 
 For the full screens, open the following permanent Storybook IDs.
 
-- `pages-history--guest` shows the three featured wheels. The Cloudy Mountains
+- `pages-history--guest` features Shino between Citrus and Ripple pools at 27/46/27 on desktop. On phones Shino sits above both. Its Guest Profile and Guest Evolution stories follow the same eight infusions. The Cloudy Mountains
   live tasting below shows the published edition and its interactive wheel.
 - `pages-tasting-wheels--desktop` and `pages-tasting-wheels--phone` show the
   nine published examples. In `pages-tasting-wheels--cloudy-mountains` the taster

@@ -561,6 +561,8 @@
     "unknown": "An unexpected error has occurred"
   },
   "guestLanding": {
+    "default": "Default",
+    "premium": "Premium",
     "steps0": "Wheel",
     "steps1": "2D profile",
     "steps2": "3D evolution",

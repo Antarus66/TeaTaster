@@ -269,7 +269,8 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
   await expect(drawings).toHaveCount(3);
   await expect(drawings.and(page.locator('[data-infusions="8"][data-points="38"]'))).toHaveCount(3);
   const widths = await drawings.evaluateAll((items) => items.map((item) => item.clientWidth));
-  expect(new Set(widths).size).toBe(1);
+  expect(widths[0]).toBe(widths[2]);
+  expect(widths[0] / widths[1]).toBeCloseTo(27 / 46, 2);
   const guest = page.locator('[data-guest-journey]');
   const picks = (name) => guest.locator('figure').getByRole('button', { name, exact: true });
   const honey = picks('Dark honey');
@@ -295,6 +296,15 @@ test('guest preview and workspace resize without data loss', async ({ page }, in
 
   for (const [w, h] of sizes) {
     await fit(page, w, h);
+
+    if (w <= 820) {
+      const [left, center, right] = await drawings.evaluateAll((items) =>
+        items.map((el) => el.getBoundingClientRect().toJSON()),
+      );
+      expect(center.y).toBeLessThan(left.y);
+      expect(left.x).toBeLessThan(right.x);
+      expect(left.width / center.width).toBeCloseTo(0.42, 2);
+    }
   }
 
   await expect(
@@ -323,7 +333,7 @@ test('guest journey keeps 3D views fixed through the footer and respects reduced
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const journey = page.locator('[data-guest-journey] [data-view]');
-  const faces = journey.locator('[data-wheel] [data-names=true]');
+  const faces = journey.locator('[data-wheel] [data-names]');
   const matrix = () => faces.evaluateAll((items) => items.map((item) => item.style.transform));
   const scroll = (units) =>
     page.evaluate((distance) => window.scrollTo(0, innerHeight * distance), units);
@@ -332,11 +342,7 @@ test('guest journey keeps 3D views fixed through the footer and respects reduced
   await expect(journey).toHaveAttribute('data-view', 'profile');
   await scroll(1.65);
   await expect(journey).toHaveAttribute('data-view', 'tower');
-  await expect(journey.locator('figcaption')).toHaveText([
-    'Citrus',
-    'Ripple pools',
-    'Cloudy Mountains',
-  ]);
+  await expect(journey.locator('figcaption')).toContainText(['Citrus', 'Shino', 'Ripple pools']);
   await expect(faces).toHaveCount(3);
   const original = await matrix();
   const models = journey.locator('canvas');
