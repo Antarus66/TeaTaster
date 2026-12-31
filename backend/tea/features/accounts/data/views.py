@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import DatabaseError
 from django.http import FileResponse
@@ -40,7 +39,7 @@ def _controls(data, request):
     provider = data["method"]
     links = {"self": path}
     actions = {}
-    if provider in settings.PROVIDERS:
+    if provider:
         target = reverse("provider-login", args=[provider])
         if has_recent_proof(request, "export"):
             links["export-account"] = route("export-account")

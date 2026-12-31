@@ -13,7 +13,7 @@ from rest_framework.response import Response
 
 from config.contracts import problem_responses
 from config.controls import discovery, present
-from config.feature_flags import is_enabled
+from config.feature_flags import is_enabled, sign_in_enabled
 from config.flag_keys import BROWSER_FLAGS
 from config.social import SIGN_IN_RETRY
 from config.views import V2APIView
@@ -33,7 +33,7 @@ REAUTH_PARAMS = {
 
 @require_POST
 def login(request, provider):
-    if provider not in settings.PROVIDERS:
+    if not sign_in_enabled(provider):
         raise Http404
     destination = request.POST.get("next")
     service = get_adapter().get_provider(request, provider)

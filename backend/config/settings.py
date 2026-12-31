@@ -32,6 +32,7 @@ else:
     provider_inputs = {}
 DEBUG = os.getenv("DEBUG") == "1"
 EXCLUDED_WHEEL_KEYS = ()
+FACEBOOK_LAUNCHDARKLY = os.getenv("TEA_AUTH_FACEBOOK_LAUNCHDARKLY") == "1"
 FEATURE_FLAG_SDK_KEY = os.getenv("LAUNCHDARKLY_SDK_KEY", "").strip()
 FEATURE_FLAGS_FILE = os.getenv("FEATURE_FLAGS_FILE", "").strip() if DEBUG else ""
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")

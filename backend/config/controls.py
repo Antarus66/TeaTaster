@@ -74,6 +74,7 @@ def discovery(data, pending=False):
                     "sign-in", reverse("provider-login", args=[provider])
                 )
                 for provider in settings.PROVIDERS
+                if data["feature_flags"]["auth_" + provider]
             },
         )
     links.update(

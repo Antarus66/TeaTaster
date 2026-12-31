@@ -36,6 +36,7 @@ services:
       TEA_AUTH_GITHUB: ${TEA_AUTH_GITHUB:-1}
       TEA_AUTH_GOOGLE: ${TEA_AUTH_GOOGLE:-1}
       TEA_AUTH_FACEBOOK: ${TEA_AUTH_FACEBOOK:-1}
+      TEA_AUTH_FACEBOOK_LAUNCHDARKLY: ${TEA_AUTH_FACEBOOK_LAUNCHDARKLY:-0}
     depends_on:
       migrate: {condition: service_completed_successfully}
     healthcheck:

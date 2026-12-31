@@ -2,7 +2,6 @@ from uuid import UUID
 
 from allauth.account.authentication import get_authentication_records
 from allauth.socialaccount.models import SocialToken
-from django.conf import settings
 from django.contrib.auth import SESSION_KEY
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
@@ -10,6 +9,7 @@ from django.db import transaction
 from django.utils.crypto import salted_hmac
 from django.utils.timezone import now
 
+from config.feature_flags import sign_in_enabled
 from config.social import PROVIDERS
 
 from .models import Identity
@@ -45,7 +45,7 @@ def _principal(request):
     if not records or records[-1]["method"] != "socialaccount":
         return None
     record = records[-1]
-    if record["provider"] not in settings.PROVIDERS:
+    if not sign_in_enabled(record["provider"]):
         return None
     key = {"provider": record["provider"], "uid": record["uid"]}
     if not user.socialaccount_set.filter(**key, user__identity__isnull=False).exists():
