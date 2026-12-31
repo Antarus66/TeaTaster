@@ -25,7 +25,7 @@ The [independent fixtures](../../../frontend/verification/api/password/cases.mjs
 | Password proof | Correct password, invalid settings and credentials, anonymous rejection, rate limit, export and separately confirmed erasure. |
 | Session, terms and account | Guest email offers, first-review session, denied private access before acceptance, recorded terms, verified account method and purpose-specific controls. Existing social, staff, terms and export cases use the same gateway. |
 
-The full fixture suite validates 218 response examples, including 214 JSON validator executions, and 22 strict transport cases. The integrated gateway checks passed with flags enabled and disabled. Each strict run recorded 602 observations and checked 210 retired-route denials.
+The full fixture suite validates 218 response examples, including 214 JSON validator executions, and 22 strict transport cases. The integrated gateway checks passed with flags enabled and disabled. The flag-on run recorded 602 observations. The flag-off run recorded 530. Both checked 210 retired-route denials.
 
 The isolated Django regression suite covers two simultaneous case-variant signup submissions, a single verified address, email-only discovery without social providers, same-browser and separate-browser confirmation, expired links, unavailable SMTP, staff separation and local verification-off behavior.
 
