@@ -5,10 +5,11 @@ import { documentsFor, publicProfile } from "./build.mjs";
 
 const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 
-export function operatorDrafts(operator) {
+export function operatorDrafts(operator, previewVersion) {
   const plan = read("../../deployment/domain-plan.json");
   const { current, releases } = read("./releases.json");
-  const release = releases.find((row) => row.version === current);
+  const version = previewVersion ?? current;
+  const release = releases.find((row) => row.version === version);
   if (plan.preview !== true || release?.preview !== true ||
       operator.businessDisclosure !== "applicable" ||
       operator.origin !== "https://" + plan.host ||
@@ -29,7 +30,7 @@ export function operatorDrafts(operator) {
   });
   const translations = {};
   for (const locale of ["en", "ua", "cs"]) {
-    const source = read("./" + current + "/" + locale + ".json");
+    const source = read("./" + version + "/" + locale + ".json");
     if (!source.legal.includes(plan.registrationParagraph[locale])) {
       throw Error("Registration wording differs from the reviewed profile");
     }

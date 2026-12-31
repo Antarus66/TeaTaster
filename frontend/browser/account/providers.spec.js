@@ -50,9 +50,9 @@ test('provider URLs serve anonymous terms and deletion instructions without a se
 
         await expect(article).toContainText(/\S+@\S+\.\S+/);
 
-        for (const provider of ['Google', 'Facebook', 'GitHub']) {
-          await expect(article).toContainText(provider);
-        }
+        // The published notice describes production, independently of mock sign-in buttons.
+        await expect(article).toContainText('GitHub');
+        await expect(article).not.toContainText(/Google|Facebook/);
       }
     }
   }

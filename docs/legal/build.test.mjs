@@ -245,13 +245,22 @@ test("operator drafts cover each language without creating acceptance records", 
   assert.equal(operator.operator, local.operatorName);
   const { address } = operator;
   assert.ok(address?.trim());
-  assert.throws(() => operatorDrafts({ ...operator, address: "" }));
+  // Keep the historical draft checks meaningful after the first public release.
+  const preview = (profile) => operatorDrafts(profile, "1.0.4");
+  assert.throws(() => operatorDrafts(operator, "unknown"), /preview documents/);
+  if (!metadata.preview) {
+    assert.throws(() => operatorDrafts(operator), /preview documents/);
+    assert.throws(() => operatorDrafts(operator, metadata.current), /preview documents/);
+  } else {
+    assert.equal(operatorDrafts(operator).length, 12);
+  }
+  assert.throws(() => preview({ ...operator, address: "" }));
   assert.equal(plan.host, "www.teawheel.com");
   assert.equal(plan.supportEmail, "support@teawheel.com");
   assert.equal(plan.privacyEmail, "privacy@teawheel.com");
-  assert.throws(() => operatorDrafts({ ...operator, origin: "https://teawheel.com" }));
-  assert.throws(() => operatorDrafts({ ...operator, supportEmail: "support@www.teawheel.com" }));
-  const drafts = operatorDrafts(operator);
+  assert.throws(() => preview({ ...operator, origin: "https://teawheel.com" }));
+  assert.throws(() => preview({ ...operator, supportEmail: "support@www.teawheel.com" }));
+  const drafts = preview(operator);
   assert.equal(drafts.length, 12);
   assert.equal(new Set(drafts.map((d) => d.kind + d.language)).size, 12);
   for (const draft of drafts) {

@@ -1,5 +1,5 @@
 {
-  "current": "1.0.4",
+  "current": "1.0.5",
   "releases": [
     {
       "version": "1.0.0",
@@ -35,6 +35,12 @@
       "requiresAcceptance": false,
       "preview": true,
       "operatorPreview": true
+    },
+    {
+      "version": "1.0.5",
+      "effectiveAt": "2026-12-30T22:34:43Z",
+      "requiresAcceptance": false,
+      "preview": false
     }
   ]
 }
