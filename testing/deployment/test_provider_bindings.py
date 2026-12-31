@@ -66,7 +66,14 @@ class ProviderBindings(unittest.TestCase):
                     claims[prefix + "sub"], f"repo:{repo}:environment:{env}"
                 )
                 self.assertEqual(claims[prefix + "environment"], env)
-                self.assertIn(f"name: {claims[prefix + 'workflow']}\n", text)
+                names = claims[prefix + "workflow"]
+                if env == "tea-prepare":
+                    self.assertEqual(names, ["Prepare release", "Deploy production"])
+                    self.assertIn(
+                        f"name: {names[1]}\n", (directory / "deploy.yml").read_text()
+                    )
+                    names = names[0]
+                self.assertIn(f"name: {names}\n", text)
                 self.assertEqual(
                     claims[prefix + "job_workflow_ref"],
                     f"{repo}/{path}@refs/heads/main",
