@@ -471,6 +471,21 @@ function openProfile(tower = false, all = false): NonNullable<Story['play']> {
       }),
     );
 
+    const projectionPanel = canvasElement.querySelector(
+      '[data-appearance="celadon-silk"]:has([role="tabpanel"])',
+    );
+    await expect(projectionPanel).toBeInTheDocument();
+    const rollers = projectionPanel?.querySelector(':scope > span[aria-hidden]');
+    await expect(rollers).toBeInTheDocument();
+
+    if (projectionPanel?.getAttribute('data-compact') !== 'true' && rollers && projectionPanel) {
+      await expect(getComputedStyle(rollers).backgroundImage).toContain('celadon-head');
+      await expect(getComputedStyle(rollers).backgroundImage).toContain('celadon-foot');
+      await expect(rollers.getBoundingClientRect().width).toBeGreaterThan(
+        projectionPanel.getBoundingClientRect().width,
+      );
+    }
+
     if (all) await userEvent.click(await canvas.findByRole('button', { name: /^(All|Усі|Vše)$/ }));
 
     await waitFor(

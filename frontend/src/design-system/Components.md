@@ -117,7 +117,8 @@ Set `appearance` on each scroll. The flat sheets share the same texture and fine
 | `celadon-silk` | Muted green silk with slim brass rings on flat paper |
 
 Switch appearances under **Organisms / Scroll panel**. Each uses the same space.
-Compact mode hides all rollers and retains the green rules.
+Compact mode hides all rollers and retains the green rules. The profile tracing panel uses
+`celadon-silk`, matching the tasting panels while scaling the artwork to its own width.
 
 Use `ScrollPanel` for one complete hanging scroll. Place its root in a bounded
 area with 8 px clearance at the sides. The frame and rollers stay fixed while
