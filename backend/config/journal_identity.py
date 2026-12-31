@@ -22,6 +22,10 @@ RENEW_SECONDS = 90
 CLOCK_SKEW_SECONDS = 5
 
 
+class UnexpectedAwsEnvironment(ValueError):
+    """Reject unexpected AWS configuration without exposing its contents."""
+
+
 def _now():
     return datetime.now(UTC)
 
@@ -33,7 +37,7 @@ def _common_name(name):
 
 def _check_environment(values):
     if any(k.startswith("AWS_") and k != "AWS_DEFAULT_REGION" for k in values):
-        raise ValueError
+        raise UnexpectedAwsEnvironment
     validate_journal_identity(values)
 
 
@@ -64,6 +68,8 @@ def validate_client(values):
     """Check local startup inputs without fetching credentials."""
     try:
         _identity(values)
+    except UnexpectedAwsEnvironment:
+        raise UnexpectedAwsEnvironment("Journal configuration unavailable") from None
     except Exception:
         raise ValueError("Journal configuration unavailable") from None
 

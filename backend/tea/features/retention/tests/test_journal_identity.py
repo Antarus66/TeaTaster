@@ -180,6 +180,13 @@ class JournalIdentityTests(TestCase):
                 journal_identity.validate_client(values | change)
         self.helper.assert_not_called()
 
+    def test_unexpected_aws_environment_has_safe_distinct_error(self):
+        values = dict(os.environ) | {"AWS_PROFILE": "private diagnostic"}
+        with self.assertRaises(journal_identity.UnexpectedAwsEnvironment) as error:
+            journal_identity.validate_client(values)
+        self.assertNotIn("private diagnostic", str(error.exception))
+        self.helper.assert_not_called()
+
     def test_rejects_untrusted_inputs_without_calling_helper(self):
         for change in (
             _inputs(ca=True),
