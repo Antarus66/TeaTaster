@@ -29,7 +29,7 @@ The full fixture suite validates 218 response examples, including 214 JSON valid
 
 The isolated Django regression suite covers two simultaneous case-variant signup submissions, a single verified address, email-only discovery without social providers, same-browser and separate-browser confirmation, expired links, unavailable SMTP, staff separation and local verification-off behavior.
 
-The backend compatibility run passed 488 Django tests, 117 harness cases, the protected 181 historical HTTP requests and the reviewed active contract with 35 operations. The isolated production configuration test rejected the local verification bypass.
+The backend compatibility run passed 488 Django tests, 117 harness cases, the protected 181 historical HTTP requests and the reviewed active contract with 35 operations. The isolated production configuration test rejected the local verification bypass. The populated upgrade and read-only rollback rehearsal passed with the reviewed headless app registration. Historical records, sessions and links matched the protected reference.
 
 The development gateway browser journey confirmed signup, blocked sign-in before verification, confirmed the address in a second browser context, and accepted terms after cancelling and trying again. A one-pick guest draft stayed in its original slot during the review. After acceptance the same draft returned on the allowed tasting page with zero save requests. The journey also exercised incorrect password proof, JSON export, reset, logout, a fresh password sign-in and explicit permanent deletion.
 
