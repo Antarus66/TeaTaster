@@ -1,4 +1,5 @@
 # Common routing and policy for the two mutually exclusive ingress profiles.
+map_hash_bucket_size 128;
 map $host $canonical {
     default 0;
     ${PUBLIC_HOST} 1;
