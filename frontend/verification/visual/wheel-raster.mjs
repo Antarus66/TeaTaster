@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { matchesFrame } from '#verification/visual/frame.mjs';
 
 // Each entry is one complete observed Linux raster, stored as a lossless
@@ -11,8 +12,6 @@ const workspace = [
   [930, 412, 0xefdfa7ff, 0xefdfa8ff],
   [974, 441, 0xefdfa7ff, 0xefdfa8ff],
 ];
-const guestEdge = [[861, 534, 0xf0dbbdff, 0xf0dbbcff]];
-const guest = [[603, 492, 0xcbb085ff, 0xcbb084ff], ...guestEdge];
 const phone = [
   [110, 199, 0xd7b097ff, 0xd7b096ff],
   [312, 442, 0xefd297ff, 0xefd298ff],
@@ -21,7 +20,6 @@ const phone = [
 const desktopBoards = new Map([
   ['1-workspace.png', [workspace, workspaceEdge]],
   ['4-review-single.png', [review]],
-  ['5-guest.png', [guest, guestEdge]],
   ['8-review-all.png', [review]],
   ['10-empty.png', [workspace, workspaceEdge]],
   ['16-crowded.png', [workspace, workspaceEdge]],
@@ -38,7 +36,16 @@ function patternsFor(board, width, height) {
   if (width === 390 && height === 844) return phoneBoards.get(board);
 }
 
+// Match the complete decoded frames for the two reviewed macOS glaze rasters.
 export function matchesRunnerWheel(path, expected, actual, width, height) {
+  if (path === 'verification/references/5-guest.png' && width === 1440 && height === 900) {
+    const digest = (pixels) => createHash('sha256').update(pixels).digest('hex');
+    return (
+      digest(expected) === '2c1c69ea1b51125823f3755a007ad32ba43ab61892ab3a22c1bf2bd0be9688c4' &&
+      digest(actual) === 'b4e34f31bb45e30248eff187978f20402564fad302864c7bdaefe293670b6f68'
+    );
+  }
+
   const root = 'verification/references/linux-x64/';
 
   if (!path.startsWith(root) || expected.length !== width * height * 4) return false;

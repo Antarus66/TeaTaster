@@ -43,6 +43,12 @@ for (const { id, name, story, viewport, locale } of boards) {
 
     if (id === 5) {
       await expect(page.locator('[data-guest-journey] canvas')).toHaveCount(3);
+      // The ceramic hairlines arrive after the wheel paints its base glaze.
+      await page.locator('[data-wheel=shino] pattern[id$=cracks] image').evaluate(async (tile) => {
+        const image = new Image();
+        image.src = tile.getAttribute('href');
+        await image.decode();
+      });
       await expect(
         page
           .locator('[data-sample-notes]')

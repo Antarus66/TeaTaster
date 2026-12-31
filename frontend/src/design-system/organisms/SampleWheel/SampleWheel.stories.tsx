@@ -56,3 +56,7 @@ export const Unavailable: Story = {
     };
   },
 };
+
+export const ShinoWheel: Story = { args: { wheel: 'shino' } };
+export const ShinoProfile: Story = { args: { wheel: 'shino', time: stops.profile } };
+export const ShinoEvolution: Story = { args: { wheel: 'shino', time: stops.tower } };

@@ -13,7 +13,7 @@ The user selected **B · Shino center**, export `B`, story ID `tea-views-landing
 | Desktop, 1440 × 900 | [Wheel](references/b-desktop-wheel.png) | [Profile](references/b-desktop-profile.png) | [Evolution](references/b-desktop-tower.png) |
 | Phone, 390 × 844 | [Wheel](references/b-phone-wheel.png) | [Profile](references/b-phone-profile.png) | [Evolution](references/b-phone-tower.png) |
 
-The temporary story, `Drawing.tsx`, `lineups.ts` and `landing.module.css` live in `frontend/stories/LandingProportionsPrototype/`. The simulator uses a local session, snaps the illustrations to each stage and opens a descriptive dialog for Start. The original guest route supplies continuous transitions, independent cameras and genuine draft and sign-in actions. The approved visual references establish appearance at rest.
+The permanent Storybook destinations are `pages-history--guest` for Wheel, `pages-history--guest-profile` for 2D and `pages-history--guest-evolution` for 3D. In **Tea views → Wheel catalog → Reading pane**, the Guest landing link opens the corresponding view from Citrus, Shino or Ripple pools and carries the current locale. These stories render the production guest route. The six approved captures above and the reviewed source revision preserve the retired prototype.
 
 ## Goals / Non-Goals
 

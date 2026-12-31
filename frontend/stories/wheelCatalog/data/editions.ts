@@ -1,4 +1,3 @@
-import { featuredWheels } from '@stories/LandingProportionsPrototype/lineups';
 import { designs, type DesignId } from '@/design-system/wheels';
 import { fineLineWheels } from '@stories/profile/trace';
 import { layout } from '@/shared/models/wheel';
@@ -250,12 +249,8 @@ function landing(style: DesignId, view: 'wheel' | 'profile' | 'tower'): Record<s
   const target = { wheel: 'guest', profile: 'guest-profile', tower: 'guest-evolution' } as const;
   const links: Record<string, Story> = {};
 
-  if (style === 'ripple' || style === 'citrus' || style === 'cloudy-mountains') {
+  if (style === 'ripple' || style === 'citrus' || style === 'shino') {
     links['Guest landing'] = `pages-history--${target[view]}`;
-  }
-
-  if (featuredWheels.some((wheel) => wheel === style)) {
-    links['Landing · Shino center'] = `tea-views-landing-proportions--b&args=initial:${view}`;
   }
 
   return links;

@@ -89,14 +89,7 @@ and two on each of the phone boards 12 and 13. Each observed difference
 was one level in a single RGB channel on an SVG wheel path. The
 [alternate rasters](visual/wheel-raster.mjs) record exact positions and
 RGBA values. Each match requires a complete frame at the recorded size
-for that board. Combinations of partial matches are invalid. Board 5 has
-separate reviewed references for macOS and Linux. It shows the original selections
-in the shared eight-infusion Dian Hong sample and retains the Citrus, Ripple pools,
-Cloudy Mountains order. Board 5 retains the two complete alternate frames for the
-centered Ripple pools wheel. The Linux runner can render a one-level blue
-difference at (603, 492) and (861, 534), or at (861, 534) alone. The interactive
-sample capture reproduced the two-pixel variant in
-[run 52832228536](https://github.com/Antarus66/TeaTaster/actions/runs/52832228536/job/163544583665).
+for that board. Combinations of partial matches are invalid. Board 5 uses the selected Shino-center composition and the current Dian Hong sample. Its desktop reference keeps Citrus and Ripple pools at 27% each and Shino at 46%. The wheel faces highlight the active aromas from all eight infusions. On macOS the two reviewed glaze rasters use exact decoded frame digests. The Linux reference was captured with the pinned browser.
 
 For a proposed visual change, rebuild Storybook and run
 `TEA_CANDIDATES=1 npm run test:boards`. This writes candidates only under

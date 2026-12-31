@@ -178,7 +178,7 @@ const meta = {
       ? mountainDraft.wheel
       : parameters.shino
         ? catalog.shino.wheel
-        : parameters.citrus
+        : parameters.citrus || name === 'Guest' || parameters.guest
           ? citrusDraft.wheel
           : parameters.flowing
             ? flowingDraft.wheel
@@ -336,8 +336,8 @@ export const Comparison: Story = {
 export const Guest: Story = {
   render: () => <Home />,
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Cloudy Mountains')).toBeVisible();
-    await expect(canvas.getAllByRole('figure')[1]).toHaveTextContent('Ripple pools');
+    await expect(await canvas.findByText(/^(Shino|Шіно|Šino)$/)).toBeVisible();
+    await expect(canvas.getAllByRole('figure')[1]).toHaveTextContent(/Shino|Шіно|Šino/);
   },
 };
 
@@ -356,7 +356,9 @@ export const GuestEvolution: Story = {
   parameters: { guest: true },
   render: () => <Home initialPose="tower" />,
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('img', { name: /Ripple pools/ })).toBeVisible();
+    await expect(
+      await canvas.findByRole('img', { name: /Ripple pools|Брижі|Kruhy na vodě/ }),
+    ).toBeVisible();
   },
 };
 
