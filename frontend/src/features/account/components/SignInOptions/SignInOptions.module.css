@@ -1,0 +1,24 @@
+.flow {
+  display: grid;
+  min-width: 0;
+  gap: var(--tt-space-12);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  min-height: var(--tt-size-target);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-12);
+  margin-top: var(--tt-space-12);
+}
+
+.divider hr {
+  flex: 1;
+  margin: 0;
+}

@@ -59,7 +59,12 @@ INTERFACES = {
         "services.RecoveryGapError",
         "services.record_account_erasure",
     },
+    ("accounts.password", "accounts"): {
+        "services.issue_password_proof",
+        "services.session_provider",
+    },
     ("accounts", "accounts.terms"): {
+        "queries.first_password_review",
         "adapters.pending_registration",
         "snapshots.Notice",
         "snapshots.notice",
@@ -155,6 +160,7 @@ class Module:
                 ["tastings", "trash"],
                 ["accounts", "terms"],
                 ["accounts", "data"],
+                ["accounts", "password"],
             )
             end = 4 if nested else 3
             feature = ".".join(parts[2:end])

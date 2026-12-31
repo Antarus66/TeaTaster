@@ -185,7 +185,7 @@ export async function verificationTarget(from: object, purpose: 'delete' | 'expo
     !owner ||
     data.id !== owner ||
     typeof data.method !== 'string' ||
-    !['github', 'google', 'facebook'].includes(data.method)
+    !['github', 'google', 'facebook', 'password'].includes(data.method)
   ) {
     throw Error('Refresh your account');
   }
@@ -195,11 +195,18 @@ export async function verificationTarget(from: object, purpose: 'delete' | 'expo
   const values = record(action.values);
   only(values, ['purpose', 'next']);
 
+  const password = data.method === 'password';
+  const href = password
+    ? '/api/v2/account/auth/reauthenticate/'
+    : '/accounts/' + data.method + '/login/';
+  const input = password ? 'verify-password' : 'verify';
+  const type = password ? 'application/json' : 'application/x-www-form-urlencoded';
+
   if (
-    action.href !== '/accounts/' + data.method + '/login/' ||
+    action.href !== href ||
     action.method !== 'POST' ||
-    action.input !== 'verify' ||
-    action.type !== 'application/x-www-form-urlencoded' ||
+    action.input !== input ||
+    action.type !== type ||
     JSON.stringify(action.requires) !== '["csrf"]' ||
     values.purpose !== purpose ||
     values.next !== '/account'

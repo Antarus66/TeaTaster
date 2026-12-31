@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
-import { examples, resourceExamples } from '#verification/openapi/cases/examples.mjs';
+import { examples } from '#verification/openapi/cases/examples.mjs';
 import { checkExamples } from '#verification/openapi/cases/check.mjs';
 import { key } from '#verification/openapi/inventory.mjs';
 import { files } from '#verification/openapi/pair.mjs';
@@ -21,8 +21,11 @@ function sample(method, route, status = 200) {
 }
 
 test('each negotiated success keeps its plain data, method and status, adding bad controls', () => {
-  const plain = resourceExamples().filter((row) => row.media === 'application/json');
-  assert.equal(vendor.length, 23);
+  const plain = examples.filter(
+    ({ media, path, status }) =>
+      media === 'application/json' && path.startsWith('/api/v2/') && status < 300,
+  );
+  assert.equal(vendor.length, 31);
   assert.equal(plain.length, vendor.length);
 
   for (const row of plain) {
@@ -129,7 +132,7 @@ test('both negotiated receipts reject a string at /data/id, even when the data i
 
 test('generated validators check each vendor example and reject the plain representation', () => {
   const validators = operations.filter((row) => row.media === media);
-  assert.equal(checkExamples(validators, vendor), 23);
+  assert.equal(checkExamples(validators, vendor), 31);
 
   for (const row of vendor) {
     const matching = validators.find((candidate) => key(candidate) === key(row));

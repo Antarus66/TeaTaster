@@ -1,3 +1,4 @@
+import { passwordCases } from '#verification/api/password/cases.mjs';
 import { resourceCases, resourceProbes } from '#verification/api/resources.mjs';
 import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases.mjs';
 
@@ -157,6 +158,7 @@ const cases = {
   v2PinnedFormat: 'GET /api/v2/wheels/{id}/ 406 application/problem+json',
   ready: 'GET /api/v1/ready/ 200',
   outage: 'GET /api/v1/ready/ 503',
+  ...passwordCases(),
 };
 
 export function operationPath(path) {

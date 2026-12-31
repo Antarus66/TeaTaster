@@ -23,6 +23,7 @@ import { databaseSnapshot, inspectRetired, checkRetired } from '#verification/ap
 import { exercise } from '#verification/api/live/scenarios.mjs';
 import { checkProblem } from '#verification/api/live/versioned/problems.mjs';
 import { vendor } from '#verification/api/live/negotiated/cases.mjs';
+import { exercisePassword } from '#verification/api/live/password/flow.mjs';
 import { compose, originFor } from '#verification/api/stack.mjs';
 
 async function request(path, expected, { body, service }, options) {
@@ -102,6 +103,8 @@ function collector(session, events, results, executions) {
 
       if (input.accept) outgoing.headers.Accept = input.accept;
 
+      if (input.fixture) outgoing.headers['X-Tea-Password-Fixture'] = input.fixture;
+
       if (expected.name.startsWith('vendor-')) {
         assert.equal(new Headers(outgoing.headers).get('accept'), vendor);
       }
@@ -113,6 +116,7 @@ function collector(session, events, results, executions) {
       if (expected.path.startsWith('/api/v2/')) outgoing.headers['Accept-Encoding'] = 'gzip';
 
       const response = await session.send(url, outgoing, anonymous);
+
       checkResponse(expected, response);
       const content = await response.clone().text();
       received = { status: response.status, headers: response.headers };
@@ -151,6 +155,7 @@ function collector(session, events, results, executions) {
     const data = await request(relative, expected, input, {
       version,
       ifMatch,
+      mailKey: input.mailKey,
       onResponse: (meta) => observed.push(meta),
     });
 
@@ -204,7 +209,9 @@ test('disposable Django gateway satisfies the published contract and product beh
   const mode = process.env.NEXT_PUBLIC_API_VALIDATION;
   requireStrict(mode);
   requireStrict(effectiveMode);
-  const session = createSession(await originFor(project));
+  const fetchLocal = globalThis.fetch;
+  const origin = await originFor(project);
+  const session = createSession(origin, fetchLocal);
   const schema = await session.send('/api/v1/schema/?format=json', {
     headers: { Accept: 'application/vnd.oai.openapi+json' },
   });
@@ -214,7 +221,8 @@ test('disposable Django gateway satisfies the published contract and product beh
   const stop = observeContracts((event) => events.push(event));
   vi.stubGlobal('document', session.document);
   let current = 'setup';
-  const send = collector(session, events, results, watchValidators());
+  const executions = watchValidators();
+  const send = collector(session, events, results, executions);
   const call = (name, options) => {
     current = name;
     return send(name, options);
@@ -313,6 +321,26 @@ test('disposable Django gateway satisfies the published contract and product beh
           '-c',
           'import os; from tea.models import Identity, Head; Identity.objects.get(pk=os.environ["TEST_IDENTITY"]).delete(); Head.objects.get().delete()',
         ]),
+      password: async () => {
+        await exercisePassword(
+          () => createSession(origin, fetchLocal),
+          (selected, name, input) => {
+            current = name;
+            vi.stubGlobal('document', selected.document);
+            return collector(
+              selected,
+              events,
+              results,
+              executions,
+            )(name, {
+              fixture: 'enabled',
+              ...input,
+            });
+          },
+          () => compose(project, ['logs', '--no-log-prefix', '--no-color', 'api']),
+        );
+        vi.stubGlobal('document', session.document);
+      },
       stopDatabase: () => compose(project, ['stop', '-t', '5', 'db'], { timeout: 20000 }),
     });
 

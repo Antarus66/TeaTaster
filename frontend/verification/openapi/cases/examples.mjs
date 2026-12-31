@@ -1,3 +1,4 @@
+import { passwordOperations } from '#verification/api/password/cases.mjs';
 import { problemExample } from '#verification/openapi/cases/problems.mjs';
 import { resourceCases } from '#verification/openapi/cases/resources.mjs';
 import { vendorCases } from '#verification/openapi/cases/vendor.mjs';
@@ -592,4 +593,29 @@ export function resourceExamples() {
   return [...wheels, ...resourceCases(successes)];
 }
 const resources = resourceExamples();
-export const examples = [...readiness, ...resources, ...vendorCases(resources)];
+const password = Object.values(passwordOperations).flatMap(({ path, method, errors, outcomes }) => {
+  const route = 'account/auth/' + path;
+  const full = '/api/v2/' + route;
+  const wrap = (data) => ({ data, _links: {}, _actions: {} });
+
+  return [
+    example(method, route, 200, outcomes, [{ state: 'invalid' }], ['/state']),
+    {
+      ...example(
+        method,
+        route,
+        200,
+        outcomes.map(wrap),
+        [
+          wrap({ state: 'invalid' }),
+          { ...wrap(outcomes[0]), _links: { unexpected: { href: '/account' } } },
+          { ...wrap(outcomes[0]), _actions: { unexpected: { href: '/account' } } },
+        ],
+        ['/data/state', '/_links/unexpected', '/_actions/unexpected'],
+      ),
+      media: 'application/vnd.tea-taster+json',
+    },
+    ...errors.map((status) => problemExample(method, full, status)),
+  ];
+});
+export const examples = [...readiness, ...resources, ...vendorCases(resources), ...password];

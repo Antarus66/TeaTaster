@@ -54,6 +54,14 @@ out of the evidence for the earlier dual release.
 | `GET /api/v2/account/terms/` | registration | vendor-terms |
 | `POST /api/v2/account/terms/` | registration | vendor-acceptTerms |
 | `POST /api/v2/account/terms/dismissals/` | account | dismissNotice |
+| `POST /api/v2/account/auth/signup/` | account | passwordSignup |
+| `POST /api/v2/account/auth/sign-in/` | account | passwordLogin |
+| `GET /api/v2/account/auth/verify-email/` | account | passwordVerifyLink |
+| `POST /api/v2/account/auth/verify-email/` | account | passwordVerify |
+| `POST /api/v2/account/auth/password-reset/` | account | passwordRequestReset |
+| `GET /api/v2/account/auth/password-reset/confirm/` | account | passwordResetLink |
+| `POST /api/v2/account/auth/password-reset/confirm/` | account | passwordReset |
+| `POST /api/v2/account/auth/reauthenticate/` | account | passwordProof |
 
 ## Caller and distribution review
 

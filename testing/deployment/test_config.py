@@ -141,7 +141,7 @@ class Configuration(unittest.TestCase):
                     path.write_text(json.dumps(self.config | change))
                     with self.assertRaises(ValueError):
                         load(self.folder)
-            for flag in ("DEBUG", "LOCAL_GITHUB_CALLBACK"):
+            for flag in ("DEBUG", "LOCAL_GITHUB_CALLBACK", "TEA_LOCAL_UNVERIFIED_EMAIL"):
                 with self.assertRaisesRegex(ValueError, flag):
                     production_host(self.config | {flag: "1"})
         finally:

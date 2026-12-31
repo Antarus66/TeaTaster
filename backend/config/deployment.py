@@ -107,7 +107,7 @@ def domain(value, key):
 
 
 def production_host(values):
-    for flag in ("DEBUG", "LOCAL_GITHUB_CALLBACK"):
+    for flag in ("DEBUG", "LOCAL_GITHUB_CALLBACK", "TEA_LOCAL_UNVERIFIED_EMAIL"):
         if values.get(flag, "0") != "0":
             raise InvalidSetting(flag)
     origin = values.get("PUBLIC_ORIGIN", "")

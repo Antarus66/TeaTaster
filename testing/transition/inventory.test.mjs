@@ -46,7 +46,7 @@ function check(table, added = accounts) {
   assert.equal(table.length, 23);
   const targets = new Set(table.map(([, target]) => target));
   assert.equal(targets.size, 20);
-  assert.equal(added.length, 6);
+  assert.equal(added.length, 14);
   for (const [route, owner, name] of added) {
     assert.ok(owner && route.includes(' /api/v2/account/'));
     assert.ok(!targets.has(route), 'Duplicate operation ' + route);

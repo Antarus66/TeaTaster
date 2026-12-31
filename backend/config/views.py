@@ -1,6 +1,7 @@
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.parsers import JSONParser
@@ -9,7 +10,11 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView, set_rollback
 
-from tea.features.accounts.terms.queries import needs_acceptance, receipts_for
+from tea.features.accounts.terms.queries import (
+    first_password_review,
+    needs_acceptance,
+    receipts_for,
+)
 
 from .conditions import reject_legacy
 from .controls import ControlRenderer
@@ -43,6 +48,14 @@ class V2APIView(APIView):
             and request.method not in self.terms_checked_under_lock
             and request.user.is_authenticated
             and needs_acceptance(receipts_for(request.user).first())
+        ):
+            raise PermissionDenied
+        if (
+            request.method in SAFE_METHODS
+            and not self.terms_exempt
+            and AllowAny not in self.permission_classes
+            and isinstance(request.successful_authenticator, SessionAuthentication)
+            and first_password_review(request)
         ):
             raise PermissionDenied
         # Conditional updates resolve ownership under lock first.

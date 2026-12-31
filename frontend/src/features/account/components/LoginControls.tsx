@@ -18,7 +18,7 @@ const LoginControls: React.FC<LoginControlsProps> = ({
   currentPage,
   onNavigateSettings,
 }) => {
-  const { user, login, failed, refresh } = useSession();
+  const { user, login, failed, refresh, emailActions } = useSession();
   const providers = useSignInProviders();
   const review = React.useContext(RegistrationContext);
   const { t } = useTranslation();
@@ -72,7 +72,7 @@ const LoginControls: React.FC<LoginControlsProps> = ({
     );
   }
 
-  if (!providers.length) return null;
+  if (!providers.length && !emailActions?.signIn) return null;
 
   return (
     <Button className="btn" color="inherit" onClick={login}>

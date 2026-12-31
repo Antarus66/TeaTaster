@@ -1,6 +1,7 @@
 import { command, navigate } from '@/shared/http';
 import { notice } from '@/shared/models/notices';
 import type { Language } from '@/shared/i18n/format';
+import { awaitingRegistration } from '@/features/account/services/session';
 import type { Discovery } from '@/features/account/types/session';
 import type {
   Acceptance,
@@ -14,7 +15,7 @@ export async function reviewTerms(from: Discovery, signal?: AbortSignal): Promis
   const review = await navigate<TermsReview>('v2_terms', { from, relation: 'terms', signal });
   const { state, receipt } = review.data;
 
-  if ((state === 'registration') !== (from.data.user === null)) throw Error('Session changed');
+  if ((state === 'registration') !== awaitingRegistration(from)) throw Error('Session changed');
 
   if (state === 'current' && receipt?.version !== review.data.version) {
     throw Error('Missing current receipt');
