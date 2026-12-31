@@ -97,8 +97,8 @@ Never send the authority key or password to AWS, a repository or a chat.
    Stop on any error. The [trust policy](https://docs.aws.amazon.com/rolesanywhere/latest/userguide/trust-model.html)
    checks the anchor ARN. Only the inventory check detects another profile
    that lists the role. Restrict changes to profiles and repeat this check after each change.
-5. Test the [protected credential path](PROVIDER-BINDINGS.md) with harmless markers.
-   Check logs, deployment history and diagnostics. Stop if a marker reaches an unintended recipient.
+5. Review the [protected credential path](PROVIDER-BINDINGS.md).
+   Verify access to logs, deployment history and diagnostics before delivery.
    Deliver the client certificate and key as separate base64 values of PEM files.
    Use the reviewed client CN and canonical anchor, profile and role ARNs.
    For both the API and retention, set `AWS_DEFAULT_REGION=eu-central-1`.

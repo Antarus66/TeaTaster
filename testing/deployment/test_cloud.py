@@ -223,7 +223,7 @@ class Launch(unittest.TestCase):
             csp="enforce",
             region="eu-central-1",
             journal="fixture",
-            canary_verified=True,
+            credential_access_review="8" * 64,
             **dict.fromkeys(BUDGETS, "20"),
         )
         images = {k: ":tea." + k + ".17" for k in ["gateway", "web", "api"]}
@@ -232,8 +232,20 @@ class Launch(unittest.TestCase):
             api={k: secrets.token_hex(32) for k in API_KEYS},
             journal=journal_inputs(),
         )
-        with self.assertRaises(ValueError):
-            deployment(config | {"canary_verified": False}, images, creds)
+        unreviewed = {
+            key: value
+            for key, value in config.items()
+            if key != "credential_access_review"
+        }
+        for review in (
+            unreviewed,
+            *(
+                unreviewed | {"credential_access_review": value}
+                for value in (True, "", "0" * 64, "f" * 63)
+            ),
+        ):
+            with self.assertRaisesRegex(ValueError, "Missing credential access review"):
+                deployment(review, images, creds)
         desired = deployment(config, images, creds)
         fixed = dict.fromkeys(
             ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"),

@@ -30,6 +30,11 @@ The service SHALL bind database access to a verified endpoint and distinct setup
 - **WHEN** runtime and backup clients connect to the reviewed database
 - **THEN** runtime can perform application writes without schema authority and backup can read required records without modifying them or assuming another role
 
+#### Scenario: Credential access reviewed
+- **WHEN** a release needs production credentials
+- **THEN** the controller requires the digest of the protected credential access review
+- **AND** the review identifies who can read credentials through provider service descriptions or deployment history and verifies redaction of logs and workflow output
+
 #### Scenario: Failed credential check
 - **WHEN** endpoint verification fails or a credential marker appears in an unintended output or history
 - **THEN** credential activation stops and the operator receives a redacted failure
