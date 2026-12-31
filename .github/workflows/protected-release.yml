@@ -344,7 +344,7 @@ jobs:
           }
           if [[ "$ACTION" == observe ]]; then
             # This operation can only report readiness. Publication rechecks every receipt.
-            for attempt in {1..60}; do
+            for ((attempt = 0; attempt < 60; attempt++)); do
               invoke
               status="$(jq -er --arg id "$CANDIDATE" --arg run "$GITHUB_RUN_ID" '
                 select(.candidate==$id and .run==$run and .action=="observe") | .status' result.json)"
