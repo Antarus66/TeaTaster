@@ -203,6 +203,7 @@ export function LiveFixture({
   rejectSave = false,
   beforeSave,
   providers = guestProviders,
+  emailSignIn = false,
   onProvider = noop,
 }: {
   draft: Draft;
@@ -216,6 +217,7 @@ export function LiveFixture({
   rejectSave?: boolean;
   beforeSave?: () => 'proceed' | 'review' | 'waiting';
   providers?: readonly SignInProvider[];
+  emailSignIn?: boolean;
   onProvider?: (provider: SignInProvider) => void;
 }) {
   const [draft, setDraft] = useState(initial);
@@ -241,6 +243,7 @@ export function LiveFixture({
     <SessionContext.Provider
       value={{
         offeredProviders: draft.owner === 'guest' && !failed ? providers : [],
+        emailActions: { signIn: emailSignIn && !failed, signUp: false, reset: false },
         featureFlags:
           stylesEnabled === null
             ? undefined

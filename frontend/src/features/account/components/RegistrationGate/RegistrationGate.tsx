@@ -13,7 +13,7 @@ import {
   type ReviewFlow,
   type ReviewRead,
 } from '@/features/account/hooks/contexts/termsReviewContext';
-import { endSession } from '@/features/account/services/session';
+import { awaitingRegistration, endSession } from '@/features/account/services/session';
 import {
   acceptTerms,
   dismissNotice,
@@ -35,13 +35,14 @@ export function RegistrationGate(props: GateProps) {
 
   if (!source || !flow || props.settingsPage) return props.children;
 
-  const account = !!props.accountPage && source.data.user !== null;
+  const pending = awaitingRegistration(source);
+  const account = !!props.accountPage && !pending;
   return (
     <Gate
       key={account ? 'account' : 'regular'}
       {...props}
       accountPage={account}
-      pending={source.data.user === null}
+      pending={pending}
       flow={flow}
     />
   );
@@ -128,7 +129,7 @@ function Review({
   const { refresh, failed, checking } = useSession();
   const { decide, replace } = flow;
   const { source, signal, review, stage } = read;
-  const pending = source.data.user === null;
+  const pending = awaitingRegistration(source);
   const visible = useRef(false);
 
   useEffect(() => {

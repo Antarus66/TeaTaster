@@ -64,6 +64,8 @@ Test modules can exercise multiple features without creating runtime edges.
 | sharing public serializers | wheels | `models.WheelVersion` |
 | tastings.trash | tastings | `models.Tasting`, `queries.active_tastings`, `services.locked_tastings`, `serializers.TastingSummarySerializer` |
 | tastings.trash | sharing | `services.revoke_locked_link` |
+| accounts.password | accounts | `services.issue_password_proof`, `services.session_provider` |
+| accounts | accounts.terms | `adapters.pending_registration`, `adapters.start_registration`, `queries.first_password_review`, `snapshots.Notice`, `snapshots.notice`, `snapshots.current_terms` |
 
 In sharing, `from ..tastings import queries as reads` permits
 `reads.active_tastings(user)`. It gives no access to `reads._filter_dates`.

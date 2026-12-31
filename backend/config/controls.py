@@ -60,22 +60,30 @@ def form(name, href, *, proof=None, **values):
     return action
 
 
-def discovery(data, pending=False):
+def discovery(data, pending=False, password_review=False):
     links = {"current-wheel": route("current-wheel"), "wheel": template("pinned-wheel")}
     if pending or data["user"] is not None:
         links["terms"] = route("terms")
     if pending:
         return controls(links, {"sign-out": form("sign-out", route("session"))})
     if data["user"] is None:
-        return controls(
-            links,
-            {
-                "sign-in-" + provider: form(
-                    "sign-in", reverse("provider-login", args=[provider])
-                )
-                for provider in settings.PROVIDERS
-            },
-        )
+        actions = {
+            "sign-in-" + provider: form(
+                "sign-in", reverse("provider-login", args=[provider])
+            )
+            for provider in settings.PROVIDERS
+        }
+        if settings.PASSWORD_AUTH:
+            actions["sign-in-email"] = form("sign-in-email", route("password-login"))
+        if settings.PASSWORD_AUTH_MAIL:
+            actions["sign-up-email"] = form("sign-up-email", route("password-signup"))
+            actions["reset-password"] = form(
+                "reset-password", route("password-reset-request")
+            )
+        return controls(links, actions)
+    if password_review:
+        links["account"] = route("account")
+        return controls(links, {"sign-out": form("sign-out", route("session"))})
     links.update(
         {
             "account": route("account"),

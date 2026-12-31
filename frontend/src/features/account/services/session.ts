@@ -19,6 +19,19 @@ export function offeredProviders(session: Session) {
   return providers.filter((provider) => actions && Object.hasOwn(actions, 'sign-in-' + provider));
 }
 
+export function offeredEmailActions(session: Session) {
+  const actions = sources.get(session)?._actions;
+  return {
+    signIn: Boolean(actions && Object.hasOwn(actions, 'sign-in-email')),
+    signUp: Boolean(actions && Object.hasOwn(actions, 'sign-up-email')),
+    reset: Boolean(actions && Object.hasOwn(actions, 'reset-password')),
+  };
+}
+
+export function awaitingRegistration(source: Discovery) {
+  return Boolean(source._links.terms && !('save-tasting' in source._actions));
+}
+
 export function termsSource(session: Session): Discovery | undefined {
   const source = sources.get(session);
   return source?._links.terms ? source : undefined;

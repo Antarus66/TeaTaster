@@ -10,7 +10,7 @@ from config.controls import controls, form, present, route
 from config.views import V2APIView
 
 from .adapters import pending_registration
-from .queries import terms_state
+from .queries import first_password_review, terms_state
 from .serializers import (
     TermsAcceptanceSerializer,
     TermsDismissalSerializer,
@@ -33,7 +33,7 @@ def _actions(data):
 
 
 def _response(request, user):
-    data = TermsSerializer(terms_state(user)).data
+    data = TermsSerializer(terms_state(user, first_password_review(request))).data
     return Response(present(request, data, _actions))
 
 

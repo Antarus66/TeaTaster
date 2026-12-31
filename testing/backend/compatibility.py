@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import czech_contract
+import password_contract
 import profile_contract
 import retirement
 import terms_contract
@@ -476,7 +477,10 @@ def check(root, reference):
     runtime["mixed"] = True
     active = retirement.active_schema(v2_contract.expected_schema(expected))
     current = wheel_contract.extend_schema(terms_contract.extend_schema(active))
-    return Run(root).run(runtime, profile_contract.extend_schema(current))
+    expected_schema = password_contract.extend_schema(
+        profile_contract.extend_schema(current)
+    )
+    return Run(root).run(runtime, expected_schema)
 
 
 def capture(root, destination):

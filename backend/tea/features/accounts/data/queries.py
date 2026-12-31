@@ -18,7 +18,8 @@ def details(owner, provider):
     )
     return {
         "id": owner.identity.pk,
-        "name": owner.get_full_name() or owner.username or None,
+        "name": owner.get_full_name()
+        or (None if provider == "password" else owner.username or None),
         "email": email,
         "method": provider,
         "receipt": receipts_for(owner).first(),

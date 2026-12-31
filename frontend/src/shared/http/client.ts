@@ -22,6 +22,10 @@ type RequestOptions = {
   ifMatch?: string;
   signal?: AbortSignal;
   version?: 'v1' | 'v2';
+  mailKey?: {
+    header: 'X-Email-Verification-Key' | 'X-Password-Reset-Key';
+    value: string;
+  };
 };
 
 function apiPath(version: 'v1' | 'v2', path: string) {
@@ -63,7 +67,7 @@ async function request<T>(
     throw new Error('Unsupported request options');
   }
 
-  const { version = 'v2', ifMatch, onResponse, signal } = options;
+  const { version = 'v2', ifMatch, mailKey, onResponse, signal } = options;
 
   if (
     version === 'v1' &&
@@ -76,6 +80,11 @@ async function request<T>(
   }
 
   const url = apiPath(version, path);
+
+  if (mailKey && (method !== 'GET' || !url.startsWith('/api/v2/account/auth/'))) {
+    throw new Error('Unsupported mail link request');
+  }
+
   const token = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || '';
   const res = await fetch(url, {
     method,
@@ -88,6 +97,7 @@ async function request<T>(
       'Content-Type': 'application/json',
       'X-CSRFToken': token,
       ...(ifMatch !== undefined ? { 'If-Match': strongETag(ifMatch) } : {}),
+      ...(mailKey ? { [mailKey.header]: mailKey.value } : {}),
     },
     body: JSON.stringify(body),
   });

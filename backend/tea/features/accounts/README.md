@@ -141,3 +141,20 @@ tabs to rediscover the current owner. Preserve any pending drafts.
 Keep session details, CSRF values and callback parameters out of logs.
 
 Use [feature tests](tests/) and the [backend verification command](../../../../testing/backend/README.md).
+
+## Email and password accounts
+
+Start the local gateway with `TEA_LOCAL_PASSWORD_AUTH=1` to offer email
+sign-in, signup and recovery. Django prints verification and reset messages
+to the API container's console. Use a disposable address and follow the
+link in the local browser. `TEA_LOCAL_UNVERIFIED_EMAIL=1` is available for an
+isolated local smoke test. Production settings reject this switch.
+
+Production requires the operator to enable `TEA_PASSWORD_AUTH=1` and provide an
+authorized transactional SMTP service before enabling `TEA_PASSWORD_AUTH_MAIL=1`.
+Configure `TEA_SMTP_HOST`, `TEA_SMTP_PORT` (587 by default), `TEA_SMTP_USER` and
+the verified application address in `TEA_SMTP_FROM`. Mount the credential at
+`/run/secrets/SMTP_PASSWORD` for the serving API container. Use an SMTP service
+that supports authenticated STARTTLS. Verify delivery privately before enabling
+public signup and reset. Turn off `TEA_PASSWORD_AUTH_MAIL` to disable those
+actions while allowing existing verified accounts to sign in.

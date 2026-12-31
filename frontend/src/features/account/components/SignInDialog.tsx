@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Landscape, PaperDialog } from '@/design-system';
 
-import { SignInOptions } from '@/features/account/components/SignInOptions';
+import { SignInOptions } from '@/features/account/components/SignInOptions/SignInOptions';
 
 export function SignInDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
@@ -16,7 +16,7 @@ export function SignInDialog({ open, onClose }: { open: boolean; onClose: () => 
       closeLabel={t('ui.close')}
       decoration={<Landscape scene="plum" />}
     >
-      <SignInOptions />
+      <SignInOptions includeEmail />
     </PaperDialog>
   );
 }

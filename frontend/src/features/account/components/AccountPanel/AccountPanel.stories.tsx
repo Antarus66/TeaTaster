@@ -9,6 +9,7 @@ import {
 
 type Scenario =
   | 'member'
+  | 'password'
   | 'tasting'
   | 'required'
   | 'missing'
@@ -42,10 +43,10 @@ function Fixture({ scenario }: { scenario: Scenario }) {
     mode === 'missing'
       ? { name: null, email: null, method: null, receipt: null }
       : {
-          name: mode === 'long' ? 'Žaneta'.repeat(28) : 'Alex Novak',
+          name: mode === 'long' ? 'Žaneta'.repeat(28) : mode === 'password' ? null : 'Alex Novak',
           email:
             mode === 'long' ? 'member'.repeat(18) + '@example.invalid' : 'alex@example.invalid',
-          method: 'GitHub',
+          method: mode === 'password' ? 'password' : 'GitHub',
           receipt: { version: 'v1.0', date: '2026-12-18T12:00:00Z' },
         };
   let state: AccountState;
@@ -62,8 +63,10 @@ function Fixture({ scenario }: { scenario: Scenario }) {
         staff: mode === 'staff',
         verifyExport: mode === 'unavailable' ? undefined : async () => show('verifiedExport'),
         verifyDelete: mode === 'unavailable' ? undefined : async () => show('verifiedDelete'),
-        erase: ['stale', 'verifiedExport', 'unavailable'].includes(mode) ? undefined : pending,
-        exportData: ['stale', 'verifiedDelete', 'unavailable'].includes(mode)
+        erase: ['stale', 'verifiedExport', 'unavailable', 'password'].includes(mode)
+          ? undefined
+          : pending,
+        exportData: ['stale', 'verifiedDelete', 'unavailable', 'password'].includes(mode)
           ? undefined
           : exportData,
       },
@@ -94,6 +97,14 @@ export const Member: Story = {
   args: { scenario: 'member' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
+  },
+};
+export const PasswordMember: Story = {
+  args: { scenario: 'password' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Email and password')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Verify to export' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Verify to delete' })).toBeVisible();
   },
 };
 export const Resume: Story = {

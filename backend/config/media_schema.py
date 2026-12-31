@@ -131,6 +131,12 @@ def rows(navigation, actions=None, *, limit=100):
 
 def session(data):
     providers = {"sign-in-" + name: reference("SignInForm") for name in PROVIDERS}
+    providers.update(
+        {
+            name: action(name)
+            for name in ("sign-in-email", "sign-up-email", "reset-password")
+        }
+    )
     guest = envelope(
         refine(data, user={"enum": [None]}),
         links("current-wheel", "wheel"),
@@ -162,7 +168,12 @@ def session(data):
             }
         ),
     )
-    return {"oneOf": [guest, pending, owner]}
+    registration = envelope(
+        refine(data, user=reference("Account")),
+        links("current-wheel", "wheel", "terms", "account"),
+        closed({"sign-out": action("sign-out", method="DELETE", media="none")}),
+    )
+    return {"oneOf": [guest, pending, owner, registration]}
 
 
 def account(data):
@@ -179,6 +190,14 @@ def account(data):
         )
         for purpose in ("delete", "export")
     }
+    for purpose in ("delete", "export"):
+        name = "verify-" + purpose
+        actions[name] = {
+            "oneOf": [
+                actions[name],
+                action("verify-password", next="/account", purpose=purpose),
+            ]
+        }
     actions["delete-account"] = delete
     return envelope(
         data,
@@ -345,6 +364,23 @@ REPRESENTATIONS = {
     "v2_trash": ("TrashEnvelope", trash),
     "v2_public_tasting": ("PublicTastingEnvelope", public_tasting),
 }
+
+
+REPRESENTATIONS.update(
+    {
+        "v2_password_" + operation: ("PasswordOutcomeEnvelope", public_tasting)
+        for operation in (
+            "signup",
+            "login",
+            "verify_link",
+            "verify",
+            "reset_request",
+            "reset_link",
+            "reset",
+            "proof",
+        )
+    }
+)
 
 
 def describe_media(operation, schemas):
