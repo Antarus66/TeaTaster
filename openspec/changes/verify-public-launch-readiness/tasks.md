@@ -46,11 +46,11 @@ Before processing real user data, check recipients, onward access, applicable
 safeguards, provider permissions and actual deletion windows. Confirm mailbox
 alerts and cleanup ownership. Review the final three translations against
 the candidate. Preview 1.0.4 describes planned flows and cannot be promoted
-unchanged. Retain the separate approval for public access.
+unchanged. Retain the requirement for owner authorization before public access.
 
 - [ ] 5.1 Verify real host, deployment warnings, TLS, origins, cookies, all providers, staff MFA, rate limits, CSP, security and availability alert delivery. Reference current hardening evidence for tasks 5.3 and 5.4.
 - [ ] 5.2 Verify a protected backup, an isolated restore and an approved rollback target for this candidate. Confirm all conditional duties have a verified disposition.
-- [ ] 5.3 Produce the candidate-specific decision with redacted evidence and explicit remaining blockers. Verify that even a successful check leaves public release subject to separate operator approval.
+- [ ] 5.3 Produce the candidate-specific decision with redacted evidence and explicit remaining blockers. Verify that even a successful check leaves public release subject to a fresh owner-authorized workflow.
 
 ## Isolated restore evidence
 

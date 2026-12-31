@@ -81,9 +81,15 @@ class Lease:
     def consume(self):
         event = self.event
         run = event["run"]
+        # A one-click release uses one Actions run for both stages.
+        self.decision = run + (
+            "-publish"
+            if event.get("release") and event["action"] == "publish"
+            else ""
+        )
         # A failed or overlapping attempt also consumes the dispatch.
         self.store.write(
-            "decisions/" + run,
+            "decisions/" + self.decision,
             dict(
                 run=run,
                 action=event["action"],
@@ -91,6 +97,7 @@ class Lease:
                 candidate=event["candidate"],
                 issued=event["issued"],
                 owner=event["actor"],
+                authorization="release" if event.get("release") else "manual",
             ),
         )
         self.consumed = True
@@ -110,9 +117,10 @@ class Lease:
             or self.previous["candidate"] != event["candidate"]
         ):
             raise ValueError("Superseded private candidate")
-        self.etag = self.store.write(
-            "state", dict(mode="locked", run=run, previous=self.previous), etag=etag
-        )
+        locked = dict(mode="locked", run=run, previous=self.previous)
+        if self.decision != run:
+            locked["decision"] = self.decision
+        self.etag = self.store.write("state", locked, etag=etag)
         # A crash leaves a durable lock. No timer is allowed to break it.
         try:
             yield

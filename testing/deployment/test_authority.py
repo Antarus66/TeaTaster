@@ -39,7 +39,10 @@ class Authority(unittest.TestCase):
             self.assertEqual(len(conditions), 10)
 
             def matches(claims):
-                return all(claims.get(k) == v for k, v in conditions.items())
+                return all(
+                    claims.get(k) in (v if isinstance(v, list) else [v])
+                    for k, v in conditions.items()
+                )
 
             workflow = (
                 "Prepare release" if env == "tea-prepare" else "Deploy production"
@@ -60,6 +63,13 @@ class Authority(unittest.TestCase):
                 }.items()
             }
             self.assertTrue(matches(valid))
+            self.assertTrue(
+                matches(valid | {ISSUER + ":workflow": "Deploy production"})
+            )
+            self.assertEqual(
+                matches(valid | {ISSUER + ":workflow": "Prepare release"}),
+                env == "tea-prepare",
+            )
             for key in valid:
                 self.assertFalse(matches(valid | {key: "other"}))
                 self.assertFalse(matches({k: v for k, v in valid.items() if k != key}))

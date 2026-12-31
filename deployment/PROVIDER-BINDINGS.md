@@ -19,7 +19,7 @@ claim, unexpected issuer, wildcard trust or failed negative control.
 
 | Environment | Caller → reusable workflow | Sole operational scope |
 | --- | --- | --- |
-| tea-prepare | prepare.yml → protected-release.yml | Invoke matching numbered prepare Lambda |
+| tea-prepare | prepare.yml or deploy.yml → protected-release.yml | Invoke matching numbered prepare Lambda |
 | tea-admission | deploy.yml → protected-release.yml | Invoke matching numbered admission Lambda |
 | tea-backup | recovery.yml → protected-recovery.yml | Read backup parameter and bucket safety settings, create encrypted archives and receipts once, notify recovery topic and hold the backup coordination record |
 | tea-drill | recovery.yml → protected-recovery.yml | Read safety settings, receipts, versioned archive and journal with verified head, create encrypted drill receipt once, notify recovery topic and hold the drill coordination record |
@@ -53,6 +53,21 @@ credential path that the review cannot establish. A separate Lightsail
 deployment is optional. Record the evidence, account, service and revision.
 Set `credential_access_review` to the SHA-256 digest of this reviewed record
 in the protected controller configuration.
+
+## One-click release binding
+
+Keep the top-level `Deploy production` workflow name and its `deploy.yml` path.
+Allow this caller in the prepare role as well as the existing `Prepare release`
+caller. Preserve the environment, actor, protected main and reusable workflow
+claims. The admission role continues to accept only `Deploy production`.
+
+For activation, install independently reviewed numbered prepare and admission
+controllers and the matching relay package. Pin the protected workflow files
+from the merged revision in the controller and independent authority job.
+The GitHub reader needs read access to the repository release switch and run jobs.
+Bind each environment to its own role ARN and numbered controller ARN.
+Verify the exact controller and relay versions and effective permissions
+before setting `TEA_RELEASE_ENABLED` to `true`.
 
 ## Controller and evidence
 

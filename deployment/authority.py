@@ -28,7 +28,9 @@ def release_role(environment, controller):
         "actor_id": OWNER,
         "environment": environment,
         "ref": MAIN,
-        "workflow": CALLERS[environment],
+        "workflow": list(CALLERS.values())
+        if environment == "tea-prepare"
+        else CALLERS[environment],
         "job_workflow_ref": f"{REPO}/.github/workflows/protected-release.yml@{MAIN}",
     }
     trust = {

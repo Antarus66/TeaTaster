@@ -1,6 +1,9 @@
 name: Protected release
 on:
   workflow_call:
+    outputs:
+      candidate:
+        value: ${{ jobs.dispatch.outputs.candidate }}
     inputs:
       action:
         type: string
@@ -15,9 +18,6 @@ on:
         type: boolean
         default: false
 permissions: {}
-concurrency:
-  group: tea-production
-  cancel-in-progress: false
 jobs:
   identity:
     if: >-
@@ -195,15 +195,22 @@ jobs:
               main()
   guard:
     if: >-
-      (inputs.action == 'prepare' && github.event.inputs.identity_only == 'false' &&
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.operation == 'release' &&
+      github.event.inputs.revision == '' && github.event.inputs.candidate == '' &&
+      github.workflow_ref == 'Antarus66/TeaTaster/.github/workflows/deploy.yml@refs/heads/main' &&
+      inputs.revision == github.sha &&
+      ((inputs.action == 'prepare' && inputs.maintenance && inputs.candidate == '') ||
+      ((inputs.action == 'observe' || inputs.action == 'publish') && !inputs.maintenance && inputs.candidate != ''))) ||
+      (github.event_name == 'workflow_dispatch' &&
+      ((inputs.action == 'prepare' && github.event.inputs.identity_only == 'false' &&
       inputs.maintenance && github.event.inputs.maintenance == 'true') ||
       ((inputs.action == 'publish' || inputs.action == 'rollback') &&
       inputs.action == github.event.inputs.operation && inputs.candidate != 'identity-only' &&
-      inputs.candidate == github.event.inputs.candidate)
+      inputs.candidate == github.event.inputs.candidate)))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require a fresh personal decision on protected main
+      - name: Require the protected release policy on main
         env:
           AUTHORIZED: >-
             ${{ github.repository == 'Antarus66/TeaTaster' && github.repository_id == '451509933' &&
@@ -216,10 +223,14 @@ jobs:
           MAINTENANCE: ${{ inputs.maintenance }}
           CANDIDATE: ${{ inputs.candidate }}
           CALLER: ${{ github.workflow_ref }}
+          RELEASE: ${{ github.event.inputs.operation == 'release' }}
         run: |
           test "$AUTHORIZED" = true
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
-          if [[ "$ACTION" == prepare ]]; then
+          if [[ "$RELEASE" == true ]]; then
+            test "$CALLER" = "Antarus66/TeaTaster/.github/workflows/deploy.yml@refs/heads/main"
+            if [[ "$ACTION" != prepare ]]; then [[ "$CANDIDATE" =~ ^[0-9a-f]{64}$ ]]; fi
+          elif [[ "$ACTION" == prepare ]]; then
             test "$MAINTENANCE" = true
             test -z "$CANDIDATE"
             test "$CALLER" = "Antarus66/TeaTaster/.github/workflows/prepare.yml@refs/heads/main"
@@ -230,6 +241,8 @@ jobs:
           fi
   dispatch:
     needs: guard
+    outputs:
+      candidate: ${{ steps.invoke.outputs.candidate }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     environment: ${{ inputs.action == 'prepare' && 'tea-prepare' || 'tea-admission' }}
@@ -309,11 +322,13 @@ jobs:
           role-duration-seconds: 1800
           mask-aws-account-id: true
       - name: Invoke only the pinned protected controller for this environment
+        id: invoke
         env:
           ACTION: ${{ inputs.action }}
           CANDIDATE: ${{ inputs.candidate }}
           REVISION: ${{ inputs.revision }}
           CONTROLLER: ${{ vars.TEA_CONTROLLER_VERSION_ARN }}
+          RELEASE: ${{ github.event.inputs.operation == 'release' }}
         run: |
           set -euo pipefail
           umask 077
@@ -323,8 +338,24 @@ jobs:
           jq -n --arg action "$ACTION" --arg candidate "$CANDIDATE" --arg revision "$REVISION" \
             --arg owner "$GITHUB_ACTOR_ID" --arg run "$GITHUB_RUN_ID" --slurpfile ci ci.json \
             '{action:$action, candidate:$candidate, revision:$revision, owner:$owner, run:$run, ci:$ci[0]}' > intent.json
-          aws lambda invoke --function-name "$CONTROLLER" --cli-read-timeout 910 --payload fileb://intent.json result.json |
-            jq -e '.StatusCode==200 and .FunctionError==null'
+          invoke() {
+            aws lambda invoke --function-name "$CONTROLLER" --cli-read-timeout 910 --payload fileb://intent.json result.json |
+              jq -e '.StatusCode==200 and .FunctionError==null' >/dev/null
+          }
+          if [[ "$ACTION" == observe ]]; then
+            # This operation can only report readiness. Publication rechecks every receipt.
+            for attempt in {1..60}; do
+              invoke
+              status="$(jq -er --arg id "$CANDIDATE" --arg run "$GITHUB_RUN_ID" '
+                select(.candidate==$id and .run==$run and .action=="observe") | .status' result.json)"
+              if [[ "$status" == ready ]]; then exit 0; fi
+              test "$status" = pending
+              sleep 15
+            done
+            echo "Timed out waiting for private evidence." >&2
+            exit 1
+          fi
+          invoke
           if ! jq -e '.verified==true' result.json >/dev/null; then
             jq -r 'if (.performance_group // "" | test("^((desktop|phone)-(awake|suspended)|all)$")) then
               "Wheel check failed for " + .performance_group + ". Require 20 visits, zero errors and p75 at most 2500 ms. " +
@@ -360,3 +391,6 @@ jobs:
                 "4. Verify the recovery monitor and alarm are healthy.",
                 "Request admission only after all four checks pass for this candidate."
               else empty end)' result.json >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$ACTION" == prepare && "$RELEASE" == true ]]; then
+            jq -er 'select(.checks=="private-ready") | .candidate | select(test("^[0-9a-f]{64}\\z")) | "candidate="+.' result.json >> "$GITHUB_OUTPUT"
+          fi

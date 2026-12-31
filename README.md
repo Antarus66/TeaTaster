@@ -182,12 +182,13 @@ revision, public inputs and workflow hashes without signing in. The
 [offline release guide](deployment/DELIVERY.md) covers rehearsal, costs
 and the remaining provider connections.
 
-Pull requests and main run **Tea Taster CI**. A pass never changes the running service.
-Only the owner can start **Prepare release**, which closes access for maintenance
-and requires a verified recovery point before changing existing data. The service
-stays private during testing. The owner separately starts **Deploy production**
-for the verified candidate. Check the workflow summary and protected evidence
-before admission or rollback. The planned node costs $15 per month with a monthly
+Pull requests and main run **Tea Taster CI**. To release the current protected
+main revision, the owner runs **Deploy production** with the default **release**
+operation. This authorizes a maintenance window, private preparation and
+publication after the production checks pass. Check the workflow summary and
+protected evidence for the result. The [release runbook](deployment/DELIVERY.md#release-the-current-main)
+covers first installation and recovery.
+The planned node costs $15 per month with a monthly
 project limit of $25. Recheck all charges before provisioning. The live setup and
 [recovery drill](deployment/DRILL.md) still need verification.
 
