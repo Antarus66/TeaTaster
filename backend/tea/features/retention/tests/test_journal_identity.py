@@ -182,7 +182,7 @@ class JournalIdentityTests(TestCase):
 
     def test_unexpected_aws_environment_has_safe_distinct_error(self):
         values = dict(os.environ) | {"AWS_PROFILE": "private diagnostic"}
-        with self.assertRaises(journal_identity.UnexpectedAwsEnvironment) as error:
+        with self.assertRaises(journal_identity.UnexpectedAwsEnvironmentError) as error:
             journal_identity.validate_client(values)
         self.assertNotIn("private diagnostic", str(error.exception))
         self.helper.assert_not_called()
