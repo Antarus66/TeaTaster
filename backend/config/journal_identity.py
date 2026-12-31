@@ -36,7 +36,14 @@ def _common_name(name):
 
 
 def _check_environment(values):
-    if any(k.startswith("AWS_") and k != "AWS_DEFAULT_REGION" for k in values):
+    allowed = {"AWS_DEFAULT_REGION"}
+    if values.get("TEA_SECRET_SOURCE") == "lightsail":
+        allowed.update({"AWS_REGION", "AWS_EXECUTION_ENV"})
+        if values.get("AWS_REGION", values.get("AWS_DEFAULT_REGION")) != values.get(
+            "AWS_DEFAULT_REGION"
+        ):
+            raise UnexpectedAwsEnvironmentError
+    if any(k.startswith("AWS_") and k not in allowed for k in values):
         raise UnexpectedAwsEnvironmentError
     validate_journal_identity(values)
 
