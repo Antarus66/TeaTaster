@@ -43,8 +43,16 @@ version access as sensitive. Preserve independent missed-run detection.
 Use tea_owner for setup only, tea_migrate for schema changes, tea_runtime
 for application DML and tea_backup for read-only extraction. Require direct
 verify-full connections and verify database identity before any write.
-Check parameter access with harmless markers first, including history,
-workflow output, logs, service descriptions and failed requests.
+Before supplying credentials, record a private review of who can read
+service descriptions, deployment history and logs. Lightsail returns
+environment values in its service and deployment APIs. Treat access to those
+responses as access to the credentials they carry. Verify the account's
+effective permissions, including inherited access, and check that workflow
+output, logs and errors omit secret values. Use harmless values for any
+credential path that the review cannot establish. A separate Lightsail
+deployment is optional. Record the evidence, account, service and revision.
+Set `credential_access_review` to the SHA-256 digest of this reviewed record
+in the protected controller configuration.
 
 ## Controller and evidence
 
@@ -159,7 +167,7 @@ Never put the credential or raw profile in a workflow or build output.
 
 ## Protected operations
 
-Site binds service and region, the edge store ARN, canary-reviewed config,
+Site binds service and region, the edge store ARN, configuration with the credential access review digest,
 credential_version and the private jobs map. Never put secrets in config.
 The secrets entry contains parameter references grouped by origin, api and
 journal. Require a live credentials check before reading these. Confirm
@@ -270,7 +278,7 @@ in groups of up to ten with decryption off. Its role needs that action only for 
 parameters. Grant decryption solely for the approved job record. Verify
 effective denials on the application keys. Never record the returned
 ciphertext. This verifies version metadata. Keep application access,
-actual rotation, secret delivery and canary tests separate.
+actual rotation, secret delivery and credential access review separate.
 
 For replay protection allow only encrypted, conditional
 [PutObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html)

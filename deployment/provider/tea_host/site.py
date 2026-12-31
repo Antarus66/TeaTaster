@@ -6,7 +6,12 @@ import secrets
 import time
 from types import MappingProxyType
 
-from cloud import edge_transition, validate_journal_identity, validate_secret_names
+from cloud import (
+    edge_transition,
+    validate_credential_access_review,
+    validate_journal_identity,
+    validate_secret_names,
+)
 from journal import unique
 from release import digest
 from .authority_checks import require
@@ -173,7 +178,7 @@ class Site:
         require(
             config["service"] == self.service and config["region"] == "eu-central-1"
         )
-        require(config["canary_verified"] is True)
+        validate_credential_access_review(config)
         return config
 
     def _reviewed_job(self, operation, *args):

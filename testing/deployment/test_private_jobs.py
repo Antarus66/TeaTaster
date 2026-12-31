@@ -29,7 +29,10 @@ NOW = 1_800_000_000
 REVISION = "a" * 40
 CONTROLLER = FUNCTION + "tea-prepare:3"
 CONFIG = dict(
-    service="tea", host="tea.example.test", region=REGION, canary_verified=True
+    service="tea",
+    host="tea.example.test",
+    region=REGION,
+    credential_access_review="8" * 64,
 )
 PARAMETER = f"arn:aws:ssm:{REGION}:{ACCOUNT}:parameter/teawheel/jobs/"
 

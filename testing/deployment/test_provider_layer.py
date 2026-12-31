@@ -230,7 +230,10 @@ class SiteChecks(unittest.TestCase):
         self.read = Mock(return_value="synthetic-marker")
         arn = f"arn:aws:lambda:{REGION}:{ACCOUNT}:function:"
         config = dict(
-            host="tea.example.test", service="tea", region=REGION, canary_verified=True
+            host="tea.example.test",
+            service="tea",
+            region=REGION,
+            credential_access_review="8" * 64,
         )
         self.profile = dict(
             controller=arn + "tea-prepare:3",

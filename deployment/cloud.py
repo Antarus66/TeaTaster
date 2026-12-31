@@ -43,6 +43,13 @@ def validate_secret_names(secrets):
         raise ValueError("Invalid secret recipients")
 
 
+def validate_credential_access_review(config):
+    """Require the digest of the review stored outside the deployment request."""
+    review = config.get("credential_access_review")
+    if type(review) is not str or not re.fullmatch(HEX, review) or int(review, 16) == 0:
+        raise ValueError("Missing credential access review")
+
+
 def deployment(config, images, secrets):
     """Build the AWS SDK request in memory only. Never print or persist it."""
     name = config["service"]
@@ -55,8 +62,7 @@ def deployment(config, images, secrets):
         )
     ):
         raise ValueError("Only versioned service images are eligible")
-    if config["canary_verified"] is not True:
-        raise ValueError("Unverified secret handling")
+    validate_credential_access_review(config)
     host = domain(config["host"], "host")
     endpoint = domain(config["endpoint"], "endpoint")
     staff = domain(config["staff"], "staff")

@@ -158,7 +158,7 @@ class Controller(unittest.TestCase):
             endpoint="tea.test.cs.amazonlightsail.com",
             journal="journal",
             region="eu-central-1",
-            canary_verified=True,
+            credential_access_review="8" * 64,
             csp="enforce",
             deployment="d" * 64,
             **dict.fromkeys(BUDGETS, "10"),
