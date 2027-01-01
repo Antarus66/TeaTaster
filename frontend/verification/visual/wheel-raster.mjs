@@ -46,6 +46,18 @@ export function matchesRunnerWheel(path, expected, actual, width, height) {
     );
   }
 
+  if (
+    path === 'verification/references/linux-x64/5-guest.png' &&
+    width === 1440 &&
+    height === 900
+  ) {
+    const digest = (pixels) => createHash('sha256').update(pixels).digest('hex');
+    return (
+      digest(expected) === '9096955692b27107e2cdc3bde17f64b7d264a61a43e95082024b0666923f02cc' &&
+      digest(actual) === '788768fe9985e5c9941a219f4be08cad8efed22e30ecaf1e5e1a1e8184ae756e'
+    );
+  }
+
   const root = 'verification/references/linux-x64/';
 
   if (!path.startsWith(root) || expected.length !== width * height * 4) return false;

@@ -105,7 +105,7 @@ The guest preview and the Full wheel view in current, saved and public tastings 
 - **AND** live leaf selection and visible keyboard focus remain available
 
 ### Requirement: Tasting workspace regions
-In Full wheel the tasting screen SHALL reserve space for a compact header that is borderless when the view tabs are present and arrange Tasting details, the original interactive circle and Selections on warm paper with a subtle fiber texture. The live workspace SHALL balance two hanging scrolls around the wheel when three columns fit and simplify the treatment as space narrows.
+In Full wheel the tasting screen SHALL reserve space for a compact header that is borderless when the view tabs are present and arrange Tasting details, the original interactive circle and Selections on warm paper with a subtle fiber texture. The live workspace SHALL balance two shared Celadon silk scrolls around the wheel when three columns fit and simplify the treatment as space narrows.
 
 #### Scenario: Desktop reference
 - **WHEN** the workspace opens at 1440 × 900 CSS pixels
@@ -117,7 +117,8 @@ In Full wheel the tasting screen SHALL reserve space for a compact header that i
 #### Scenario: Paired hanging scrolls
 - **WHEN** a guest or member opens the live workspace in the three-column layout
 - **THEN** the header and area around the wheel share a faint, stationary paper grain
-- **AND** each lighter paper panel has its own slim top and bottom rollers, muted green woven bands, shaded edges and centered serif title above a leaf divider
+- **AND** both Tasting details and Selections use the same flat, lightly textured paper, fine vertical rules and stationary muted green silk rolls with slim brass rings at the top and bottom
+- **AND** each panel keeps its centered serif title above a leaf divider, without woven bands, shaded edges or a sheet shadow
 - **AND** the left panel presents sign-in guidance or lightly filled tasting fields, and tracking sits in the left panel above member brewing fields or beside guest guidance, and the right presents Selections with its existing guidance and badges
 - **AND** the rollers stop short of the wheel and the decoration leaves all labels, focus indicators, pointer and touch targets unobstructed
 
@@ -149,7 +150,7 @@ In Full wheel the tasting screen SHALL reserve space for a compact header that i
 - **WHEN** a taster opens a draft at 768 × 1024 or 1024 × 768
 - **THEN** the wheel remains circular and centered in its own region with the controls below it in portrait or beside it in landscape
 - **AND** where three readable columns do not fit, one control region switches between selections and inline Details without covering the wheel
-- **AND** only the visible control region carries a scroll frame, with its ornament confined to that region in both orientations
+- **AND** only the visible control region carries the Celadon silk frame, with its ornament confined to that region in both orientations
 - **AND** switching regions or rotating preserves the current infusion, pending state, edits and picks
 
 #### Scenario: Short landscape and resizing
@@ -178,6 +179,23 @@ In Full wheel the tasting screen SHALL reserve space for a compact header that i
 - **AND** the editing wheel, its shortcuts and its badge actions cannot receive focus or pointer events while covered
 - **WHEN** the user returns with the last infusion selected
 - **THEN** after the side panel narrows and its badges wrap, the active group is in view and pending, guest and member permissions remain unchanged
+
+#### Scenario: Consistent finish across live states
+- **WHEN** a guest or member opens an empty draft, adds choices, expands New tea where available, encounters validation or sees a pending save in Full wheel above 570 CSS pixels wide
+- **THEN** each visible panel retains Celadon silk and its own fixed rolls without changing the wheel center, diameter, colors or labels at the same viewport and layout
+- **AND** the panel finish leaves tracking, removal, sign-in, save and pending restrictions unchanged
+
+#### Scenario: Cross the phone width
+- **WHEN** a taster narrows the live workspace from 571 to 570 CSS pixels wide with either panel active
+- **THEN** the phone summary and green rules replace the scroll ornament without a second panel, rollers or landscapes
+- **WHEN** the taster widens the workspace again
+- **THEN** Celadon silk returns on each visible live panel with the same edits, infusion, selections and strengths
+
+#### Scenario: Keep the finish local to live Full wheel
+- **WHEN** a taster leaves live Full wheel for Taste profile or 3D, or opens a saved or shared tasting
+- **THEN** tracing and review panels retain their existing woven presentation wherever full scrolls are shown
+- **WHEN** the taster returns to live Full wheel in the three-column layout
+- **THEN** both Celadon silk panels return with the current draft and the active infusion in view
 
 ### Requirement: Compact live tasting details
 The live member form SHALL group tea, rating and notes above the wide layout's infusion controls and present each brewing measurement as an editable value beside its localized label and unit. Compact sizing SHALL retain visible focus, errors and usable touch targets.

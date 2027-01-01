@@ -11,6 +11,26 @@ metadata:
 
 Implement tasks from an OpenSpec change.
 
+**Default execution:** For a top-level authorized Apply request, use
+[Parallel Apply](../openspec-parallel-apply/SKILL.md) to coordinate small task
+packets asynchronously, even within one change. An explicitly serial request,
+no independent eligible work, or unavailable delegation uses this leaf workflow.
+A worker already assigned a bounded packet stays here and never redispatches.
+
+**Packet mode:** Implement only assigned task IDs and owned paths. The coordinator
+reads all CLI `contextFiles` and owns the canonical task file, lifecycle actions,
+shared edits, integration, prototype cleanup, sync and archive. Workers read
+applicable local instructions and the authoritative context paths in their packet;
+request missing material context before editing. They use Apply instructions to
+check state and task locations, but do not invoke lifecycle actions or change
+checkboxes. Return acceptance evidence and a scoped commit. The coordinator
+reviews and integrates it, refreshes Apply instructions, checks the exact source
+checkbox, records only satisfied tasks and refreshes progress. Local completion
+of a packet is not completion of the change. These packet rules replace the
+full-context reads, per-task checkbox updates and lifecycle actions below only
+for assigned workers; CLI
+blocked states, errors and acceptance requirements still apply to everyone.
+
 **Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to discover registered store ids, then pass `--store <id>` on the commands that read or write specs and changes (`new change`, `status`, `instructions`, `lifecycle actions`, `list`, `show`, `validate`, `archive`, `doctor`, `context`, `schemas`, `view`). Once selected, treat `--store <id>` as sticky for the rest of the workflow. Every unscoped example of those commands below is shorthand: before running it, append the flag. For example, run `openspec status --change "<name>" --json --store "<id>"`, not the unscoped form shown below. Other commands do not take the flag. Hints printed by commands already carry the flag; keep it on follow-ups. Without a store, commands act on the nearest local `openspec/` root.
 
 **Project check:** These steps expect a project that already uses OpenSpec. Before the first step that writes anything (`new change`, `archive`, `sync specs`, or authoring an artifact file), confirm the project has a root: run `openspec list --json` (with `--store <id>` when a store is selected). Read the JSON even if the command exits non-zero.
