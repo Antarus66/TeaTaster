@@ -203,6 +203,17 @@ class Jobs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "^Unverified recovery$"):
             self.verify(*args)
 
+    def test_preflight_observes_monitor_without_minting_recovery_proof(self):
+        from provider.job import awaiting_proof
+
+        args = [DATABASE, {"mode": "monitor"}]
+        self.assertFalse(awaiting_proof({"operation": "recovery"}, args, self.client, ACCOUNT))
+        self.assertEqual(self.verify(args=args), {"monitor": DATABASE})
+        self.assertFalse(self.s3.mock_calls)
+        self.rejected("recovery", [CANDIDATE, {"mode": "monitor"}])
+        self.alarm["StateValue"] = "ALARM"
+        self.rejected("recovery", args)
+
     def test_initial_recovery_postdates_preparation_and_predates_approval(self):
         def at(minutes):
             return (NOW - timedelta(minutes=minutes)).isoformat()

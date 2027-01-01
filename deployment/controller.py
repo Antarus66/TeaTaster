@@ -236,6 +236,7 @@ class Controls:
                 and identity["deployment"] == state["deployment"]
             )
             self.check_serving_origin(identity, row["registered"])
+            require(self.site.recovery_monitor_ready(self.manifest["database"]))
         self.guard()
         self.revalidate_build()
         self.clock.check(180)
@@ -250,11 +251,15 @@ class Controls:
         containers = active["containers"]
         gateway = containers["gateway"]["environment"]
         require(
-            service["state"] == "RUNNING"
+            service["containerServiceName"] == self.store.target
+            and service["isDisabled"] is False
+            and service["state"] == "RUNNING"
             and service["power"] == "small"
+            and type(service["scale"]) is int
             and service["scale"] == 1
             and not service.get("nextDeployment")
             and active["state"] == "ACTIVE"
+            and type(active["version"]) is int
             and active["version"] == identity["service_version"]
             and gateway["PUBLIC_HOST"] == identity["host"]
             and gateway["TEA_DEPLOYMENT"] == identity["deployment"]

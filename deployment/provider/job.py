@@ -380,6 +380,9 @@ def approved_record(ssm, env):
 def awaiting_proof(record, args, client, account):
     """Only absence of an exact protected key is pending. Never retry a bad proof."""
     op = record["operation"]
+    if op == "recovery" and args[1] == {"mode": "monitor"}:
+        # A pre-maintenance monitor check has no new candidate yet.
+        return False
     prefix = "inspections"
     if op == "observe":
         key = f"{args[1]}/{args[2]}/{args[0]}"

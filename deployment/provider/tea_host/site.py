@@ -445,6 +445,12 @@ class Site:
     def private_readiness(self, identity):
         return self._proof("ready", digest(identity)) is True
 
+    def recovery_monitor_ready(self, database):
+        require(self.prepare and database == self.manifest["database"])
+        return self._reviewed_job("recovery", database, {"mode": "monitor"}) == {
+            "monitor": database
+        }
+
     def verify_recovery(self, identity, window=None):
         require(window is None or not self.prepare)
         return (

@@ -49,9 +49,13 @@ application schema to back up before the first migration.
    attestation, drill and published evidence must precede the decision.
    Recheck them before opening. If any check fails, keep access closed.
 
-An existing installation requires verified pre-change backup and recovery
-during preparation and current recovery at admission. Rollback never uses
-the empty exception.
+A recorded installation must pass the recovery alarm and metric checks
+before closing the public gate. Pass the reviewed database fingerprint
+and `{"mode":"monitor"}` to the recovery reader. Only the exact
+`{"monitor":"<database fingerprint>"}` response passes this preliminary
+check. This response cannot satisfy backup, drill or admission checks.
+Require a verified pre-change backup and recovery during preparation and
+current recovery at admission. Rollback never uses the empty exception.
 
 ### Interrupted preparation
 

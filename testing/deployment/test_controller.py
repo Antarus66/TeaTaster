@@ -204,6 +204,7 @@ class Controller(unittest.TestCase):
             "observe",
             "private_readiness",
             "verify_recovery",
+            "recovery_monitor_ready",
             "compatible",
             "authority_current",
             "smoke",
@@ -258,6 +259,8 @@ class Controller(unittest.TestCase):
             containerServices=[
                 dict(
                     power="small",
+                    containerServiceName="tea",
+                    isDisabled=False,
                     scale=1,
                     state="RUNNING",
                     currentDeployment=self.current,
@@ -1039,6 +1042,14 @@ class Controller(unittest.TestCase):
         self.gate["deployment"] = "a" * 64
         with self.assertRaises(ValueError):
             self.invoke(run=14)
+        self.assert_untouched()
+
+    def test_unhealthy_recovery_monitor_keeps_current_site_open(self):
+        self.serving()
+        self.site.recovery_monitor_ready.return_value = False
+        with self.assertRaises(ValueError):
+            self.invoke(run=14)
+        self.site.recovery_monitor_ready.assert_called_once_with(source(DB))
         self.assert_untouched()
 
     def test_initial_close_timeout_never_retries_with_a_new_etag(self):

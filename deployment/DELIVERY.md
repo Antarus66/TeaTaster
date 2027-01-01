@@ -48,7 +48,8 @@ The workflow pins the dispatch revision, waits for its protected push CI and
 validates both release artifacts. During registration the current release
 continues serving. Before maintenance the controller renders the replacement
 with the protected inputs and compares the ledger, candidate, CloudFront
-gate, Lightsail version, gateway identity and registry digests.
+gate, Lightsail version, gateway identity and registry digests. It also
+requires the recovery monitor to be reporting healthy observations.
 An open gate with an empty ledger requires independent reconciliation.
 Never initialize the ledger again or infer approval from a working site.
 
