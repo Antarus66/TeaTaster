@@ -429,7 +429,7 @@ A Citrus tasting SHALL show the Orange peel profile directly from above. Each vi
 - **AND** inspection, the table and accessible descriptions distinguish the unset value from the recorded four without changing the tasting
 
 ### Requirement: Orange peel Taste evolution 3D
-Citrus 3D SHALL lift the same observations above the illustrated wheel according to their actual infusion numbers. The overview MUST form one translucent mesh through all the leaf tips. A closed contour around each layer MUST pass through its measured tips. The surface MUST span consecutive populated layers even if their sets of aromas differ. A line tracing one aroma MUST join only its occurrences in consecutive infusions. Decorative marks MUST have no selectable values.
+Citrus 3D SHALL lift observations to their recorded infusion heights and draw a closed contour through each layer’s measured tips. The connecting mesh MUST start hidden. When enabled, one translucent overview surface MUST join the tips of consecutive populated layers, including layers with different aromas. Aroma traces MUST join only consecutive occurrences. Decorative marks MUST have no selectable values.
 
 #### Scenario: Match each 3D leaf to its aroma point
 - **WHEN** a viewer opens Taste evolution 3D with several aromas in one infusion and a repeated aroma across infusions
@@ -438,7 +438,7 @@ Citrus 3D SHALL lift the same observations above the illustrated wheel according
 - **AND** switching between Taste profile and Taste evolution 3D preserves each leaf’s aroma color throughout the transition
 
 #### Scenario: Join different aromas in the overview
-- **WHEN** each consecutive infusion contains leaves and no aroma repeats on adjacent layers
+- **WHEN** Mesh is enabled and each consecutive infusion contains leaves and no aroma repeats on adjacent layers
 - **THEN** the overview joins the layers with one surface and preserves the visible filled leaves inside it
 - **AND** the mesh adds no observed values, targets or individual aroma traces
 
@@ -450,7 +450,7 @@ Citrus 3D SHALL lift the same observations above the illustrated wheel according
 #### Scenario: Keep a break in the sequence
 - **WHEN** infusions one and three contain visible aromas and infusion two is absent or has no drawable aromas
 - **THEN** the two visible layers retain their numbered heights with no intermediate segment or connecting mesh
-- **AND** when only one aroma is missing from an otherwise populated intermediate layer, the common surface continues but the isolated mesh and trace for that aroma break at that layer
+- **AND** when only one aroma is missing from an otherwise populated intermediate layer, the enabled common surface continues but the isolated mesh and trace for that aroma break at that layer
 
 #### Scenario: Inspect untracked or empty data
 - **WHEN** tracking is disabled
@@ -471,6 +471,20 @@ Citrus projections SHALL retain the existing synchronized selection and accessib
 - **THEN** the other option remains unchanged and the observations remain accessible in the table
 - **AND** zoom, keyboard rotation and camera reset preserve the current selection
 - **AND** reduced motion gives the same final views without a camera sweep
+
+#### Scenario: Toggle the mesh independently
+- **WHEN** a viewer opens Citrus 3D in a fresh live, owner or authorized public workspace
+- **THEN** the localized Mesh checkbox MUST be unchecked at the right edge of the bottom toolbar after Names and, when available, Infusions on desktop and phone
+- **WHEN** the viewer checks Mesh using the label, touch or keyboard
+- **THEN** eligible inter-infusion surfaces MUST appear immediately for the current overview or aroma selection
+- **WHEN** the viewer clears Mesh
+- **THEN** both the overview surface and any isolated segment mesh MUST be hidden while petals, layer contours, measured tips and any selected aroma trace remain visible according to the current selection
+- **AND** toggling Mesh MUST preserve the camera, selected observation, Names, Infusions and tasting data
+
+#### Scenario: Return to the same Citrus tasting
+- **WHEN** the viewer enables Mesh, switches to the wheel or flat profile, then returns to Citrus 3D within the same workspace
+- **THEN** the checkbox MUST be available only in Citrus 3D and retain its checked state
+- **AND** opening a different tasting workspace MUST start with Mesh unchecked
 
 ### Requirement: Shino Kiln freckles
 
@@ -561,3 +575,30 @@ In Taste evolution 3D, Ripple pools SHALL keep the full lake, shoreline, contour
 - **THEN** the scene shows no falls
 - **WHEN** the viewer returns to a tracked 3D aroma selection or edits its observations
 - **THEN** the current pairs determine the falls and the current measured points determine the lakes
+
+### Requirement: Iron seam on a traced Shino cup
+
+In Shino Taste evolution 3D, selecting one outer aroma in a tracked tasting SHALL draw exactly one fine, continuous, iron-brown seam along the glazed exterior between its freckles for each pair of consecutive infusion numbers. The slightly irregular stroke SHALL share the freckles’ warm halo and fired surface texture. Its endpoints MUST remain distinguishable as the original observations.
+
+#### Scenario: Follow almond through a gap
+- **WHEN** Almond is recorded in infusions 1, 2, 3, 4 and 6 and the viewer traces Almond
+- **THEN** the cup shows seams for 1–2, 2–3 and 3–4 at Almond’s published bearing and measured positions
+- **AND** the freckle at 6 stands alone, including when infusion 5 is absent from the tasting
+
+#### Scenario: Turn the trace behind the wall
+- **WHEN** a traced pair has different strengths and the viewer rotates, tilts, zooms or resizes the cup
+- **THEN** the stroke conforms to the exterior between both measured heights, including where the contour narrows or bulges
+- **AND** the opaque wall and lip hide each covered portion, and rotation brings it back into view at the same place
+- **AND** the interior, saucer and space outside the silhouette show no copy of the connector
+
+#### Scenario: Change or clear inspection
+- **WHEN** a viewer selects a different aroma, a single occurrence, an infusion or All
+- **THEN** the previous seam clears and only qualifying pairs for the newly traced aroma receive strokes
+- **AND** an isolated observation, an untracked tasting and the wheel and 2D views show no iron seam
+- **AND** keyboard, touch and panel inspection retain access to individual observations and the stroke adds no hit target or tasting entry
+
+#### Scenario: Edit and reopen the same tasting
+- **WHEN** a live edit removes the middle occurrence in a three-infusion run or changes its strength
+- **THEN** removal breaks both adjacent strokes and rescoring moves the relevant endpoints with their freckles
+- **WHEN** the saved tasting is reopened in owner or authorized shared review and the same aroma is traced
+- **THEN** the seam follows the saved observations on the pinned Shino wheel, with the same gaps
