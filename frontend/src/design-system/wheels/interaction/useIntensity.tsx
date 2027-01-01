@@ -27,12 +27,14 @@ export function useIntensity(
   outer: Aroma[],
   editor?: Editor,
   placement: 'body' | 'dialog' = 'body',
+  size?: number,
 ) {
   const { t, i18n } = useTranslation();
   const [anchor, show] = useState<Anchor>();
   const [message, announce] = useState('');
   const popup = useRef<HTMLDivElement>(null);
   const slider = useRef<IntensityHandle>(null);
+  const [previousSize, setPreviousSize] = useState(size);
 
   const close = useCallback((restoreFocus = false) => {
     show((current) => {
@@ -41,6 +43,12 @@ export function useIntensity(
       return undefined;
     });
   }, []);
+
+  if (previousSize !== size) {
+    setPreviousSize(size);
+
+    if (anchor) show(undefined);
+  }
 
   useLayoutEffect(() => {
     const panel = popup.current;
