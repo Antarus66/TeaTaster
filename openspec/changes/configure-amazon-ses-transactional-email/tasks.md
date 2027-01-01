@@ -1,40 +1,52 @@
 # Tasks
 
-## 1. Production mail settings
+## 1. Django settings
 
-Offline work can start now against the merged account flow. The backend owner coordinates exclusive edits to backend/config with complete-production-authentication.
+Subagent A starts immediately alongside groups 2–4. A owns backend/config, accounts tests and README, and testing/deployment/test_config.py. Use the [shared states and ownership](design.md#parallel-work-and-handoffs).
 
-- [ ] 1.1 Define the disabled, login-only and account-mail states in the shared configuration policy. Cover omitted settings, conflicting flags, mixed channels, wrong endpoint, invalid sender, missing credentials and independent flag credentials with synthetic tests.
-- [ ] 1.2 Connect validated managed inputs to Django SMTP while preserving file mode and local console mail. Verify TLS, timeout, mandatory verification, unavailable delivery and login-only discovery in settings and accounts tests. Update the account README with both credential paths.
+- [ ] 1.1 Implement the optional SMTP input policy without changing mandatory API keys. Test all three states, omitted settings, conflicting flags, mixed channels, wrong endpoint, invalid sender, missing credentials and independent flag credentials with synthetic inputs.
+- [ ] 1.2 Connect validated inputs to Django SMTP while preserving file mode and local console mail. Verify TLS, timeout, mandatory verification, unavailable delivery and login-only discovery in settings and accounts tests. Update the account README with both credential paths.
 
-## 2. Lightsail and release controls
+## 2. Lightsail delivery
 
-After group 1, serialize provider and controller changes with bind-private-deployment-services and harden-production-deployment. This group owns only the mail additions to deployment code and testing/deployment.
+Subagent B starts immediately using synthetic profiles. B owns deployment/cloud.py, deployment/provider, their tests and PROVIDER-BINDINGS.md. Only the combined check needs A's production settings.
 
-- [ ] 2.1 Extend the reviewed profile, versioned reference checks and Lightsail builder. Document the optional inputs in the provider guide. Test exact secret sets, stale references, wrong recipients and all three states in the provider and cloud suites.
-- [ ] 2.2 Verify the final API environment and controller and inspector redaction with canaries. Test that web, gateway, setup, migration, backup, retention and recovery receive no SMTP credentials. Document the historical access review in HOSTING.md.
-- [ ] 2.3 Require candidate-specific mail evidence for public use in existing release controls. Document redacted fields and test missing, stale, wrong-version, sandbox-only and valid evidence plus an unchanged mail-off release.
+- [ ] 2.1 Extend the reviewed profile and Lightsail builder. Document the optional inputs. Test the three states, versioned references before secret reads, rejection of stale references and exact final recipients after resolution.
+- [ ] 2.2 Verify inspector redaction with harmless markers. Test that web, gateway, setup, migration, backup, retention and recovery receive no SMTP credentials. Pass the inspected configuration and version examples to C for comparison.
 
-## 3. Operator preparation
+## 3. Release evidence
 
-The deployment owner can write the mail runbook alongside group 1. Coordinate DNS documentation with deploy-lightsail-neon and privacy evidence with verify-public-launch-readiness.
+Subagent C starts immediately with synthetic candidate records. C owns deployment/release.py, deployment/controller.py, their tests and release checklist documentation.
 
-- [ ] 3.1 Document Frankfurt à la carte selection, plan effective dates, shared IPs, quota review and incremental costs. Recalculate 1,000 and 10,000 recipient examples against the current rate and check that pending plan changes block activation.
-- [ ] 3.2 Document subdomain verification, DNS preservation, DMARC, restricted regional SMTP permissions, credential rotation and revocation. Review a synthetic DNS diff and policy example for unrelated changes or excessive access.
-- [ ] 3.3 Define suppression, notification access and retention, alert thresholds, response steps and controlled inbox tests. Walk through simulated abuse and rollback using the runbook and verify that the evidence template excludes mail content and secrets.
+- [ ] 3.1 Document and test mail applicability from the inspected configuration. Prove a private candidate can be prepared before inbox proof and disabled or login-only releases need no delivery proof.
+- [ ] 3.2 Require fresh matching submitted and independently verified results at publication and the last admission check. Test valid, missing, expired, wrong-version, sandbox-only and changed-after-review cases. Verify controller redaction with canaries.
 
-## 4. Combined offline verification
+## 4. Autonomous preparation
 
-After groups 1–3, the integrator checks the complete delivery path with substitutes before any provider action.
+The coordinator starts alongside A–C. Own the runbook, setup checks and HOSTING.md. Assign available workers independent reviews immediately. Keep authenticated changes and shared edits with one writer.
 
-- [ ] 4.1 Run `python3 testing/backend/verify.py`, `python3 -B -m unittest discover -s testing/deployment -v` and the existing password gateway journeys. Record results for verification, recovery, rate limits, delivery failure, login-only rollback and unchanged social sign-in.
-- [ ] 4.2 Rehearse profile rotation, rejection of old evidence and rollback with synthetic credentials. Verify no marker leakage and record offline results separately from live readiness.
+- [ ] 4.1 Inspect accessible AWS, DNS, access and billing state read-only. Prepare a redacted diff including Frankfurt plan and effective date, shared pool, quotas and costs at 1,000 and 10,000 recipients. Verify the total against hosting limits and list inaccessible checks separately.
+- [ ] 4.2 Prepare the DNS diff, IAM policy, production-access request, feedback and privacy review, alert thresholds, controlled inbox plan and rollback. Validate with synthetic data. Bundle only missing authority or owner actions and verify that no credentials are requested in chat.
+- [ ] 4.3 Document and rehearse resumable setup. Simulate an interrupted write, pending DNS, AWS review, provider challenge and conflicting record. Verify independent work proceeds, progress is private and rerunning does not duplicate actions.
 
-## 5. Authorized production verification
+## 5. Provider preparation
 
-After offline checks, obtain specific authorization for live changes and sending. Use the reviewed private service bindings and coordinate the closed candidate with prepare-first-production-release. Keep public access under the existing release process.
+Start each operation as soon as its group 4 inputs and specific authority are available. Groups 1–3 and 6 can proceed during provider waits. The coordinator performs authorized changes, delegates independent checks and verifies each result before recording it.
 
-- [ ] 5.1 Confirm account, region, effective à la carte plan, costs and shared pool. Save existing DNS, verify the sender with Easy DKIM and check authoritative records and both human inboxes in both directions. Record redacted results.
-- [ ] 5.2 Verify access to current and historical deployments with harmless markers before supplying any secret. Provision the restricted regional principal and pinned credential. Confirm another sender is denied and inspect all workload recipients.
-- [ ] 5.3 Verify suppression, restricted feedback delivery, cost and volume alerts, and operator response with controlled tests including the SES simulator. Verify production access in Frankfurt before approving public mail.
-- [ ] 5.4 Rehearse login-only rollback on the closed service. On the final closed candidate check STARTTLS, real verification and reset delivery, aligned DKIM and DMARC, canonical links and login outcomes. Recheck human mail, record redacted candidate-bound results and confirm release refuses invalid evidence.
+- [ ] 5.1 Confirm effective à la carte pricing, region, account, budget and shared IPs. Preserve DNS, configure Easy DKIM and verify the sender, alignment and unchanged human mail routes. Monitor propagation and submit the authorized SES production request when eligible. Track approval independently.
+- [ ] 5.2 While awaiting DNS or provider review, check restricted access to current and historical deployments with harmless markers. After access checks and sender setup, provision the scoped regional principal and pinned credential. Confirm another sender is denied.
+- [ ] 5.3 Prepare feedback and alerts alongside 5.1–5.2. Verify suppression, restricted feedback delivery, cost and volume alerts and operator response with authorized controlled tests including the SES simulator. Record remaining external waits without blocking offline checks.
+
+## 6. Combined offline verification
+
+The coordinator integrates groups 1–3 as results arrive. Use isolated test resources and run independent suites concurrently. No live provider dependency applies.
+
+- [ ] 6.1 Compare the workers' state examples and verify the combined profile through the actual builder, Django settings and release controls. Rehearse rotation, evidence invalidation and login-only rollback using synthetic credentials. Verify no marker leakage.
+- [ ] 6.2 Run `python3 testing/backend/verify.py`, `python3 -B -m unittest discover -s testing/deployment -v` and the existing password gateway journeys. Record verification, recovery, rate limiting, delivery failure, rollback and social sign-in results separately from live readiness.
+
+## 7. Closed candidate verification
+
+Join groups 5 and 6 only here. Use the reviewed private service bindings, authorized test recipients and established production release process.
+
+- [ ] 7.1 Verify Frankfurt production access, effective pricing, DNS, monitoring, permissions and the login-only fallback before starting the final timed candidate. Confirm actual workload recipients and private access controls.
+- [ ] 7.2 On the closed candidate verify STARTTLS, real verification and reset delivery, aligned DKIM and DMARC, canonical links and login outcomes. Recheck human mail. Supply redacted candidate-bound results and confirm the existing release process blocks invalid evidence without introducing a second owner dispatch.

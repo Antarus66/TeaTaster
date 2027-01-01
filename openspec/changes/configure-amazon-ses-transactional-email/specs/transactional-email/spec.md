@@ -6,6 +6,21 @@ Deliver Tea Wheel account verification and recovery messages at metered cost whi
 
 ## ADDED Requirements
 
+### Requirement: Resumable provider setup
+
+The setup process SHALL identify existing resources and report proposed changes, permissions and costs before mutation. It SHALL preserve progress across interruptions and require human action only for unresolved authority, access or decisions.
+
+#### Scenario: An external step is pending
+- **WHEN** a provider challenge, missing authorization, DNS propagation or SES review blocks one operation
+- **THEN** independent checks and authorized operations can finish and the affected operation stays pending
+- **AND** the operator receives only outstanding decisions or required manual steps, with affected resources and costs
+
+#### Scenario: Resume after partial success
+- **WHEN** setup resumes after a timeout or interrupted session
+- **THEN** it reads current provider state, reuses verified matching resources and stops conflicting changes
+- **AND** it never blindly repeats a send, credential creation, access request or DNS update
+- **AND** the progress report reveals no secrets or recipient data
+
 ### Requirement: Metered account delivery
 
 Production account mail SHALL use Amazon SES in Frankfurt on effective à la carte pricing with shared IPs and the verified sender `accounts@notify.teawheel.com`. It SHALL preserve the existing human mail routes.

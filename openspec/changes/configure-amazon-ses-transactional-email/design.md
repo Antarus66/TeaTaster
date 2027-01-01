@@ -10,6 +10,21 @@
 
 **Non-goals.** No new account screens, API shapes, mail queue, marketing messages, inbound mail service, DNS migration, changes to social authentication or independent publication route. No changes to account locks, transactions, proofs or retries. The accounts feature owns those decisions. SMTP failures must preserve generic responses and cannot grant a session.
 
+## Parallel work and handoffs
+
+Use one Apply coordinator for this single change. Give each writing subagent a separate branch and worktree from the same verified base. Run all ready assignments up to available capacity. Keep the coordinator productive during provider waits. Report task IDs, base, commit, tests, assumptions and unresolved dependencies. Only the coordinator integrates commits, edits shared fixtures and checks off verified tasks.
+
+| Owner | Exclusive writes | Start without waiting for |
+| --- | --- | --- |
+| A · Django | backend/config, accounts tests and README, testing/deployment/test_config.py | AWS access or deployment builder |
+| B · Lightsail | deployment/cloud.py, deployment/provider, cloud, provider and private job tests, PROVIDER-BINDINGS.md | A's implementation or live credentials |
+| C · Release | deployment/release.py, deployment/controller.py, test_release.py, test_controller.py and release checklist documentation | A, B or real inboxes |
+| Coordinator · Operations | SES runbook and setup checks, HOSTING.md, shared artifacts, integration and all authorized live writes | All three workers |
+
+Start from the state table below. Each worker uses local synthetic examples for omitted, login-only, enabled and invalid profiles. A owns the shared input policy. B supplies the reviewed profile and computes the matching configuration and version bindings. C consumes the trusted mode and bindings with synthetic candidate receipts. Validate each side against the same examples before combining. Resolve contract changes once through the coordinator. Keep service names, test databases, ports and output paths isolated. Serialize only conflicting writes and tests that cannot be isolated.
+
+Refill slots immediately with independent DNS and billing checks, policy review, privacy review, redaction tests or review of another worker's diff. Delegate read-only reviews using sanitized inputs. A blocked worker reports the exact dependency and takes the next eligible assignment. The coordinator keeps credentials and authenticated provider writes out of worker assignments.
+
 ## Decisions
 
 ### Select the outbound plan explicitly
@@ -42,7 +57,15 @@ Verify this contract with synthetic profiles before coupling it to the provider.
 
 ### Require private proof before public use
 
-Use the existing release evidence checks for a mail-enabled revision. Bind the private result to the candidate, configuration, credential version, region and approved sender. Require fresh proof of effective pricing, domain status, SES production access, alerts and both inbox journeys. Omit recipient details, bodies, full links and credentials. Reject expired, missing or mismatched proof. Mail-off releases remain possible. Keep owner dispatch and admission authority unchanged.
+Allow private startup and readiness before inbox evidence exists. After the controller stores the private candidate, collect mail observations through the existing submitted and independently verified checklists. Derive applicability from the inspected configuration, never a self-declared exemption. Require agreement at the publication decision and the final controller recheck before admission. Bind the private result to the candidate, configuration, credential version, region and approved sender. Require fresh proof of effective pricing, domain status, SES production access, alerts and both inbox journeys. Omit recipient details, bodies, full links and credentials. Reject expired, missing or mismatched proof. Mail-off releases remain possible. Keep owner dispatch and admission authority unchanged.
+
+### Minimize owner actions
+
+Start an agent-run read-only inventory immediately during Apply. Use existing authorized sessions and approved tools to inspect AWS, DNS, access, cost and available test destinations. Prepare exact deltas, policy, verification commands, production-access request and rollback even if one provider is inaccessible. Preserve the [hosting budget](../../../deployment/HOSTING.md) of $25 monthly overall and the $20 AWS warning. Neither amounts to spending authority.
+
+Reuse established permissions. Bundle unresolved approvals into one concise request where possible, naming the intended changes, incremental cost, access and test recipients. Only interrupt for required sign-in or MFA, missing authority, a legal decision, an owner-only action or a material conflict. Never request secret values in chat. The coordinator performs authorized setup, checks propagation, submits the approved SES request, monitors it and verifies delivery. A valid owner dispatch retains its [conditional publication authority](../../specs/one-click-production-release/spec.md) without another prompt.
+
+Use a protected checkpoint outside Git for each operation. Record purpose, observed state, intended difference, authorization scope, status, timestamps and redacted evidence references. Reconcile before and after each write. Poll pending work with bounded backoff during the session. At timeout preserve the next check and continue other tasks. On resume reread provider state, reuse exact matches and isolate conflicts. Reconcile ambiguous results before retrying any side effect. Never store secrets, full links or message bodies in progress notes.
 
 ## Risks / Trade-offs
 
@@ -52,7 +75,7 @@ Use the existing release evidence checks for a mail-enabled revision. Bind the p
 
 ## Migration Plan
 
-1. Ship the optional configuration disabled. Rehearse all three states and rotation offline.
-2. With authorization, verify billing and DNS, establish alerts, review access and test restricted recipients in the sandbox. Request [production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) for transactional use. Keep public mail off while approval is pending.
-3. Test the approved configuration on the closed production candidate. Check both HTTPS journeys at `www.teawheel.com` and recheck human mail. Supply redacted evidence to the established release process.
+1. Start A, B, C and operational preparation together. Merge verified results as they arrive. Keep delivery disabled by default.
+2. As soon as scope and cost are authorized, start sender verification and DNS propagation. Prepare feedback handling and access review concurrently. Request [production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) for transactional use when eligible. Do not spend the candidate's verification window waiting for AWS or DNS.
+3. Join the tested code, effective pricing, verified sender, permissions, alerts and provider approval before the final closed candidate. Verify both HTTPS journeys at `www.teawheel.com` and recheck human mail. Supply redacted evidence to the established release process.
 4. To roll back, keep login on, disable mail, omit all SMTP inputs and redeploy through the existing controls. Verify login, unavailable signup/reset and no sends. Rotate by reviewing a new pinned version and repeating private proof before retiring the old credential. Never restore revoked secrets from deployment history.
