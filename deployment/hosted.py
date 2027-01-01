@@ -122,14 +122,18 @@ def recovery(client, profile, database):
 
 def receive(store, path, deadline):
     """Retry only a genuinely absent result. Never retry a rejected receipt."""
+    # A missing GetObject can return AccessDenied with prefix-limited IAM.
+    # List only the expected key. Denied reads and malformed data still stop.
+    key = store.path(path)
     while True:
-        try:
+        page = store.client.list_objects_v2(
+            Bucket=store.bucket, Prefix=key, MaxKeys=1, **store.owner
+        )
+        if any(row["Key"] == key for row in page.get("Contents", [])):
             return store.read(path)[0]
-        except Exception as error:
-            code = getattr(error, "response", {}).get("Error", {}).get("Code")
-            if code != "NoSuchKey" or time.monotonic() + 2 >= deadline:
-                raise
-            time.sleep(2)
+        if time.monotonic() + 2 >= deadline:
+            raise TimeoutError("Missing independent release evidence")
+        time.sleep(2)
 
 
 def evidence(store, identity, run, prepared):

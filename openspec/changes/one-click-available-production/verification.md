@@ -50,3 +50,28 @@ The local run passed 403 deployment tests, 48 OpenSpec checks, workflow policy, 
 The compatibility check accepted the change from `008d8cb2` to `c467738a`.
 The public guest test passed again. Both alternate hosts returned HTTP 403.
 These checks did not change production or exercise the new AWS permissions.
+
+## Access and rollback on 1 January 2027
+
+AWS accepted the new trust policies for the two release roles.
+Both policies require the owner, repository, environment, main branch and hosted release workflow.
+The IAM simulator passed 15 allow and deny cases per role.
+The checks covered release writes, gate changes, backup isolation, region and parameter access.
+The create-only condition requires the literal asterisk in the S3 If-None-Match header.
+Keep the exact match despite the wildcard advisory.
+A policy simulation cannot prove that a live GitHub job can assume the role.
+
+The service matched the manual record for version 8. All three coordination slots were free.
+The open gate matched the deployment. The backup, restore record and monitor passed a fresh check.
+The hourly schedule remained off. The release bucket contained no independent observer results.
+
+The isolated Docker test ran the previous application from `008d8cb2` with synthetic data.
+It prepared the replacement while the previous session remained active.
+The upgrade took 70.337 seconds including preparation. HTTPS samples measured 13.989 seconds of downtime.
+Reversal took 20.092 seconds. Samples measured 13.838 seconds of downtime.
+The same session worked after each transition. A write after the upgrade survived reversal.
+Cleanup removed the temporary stack. This test did not use production credentials or change public access.
+
+The AWS test of the empty observer prefix stopped before closure.
+The independent checks still need a working source for drain, private sign-in, launch and performance results.
+The protected workflow still needs a complete rehearsal with those results.

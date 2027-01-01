@@ -22,6 +22,9 @@ ROLES = ("api", "gateway", "web")
 class Hosted(unittest.TestCase):
     def setUp(self):
         self.ledger = Ledger()
+        self.ledger.s3.list_objects_v2.side_effect = lambda Prefix, **kw: {
+            "Contents": [{"Key": Prefix}] if Prefix in self.ledger.rows else []
+        }
         self.client = lambda name: self.ledger.s3 if name == "s3" else Mock()
         self.expiry = (hosted.now() + timedelta(minutes=10)).isoformat()
         self.profile = dict(
@@ -210,10 +213,33 @@ class Hosted(unittest.TestCase):
 
     def test_missing_observer_before_downtime(self):
         self.plan(False)
-        with self.assertRaises(KeyError):
+        with (
+            patch("hosted.time.monotonic", side_effect=[0, 121]),
+            self.assertRaises(TimeoutError),
+        ):
             self.apply("close")
         self.gate.close.assert_not_called()
         self.runner().slots.available("release")
+
+    def test_observer_read_denied_is_not_retried(self):
+        self.plan()
+        with (
+            patch.object(self.store, "read", side_effect=PermissionError) as read,
+            self.assertRaises(PermissionError),
+        ):
+            hosted.receive(self.store, "observers/" + self.key, time.monotonic() + 120)
+        read.assert_called_once()
+
+    def test_late_observer_receipt(self):
+        self.plan()
+        key = "observers/" + self.key
+        listing = self.ledger.s3.list_objects_v2
+        listing.side_effect = [{}, dict(Contents=[dict(Key=self.store.path(key))])]
+        with patch("hosted.time.sleep") as sleep:
+            self.assertTrue(
+                hosted.receive(self.store, key, time.monotonic() + 120)["ready"]
+            )
+        sleep.assert_called_once_with(2)
 
     def test_ci_or_backup_changed(self):
         self.plan()
