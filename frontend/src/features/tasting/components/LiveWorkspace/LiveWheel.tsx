@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import type { Draft } from '@/features/tasting/models/draft';
 import type { Intensity } from '@/shared/types/tasting';
 import { FamilyBrowser } from '@/design-system';
-import type { Aroma, AromaTree } from '@/shared/models/wheel';
+import { layout, type Aroma, type AromaTree } from '@/shared/models/wheel';
 
 import { useDraft } from '@/features/tasting/hooks/useDraft';
 import { setIntensity, toggle } from '@/features/tasting/models/selections';
@@ -22,6 +22,7 @@ type Props = {
 
 export function LiveWheel({ draft, tree, picks, size, group }: Props) {
   const { edit } = useDraft();
+  const outer = new Set(layout(tree).outer.map((node) => node.id));
   const selected = picks
     .filter((node) => !draft.tracking || draft.picks[node.id].includes(draft.current))
     .map((node) => node.id);
@@ -44,8 +45,21 @@ export function LiveWheel({ draft, tree, picks, size, group }: Props) {
     });
   }
 
-  const pickAroma = (node: Aroma) =>
-    void edit((current) => (sameWheel(current) ? toggle(current, node.id) : current));
+  function pickAroma(node: Aroma) {
+    void edit((current) => {
+      const activeGroup = current.tracking ? current.current : 0;
+
+      if (!sameWheel(current) || activeGroup !== group) return current;
+
+      const picked = current.tracking
+        ? current.picks[node.id]?.includes(group)
+        : !!current.picks[node.id];
+
+      if (outer.has(node.id) && picked) return current;
+
+      return toggle(current, node.id);
+    });
+  }
 
   const identity = [draft.id, draft.wheel.id, group, !!draft.pending].join(':');
   const controls = {
