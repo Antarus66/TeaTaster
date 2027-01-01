@@ -158,7 +158,7 @@ The preview MUST use the shared dialog and tabs with the same order on desktop a
 - **WHEN** a visitor opens Ink currents, Ripple pools, Mountain fan or Lotus folio from a locked tile
 - **THEN** the dialog identifies that wheel and selects Full wheel before the first illustration appears
 - **AND** the top tabs read Full wheel, Taste profile and Taste evolution 3D in that order in the active language
-- **AND** the sample caption and illustration follow the tabs without a second picker or an Apply action
+- **AND** the illustration follows the tabs without a second picker or an Apply action
 - **WHEN** the visitor selects 3D and returns through All wheels
 - **THEN** focus returns to the original tile
 - **AND** reopening that wheel or another wheel starts on Full wheel with the initial camera
@@ -166,15 +166,16 @@ The preview MUST use the shared dialog and tabs with the same order on desktop a
 #### Scenario: Use the available space
 - **WHEN** a visitor opens the current Ink currents example at 1440 × 900 or 390 × 844 at default text size
 - **THEN** the square illustration area measures at least 720 CSS pixels or 360 CSS pixels respectively
-- **AND** the rim, tabs, caption, All wheels and Close fit without scrolling or clipping in English, Ukrainian and Czech
+- **AND** the rim, tabs, All wheels and Close fit without scrolling or clipping in English, Ukrainian and Czech
 - **AND** smaller screens and enlarged text retain access to all controls without horizontal scrolling
 
 #### Scenario: Compare current artwork
 - **WHEN** a visitor opens the standard Ink currents publication
 - **THEN** Full wheel matches the current selectable Ink currents drawing with its 128 outer aromas, grouped labels and central landscape
 - **AND** both projections use Brush wakes with Watercolor
-- **AND** all current TeaWheel examples identify Yunnan Dian Hong and eight sample infusions in each view
+- **AND** the sample caption is absent in all views
 - **AND** earlier compositions retain their matching examples, labels and rings
+- **AND** Taste profile shows aroma names by default
 
 #### Scenario: Inspect without changing a tasting
 - **WHEN** a visitor changes tabs, zooms a profile, rotates the 3D view by touch, pointer or keyboard, or resets the camera

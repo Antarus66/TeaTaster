@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Dialog, IconButton, TabPanel, Tabs } from '@/design-system';
 import { premiumName } from '@/design-system/profile/styles/catalog';
 import type { View } from '@/shared/types/profile';
-import { Scene, PreviewBoundary } from '@stories/wheelCatalog/Scene';
+import { Scene, PreviewBoundary } from '@stories/PremiumPreviewPrototype/PreviewScene';
 import gallery from '@/design-system/organisms/StyleGallery/StyleGallery.module.css';
 import s from '@stories/PremiumPreviewPrototype/PremiumPreviewPrototype.module.css';
 
@@ -67,7 +67,6 @@ function Preview() {
                   { value: 'tower', label: t('profile.tower') },
                 ]}
               />
-              <p>{t('styleGallery.dianHongSample')}</p>
             </div>
             <TabPanel id={id + '-view'} value={view} className={s.art}>
               <PreviewBoundary key={wheel + view}>
@@ -90,4 +89,4 @@ const meta = {
 } satisfies Meta<typeof Preview>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const A: Story = { name: 'A · Top tabs' };
+export const A: Story = { name: 'A · Top tabs · revision 2' };

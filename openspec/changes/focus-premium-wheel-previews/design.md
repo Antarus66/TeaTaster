@@ -2,11 +2,11 @@
 
 ## Context
 
-The user selected [A · Top tabs, revision 1](http://127.0.0.1:6137/?path=/story/pages-prototypes-premium-preview--a).
+The user selected [A · Top tabs, revision 2](http://127.0.0.1:6137/?path=/story/pages-prototypes-premium-preview--a).
 Keep `frontend/stories/PremiumPreviewPrototype/PremiumPreviewPrototype.stories.tsx` and its CSS module until the replacement passes review.
 Capture source: branch `codex/premium-preview` at `c63ad991` with this prototype in `/private/tmp/tea-premium-preview`.
 Compare [desktop](evidence/desktop.png) and [phone](evidence/phone.png) with permanent Style gallery stories.
-Only the story and `PremiumPreviewPrototype.module.css` require removal. Preserve shared catalog helpers.
+The story, `PremiumPreviewPrototype.module.css` and `PreviewScene.tsx` require removal. Preserve shared catalog helpers.
 The prototype uses the real wheel and profile scenes. Its four buttons stand in for the existing chooser.
 This is a dialog study. It adds no wheel design or catalog destination.
 
@@ -29,7 +29,7 @@ Do not change the renderer artwork, public picker props, API or feature flags.
 2. **Predictability.** StyleGallery owns the origin tile and selected key. SampleSheet accepts one resolved sample.
    Remove its list and selection callback. Mount each preview on Full wheel. Reset view and camera on exit or identity change.
    Keep the shared Dialog, focus restoration, translated Tabs, TabPanel, buttons and Alert.
-   Put tabs above the caption and illustration. Replace the 485 px cap with a square bounded by available width and height.
+   Put tabs above the illustration. Do not show the sample caption. Show aroma names in Taste profile. Replace the 485 px cap with a square bounded by available width and height.
    Use the selected spacing tokens. Allow vertical overflow for large text and short viewports.
 3. **Cohesion.** A shared preview scene owns its local View and camera state.
    Use the fixed Dian Hong groups and matching TeaWheel tree for current stock examples. Preserve the separate Spring Mist path for older compositions.

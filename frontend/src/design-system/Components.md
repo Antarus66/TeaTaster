@@ -316,14 +316,13 @@ changes display order. A refresh updates the menu independently of the draft.
 
 Glazed Cup, Lotus folio, Ink currents, Ripple pools and Mountain fan are
 premium editions. With the grant and premium flag, choosing a card passes the
-full publication to `choose`. Locked Glazed Cup and Lotus folio cards show a
-static wheel specimen. The other three open local sample sheets.
+full publication to `choose`. Locked Lotus folio, Ink currents, Ripple pools and Mountain fan open a read-only sample with Full wheel, Taste profile and Taste evolution 3D. The sample opens on Full wheel and returns to the chooser through All wheels. Taste profile shows aroma names. Locked Glazed Cup retains its wheel specimen.
 Current TeaWheel prints use Yunnan Dian Hong. Generate all 42 with
 `STORYBOOK_PORT=6024 node verification/visual/editionPrints.mjs`.
 Each branch that changes a wheel's design must regenerate that wheel's
 current prints in the same branch. Set `PRINT_STYLES` to the relevant design ID
 or comma-separated IDs. The capture uses the canonical eight-infusion record.
-Earlier compositions keep their original print paths and captions.
+Earlier compositions keep their original fixed examples.
 Only a hovered illustration above 740 px animates the sample. Phones,
 touch, keyboard focus and reduced motion keep previews still.
 

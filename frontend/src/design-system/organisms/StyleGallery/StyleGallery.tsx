@@ -238,7 +238,7 @@ export function StyleGallery({ edition, picker, liveStyle }: Props) {
             />
           </div>
         ) : sample ? (
-          <SampleSheet sample={sample} allowed={samples} select={select} />
+          <SampleSheet key={sample.key} sample={sample} />
         ) : (
           <div className={s.content}>
             <p>{t('styleGallery.description')}</p>

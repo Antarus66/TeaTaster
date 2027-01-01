@@ -61,6 +61,7 @@ function Scene({ sample, view }: Props) {
     if (event.type === 'names' || event.type === 'infusions' || event.type === 'mesh') {
       set((current) => ({ ...current, [event.type]: !current[event.type] }));
     }
+
     if (event.type === 'select') set((current) => ({ ...current, selection: event.selection }));
   }
 
