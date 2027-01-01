@@ -2,26 +2,41 @@
 
 ## Context
 
-The existing workflow runs six jobs for pull requests and protected main pushes. The release controller checks exact workflow identities, job names, and artifacts. Branch protection also requires named statuses. Local worktrees share Docker and host resources.
+Pull requests and protected pushes share six jobs. Production requires all six results and the aggregate result for a protected push.
+Branch protection requires two GitHub Actions statuses. The application ID is 15368.
 
 ## Goals / Non-Goals
 
-**Goals:** Shorten pull request checks and require detailed local verification before creation. Keep protected release evidence independently verifiable.
-
-**Non-Goals:** Change production release authorization or bypass branch protection.
+Reduce the time between pull request creation and merge. Keep detailed checks in the task worktree.
+Preserve production authorization and release evidence. Keep branch protection in effect.
 
 ## Decisions
 
-Create a separate pull request workflow with the existing required status names. It starts the gateway and runs a bounded critical browser journey. Keep the existing workflow for protected main pushes and release artifact creation. This avoids changing the release job inventory. Remove pull request triggers from the expensive workflow only after the new status is required and tested.
-
-Create a documented local procedure that maps each existing job to commands and identifies applicable checks. Use isolated Compose project names, ports, temporary paths, and cleanup per worktree. Record the commit and results. A failure or unavailable dependency blocks pull request creation. Rerun affected checks after changes. Preserve existing specialized feature instructions.
-
-Require the ASD-STE100 skill in the root agent rules from Propose onward. Apply its structural rules to artifacts and agent instructions. Do not claim dictionary conformance.
+1. Run one smoke test on pull requests and merge groups. Start a disposable gateway, database, API and web application.
+   Check API readiness. Start a guest tasting in Chromium. Check that the aroma wheel appears.
+2. Keep the required status names. **Frontend architecture** reports the smoke result.
+   **Tea Taster CI** accepts only success. Failure, cancellation or a skipped job blocks the aggregate.
+3. Run all six groups locally before pull request creation. Use one script in a clean worktree.
+   Use separate Compose projects, loopback ports and temporary directories. Repeat affected checks after edits.
+4. Require every agent to use ASD-STE100 from Propose through archive.
+   Include parallel work, review, updates, sync and handoffs.
 
 ## Risks / Trade-offs
 
-Local evidence depends on agent compliance. GitHub independently checks the critical journey. Local resource contention can still slow parallel work. Use isolated projects and document capacity limits. The full protected main run remains a release gate and can still fail after merge.
+The smoke test cannot detect every regression. The agent must record local results.
+Concurrent worktrees share Docker capacity. A protected push can still fail after merge.
+Production requires independent evidence for the selected revision.
 
 ## Migration Plan
 
-First create and verify the fast check. Verify both required status names and their GitHub Actions app identity before removing the old pull request triggers. Preserve main push triggers and release consumers. Update the independently approved production workflow pin before using the changed workflow for a protected release. Check the actual required contexts and pin during migration. Roll back by restoring old pull request triggers and required statuses.
+Keep the existing workflow path for pushes to `main`. Keep all seven job names.
+Keep `tea-<sha>-1` and `contract-<sha>-1` with their formats, digests and three-day retention.
+Only the push workflow supplies release evidence. The release owner must refresh the approved code hash before activation.
+
+The workflow SHA-256 changes from `7116478b95ee298b26a7da5569ef7dc213ae93478dd9d8dea7a34192da40aaa2`
+to `4ab5e36f4cd33e911d668851ad7df1b81c97391f06c2c840cb4cf07fef12779c`.
+The release owner checked compatibility with the production work in PR #69.
+
+Check the two statuses on the first pull request. Record the duration in that request.
+To restore the previous checks, revert the workflow split and its policy tests together.
+Repeat the release review before activation.

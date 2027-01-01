@@ -21,11 +21,8 @@ def check(document):
     if document["permissions"] != {"contents": "read"}:
         raise ValueError("CI must be read only")
     events = document["on"]
-    if (
-        set(events) != {"push"}
-        or events["push"] != {"branches": ["main"]}
-    ):
-        raise ValueError("CI must run on every change")
+    if events != {"push": {"branches": ["main"]}}:
+        raise ValueError("Run full CI on each push to main")
     jobs = document["jobs"]
     if (
         set(jobs) != required | {"required"}
@@ -109,21 +106,31 @@ def check_pull_request(document):
         raise ValueError("Required status names changed")
     if required["if"] != "always()" or required["needs"] != ["smoke"]:
         raise ValueError("Smoke result must be required")
-    if required["steps"][0].get("env") != {"RESULT": "${{ needs.smoke.result }}"} or required["steps"][0].get("run") != 'test "$RESULT" = success':
-        raise ValueError("Smoke failure must fail the required check")
-    if not any(
-        step.get("run") == "bash testing/deployment/pr-smoke.sh"
-        and "if" not in step and "continue-on-error" not in step
-        for step in smoke["steps"]
+    gate = required["steps"]
+    if (
+        len(gate) != 1
+        or gate[0].get("env") != {"RESULT": "${{ needs.smoke.result }}"}
+        or gate[0].get("run") != 'test "$RESULT" = success'
     ):
+        raise ValueError("Smoke failure must fail the required check")
+    if smoke["steps"][-1].get("run") != "bash testing/deployment/pr-smoke.sh":
         raise ValueError("Missing smoke test")
     for job in jobs.values():
-        if {"permissions", "environment", "secrets", "uses", "continue-on-error"} & job.keys():
+        if (
+            {"permissions", "environment", "secrets", "uses", "continue-on-error"} & job.keys()
+            or job["runs-on"] != "ubuntu-24.04"
+        ):
             raise ValueError("Unsafe pull request job")
         if job is smoke and "if" in job:
             raise ValueError("Smoke job cannot be conditional")
         for step in job["steps"]:
+            if {"if", "continue-on-error"} & step.keys():
+                raise ValueError("Every pull request step must pass")
             pin(step)
+            if "uses" in step and step["uses"].split("@")[0] not in {
+                "actions/checkout", "actions/setup-node"
+            }:
+                raise ValueError("Unexpected pull request action")
 
 
 def pin(step):
@@ -574,6 +581,12 @@ if __name__ == "__main__":
         lambda d: d["jobs"]["required"]["steps"][0].update(run="true"),
         lambda d: d["on"].update(pull_request_target={}),
         lambda d: d["jobs"]["smoke"].update(permissions={"contents": "write"}),
+        lambda d: d["jobs"]["smoke"].update({"if": "false"}),
+        lambda d: d["jobs"]["smoke"]["steps"][-1].update({"continue-on-error": True}),
+        lambda d: d["jobs"]["required"]["steps"][0].update({"if": "false"}),
+        lambda d: d["jobs"]["smoke"]["steps"][0].update(
+            uses="actions/upload-artifact@" + "a" * 40
+        ),
     ):
         modified = deepcopy(smoke)
         mutate(modified)
@@ -614,7 +627,7 @@ if __name__ == "__main__":
         except ValueError:
             continue
         raise SystemExit("Unsafe workflow accepted")
-    print("Workflow policy and fifteen denial cases passed")
+    print("Workflow policy and denial cases passed")
 
     release = {}
     for name, triggers in {

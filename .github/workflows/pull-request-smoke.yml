@@ -1,4 +1,4 @@
-name: Frontend architecture
+name: Pull request smoke
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   smoke:
+    # Branch protection requires this status name.
     name: Frontend architecture
     runs-on: ubuntu-24.04
     timeout-minutes: 30

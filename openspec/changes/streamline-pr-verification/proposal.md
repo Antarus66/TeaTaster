@@ -7,8 +7,8 @@ Pull requests wait for six extensive GitHub jobs. Agents can run detailed checks
 ## What Changes
 
 - Retain a fast GitHub check for application startup and a critical user journey.
-- Require agents to run applicable detailed checks locally before creating a pull request.
-- Require agents to use ASD-STE100 from OpenSpec Propose through Apply, Parallel Apply, verification, and archive.
+- Require agents to run all six groups of checks locally before creating a pull request.
+- Require agents to use ASD-STE100 from OpenSpec Propose through Apply, Parallel Apply, updates, review, verification, sync and archive.
 - Preserve the existing protected main release evidence and security controls.
 
 ## Capabilities
@@ -17,12 +17,9 @@ Pull requests wait for six extensive GitHub jobs. Agents can run detailed checks
 
 - `pull-request-verification`: Local preflight and critical GitHub pull request checks.
 
-### Modified Capabilities
-
-None.
-
 ## Impact
 
-This change owns the pull request workflow, local verification procedure, agent rules, and workflow tests. The production release consumes the existing protected main workflow and its named jobs. Preserve that contract. The active `prepare-first-production-release`, `deploy-lightsail-neon`, and `harden-production-deployment` changes may touch release controls. Coordinate shared edits with their owners.
-
-**Parallel implementation.** One coordinator owns the workflow, required status, and release integration. A separate packet may prepare local verification documentation after the workflow contract is fixed. Serialize edits to `AGENTS.md` and the workflow. No hard prerequisite is known.
+The coordinator owns the pull request workflow and the CI policy tests.
+A separate agent prepares the local procedure and the agent rules after the job inventory is complete.
+The coordinator integrates both parts in one pull request.
+The production owner retains the release controls and reviews the new workflow hash before activation.

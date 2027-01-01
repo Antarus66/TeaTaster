@@ -1,132 +1,60 @@
-# Local pull request verification
+# Check a pull request locally
 
-Run this procedure in the task worktree before creating a pull request. Run all
-six groups for every task. Follow the additional checks in `AGENTS.md` and the
-rules for each affected area. Record each command and result in the pull request.
+Run all six groups in the task worktree before you create a pull request.
+Also run the checks that `AGENTS.md` requires for each affected area.
 
 ## Prepare the worktree
 
-1. Commit the task changes. Record the commit with `git rev-parse HEAD`.
-2. Check that the task worktree has no uncommitted changes.
-3. Install Node 24.17.0, Python 3.12, Docker with Compose, `jq`, `openssl`,
-   GNU core utilities, and `actionlint` 1.7.12. Install Chromium and its Playwright dependencies.
-4. Create a Python virtual environment outside the worktree. Activate it. Install
-   `testing/backend/requirements-dev.txt`, `PyYAML==6.0.3`, and `pip-audit==2.10.1`.
-5. Run `npm ci` in `frontend/`. Run the remaining commands from the repository root.
-6. Use a separate temporary directory for each worktree. Set `RUNNER_TEMP` to
-   that directory. Set `GITHUB_OUTPUT` to an empty file in that directory.
-7. Set `GITHUB_SHA` to the recorded commit. Set `GITHUB_RUN_ID=1` and
-   `GITHUB_RUN_ATTEMPT=1` for the local contract check.
-
-Run the following commands in the same shell for this procedure. The temporary
-folder must stay outside the worktree.
+1. Install Node 24.17.0, Python 3.12, Git, Docker with Compose, `jq`, `openssl`, and `actionlint` 1.7.12.
+2. Enable Linux AMD64 containers. Install the system dependencies for Playwright Chromium.
+3. Create a Python virtual environment outside the worktree. Activate the environment.
+4. From the repository root, install the check dependencies.
 
 ```sh
-export RUNNER_TEMP="$(mktemp -d)"
-export GITHUB_OUTPUT="$RUNNER_TEMP/github-output"
-: > "$GITHUB_OUTPUT"
-export GITHUB_SHA="$(git rev-parse HEAD)"
-export GITHUB_RUN_ID=1 GITHUB_RUN_ATTEMPT=1
-export GITHUB_EVENT_NAME=local GITHUB_REF_PROTECTED=false
-export NEXT_PUBLIC_API_VALIDATION=strict NEXT_TELEMETRY_DISABLED=1 OPENSPEC_TELEMETRY=0
-export TEA_BROWSER_IMAGE="tea-local-browser:$(openssl rand -hex 8)"
+python3 -m pip install -r testing/backend/requirements-dev.txt PyYAML==6.0.3 pip-audit==2.10.1
 ```
 
-Local run values support the check scripts. They do not create GitHub release
-evidence. Do not copy their output to a production release.
+## Run the checks
 
-Run checks that write `frontend/test-results` or generated output in sequence
-within one worktree. Separate worktrees have separate output paths. The browser
-and recovery scripts create disposable Compose projects with unique names and
-loopback ports. Do not set `COMPOSE_PROJECT_NAME` to a shared project. The image
-build uses commit-based Docker tags. Serialize that build when another worktree
-uses the same commit. Check Docker capacity before running parallel jobs.
-
-## Backend
+1. Finish the change. Commit all intended files.
+2. Use a clean shell without production credentials. Leave the worktree unchanged during verification.
+3. Run this command from the repository root.
 
 ```sh
-docker compose version
-PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests
-python3 testing/backend/verify.py
-python3 testing/backend/verify.py --strict
-python3 testing/backend/upgrade.py
+bash testing/deployment/verify-pr.sh
 ```
 
-## Frontend architecture
+The [script](../testing/deployment/verify-pr.sh) stops at the first failure.
+It checks the commit and the worktree before and after the run.
 
-Run the reviewed Linux reference checks in the pinned browser image. The setup assigns a unique image tag to this worktree.
+| Group | Checks |
+| --- | --- |
+| Workflow integrity | OpenSpec, workflow rules, actionlint, dependency and secret audits, frontend source, privacy and rollback |
+| Backend | Harness, source, runtime, strict checks and migration upgrade |
+| Frontend architecture | Linux reference files, unit tests, Storybook, visual comparisons, build and coverage |
+| Browser | Wheel results, second journey shard, provider settings, registration through erasure |
+| Live API contract | Both flag states, inventory, recovery protection, contract receipt and first journey shard |
+| Containers and recovery | Deployment tests, database access, retention, recovery, image builds and gateway tests |
 
-```sh
-docker build --platform linux/amd64 -t "$TEA_BROWSER_IMAGE" -f testing/deployment/browser.Dockerfile frontend
-docker run --rm --shm-size=1g -v "$PWD:/repo" -w /repo/frontend \
-  -e TEA_PARALLEL_CATALOG=1 -e NEXT_PUBLIC_API_VALIDATION=strict \
-  -e NEXT_TELEMETRY_DISABLED=1 "$TEA_BROWSER_IMAGE" sh -ec '
-    (cd verification/references/linux-x64 && sha256sum -c SHA256SUMS)
-    cp -r /app/node_modules .
-    node --test verification/visual/reference-host.test.mjs
-    npm run verify:output
-  '
-```
+## Run separate worktrees in parallel
 
-## Browser
+Use one process per worktree. Each process uses its own temporary directory,
+Compose projects and loopback ports. Docker removes the Linux dependency volume
+when the container exits. The image checks use the commit as the image tag.
+Run those checks in sequence if two worktrees use the same commit.
 
-Restore native dependencies after the Linux container check.
+Check the available memory and disk space before concurrent runs.
+After an interruption, remove only the temporary resources from that run.
+Never use a global Docker cleanup command.
 
-```sh
-(cd frontend && rm -rf node_modules && npm ci)
-node --test testing/deployment/free-wheel.test.cjs
-bash testing/deployment/journeys.sh 2/2
-(cd frontend && node ../testing/deployment/free-journey.cjs)
-```
+## Create the pull request
 
-## Live API contract
+1. If a check fails or cannot run, stop. Correct the cause. Repeat the affected checks.
+2. After a change, repeat all checks that depend on it. Repeat the live contract check for each new commit.
+3. Check that all six groups passed. Check that the worktree is clean.
+4. Push the checked commit. Create the pull request against `main`.
+5. Include the commit, commands, environment and results in the pull request.
 
-Run these commands in order. The contract check reads the latest API report.
-
-```sh
-(cd frontend && TEA_TEST_FLAGS=on npm run api:verify)
-node --test testing/transition/inventory.test.mjs testing/recovery/protection.test.mjs
-(cd frontend && TEA_TEST_FLAGS=off npm run api:verify)
-(cd frontend && node ../testing/deployment/contract.mjs)
-bash testing/deployment/journeys.sh 1/2
-```
-
-## Containers and recovery
-
-```sh
-docker compose -f compose.yaml -f compose.test.yaml config --quiet
-python3 -B -m unittest discover -s testing/deployment -v
-docker pull postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
-image=$(docker build --quiet backend)
-python3 -B testing/deployment/managed_tls.py "$image"
-python3 -B testing/deployment/managed_roles.py "$image"
-python3 -B testing/deployment/test_recovery.py --offline "$image"
-python3 -B testing/deployment/restore_privacy.py
-python3 -B testing/deployment/rehearse_retention.py
-python3 -B testing/deployment/rehearse.py
-bash testing/deployment/images.sh
-```
-
-## Workflow integrity
-
-```sh
-npm exec --yes --package=@fission-ai/openspec@2.4.1 -- openspec validate --all --strict
-python3 testing/deployment/workflows.py
-python3 -B testing/deployment/audit.py
-actionlint .github/workflows/*.yml
-(cd frontend && npm run verify:source)
-(cd frontend && npx playwright install chromium --only-shell)
-python3 -B testing/deployment/privacy.py
-```
-
-## Finish
-
-Check the worktree status after the checks. Review generated changes. If a check
-changes a tracked file, commit the intended change and rerun affected checks.
-If a check fails or cannot run, resolve the cause and rerun it. An unavailable
-check blocks pull request creation. Record the final commit, commands, results,
-and check environment. Push the checked commit. Then create the pull request.
-
-Each disposable stack performs its own cleanup. If a process stops early,
-remove only the temporary project and files from that run. Preserve other
-worktrees, images, and volumes.
+Local run identifiers support the contract check. Never use local receipts or
+images as production evidence. GitHub checks startup and a guest tasting on
+pull requests. The protected push to `main` supplies the release evidence.

@@ -2,27 +2,27 @@
 
 ## 1. Establish the verification contract
 
-Owner: coordinator. Paths: `.github/workflows/`, `testing/deployment/`, and release workflow consumers. Read the six current jobs and protected release checks. Record required contexts and the current main workflow pin.
+The coordinator owns both workflows and the CI sections of the workflow tests.
 
-- [ ] 1.1 Map every existing job step to the local procedure or protected main workflow. Select a bounded startup and browser journey for pull requests.
-- [ ] 1.2 Implement and test a fast required pull request status. Keep protected main jobs, artifacts, and release validation unchanged.
-- [ ] 1.3 Update workflow integrity checks and any status references. Verify failed and skipped critical checks block merging. Measure the new GitHub check duration.
+- [x] 1.1 Map each job to the local procedure. Select a startup check and a guest tasting.
+- [x] 1.2 Implement the smoke test. Keep the protected push jobs, artifacts and release controls.
+- [x] 1.3 Check the required status names. Reject failed, skipped and conditional smoke checks.
 
-## 2. Require local verification and clear instructions
+## 2. Require local checks and clear instructions
 
-Owner: coordinator. Paths: `AGENTS.md` and the local procedure. Start after task 1.1 fixes the check mapping. Read backend, frontend, API, and deployment verification instructions.
+The local procedure depends on the job inventory in task 1.1.
 
-- [ ] 2.1 Document executable commands for all six current jobs. Specify applicability, dependencies, isolated worktree resources, cleanup, and failure handling.
-- [ ] 2.2 Require passing applicable checks on the final task revision before pull request creation. Require reruns after relevant changes and record results.
-- [ ] 2.3 Require the ASD-STE100 skill for Propose, Apply, Parallel Apply, verification, and archive. Check the instructions with the skill linter.
+- [x] 2.1 Supply one command for all six groups. Document dependencies, isolation, cleanup and failure handling.
+- [x] 2.2 Require passing results before pull request creation. Record the commit. Repeat affected checks after changes.
+- [x] 2.3 Require ASD-STE100 from Propose through archive. Check the instructions with the skill linter.
 
-## 3. Integrate and verify
+## 3. Integrate and test
 
-Owner: coordinator. Depends on groups 1 and 2. Own shared workflow and agent rule edits.
+The coordinator integrates groups 1 and 2.
 
-- [ ] 3.1 Run the complete local procedure in an isolated worktree. Record check results and any unavailable dependencies.
-- [ ] 3.2 Verify the protected main release contract and artifact paths. Prepare the independently approved workflow pin update. Verify concurrent worktree isolation.
-- [ ] 3.3 Verify the fast GitHub check and branch protection migration in the repository. Record timings and rollback steps.
-- [ ] 3.4 Validate OpenSpec and all affected workflow checks. Review the final change against each requirement.
+- [ ] 3.1 Run all six groups in the task worktree. Record the results.
+- [ ] 3.2 Check concurrent worktree isolation. Coordinate the protected workflow hash and artifact requirements with the release owner.
+- [ ] 3.3 Check both required GitHub statuses on the pull request. Record the duration and rollback procedure.
+- [ ] 3.4 Run strict OpenSpec and workflow checks. Review the final change against each requirement.
 
-After Apply, archive this change. Merge its pull request after required checks and approvals pass. Update local main immediately after GitHub confirms the merge.
+Archive the completed work before merge. Update local main immediately after GitHub reports the merge.
