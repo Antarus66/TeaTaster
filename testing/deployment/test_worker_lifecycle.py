@@ -201,7 +201,28 @@ class Lifecycle(unittest.TestCase):
             raise TimeoutError
 
     def launch(self, role="supervisor"):
-        return worker.launch(sts=identity(role), **self.args)
+        return worker.launch(
+            sts=identity(role), policy_check=lambda plan: plan["expires"], **self.args
+        )
+
+    def test_denied_or_changed_policy_never_launches(self):
+        for answers, claimed in (
+            ([PermissionError()], False),
+            ([101], False),
+            ([True], False),
+            ([100, 101], True),
+        ):
+            with self.subTest(answers=answers):
+                self.start("registration")
+                self.ready()
+                with self.assertRaises(worker.Unconfirmed):
+                    worker.launch(
+                        sts=identity("supervisor"),
+                        policy_check=Mock(side_effect=answers),
+                        **self.args,
+                    )
+                self.assertEqual(self.prefix + "claim.json" in self.store, claimed)
+                self.ec2.run_instances.assert_not_called()
 
     def watch(self, action, role="watchdog"):
         def wait(seconds):

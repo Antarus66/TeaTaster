@@ -136,19 +136,18 @@ def handler(event, context):
             return worker_lifecycle.watchdog(
                 **args, remaining=context.get_remaining_time_in_millis, wait=time.sleep
             )
-        if match[2] == "inventory":
-            return worker_cleanup.capture(
-                **args,
-                policy_check=lambda plan: worker_cleanup.deadline(
-                    client("iam"), plan, env["TEA_WORKER_POLICY_SHA256"]
-                ),
+
+        def policy_check(plan):
+            return worker_cleanup.deadline(
+                client("iam"), plan, env["TEA_WORKER_POLICY_SHA256"]
             )
+
+        args["policy_check"] = policy_check
+        if match[2] == "inventory":
+            return worker_cleanup.capture(**args)
         if match[2] == "cleanup":
             return worker_cleanup.verify(
                 **args,
-                policy_check=lambda plan: worker_cleanup.deadline(
-                    client("iam"), plan, env["TEA_WORKER_POLICY_SHA256"]
-                ),
                 inventory_pin=(
                     env["TEA_INVENTORY_KEY"],
                     env["TEA_INVENTORY_VERSION"],

@@ -158,7 +158,7 @@ def _tags(plan):
     }
 
 
-def launch(*, s3, ec2, sts, account, plan_pin, bucket, clock, readback):
+def launch(*, s3, ec2, sts, account, plan_pin, bucket, clock, readback, policy_check):
     """A consumed claim survives a lost response and all subsequent failures."""
     try:
         plan, digest, target, prefix = _prepare(
@@ -167,6 +167,8 @@ def launch(*, s3, ec2, sts, account, plan_pin, bucket, clock, readback):
 
         def verify():
             _active(s3, target, plan, readback, digest)
+            deadline = policy_check(plan)
+            relay.require(type(deadline) is int and deadline == plan["expires"])
             ready, version = relay.load(s3, target, prefix + "ready.json")
             relay.require(ready == {"plan": digest} and _instances(ec2, plan) is None)
             relay.require(plan["issued"] <= clock() < plan["expires"] - 15)

@@ -17,7 +17,8 @@ leaves cleanup uncertain.
 Create a unique profile and role named
 `tea-worker-<operation>-<32-character token>` for each plan. Never reuse
 it. Pin the reviewed policy digest via `TEA_WORKER_POLICY_SHA256` for the
-inventory and cleanup functions. The only policy is the inline
+supervisor, inventory and cleanup functions. Verify this policy before
+and after creating the launch claim. The only policy is the inline
 `SingleRun` document. Require the exact denial statements in
 `worker_cleanup.deadline` in addition to the reviewed scoped grants.
 Explicitly deny resource attachment, identity changes and role chaining.
