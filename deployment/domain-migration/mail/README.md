@@ -35,3 +35,16 @@ Use synthetic identifiers and data only. The coordinator records results without
 | Signing overlap | Both active selector keys resolve, one SPF policy authorizes active senders, and authenticated messages align with DMARC. Keep SES records unchanged. |
 | Failure after MX change | Restore the saved MX set and working signer, reconcile both stores, then repeat delivery and authentication checks. |
 | Usage or supplier evidence absent | Keep provider selection and all live operations blocked. Do not treat the pricing estimate as qualification. |
+
+## Reconcile a private pair of folder inventories
+
+Run `python3 -B reconcile.py < "$PAIR"` separately for each mailbox. Example input
+is `{"source":{"INBOX":["a","a"],"Sent":[]},"destination":{"INBOX":["a"],"Sent":[]}}`.
+List every folder, including empty ones, after matching special folder names.
+Use stable private content fingerprints including attachments and normalized
+internal dates and persistent flags. Exclude provider-specific UIDs and volatile
+flags. A Message-ID alone is insufficient. Verify folder completeness, access
+and counts independently. A zero result proves only the supplied lists agree.
+Repeat after interruption, after routing changes and before retirement.
+Missing items require investigation and a scoped retry. Review destination-only
+items for new mail or duplicates. Never delete them automatically.
