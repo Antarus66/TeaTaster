@@ -157,7 +157,7 @@ def inspect_service(lightsail, service):
 
 
 def replace(
-    lightsail, service, previous, registration, deployment, check, *, mail=None
+    lightsail, service, previous, registration, deployment, *, fenced, locked, mail=None
 ):
     """Submit once under the closed gate. Never retry an uncertain write."""
     observed, settings, registry = _read(lightsail, service)
@@ -189,12 +189,12 @@ def replace(
             del expected["password_mode"]
         else:
             expected["password_mode"] = "account-mail"
-    require(check() is not False)
+    require(fenced() is not False)
     deadline = time.monotonic() + 600
     try:
         lightsail.create_container_service_deployment(serviceName=service, **settings)
         while time.monotonic() < deadline:
-            require(check() is not False)
+            require(locked() is not False)
             row = _service(lightsail, service)
             pending = row.get("nextDeployment")
             current = row["currentDeployment"]
@@ -209,8 +209,8 @@ def replace(
             elif current["version"] != previous["version"]:
                 require(current["version"] == expected["version"])
                 result = inspect_service(lightsail, service)
-                require(check() is not False)
                 require(result == expected and time.monotonic() < deadline)
+                require(fenced() is not False and time.monotonic() < deadline)
                 return result
             time.sleep(10)
     except Exception:
