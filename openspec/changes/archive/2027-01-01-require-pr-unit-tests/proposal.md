@@ -16,4 +16,4 @@ Unit test failures can reach main when the pull request runs only the smoke test
 
 ## Impact
 
-The pull request workflow, its policy tests, and the verification guides change.
+This work updates the pull request workflow, its policy tests, and the verification guides.
