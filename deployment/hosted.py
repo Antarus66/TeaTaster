@@ -437,7 +437,14 @@ def main(env):
 if __name__ == "__main__":
     try:
         main(os.environ)
-    except Exception:
+    except Exception as error:
+        # Report source positions only, never provider messages or locals.
+        trace = error.__traceback__
+        while trace:
+            path = Path(trace.tb_frame.f_code.co_filename)
+            if path.is_relative_to(ROOT / "deployment"):
+                print(f"Release check stopped in {path.name} line {trace.tb_lineno}", flush=True)
+            trace = trace.tb_next
         # Never pass AWS request data, credentials or application output to CI.
         raise SystemExit(
             "Release stopped. Check the last step. Verify the service, traffic and release lock before another run."

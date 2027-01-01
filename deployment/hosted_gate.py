@@ -54,13 +54,28 @@ class Gate:
             require(edge.gate(self.kvs, self.arn, deployment, mode) == before)
         return before[1]
 
+    def wait_for_version(self, previous, written):
+        """Wait only for an acknowledged change. Never adopt another ETag."""
+        print("Confirm the CloudFront write.", flush=True)
+        require(written and written != previous)
+        for attempt in range(8):
+            meta = self.kvs.describe_key_value_store(KvsARN=self.arn)
+            require(meta["KvsARN"] == self.arn and meta["ItemCount"] == 1)
+            require(meta["ETag"] in (previous, written))
+            if meta["ETag"] == written and meta["Status"] == "READY":
+                return
+            require(meta["Status"] in ("READY", "UPDATING") and attempt < 7)
+            print("Waiting for the acknowledged CloudFront version.", flush=True)
+            time.sleep(1)
+
     def _close(self, deployment, etag):
         require(isinstance(etag, str) and etag.strip() not in ("", "*"))
         state = dict(version=1, host=HOST, deployment=deployment, mode="closed")
         tag = self.kvs.put_key(
             KvsARN=self.arn, Key="admission", IfMatch=etag, Value=json.dumps(state)
         )["ETag"]
-        require(tag and tag != etag)
+        self.wait_for_version(etag, tag)
+        print("Verify closed access.", flush=True)
         return self.verify("closed", deployment, tag)
 
     def close(self, deployment, etag):
@@ -83,15 +98,18 @@ class Gate:
         tag = closed_etag if previous_deployment == new_deployment else self._close(new_deployment, closed_etag)
         require(check() is not False)
         state = dict(version=1, host=HOST, deployment=new_deployment, mode="closed")
+        print("Request private access for verification.", flush=True)
         grant = stage_tester(
             self.kvs, self.arn, tag, state, host=HOST, deployment=new_deployment, ttl=120
         )
         require(grant.etag and grant.etag != tag)
-        tag = grant.etag
+        previous_tag, tag = tag, grant.etag
         try:
+            self.wait_for_version(previous_tag, tag)
             cookie = grant.cookie.split(";", 1)[0]
             tester = sha256(cookie.split("=", 1)[1].encode("ascii")).hexdigest()
             for mode, target in (("test", "opening"), ("opening", "open")):
+                print("Verify restricted access." if mode == "test" else "Verify public access.", flush=True)
                 before = edge.gate(
                     self.kvs, self.arn, new_deployment, mode, tester_digest=tester
                 )
@@ -100,6 +118,7 @@ class Gate:
                     private_journey(cookie, private_check, password_mode)
                 else:
                     observe(edge.public_journey, password_mode=password_mode)
+                print("Verify direct origin denial and release authority.", flush=True)
                 origin_denied(endpoint)
                 require(check() is not False)
                 after = edge.gate(
@@ -110,7 +129,7 @@ class Gate:
                     self.kvs, self.arn, tag, before[0], new_deployment, target,
                     admission=True, epoch=int(time.time()),
                 )
-                require(tag and tag != before[1])
+                self.wait_for_version(before[1], tag)
             require(check() is not False)
             return self.verify("open", new_deployment, tag)
         except BaseException:

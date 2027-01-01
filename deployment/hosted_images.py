@@ -55,12 +55,15 @@ def register(github, lightsail, revision, service):
     now = datetime.now(timezone.utc)
     proof, _ = builds.selected(github, revision, now, through=now + DISPATCH_WINDOW)
     with TemporaryDirectory() as folder:
+        print("Download and verify the image archives and API receipt.", flush=True)
         ids, images = builds.stage_archives(
             github, revision, proof, Path(folder), expected, now
         )
+        print("Confirm protected main and build identity.", flush=True)
         main = github.main()
         if main["protected"] is not True or main["sha"] != revision:
             raise ValueError("Expected protected main at the selected revision")
         builds.selected(github, revision, datetime.now(timezone.utc), hint=proof)
+        print("Load verified images and register them with Lightsail.", flush=True)
         names, digests = builds.register(worker, lightsail, service, ids, images)
     return dict(ci=proof, registered=names, images=digests)
