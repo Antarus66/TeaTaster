@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Verify the public apex redirect with synthetic requests and normal TLS validation."""
+import argparse
+import subprocess
+import socket
+import sys
+
+ROOT = 'https://www.teawheel.com/'
+
+
+def request(family, scheme, method, path, address=None, host=None):
+    args = ['curl', f'-{family}', '--silent', '--show-error', '--max-time', '15',
+            '--path-as-is', '--dump-header', '-', '--output', '/dev/null']
+    args += ['--head'] if method == 'HEAD' else ['--request', method]
+    if address:
+        port = 443 if scheme == 'https' else 80
+        target = f'[{address}]' if ':' in address else address
+        args += ['--resolve', f'teawheel.com:{port}:{target}']
+    if host:
+        args += ['--header', f'Host: {host}']
+    args.append(f'{scheme}://teawheel.com{path}')
+    result = subprocess.run(args, capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise RuntimeError(f'{scheme} IPv{family} {method}: curl failed ({result.returncode}): {result.stderr.strip()}')
+    lines = result.stdout.splitlines()
+    status = int(lines[0].split()[1])
+    headers = {}
+    for line in lines[1:]:
+        if ':' in line:
+            key, value = line.split(':', 1)
+            headers.setdefault(key.lower(), []).append(value.strip())
+    return status, headers
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--ipv4', help='candidate IPv4 address, retaining apex SNI')
+    parser.add_argument('--ipv6', help='candidate IPv6 address, retaining apex SNI')
+    parser.add_argument('--permanent', action='store_true', help='expect 301 rather than temporary 302')
+    parser.add_argument('--public-path', default='/', help='known public path to check')
+    opts = parser.parse_args()
+    expected = 301 if opts.permanent else 302
+    failures = []
+    endpoints = []
+    for family, address in [(4, opts.ipv4), (6, opts.ipv6)]:
+        if address:
+            addresses = [address]
+        else:
+            try:
+                af = socket.AF_INET if family == 4 else socket.AF_INET6
+                addresses = sorted({item[4][0] for item in socket.getaddrinfo('teawheel.com', None, af)})
+            except socket.gaierror as exc:
+                failures.append(f'IPv{family} DNS: {exc}')
+                addresses = []
+            if not addresses:
+                failures.append(f'IPv{family}: no addresses')
+        endpoints.extend((family, item) for item in addresses)
+    for family, address in endpoints:
+        for scheme in ('http', 'https'):
+            cases = [(method, path, False, None) for method in ('GET', 'HEAD') for path in ('/', opts.public_path)] + [
+                     ('GET', '/?token=synthetic&next=https%3A%2F%2Fexample.invalid', False, None),
+                     ('GET', '/accounts/github/login/callback/?code=synthetic', True, None),
+                     ('GET', '/%61ccounts/github/login/callback/', True, None),
+                     ('POST', '/', True, None), ('GET', '/', True, 'example.invalid')]
+            for method, path, reject, host in cases:
+                try:
+                    status, headers = request(family, scheme, method, path, address, host)
+                    if reject:
+                        if not 400 <= status < 500 or 'location' in headers:
+                            raise ValueError(f'expected 4xx without Location, received {status} and {headers.get("location")}')
+                    else:
+                        if status != expected or headers.get('location') != [ROOT]:
+                            raise ValueError(f'expected {expected} and fixed Location, received {status} and {headers.get("location")}')
+                        if headers.get('referrer-policy') != ['no-referrer']:
+                            raise ValueError('missing Referrer-Policy no-referrer')
+                        cache = ','.join(headers.get('cache-control', [])).lower()
+                        if not opts.permanent:
+                            if 'no-store' not in cache:
+                                raise ValueError('missing Cache-Control no-store')
+                        else:
+                            if not any(part.strip() == 'max-age=300' for part in cache.split(',')):
+                                raise ValueError('missing Cache-Control max-age=300')
+                    print(f'PASS IPv{family} {scheme} {method} {path.split("?")[0]}')
+                except (RuntimeError, AssertionError, ValueError, IndexError) as exc:
+                    failures.append(f'IPv{family} {scheme} {method} {path.split("?")[0]}: {exc}')
+    result = subprocess.run(['curl', '--silent', '--show-error', '--max-time', '15',
+                             '--output', '/dev/null', '--write-out', '%{http_code}', ROOT],
+                            capture_output=True, text=True, check=False)
+    if result.returncode or result.stdout != '200':
+        failures.append(f'www final response: curl={result.returncode} status={result.stdout}')
+    else:
+        print('PASS www final response 200')
+    for failure in failures:
+        print(f'FAIL {failure}', file=sys.stderr)
+    return bool(failures)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
