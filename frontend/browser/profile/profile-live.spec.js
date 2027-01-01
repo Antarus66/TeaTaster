@@ -120,9 +120,7 @@ test('an unconfirmed slider change cannot edit a profile, including offline', as
   await tab(page, 'Taste profile').click();
   await expect(slider).toHaveCount(0);
   await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '1');
-  await expect(
-    page.getByRole('button', { name: /Lemon.*Intensity 2 of 5/ }).first(),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /Lemon.*Intensity 2 of 5/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /Remove Lemon/ })).toHaveCount(0);
   await tab(page, 'Full wheel').click();
   await expect(page.locator('.tray [data-intensity]')).toHaveText('2');
