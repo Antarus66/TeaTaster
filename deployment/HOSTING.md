@@ -69,18 +69,17 @@ verify the result after each authorized change. Keep unrelated records intact.
 
 ## Continuous verification
 
-Require **Tea Taster CI**, retaining **Frontend architecture** during migration.
-The required check examines six independent results including browser journeys,
-live v2 contracts, both backend modes, upgrades, deployment drills, hosted
-Linux boards and workflow policy. All changes run on PRs, merge groups and
-main. Only newer PR runs cancel earlier runs. CI uses read-only ephemeral
-Ubuntu 24.04 hosts with full history. It cannot request OIDC. Diagnostic
-uploads contain synthetic board PNGs for two days. The three amd64 image
-archives from main expire after three days. Trust only a completed push run
-with all checks passing. Compare the billing dashboard against job durations,
-artifact sizes and retention after the first real PR. No CI success opens access.
+Run [all six checks locally](../docs/local-pr-verification.md) before creating a pull request.
+GitHub requires **Frontend architecture** and **Tea Taster CI** on pull requests and merge groups.
+The first status checks application startup and a guest tasting through the gateway.
+The second status requires the first to succeed. A newer pull request run cancels the previous run.
 
-The six jobs share the work across independent runners.
+Each push to `main` runs all six jobs on separate runners.
+**Tea Taster CI** requires all six results to pass.
+Both workflows use read-only permissions. Neither workflow can request OIDC.
+GitHub retains diagnostic board images for two days.
+GitHub retains the image archives and the contract receipt for three days.
+Use only the completed, successful push run for the protected revision as release evidence.
 
 - Workflow integrity checks frontend architecture, formatting, lint and
   types, then runs the browser privacy policy and rollback rehearsal on
