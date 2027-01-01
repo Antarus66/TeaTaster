@@ -22,10 +22,8 @@ def check(document):
         raise ValueError("CI must be read only")
     events = document["on"]
     if (
-        set(events) != {"pull_request", "merge_group", "push"}
+        set(events) != {"push"}
         or events["push"] != {"branches": ["main"]}
-        or events["pull_request"]
-        != {"types": ["opened", "reopened", "synchronize", "ready_for_review"]}
     ):
         raise ValueError("CI must run on every change")
     jobs = document["jobs"]
@@ -93,6 +91,33 @@ def check(document):
                     != "github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.images.outputs.eligible == 'true'"
                 ):
                     raise ValueError("PR releases are forbidden")
+
+
+def check_pull_request(document):
+    if document["permissions"] != {"contents": "read"}:
+        raise ValueError("Pull request checks must be read only")
+    events = document["on"]
+    if set(events) != {"pull_request", "merge_group"} or events["pull_request"] != {
+        "types": ["opened", "reopened", "synchronize", "ready_for_review"]
+    }:
+        raise ValueError("Pull request check must run for every pull request")
+    jobs = document["jobs"]
+    if set(jobs) != {"smoke", "required"}:
+        raise ValueError("Unexpected pull request jobs")
+    smoke, required = jobs["smoke"], jobs["required"]
+    if smoke["name"] != "Frontend architecture" or required["name"] != "Tea Taster CI":
+        raise ValueError("Required status names changed")
+    if required["if"] != "always()" or required["needs"] != ["smoke"]:
+        raise ValueError("Smoke result must be required")
+    if required["steps"][0].get("env") != {"RESULT": "${{ needs.smoke.result }}"} or required["steps"][0].get("run") != 'test "$RESULT" = success':
+        raise ValueError("Smoke failure must fail the required check")
+    if not any(step.get("run") == "bash testing/deployment/pr-smoke.sh" for step in smoke["steps"]):
+        raise ValueError("Missing smoke test")
+    for job in jobs.values():
+        if {"permissions", "environment", "secrets", "uses"} & job.keys():
+            raise ValueError("Unsafe pull request job")
+        for step in job["steps"]:
+            pin(step)
 
 
 def pin(step):
@@ -534,13 +559,30 @@ if __name__ == "__main__":
         (directory / "frontend-architecture.yml").read_text(), Loader=yaml.BaseLoader
     )
     check(ci)
+    smoke = yaml.load(
+        (directory / "pull-request-smoke.yml").read_text(), Loader=yaml.BaseLoader
+    )
+    check_pull_request(smoke)
+    for mutate in (
+        lambda d: d["jobs"]["required"].update(needs=[]),
+        lambda d: d["jobs"]["required"]["steps"][0].update(run="true"),
+        lambda d: d["on"].update(pull_request_target={}),
+        lambda d: d["jobs"]["smoke"].update(permissions={"contents": "write"}),
+    ):
+        modified = deepcopy(smoke)
+        mutate(modified)
+        try:
+            check_pull_request(modified)
+        except ValueError:
+            continue
+        raise SystemExit("Unsafe pull request check accepted")
     for mutate in (
         lambda d: d["jobs"].pop("backend"),
         lambda d: d["jobs"]["production"].update(environment="production"),
         lambda d: d["permissions"].update({"id-token": "write"}),
         lambda d: d["jobs"]["production"]["steps"][-1].pop("if"),
         lambda d: d["on"].update(pull_request_target={}),
-        lambda d: d["on"]["pull_request"].update(paths=["frontend/**"]),
+        lambda d: d["on"]["push"].update(paths=["frontend/**"]),
         lambda d: d["jobs"]["journeys"]["steps"].pop(),
         lambda d: d["jobs"]["journeys"]["steps"].pop(-3),
         lambda d: d["jobs"]["contract"]["steps"][-2].update(
