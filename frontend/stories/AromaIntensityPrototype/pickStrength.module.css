@@ -1,0 +1,28 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 660px) minmax(200px, 250px);
+  align-items: start;
+  justify-content: center;
+  gap: var(--tt-space-24);
+  padding: var(--tt-space-24);
+  margin: 0 auto;
+}
+
+.wheel {
+  width: 100%;
+  aspect-ratio: 1;
+  touch-action: pinch-zoom;
+}
+
+.popup {
+  position: fixed;
+  z-index: 5;
+}
+
+@media (max-width: 720px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tt-space-16);
+    padding: var(--tt-space-16);
+  }
+}

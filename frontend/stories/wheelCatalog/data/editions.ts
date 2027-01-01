@@ -225,6 +225,7 @@ const examples = {
         'Japanese Porcelain': 'pages-prototypes-design-system--b',
         'Tea Journal I': 'pages-prototypes-design-system--a',
         'Tea Journal II': 'pages-prototypes-tea-journal--tasting',
+        'Intensity on every pick': 'tea-views-aroma-intensity--on-pick',
       },
       profile: { 'Tea Journal': 'pages-prototypes-tea-journal--profile' },
     },
