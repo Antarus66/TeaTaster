@@ -6,6 +6,7 @@ import subprocess
 import time
 
 from provider.edge_jobs import HEX, HOST
+from hosted_mail import transition
 from recovery import source
 from release import ROOT, digest
 from config.mail_settings import password_state
@@ -29,11 +30,16 @@ MAINTENANCE = (
 )
 
 
-def compatible(previous_sha, revision):
+def compatible(previous_sha, revision, activation=False):
     """Compare protected commit trees, without running either application."""
     git = ["git", "--no-replace-objects"]
     if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (previous_sha, revision)):
         raise ValueError("Full serving and candidate commit IDs required")
+    baseline = previous_sha
+    if activation:
+        # Only the reviewed managed.py change from the original service.
+        require(previous_sha == "008d8cb20a5597470da0a07064f4d7a122764935")
+        baseline = "ced638caac3b81d65cb1312030823ff48d92c231"
     for args in (
         ["merge-base", "--is-ancestor", previous_sha, revision],
         [
@@ -41,7 +47,7 @@ def compatible(previous_sha, revision):
             "--quiet",
             "--no-ext-diff",
             "--no-textconv",
-            previous_sha,
+            baseline,
             revision,
             "--",
             *MAINTENANCE,
@@ -138,17 +144,31 @@ def _read(lightsail, service):
     return identity, settings, registry
 
 
+def check_mail(lightsail, service, previous, activation, values):
+    observed, settings, _ = _read(lightsail, service)
+    require(observed == previous and "password_mode" not in previous)
+    transition(settings, activation, values)
+    transition(settings, activation)
+    require(digest(settings) == previous["configuration"])
+
+
 def inspect_service(lightsail, service):
     return _read(lightsail, service)[0]
 
 
-def replace(lightsail, service, previous, registration, deployment, check):
+def replace(
+    lightsail, service, previous, registration, deployment, check, *, mail=None
+):
     """Submit once under the closed gate. Never retry an uncertain write."""
     observed, settings, registry = _read(lightsail, service)
     require(observed == previous and deployment != previous["deployment"])
     registered = registration["registered"]
     images = _images(registry, service, registered)
     require(images == registration["images"])
+    if mail:
+        activation, values, target = mail
+        transition(settings, activation, values)
+        require(digest(settings) == target["configuration"])
     containers = settings["containers"]
     gateway = containers["gateway"]["environment"]
     require(re.fullmatch(HEX, deployment) and deployment != gateway["TEA_EDGE_KEY"])
@@ -163,6 +183,12 @@ def replace(lightsail, service, previous, registration, deployment, check):
         registered=registered,
         images=images,
     )
+    if mail:
+        expected["configuration"] = target["configuration"]
+        if values is None:
+            del expected["password_mode"]
+        else:
+            expected["password_mode"] = "account-mail"
     require(check() is not False)
     deadline = time.monotonic() + 600
     try:
