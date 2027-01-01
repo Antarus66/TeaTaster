@@ -182,3 +182,24 @@ On each successful catalog refresh, Choose a wheel SHALL display enabled choices
 - **WHEN** a client retrieves a specific published wheel after an order change
 - **THEN** that version retains its original content and order inside the wheel
 - **AND** the pinned response includes neither current choices nor management information
+
+### Requirement: Composition-correct edition previews
+A current wheel preview SHALL use a deterministic sample of the composition assigned to that edition. The full wheel and both projected views MUST agree on the sample's selectable identities and artwork. Preview data MUST stay independent of personal tasting data, access and picker order.
+
+#### Scenario: Compare current wheel examples
+- **WHEN** a person views the full wheel, miniature or animated example of a current edition in the picker or administration
+- **THEN** the preview follows that publication’s collection even when a different named wheel uses the same design with another collection
+- **AND** the standard Lotus folio example has 128 outer aromas with the Lotus captions and artwork, without the two historical inner rings
+- **AND** the same design and composition appear in the corresponding current Storybook examples, with historical examples kept separately
+
+#### Scenario: Inspect a locked edition
+- **WHEN** a viewer without premium access inspects Lotus folio while a draft is open on another wheel
+- **THEN** the existing static preview shows the fixed current Lotus example and cannot apply a wheel or edit a tasting
+- **AND** changing the draft, its language or selections cannot supply any personal data to the sample
+- **AND** closing the preview restores the existing gallery behavior and leaves the pinned version and observations unchanged
+
+#### Scenario: Distinguish an edition from a temporary drawing
+- **WHEN** an existing temporary style is previewed before it has a published wheel identity
+- **THEN** it remains subject to the existing isolated sample and temporary drawing rules, with no new catalog choice, composition or entitlement
+- **WHEN** that design receives its own current wheel publication
+- **THEN** its edition preview follows its assigned collection and cannot inherit any composition from an open draft
