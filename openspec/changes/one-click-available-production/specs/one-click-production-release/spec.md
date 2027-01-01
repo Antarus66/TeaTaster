@@ -34,7 +34,7 @@ The system SHALL keep the current service available through preflight and image 
 #### Scenario: Candidate preparation and promotion
 - **WHEN** a compatible release is prepared and its checks succeed
 - **THEN** users SHALL reach the current release until maintenance starts
-- **AND** the system SHALL verify closure, drain, a current backup or proven empty installation, migration and private readiness before opening for smoke checks
+- **AND** the system SHALL verify closure, drain, current recovery, schema compatibility and private readiness before opening for smoke checks
 - **AND** the run SHALL verify the serving revision after promotion
 
 #### Scenario: Independently proven empty installation
@@ -71,3 +71,16 @@ The system SHALL obtain fresh, independently verified evidence bound to each can
 - **WHEN** a required evidence source, permission, recovery check, or independent observation is unavailable or stale
 - **THEN** the run SHALL fail or wait within a bounded period and report the missing check
 - **AND** it SHALL NOT manufacture or reuse unrelated evidence
+
+### Requirement: Compatible releases reuse existing infrastructure
+
+The default release SHALL deploy reviewed compatible images on the existing service using protected hosted jobs without requiring per-operation functions, an EC2 worker fleet, a database owner credential or a second dispatch.
+
+#### Scenario: An ordinary application update
+- **WHEN** the current configuration, previous release, database compatibility and recovery checks are verified
+- **THEN** the workflow SHALL reuse the same service and credentials, change only image references and deployment identity, and verify the resulting revision
+- **AND** preparation and admission SHALL retain separate authority
+
+#### Scenario: Maintenance is required
+- **WHEN** the update requires schema, seed, dependency or operational configuration changes outside the compatible path
+- **THEN** the workflow SHALL stop before traffic closure and identify the separate maintenance procedure

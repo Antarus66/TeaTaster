@@ -1,17 +1,14 @@
-# Proposal
+# Release the existing service from GitHub Actions
 
 ## Why
 
-The one-click workflow exists, but its provider services and recovery evidence are incomplete, and its preparation procedure closes the public site. The owner wants repeatable one-click releases that aim to keep production available while retaining the existing checks.
+One owner needs to ship the current protected main revision to one Lightsail service. Requiring 31 versioned functions, 32 parameters, independent EC2 workers and a private outbound network for routine code updates prevents that release.
 
 ## What Changes
 
-- Complete and verify the missing provider bindings, isolated workers, independent evidence, recovery and release automation.
-- Keep the existing Lightsail Small service online during preflight and image registration. Use a single maintenance window for drain, backup, migration, replacement and private checks.
-- Reject unsafe inputs before maintenance. After closure, require verified admission or explicit recovery and report the duration of disruption.
-- Automate trustworthy, revision-specific evidence and configuration refresh so a later main revision does not require another workflow or per-release approval.
-- Retain the single node and check the existing budget. Reconcile the live gate and release ledger from independent evidence.
-- Support a one-time transition from a manually published installation. Verify the serving images and the original ledger separately. Preserve the existing accounts and recovery checks.
+- Give the default owner dispatch a short path for compatible image-only releases. Reuse the successful CI build, the existing service configuration and the verified manual predecessor.
+- Use GitHub-hosted runners and two scoped OIDC environments for registration, replacement and conditional admission. Remove per-operation installation from this change. Preserve independent protection, recovery, readiness, smoke and rollback checks.
+- Refuse database maintenance, configuration drift and missing evidence before closing the gate. Retain the separate maintenance and recovery procedures. Keep activation separate from merging code.
 
 ## Capabilities
 
@@ -21,10 +18,10 @@ None.
 
 ### Modified Capabilities
 
-- `one-click-production-release`: Prepare before downtime, fence writes during replacement and verify the serving revision on each release.
+- `one-click-production-release` supports a compatible image update through one dispatch without provisioning infrastructure for each commit.
 
 ## Impact
 
-Affected areas include `.github/workflows/`, `deployment/`, `testing/deployment/`, release and recovery documentation, AWS Lightsail, CloudFront, IAM, Lambda, S3, Neon and GitHub environments. Database migration practices and worker ownership may need changes; product API changes are not assumed. Costs, provider capabilities and the current live configuration need verification.
+Changes affect release automation, AWS permissions, tests and operator documentation. No UI, API or backend change. GitHub-hosted jobs become trusted deployment operators. Account permissions require separate verification before activation.
 
-**Parallel implementation.** `deploy-lightsail-neon`, `bind-private-deployment-services` and `prepare-first-production-release` overlap release contracts, controller configuration and recovery. Their verified recovery and security outcomes are prerequisites, but their existing maintenance-specific steps must be reconciled with this change. One coordinator owns shared workflow, edge, controller and task edits; independent discovery and isolated tests may proceed against agreed interfaces. Serialize live provider changes and shared contract edits. This change owns its OpenSpec deltas and coordinates any changes to deployment automation and tests.
+**Parallel implementation.** Separate image, service and traffic packets own independent Python modules and tests. The coordinator owns integration, workflow, ledger, documentation and cloud decisions. Preserve the active maintenance, first-install and recovery work.
