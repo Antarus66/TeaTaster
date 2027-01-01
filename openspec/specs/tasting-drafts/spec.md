@@ -10,11 +10,11 @@ Local recovery, guest handoff and offline continuation.
 Start SHALL capture a unique local draft, the click timestamp and the current complete wheel. The browser SHALL autosave each edit locally and automatically resume the unexpired active draft on return. Before a new tasting replaces an active draft, the app SHALL obtain explicit confirmation through the shared `PaperDialog`.
 
 #### Scenario: Refresh after a catalog update
-- **WHEN** a guest picks an aroma and within 30 days reopens the app after the catalog changes
+- **WHEN** a guest picks an aroma in a live tasting and within 30 days reopens the app after the catalog changes
 - **THEN** the original time, version and picks return without a server tasting being created
 
 #### Scenario: Explicit second start
-- **WHEN** a user with an active draft chooses Start, Taste again or a flavor on the guest preview
+- **WHEN** a user with an active draft chooses Start or Taste again
 - **THEN** the shared paper dialog asks “Continue the current tasting?” in the selected language
 - **AND** the primary Resume action precedes the destructive Discard and start new action in the visual and keyboard order
 - **AND** the two actions stay separate and wrap as needed on narrow screens
@@ -23,7 +23,7 @@ Start SHALL capture a unique local draft, the click timestamp and the current co
 - **WHEN** the user dismisses the prompt with Close, Escape or the backdrop
 - **THEN** the app stays on the current page and preserves the draft
 - **WHEN** the user reopens the prompt and chooses Resume
-- **THEN** the app opens the unchanged draft without applying the requested tea or flavor
+- **THEN** the app opens the unchanged draft without applying the requested tea or any sample choices
 
 #### Scenario: Replace the current tasting
 - **WHEN** the user chooses Discard and start new
@@ -63,34 +63,6 @@ The application SHALL expose at most one active draft per user in the browser an
 #### Scenario: Failed sign-in
 - **WHEN** authentication is cancelled
 - **THEN** the guest can resume their draft
-
-### Requirement: Start from a guest wheel choice
-Activating a selectable flavor on guest home SHALL start one local tasting with that choice already selected. The start SHALL use the same draft ownership, current wheel validation, replacement and recovery rules as Start a degustation.
-
-#### Scenario: Exploring before a start
-- **WHEN** a guest loads home, inspects a hint, touches a family label or changes language
-- **THEN** no draft is created or changed and the tasting clock has not started
-- **WHEN** the guest uses Start a degustation with no existing draft
-- **THEN** the workspace opens with a new empty draft timed from that action
-
-#### Scenario: Direct first pick
-- **WHEN** a guest without a draft clicks, taps or keyboard-activates a leaf in any of the three rings
-- **THEN** the app captures the activation time and opens `/new-degustation` with that leaf highlighted and listed exactly once, with tracking off
-- **AND** refreshing restores that start time, complete pinned wheel and pick without creating a server record
-
-#### Scenario: Existing work
-- **WHEN** a guest activates Lemon on home with an existing draft
-- **THEN** dismissing the prompt preserves the draft and Resume opens it without applying Lemon
-- **AND** only Discard and start new can replace it with a new draft timed from confirmation and containing Lemon once
-
-#### Scenario: Preview becomes stale
-- **WHEN** the catalog changes between preview and start
-- **THEN** the selected identity is resolved on the current wheel by stable ID
-- **AND** if the leaf has disappeared or the wheel cannot be loaded or validated, the guest sees a recovery action and any existing draft stays intact
-
-#### Scenario: Local persistence fails
-- **WHEN** the first pick cannot be written locally
-- **THEN** the app reports the failure and offers recovery without silently overwriting stored work or starting a second tasting
 
 ### Requirement: Recover optional aroma intensity
 Each committed strength change SHALL persist with its corresponding pick in the local draft. Recovery SHALL preserve the draft's pinned wheel, active and hidden values, ownership and existing error handling. Older drafts SHALL open with their picks intact and any absent intensity unset.
@@ -185,3 +157,26 @@ A taster SHALL be able to change the wheel before save even after picking flavor
 - **WHEN** the taster resumes after a successful switch
 - **THEN** the selected version and compatible observations return even after a default change
 - **AND** pending retries keep their original payload and new submissions reject unavailable premium versions
+
+### Requirement: Explicit start from guest home
+Guests SHALL start a tasting from home only through a Start action. Sample interactions MUST remain independent of draft storage, timing, access, wheel selection and replacement.
+
+#### Scenario: Exploring before a start
+- **WHEN** a guest with or without a draft changes the sample, scrolls, uses the step controls or touches the artwork
+- **THEN** no tasting starts, no replacement prompt appears and no draft is read for sample content, created or changed by the interaction
+
+#### Scenario: Start after exploring
+- **WHEN** a guest without a draft activates Start after changing the sample
+- **THEN** the app opens `/new-degustation` with one empty local draft, tracking off, timed from Start, on the validated current published default even if it changed after home loaded
+- **AND** the first real choice in the workspace is recorded once and survives refresh with the pinned wheel and original start time without a server tasting
+
+#### Scenario: Existing work
+- **WHEN** a guest starts with an active draft and dismisses the prompt or chooses Resume
+- **THEN** the original draft and time remain unchanged without any sample picks
+- **WHEN** they confirm Discard and start new
+- **THEN** successful initialization replaces it with an empty draft timed from confirmation
+
+#### Scenario: Initialization or persistence fails
+- **WHEN** the current wheel cannot be loaded or validated, or a local write fails
+- **THEN** the guest sees recovery actions without silently losing stored work, substituting sample data or starting a second tasting
+
