@@ -94,18 +94,28 @@ At 14:13 UTC the existing authority switched human MX to Migadu. Route 53
 mirrors the change. All three AWS changes reached INSYNC. Both new mailboxes
 received external messages and sent to a controlled address. Migadu reported
 active status with MX proxying off. Keep the original stores available.
-Repeat both copies after 15:13 UTC, check every folder including Sent,
-account for destination-only deliveries and recheck delayed deliveries
-before retirement. Record independent backup, recovery and client checks
-privately. Do not rely on the old nightly mailbox counters.
+After the previous MX TTL elapsed, both incremental copies finished.
+The read-only comparison found every original folder and message, matching
+content and internal dates, with no extra copies of originals. Both
+encrypted backups passed a decryption check and both SMTP logins worked.
+Gmail reported SPF, DKIM and DMARC passes for both Migadu senders.
+Each mailbox also contained new messages. IMAP flags differed on all
+originals. Preserve the originals and destination state pending review.
+Check delayed deliveries again before retiring the old service.
 
-At 14:24 UTC all three existing and four staged servers agreed on the
-values of 16 service record sets. These include both ACM validation names
-and all three SES selectors. Frankfurt SES reported successful DKIM.
+At 15:56 UTC three .com registry servers returned all four assigned
+Route 53 nameservers without a DS record. Registration remains with
+Český hosting. The previous parent NS TTL was 172800 seconds, child NS
+86400 and negative TTL 1800. Allow for old answers through 3 January
+at about 15:57 UTC. Verify actual convergence before changing web records.
+
+All seven authoritative servers still agreed on 16 service record sets.
 Twelve sets had a 300-second TTL on AWS and 3600 on the old servers.
-The parent still delegated to Český hosting with a 172800-second TTL
-and no DS. The old child NS TTL was 86400 and negative TTL 1800.
-Refresh the provider inventories and confirm writer handoff before delegation.
+Three independent resolvers still cached the old delegation but returned
+Migadu MX and all nine expected aliases, including both ACM validations
+and the three Frankfurt SES selectors. Direct www returned 200. A request
+without credentials to the GitHub callback returned 302 to www. Google
+and Facebook callback probes returned 404. These checks do not test sign-in.
 
 The public apex still points to the parked service with invalid TLS.
 The isolated CloudFront candidate passed 72 IPv4 checks on four addresses

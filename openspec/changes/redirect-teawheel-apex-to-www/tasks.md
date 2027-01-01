@@ -24,10 +24,10 @@ Integrate each passing packet as soon as ready. Mail and edge staging may procee
 
 - [x] 3.1 Review each diff and rerun its checks before merging locally. Validate the combined inventory on synthetic data. Reject collisions and rehearse independent mail, delegation and web restores plus interrupted-operation recovery. Record the last good revision.
 - [x] 3.2 Use 2.6 and available packet results to prepare one concise decision with the recommended vendor, concrete costs and limits, exact record and service changes, test destinations, maintenance impact, rollback, retirement and later transfer scope. Obtain only missing authority. Keep independent work running during access or provider waits and recheck drift before writes.
-- [ ] 3.3 After DNS and mail preparation and applicable authorization, provision the two inboxes, confirm secure access and monitoring, verify ownership and stage signing on current DNS. Back up and copy existing mail or record verified empty folders. Test authenticated sending and destination access. Keep old delivery working.
+- [x] 3.3 After DNS and mail preparation and applicable authorization, provision the two inboxes, confirm secure access and monitoring, verify ownership and stage signing on current DNS. Back up and copy existing mail or record verified empty folders. Test authenticated sending and destination access. Keep old delivery working.
 - [ ] 3.4 After DNS, edge and verifier preparation and applicable authorization, reconcile the public Route 53 zone without delegating. Validate or issue the apex certificate in us-east-1, retain all validation records on both sides and run AWS TestFunction. Stage the dedicated distribution with 302 and expiry alerts. Prove trusted apex SNI, ACM eligibility, safe responses and working www before exposure.
 
-See [cutover evidence](../../../deployment/DOMAIN.md#cutover-evidence-on-1-january-2027) for partial results. The outstanding gates include backup and client verification, late mail, native IPv6 and the final provider inventory. Keep delegation and public routing separate.
+See [cutover evidence](../../../deployment/DOMAIN.md#cutover-evidence-on-1-january-2027) for partial results. The parent now delegates to Route 53. Check resolver convergence, mailbox flags, post-delegation delivery and native IPv6 before completing the affected tasks. Keep both zones and the old mailboxes available.
 
 ## 4. Switch services in order
 
