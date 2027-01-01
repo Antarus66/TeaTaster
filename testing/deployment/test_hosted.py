@@ -42,7 +42,6 @@ class Hosted(unittest.TestCase):
         for func, value in (
             ("register", self.registration),
             ("inspect_service", self.before),
-            ("recovery", "backup"),
             ("replace", None),
             ("builds.selected", None),
             ("compatible", True),
@@ -128,12 +127,17 @@ class Hosted(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.apply("publish")
 
-    def test_ci_or_backup_changed(self):
+    def test_recovery_work_blocks_closure(self):
         self.plan()
-        self.recovery.return_value = "other"
-        with self.assertRaises(ValueError):
-            self.apply("close")
-        self.recovery.return_value = "backup"
+        for slot in ("backup", "drill"):
+            with self.runner().slots.hold(slot, "43"):
+                with self.assertRaisesRegex(ValueError, "Maintenance busy"):
+                    self.apply("close")
+                self.runner().slots.available("release")
+        self.gate.close.assert_not_called()
+
+    def test_ci_changed(self):
+        self.plan()
         self.selected.side_effect = ValueError
         with self.assertRaises(ValueError):
             self.apply("close")

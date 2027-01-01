@@ -9,7 +9,7 @@
 - [x] 2.1 Verify the selected protected push, exact CI artifacts and image IDs and register three images from the hosted job. Test rejection of stale or unrelated artifacts.
 - [x] 2.2 Check compatibility against the serving revision, preserve the service configuration and replace only exact images and deployment identity. Test drift and failure.
 - [x] 2.3 Implement conditional gate transitions, private and public checks, origin denial and bounded opening. Verify failure and interruption behavior.
-- [x] 2.4 Integrate the default GitHub run with the two OIDC environments, lock, recovery, exact candidate readback and release history. Remove the proposed per-operation infrastructure from ordinary releases.
+- [x] 2.4 Integrate the default GitHub run with the two OIDC environments, lock, image rollback, exact candidate readback and release history. Remove the proposed per-operation infrastructure from ordinary releases.
 
 ## 3. Verification
 

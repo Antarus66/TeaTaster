@@ -11,7 +11,7 @@ Release the protected main build through one owner-initiated run while retaining
 A fresh manual `Deploy production` run from the repository owner on protected main SHALL authorize private preparation and conditional publication of the exact dispatch revision. Release SHALL require the production release switch, trusted workflow pins, CI and unexpired artifacts for that revision, and the compatible release checks below.
 
 #### Scenario: Main is ready to release
-- **WHEN** the owner runs the default release operation on main and the required CI, private evidence, recovery and admission checks pass
+- **WHEN** the owner runs the default release operation on main and the required CI, private evidence, coordination and admission checks pass
 - **THEN** the run SHALL prepare that build privately and publish the same verified candidate without another owner decision or release run
 - **AND** public access SHALL remain conditional on a successful public smoke check
 
@@ -36,7 +36,7 @@ The system SHALL keep the current service available through preflight and image 
 #### Scenario: Candidate preparation and promotion
 - **WHEN** a compatible release is prepared and its checks succeed
 - **THEN** users SHALL reach the current release until maintenance starts
-- **AND** the system SHALL verify closure, traffic denial, current recovery, schema compatibility and private readiness before opening for smoke checks
+- **AND** the system SHALL verify closure, traffic denial, exclusive access, schema compatibility and private readiness before opening for smoke checks
 - **AND** the run SHALL verify the serving revision after promotion
 
 #### Scenario: Independently proven empty installation
@@ -48,11 +48,11 @@ The system SHALL keep the current service available through preflight and image 
 #### Scenario: An existing public installation was deployed manually
 - **WHEN** an independent operator verifies the original untouched ledger, idle coordination, open edge, exact running service, database and archived image identities
 - **THEN** setup MAY record that manual baseline once with a conditional write preserving the original ledger version
-- **AND** only a fresh owner release preparation SHALL accept that baseline after matching live readbacks and recovery checks
+- **AND** only a fresh owner release preparation SHALL accept that baseline after matching live readbacks and compatibility checks
 - **AND** the manual record SHALL NOT count as an admitted candidate, an empty installation, a general rollback target or proof of recovery
 
 #### Scenario: Incompatible migration or uncertain state
-- **WHEN** compatibility, recovery, isolation, or safe traffic switching cannot be established
+- **WHEN** compatibility, rollback readiness, isolation, or safe traffic switching cannot be established
 - **THEN** the run SHALL stop before promotion and report the blocking evidence
 - **AND** preflight failure SHALL leave traffic unchanged while failure after closure SHALL keep access restricted until verified recovery or admission
 
@@ -63,7 +63,12 @@ The system SHALL keep the current service available through preflight and image 
 
 ### Requirement: Automatic release checks
 
-A compatible update SHALL check the protected CI build, independent backup and restore records, healthy recovery monitor, exact service configuration and registered images. The release SHALL test the homepage and guest API privately and publicly and verify direct origin denial. Full launch certification, provider account tests and load tests SHALL remain separate from this path.
+A compatible update SHALL check the protected CI build, exclusive release access, exact service configuration and registered images. The release SHALL test the homepage and guest API privately and publicly and verify direct origin denial. Full launch certification, provider account tests and load tests SHALL remain separate from this path.
+
+#### Scenario: Database recovery is independent
+- **WHEN** a compatible image update or its rollback runs
+- **THEN** it SHALL proceed independently of backup age, restore test age and monitor status
+- **AND** it SHALL exclude concurrent backup and restore operations and leave database recovery to the separate procedure
 
 #### Scenario: An image update fails
 - **WHEN** a replacement or smoke check fails under the release lock
@@ -76,7 +81,7 @@ A compatible update SHALL check the protected CI build, independent backup and r
 The default release SHALL deploy reviewed compatible images on the existing service using protected hosted jobs without requiring per-operation functions, an EC2 worker fleet, a database owner credential or a second dispatch.
 
 #### Scenario: An ordinary application update
-- **WHEN** the current configuration, previous release, database compatibility and recovery checks are verified
+- **WHEN** the current configuration, previous release, database compatibility and exclusive release access are verified
 - **THEN** the workflow SHALL reuse the same service and credentials, change only image references and deployment identity, and verify the resulting revision
 - **AND** preparation and admission SHALL retain separate authority
 

@@ -18,7 +18,7 @@ The owner does not have to approve the release again.
 | Job | Action |
 | --- | --- |
 | register-release | Check CI and the previous release. Register the three images while the site serves traffic. |
-| close-release | Recheck the backup and active version. Lock the release. Close public access. |
+| close-release | Recheck CI and the active version. Lock the release. Close public access. |
 | replace-release | Check that the closed gate denies traffic. Replace only the images and deployment ID on the existing service. |
 | publish-release | Check the active version and private results. Test public access for a limited time. Check origin denial. Record the release. |
 
@@ -45,11 +45,10 @@ Do not attach these permissions to the old workflow.
 - Use `tea-admission` for the CloudFront gate, release state, release slot and publication records.
   Deny image registration and service changes.
 - Both roles need read access to the service, image list, gate, release records and coordination slots.
-  Permit the pinned GitHub reader parameter and the required CloudWatch reads.
-  Permit reads of the backup and drill receipts. Deny reads of database archives.
+  Permit the pinned GitHub reader parameter only.
+  Deny reads of backup receipts, drill receipts and database archives.
   Deny writes to all independent evidence, backup and drill records.
 - Restrict S3 access to the reviewed buckets and prefixes. Require versioning, encryption and public access blocks.
-  Permit the bucket checks and the prefix lists for receipt discovery.
   Permit conditional writes only. Deny deletion.
 - Check each required permission. Test denial for another branch, workflow, actor, role and service.
   Stop if AWS cannot enforce the required limits.
@@ -71,15 +70,15 @@ Set `TEA_HOSTED_PROFILE` to a JSON object with these fields.
 
 | Fields | Source |
 | --- | --- |
-| account, bucket, backups, edge | AWS account ID, release bucket, separate recovery bucket and CloudFront store ARN |
+| account, bucket, edge | AWS account ID, release bucket and CloudFront store ARN |
 | configuration | SHA-256 value for the reviewed service settings |
 | reader_version, sole_owner | SecureString version for `/teawheel/release/github-reader` and confirmation of the sole writer |
-| alarm, topic | Recovery alarm name and SNS topic ARN |
 
 ## Automatic checks
 
-The workflow checks the latest backup and restore receipts for this database.
-The recovery monitor must report success after both writes.
+Keep [database recovery](DRILL.md) separate. A running backup or restore test blocks closure.
+Backup age, restore test age and monitor status do not block image updates or rollback.
+Image rollback cannot recover lost data. With schedules off, the last backup will age.
 The current service must match the previous release, including its configuration and registered images.
 The workflow reuses the same Small service and one node.
 It cannot change the subscription, service size or database schema.

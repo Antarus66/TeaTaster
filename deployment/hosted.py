@@ -19,9 +19,7 @@ from hosted_gate import Gate
 from hosted_images import register
 from hosted_service import inspect_service, replace, compatible
 from journal import unique
-import monitor
 from provider.edge_jobs import HOST
-from provider.recovery_jobs import check_alarm
 from provider.tea_host import parameter
 from provider.tea_host.authority_checks import Authority
 from release import ROOT, digest
@@ -118,19 +116,6 @@ def predecessor(store, state, live, profile):
     return state["revision"]
 
 
-def recovery(client, profile, database):
-    # The independent recovery role owns all backup and drill evidence.
-    stamp = now()
-    observed = check_alarm(client("cloudwatch"), profile, profile["account"], stamp)
-    # Only the existing monitor can inspect archives. Its successful sample
-    # must postdate both protected receipts, including their S3 write times.
-    copy = monitor.receipts(
-        client("s3"), profile["backups"], database, stamp, before=observed
-    )
-    require(copy and datetime.fromisoformat(copy["created"]) < observed)
-    return copy["run"]
-
-
 class Update:
     def __init__(self, client, github, profile, revision, run):
         self.client, self.github, self.profile = client, github, profile
@@ -154,10 +139,6 @@ class Update:
             plan["run"] == self.run and now() < datetime.fromisoformat(plan["expires"])
         )
         require(plan["previous"]["configuration"] == self.profile["configuration"])
-        require(
-            recovery(self.client, self.profile, plan["previous"]["database"])
-            == plan["backup"]
-        )
         if restoring:
             return
         builds.selected(
@@ -176,8 +157,6 @@ class Update:
         )
         compatible(old_sha, self.revision)
         tag = self.gate.verify("open", previous["deployment"])
-        print("Check the recovery alarm, backup and restore test.", flush=True)
-        backup = recovery(self.client, self.profile, previous["database"])
         print("Check the CI build and register its images.", flush=True)
         registration = register(self.github, self.lightsail, self.revision, SERVICE)
         require(self.current() == previous)
@@ -190,7 +169,6 @@ class Update:
             gate=tag,
             registration=registration,
             profile=digest(self.profile),
-            backup=backup,
             expires=(now() + timedelta(minutes=60)).isoformat(),
         )
         self.store.write(self.prefix + "plan", plan)
@@ -394,7 +372,6 @@ def main(env):
             profile["edge"],
         )
     )
-    require(profile["bucket"] != profile["backups"])
     require(re.fullmatch("[a-f0-9]{64}", profile["configuration"]))
     profile["code"] = env["TEA_CODE_PIN"]
     config = Config(
