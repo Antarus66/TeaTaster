@@ -26,13 +26,13 @@ ID | Scope | Decision | Primary task
 
 ID | Scope | Decision | Primary task
 --- | --- | --- | ---
-2.1 | Proprietary notice | Include | [protect-proprietary-source-code · 2.1](../protect-proprietary-source-code/tasks.md)
-2.2 | Portfolio README | Include | [protect-proprietary-source-code · 2.2](../protect-proprietary-source-code/tasks.md)
+2.1 | Proprietary notice | Include | [protect-proprietary-source-code · 2.1](../archive/2027-01-01-protect-proprietary-source-code/tasks.md)
+2.2 | Portfolio README | Include | [protect-proprietary-source-code · 2.2](../archive/2027-01-01-protect-proprietary-source-code/tasks.md)
 2.3 | Website copyright footer | Include | [publish-legal-information · 3.3](../archive/2026-12-28-publish-legal-information/tasks.md)
 2.4 | IP terms | Include | [publish-legal-information · 1.4](../archive/2026-12-28-publish-legal-information/tasks.md)
-2.5 | Upstream notices | Conditional | [protect-proprietary-source-code · 2.3](../protect-proprietary-source-code/tasks.md)
-2.6 | Ownership and license review | Include | [protect-proprietary-source-code · 1.2](../protect-proprietary-source-code/tasks.md)
-2.7 | Commercial compatibility deferred until monetization | Include | [protect-proprietary-source-code · 1.2](../protect-proprietary-source-code/tasks.md)
+2.5 | Upstream notices | Conditional | [protect-proprietary-source-code · 2.3](../archive/2027-01-01-protect-proprietary-source-code/tasks.md)
+2.6 | Ownership and license review | Include | [protect-proprietary-source-code · 1.2](../archive/2027-01-01-protect-proprietary-source-code/tasks.md)
+2.7 | Commercial compatibility deferred until monetization | Include | [protect-proprietary-source-code · 1.2](../archive/2027-01-01-protect-proprietary-source-code/tasks.md)
 2.8 | Automated license checks in CI | Declined | —
 2.9 | External contribution and ownership policy | Declined | —
 
@@ -214,7 +214,7 @@ ID | Scope | Decision | Primary task
 13.4 | Versioned documents | Include | [publish-legal-information · 1.5](../archive/2026-12-28-publish-legal-information/tasks.md)
 13.5 | Independent optional categories | Include | [implement-legal-document-acceptance · 1.4](../archive/2026-12-28-implement-legal-document-acceptance/tasks.md)
 13.6 | Continued data rights | Include | [implement-legal-document-acceptance · 2.2](../archive/2026-12-28-implement-legal-document-acceptance/tasks.md)
-13.7 | Third-party restrictions documented for future monetization | Include | [protect-proprietary-source-code · 1.2](../protect-proprietary-source-code/tasks.md)
+13.7 | Third-party restrictions documented for future monetization | Include | [protect-proprietary-source-code · 1.2](../archive/2027-01-01-protect-proprietary-source-code/tasks.md)
 
 ## 14. Verification
 

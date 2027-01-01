@@ -20,11 +20,16 @@ Cloudy Mountains SHALL appear as a free choice with its own name, recognizable m
 - **WHEN** an authorized administrator inspects Cloudy Mountains in wheel availability
 - **THEN** its miniature shows the same Morning mist painting as the free gallery choice and its enabled and default states reflect the catalog
 - **WHEN** Cloudy Mountains is the configured default and a visitor opens the home preview
-- **THEN** Cloudy Mountains appears alongside Ripple pools and Citrus without a gallery and starting a new tasting uses the current Cloudy Mountains publication
+- **THEN** the landing still features Shino with Citrus and Ripple pools, none of those three is labeled Default, and Start uses the current Cloudy Mountains publication
 - **WHEN** the picker decision is absent or false
 - **THEN** neither choosing a default nor resuming a Cloudy Mountains tasting enables the picker
 
+#### Scenario: Recognize the featured editions
+- **WHEN** Citrus is the current default and the guest examines the captions in any of the three stages
+- **THEN** the localized captions identify Citrus as free and default, Shino as free and Ripple pools as premium
+- **AND** exploring the illustrations uses the fixed sample without an edition-picker or upgrade action
+
 #### Scenario: Another configured default
 - **WHEN** a different wheel is the configured default and a guest opens home
-- **THEN** the same three sample drawings remain visible and Start uses that other wheel's current publication
+- **THEN** the same three sample drawings remain visible, only a displayed edition confirmed as the configured default can carry the Default label, and Start uses the current default publication
 - **AND** the demonstration discloses no personal access decisions, grants no access to Ripple pools and leaves the chooser, locked sample viewer and live wheel availability unchanged
