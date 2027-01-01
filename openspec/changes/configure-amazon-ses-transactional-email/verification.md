@@ -39,3 +39,11 @@ owns versioned references and isolation, and the controller and release
 checklist enforce publication evidence. Django and allauth own SMTP, account
 proofs and authentication. The implementation uses the existing account
 transactions, API contracts and data model.
+
+The full backend verifier passed on the integrated code after correcting the
+login-only test to negotiate the session representation that includes action
+links. The existing strict live gateway suite passed 530 observations and
+210 retired-route denials. It exercised signup, confirmation, reset, delivery
+failure, rate limits and the existing authentication routes. Combined tests
+used disposable PostgreSQL and SMTP substitutes or console mail. Real inbox
+delivery and provider readiness remain unchecked.

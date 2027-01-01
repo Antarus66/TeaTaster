@@ -42,7 +42,7 @@ Start each operation as soon as its group 4 inputs and specific authority are av
 The coordinator integrates groups 1–3 as results arrive. Use isolated test resources and run independent suites concurrently. No live provider dependency applies.
 
 - [x] 6.1 Compare the workers' state examples and verify the combined profile through the actual builder, Django settings and release controls. Rehearse rotation, evidence invalidation and login-only rollback using synthetic credentials. Verify no marker leakage.
-- [ ] 6.2 Run `python3 testing/backend/verify.py`, `python3 -B -m unittest discover -s testing/deployment -v` and the existing password gateway journeys. Record verification, recovery, rate limiting, delivery failure, rollback and social sign-in results separately from live readiness.
+- [x] 6.2 Run `python3 testing/backend/verify.py`, `python3 -B -m unittest discover -s testing/deployment -v` and the existing password gateway journeys. Record verification, recovery, rate limiting, delivery failure, rollback and social sign-in results separately from live readiness.
 
 ## 7. Closed candidate verification
 
