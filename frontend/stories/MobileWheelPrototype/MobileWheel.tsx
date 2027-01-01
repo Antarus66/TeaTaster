@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type KeyboardEvent } from 'react';
+import { useState, type ChangeEvent, type ComponentType, type KeyboardEvent } from 'react';
 import {
   Button,
   ChipList,
@@ -16,9 +16,9 @@ import { aromas, citrus, cycle, groups, useLabels } from '@stories/MobileWheelPr
 import { FamilyCircle, Quarter } from '@stories/MobileWheelPrototype/Wheel';
 import s from '@stories/MobileWheelPrototype/mobile.module.css';
 
-type Mode = 'quarter' | 'circle' | 'finder';
+type Mode = 'quarter' | 'circle' | 'finder' | 'expanded' | ComponentType<Actions>;
 type Reading = { selected: string[]; values: Record<string, Intensity> };
-type Actions = { selected: string[]; toggle: (id: string) => void };
+export type Actions = { selected: string[]; toggle: (id: string) => void };
 
 function Choices({ notes, selected, toggle }: Actions & { notes: Aroma[] }) {
   const { lang } = useLabels();
@@ -82,11 +82,11 @@ function Finder(actions: Actions) {
   );
 }
 
-function Browse({ mode, ...actions }: Actions & { mode: Exclude<Mode, 'finder'> }) {
+function Browse({ mode, ...actions }: Actions & { mode: 'quarter' | 'circle' | 'expanded' }) {
   const { lang, text } = useLabels();
   const [current, choose] = useState(citrus);
   const { family, group, aromas } = groups[current];
-  const quarter = mode === 'quarter';
+  const quarter = mode !== 'circle';
   const skip = quarter ? 1 : 2;
   const previous = () => choose(cycle(current - skip));
   const next = () => choose(cycle(current + skip));
@@ -113,7 +113,12 @@ function Browse({ mode, ...actions }: Actions & { mode: Exclude<Mode, 'finder'> 
   return (
     <div className={s.browse} data-mode={mode}>
       <div className={s.art}>
-        <Wheel selected={actions.selected} current={current} choose={choose} />
+        <Wheel
+          expanded={mode === 'expanded'}
+          selected={actions.selected}
+          current={current}
+          choose={choose}
+        />
         <p>{quarter ? text.drag : text.tap}</p>
       </div>
       <div className={s.selection}>
@@ -204,11 +209,20 @@ function Picker({
 
   const editor = useIntensity(aromas, { values, change });
   const actions = { selected, toggle };
+  const CustomPicker = mode;
+  const control =
+    typeof CustomPicker !== 'string' ? (
+      <CustomPicker {...actions} />
+    ) : CustomPicker === 'finder' ? (
+      <Finder {...actions} />
+    ) : (
+      <Browse mode={CustomPicker} {...actions} />
+    );
 
   return (
     <div className={s.picker} {...editor.handlers}>
-      {mode === 'finder' ? <Finder {...actions} /> : <Browse mode={mode} {...actions} />}
-      <p>{text.hold}</p>
+      {control}
+      {typeof mode === 'string' && <p>{text.hold}</p>}
       {editor.overlay}
     </div>
   );
