@@ -245,7 +245,7 @@ Taste profile and Taste evolution 3D SHALL use the complete pinned Cloudy Mounta
 - **AND** absent observations, reduced motion and unavailable 3D rendering retain the existing accessible alternatives
 
 ### Requirement: Shino Painted Petals
-Shino SHALL use Painted Petals for Taste profile and Kiln freckles for Taste evolution 3D. Both views MUST preserve the detailed Shino rim angles, recorded strengths and infusion assignments.
+Shino SHALL use Painted Petals for Taste profile and Kiln freckles for Taste evolution 3D. Both views MUST preserve the detailed Shino rim angles, recorded strengths and infusion assignments. The 2D petals SHALL use a soft-edged Mineral wash derived from each aroma’s pinned color. Only the petal finish changes. The iron dots MUST retain their shape, size, color, position and inspection behavior.
 
 #### Scenario: Move between the Shino wheel and Taste profile
 - **WHEN** the user switches between Full wheel and Taste profile
@@ -257,6 +257,18 @@ Shino SHALL use Painted Petals for Taste profile and Kiln freckles for Taste evo
 - **THEN** the profile shows translucent colored petals over a warm ceramic ground with fine crackle sampled from the Full wheel
 - **AND** each measured point appears as an irregular iron-colored brush mark without a line joining the petal tips
 - **AND** the marks and petals remain visible while the texture loads or if it cannot be decoded
+
+#### Scenario: Read a single infusion on a phone or desktop
+- **WHEN** a viewer isolates an infusion containing pale and dark aromas
+- **THEN** the petals fade toward the center and deepen through the body so even pale petals stand out from the surrounding clay
+- **AND** the fine cracks continue visibly through the translucent color, without a solid border or an opaque fill
+- **AND** the same finish appears in Shino 2D history and gallery previews for their respective observations
+
+#### Scenario: Compare overlapping washes
+- **WHEN** a viewer shows All infusions with repeated aromas or traces one aroma
+- **THEN** the visible petals layer translucently without forming an opaque patch that hides the measured marks
+- **AND** every occurrence keeps its original bearing, intensity radius and table access, even if marks coincide
+- **AND** clearing the trace restores the same wash without accumulating more pigment
 
 #### Scenario: Inspect successive infusions
 - **WHEN** the taster switches to Taste evolution 3D
@@ -296,8 +308,8 @@ Ink currents SHALL use translucent ribbons tinted by each aroma’s versioned co
 - **AND** reduced motion gives the same settled appearance and selection immediately
 
 #### Scenario: Preview the selected artwork
-- **WHEN** a viewer sees the Ink currents profile and Brush wakes in an eligible gallery hover or the locked Spring Mist sample
-- **THEN** the two views show their corresponding Watercolor artwork using only the fixed example
+- **WHEN** a viewer sees the Ink currents profile and Brush wakes in an eligible gallery hover or locked sample for a current TeaWheel edition
+- **THEN** the two views show their corresponding Watercolor artwork using only the standard Yunnan Dian Hong example
 - **AND** the locked sample remains a still image and the underlying tasting stays unchanged
 
 ### Requirement: Ground-level profiles in live Taste evolution 3D
@@ -602,3 +614,261 @@ In Shino Taste evolution 3D, selecting one outer aroma in a tracked tasting SHAL
 - **THEN** removal breaks both adjacent strokes and rescoring moves the relevant endpoints with their freckles
 - **WHEN** the saved tasting is reopened in owner or authorized shared review and the same aroma is traced
 - **THEN** the seam follows the saved observations on the pinned Shino wheel, with the same gaps
+
+### Requirement: Sea of mist in Taste profile
+A Cloudy Mountains tasting SHALL show Sea of mist directly from above. Visible outer aromas MUST shape a blue-green bank with scalloped ink contours, curled crests and a translucent center over the mountain. Each aroma’s strongest visible reading SHALL set its crest’s reach. All its visible readings SHALL contribute to fullness. Only the original points in their versioned colors SHALL represent observations.
+
+#### Scenario: Read a cloud from above
+- **WHEN** a viewer opens All with multiple neighboring aromas
+- **THEN** their crests merge into one bank above the painted wheel, with five strength guides and the landscape visible through the center
+- **AND** each point retains its detailed wheel bearing and effective radius, with no extra point, label or target on a decorative curl
+- **WHEN** the viewer isolates a single aroma
+- **THEN** the cloud follows that aroma alone and the empty bearings acquire no extra crests
+
+#### Scenario: Change a weaker observation
+- **GIVEN** Jasmine is recorded at 3 in infusion 1 and 5 in infusion 3
+- **WHEN** the taster lowers the first score to 2 on Full wheel and returns to All
+- **THEN** the first point moves from 60% to 40% of the maximum radius and the Jasmine crest becomes less full
+- **AND** the strongest point and reach stay at 100%, and other aromas retain their coordinates
+- **AND** in 3D the first bank changes shape while the third bank retains its geometry
+
+#### Scenario: Add and remove an aroma
+- **WHEN** a taster adds a previously absent outer aroma to one infusion
+- **THEN** the plan gains a crest on its bearing and that infusion’s volume grows around the new point
+- **WHEN** the taster removes that pick
+- **THEN** both views return to the same shapes and observations as before the addition
+
+#### Scenario: Distinguish unset and repeated scores
+- **WHEN** two readings of one aroma have an unset strength and an explicit four
+- **THEN** both points lie at 80% without averaging or displacement
+- **AND** each remains separately inspectable in the table with the correct strength status, and viewing the cloud records no score
+
+### Requirement: Sea of mist in Taste evolution 3D
+Cloudy Mountains SHALL show one solid cloud for each infusion with drawable observations. The picks, bearings and effective strengths MUST shape its rounded, scalloped silhouette. Each cloud MUST stay filled without holes, loops or thin strands throughout orbit. Side thickness and changing occlusion MUST come from volume within the level. Flat cards, camera-facing cutouts and extruded copies of a single outline cannot substitute for these volumes.
+
+#### Scenario: Inspect one infusion
+- **WHEN** an infusion contains observations on widely separated bearings and the viewer orbits it
+- **THEN** its lobes merge into one filled body with no visible openings, hollow rings or connecting lines of mist
+- **AND** changing one observation reshapes the body while the remaining measured points stay in place
+
+#### Scenario: Orbit clouds above the wheel
+- **WHEN** a viewer rotates a multi-infusion tasting from the front to the side and tilts toward overhead
+- **THEN** billows pass in front of one another, reveal previously hidden surfaces and retain rounded thickness from the side
+- **AND** the same measured points, leaders, level controls and inspection targets stay aligned above the tilted Cloudy Mountains wheel
+- **AND** an orbit does not activate a point on release
+
+#### Scenario: Recognize the overhead illustration in the tower
+- **WHEN** a viewer turns and tilts a populated infusion
+- **THEN** the painted scallops, pale highlights and blue-green ink curls follow the rounded surface and disappear behind nearer billows
+- **AND** the painted detail leaves the silhouette filled and keeps measured points visible at their original locations
+
+#### Scenario: Preserve discontinuities
+- **WHEN** the same aroma occurs in infusions 1, 3 and 20 with no other observations
+- **THEN** its points sit on the wheel, two intervals above it and nineteen intervals above it at one bearing
+- **AND** the clouds leave open gaps across missing infusions, with no connecting wash, substitute bank or extra numbered control
+- **WHEN** an intervening group contains only inner choices
+- **THEN** it contributes no cloud or measured point
+
+#### Scenario: Inspect a session or an empty group
+- **WHEN** tracking is off
+- **THEN** both views use only the unnumbered session picks at their existing placement, with no hidden assignments or numbered controls
+- **WHEN** the visible selection has no drawable occurrences
+- **THEN** its localized empty state leaves the other groups and Full wheel reachable without a synthetic cloud or sample point
+
+### Requirement: Sea of mist inspection and continuity
+Sea of mist SHALL follow the resolved Cloudy Mountains drawing in live, owner and authorized public views across phone and desktop layouts. Both views MUST keep the shared read-only tracing panel, accessible inspection, reversible transitions, camera controls and recovery behavior. Taste profile MUST remain usable independently of the 3D renderer.
+
+#### Scenario: Inspect through a change of view
+- **WHEN** a viewer chooses an infusion
+- **THEN** only its cloud shapes the plan and the tower subdues other populated levels at their original heights
+- **WHEN** the viewer traces an aroma, switches between views and focuses a populated table cell
+- **THEN** the trace and panel tab survive the switch, and cell focus identifies exactly that occurrence even behind a billow
+- **AND** keyboard and touch inspection, independent Names and Infusions toggles, zoom, reset and All leave tasting data unchanged
+
+#### Scenario: Reopen a pinned result
+- **WHEN** an owner or authorized visitor reopens a Cloudy Mountains result after a change of default, picker availability or language
+- **THEN** the clouds use the permitted result’s pinned wheel, observations and colors with localized labels
+- **AND** public review exposes no private controls or draft data
+- **AND** another drawing with the same aroma collection retains its own artwork
+
+#### Scenario: Reverse motion or recover from a rendering failure
+- **WHEN** the viewer reverses a lift before it settles
+- **THEN** the same mountain and measured points follow the visible pose back to the requested view without an intervening generic folded profile
+- **AND** reduced motion presents the settled result immediately
+- **WHEN** 3D fails during loading or inspection
+- **THEN** localized recovery and retry preserve the selection and access to the panel, Taste profile and Full wheel
+- **AND** a successful retry displays the current tasting without stale clouds or lost edits
+
+### Requirement: Independent Taste profile display settings
+Live, owner and authorized public Taste profile views SHALL always show localized names and omit the Names checkbox. The Infusions checkbox SHALL appear at the right end of the 2D camera bar when tracking is enabled. Infusions SHALL start on when tracking is enabled. Each projection MUST remember its own choices only for the open tasting.
+
+#### Scenario: First entry from Full wheel
+- **WHEN** a viewer opens Taste profile from infusion 3 of a tracked tasting
+- **THEN** the drawing shows its printed aroma and family names, the infusion column and all infusions
+- **AND** the panel, accessible inspection text and point hints still identify aromas in the current language
+
+#### Scenario: Keep views independent within one tasting
+- **WHEN** the viewer disables Infusions in Taste profile and first opens Taste evolution 3D
+- **THEN** the tower starts with both controls enabled and retains the shared selection and panel tab
+- **WHEN** the viewer changes the tower controls and revisits Taste profile via Full wheel
+- **THEN** the 2D view still shows names with Infusions off
+- **AND** changing the language, resetting the camera or revisiting 3D preserves each projection's choices
+- **WHEN** the viewer reloads, closes and reopens the tasting or opens a different tasting
+- **THEN** each view starts with its own defaults, without reading or writing persistent label preferences
+
+#### Scenario: Hide only the shortcuts
+- **WHEN** the viewer disables Infusions while inspecting a single infusion or tracing an aroma
+- **THEN** the numbered column and its All button disappear together and cannot receive focus
+- **AND** the current inspection, printed names, camera zoom and panel controls remain available
+- **WHEN** the viewer selects another infusion in the panel and enables Infusions again
+- **THEN** the column reflects the new selection
+
+### Requirement: Taste profile infusion side column
+When Infusions is on and tracked choices exist, Taste profile SHALL show a vertical column to the right of the drawing with All above the ascending recorded numbers. The column MUST use the same inspection as the tracing panel and 3D view. Display controls and inspection MUST leave the tasting's observations and brewing data unchanged.
+
+#### Scenario: Isolate one infusion and restore all
+- **WHEN** a viewer chooses 5 in the column while tracing an aroma
+- **THEN** only infusion 5 is shown in the plan, the trace clears, and the number, table and Infusions tab agree
+- **WHEN** the viewer chooses that active group again or activates All in the column or panel
+- **THEN** all recorded occurrences return, including coincident points, with no active group, cell or trace
+- **AND** the column's All button is disabled while the full unfiltered profile is visible
+- **WHEN** a viewer selects a single cell or aroma
+- **THEN** the corresponding number or contributing numbers are indicated and All can clear the inspection
+
+#### Scenario: Return to editing or review
+- **WHEN** a live taster starts on 3, explicitly selects 5 in the column, chooses All and returns to Full wheel
+- **THEN** the eligible editor resumes on 5 under the existing manual selection rule
+- **AND** choosing All without choosing another number preserves the starting working infusion
+- **WHEN** a reviewer returns to Full wheel after choosing All
+- **THEN** the review shows all infusions without changing the saved tasting or access rights
+
+#### Scenario: Omit unavailable numbers
+- **WHEN** recorded infusions are 1, 3 and 20 and the live working number 4 is empty
+- **THEN** the column offers only All, 1, 3 and 20, and 4 gains no artificial point or button
+- **WHEN** a tracked tasting has no choices
+- **THEN** the empty profile has no column and retains access to Full wheel
+- **WHEN** tracking is off
+- **THEN** neither checkbox is offered and no numbered column or All action appears
+
+#### Scenario: Use a short or narrow screen
+- **WHEN** the viewer inspects a tasting with 20 infusions on desktop or a phone as narrow as 320 CSS pixels
+- **THEN** keyboard and touch users can reach All and every number in the right column, scrolling it vertically as needed
+- **AND** the column, zoom controls and localized checkboxes do not overlap one another or require horizontal page scrolling
+- **AND** controls have visible focus, accessible names and discernible checked, selected and disabled states
+
+### Requirement: Sharp Ink rim rotation for Cloudy Mountains
+
+Cloudy Mountains Taste evolution 3D SHALL retain its resting detail throughout orbit, tilt, zoom and lift. Each populated cloud SHALL have rounded volume, a continuous dark ink outline and blue-green shading. The illustration MUST follow only upward-facing upper surfaces and fade toward the horizon. Side walls and undersides MUST remain free of illustration from every viewpoint.
+
+#### Scenario: Hold and release a rotation
+- **WHEN** a viewer drags a populated tower by mouse or touch through several angles and pauses before releasing
+- **THEN** the orientation follows the gesture with sharp contours and stable surface detail throughout the drag
+- **AND** at the same pose and zoom, release produces no resolution change, sharpening pass or accidental point selection
+
+#### Scenario: Tilt past the painted tops
+- **WHEN** a viewer tilts from above toward a grazing angle
+- **THEN** the crest stays attached to its cloud, is occluded by nearer lobes and fades smoothly near the horizon
+- **AND** visible side walls and lower surfaces show only shading and the contour, even while part of the top is visible
+- **AND** a view directly from the side or below shows no picture
+
+#### Scenario: Inspect a pinned tasting
+- **WHEN** a live taster, owner or authorized visitor rotates by keyboard, zooms, resets or changes selection
+- **THEN** the same measured points, gaps, traces, labels, leaders and inspection targets remain aligned with the pinned drawing and level heights
+- **AND** access, stored observations, the full wheel and the 2D plan remain unchanged
+
+#### Scenario: Recover after 3D drawing fails
+- **WHEN** drawing fails during orbit
+- **THEN** the localized retry action, table and independent 2D view remain available
+- **AND** successful retry restores the current tasting with the same sharpness and placement rules
+
+### Requirement: Fine lines for one aroma across consecutive infusions
+
+Taste evolution 3D SHALL show fine trace lines only with infusion tracking enabled, all infusions in scope and one outer aroma traced. It SHALL draw exactly one straight line between that selection's marks at infusion numbers n and n + 1 and leave a gap if either mark is absent. Live, saved and authorized shared views SHALL use the tasting's pinned wheel for selection identity, placement and colors.
+
+#### Scenario: Start or replace a trace
+- **WHEN** a tracked tasting opens in 3D with all infusions visible and no aroma selected
+- **THEN** no fine trace lines appear, including on hover
+- **WHEN** the viewer selects Jasmine by its row, aroma selector or plotted point and it occurs in infusions 1 through 6
+- **THEN** five fine lines follow Jasmine alone, even if other aromas also occur in all six infusions
+- **WHEN** the viewer switches to Moss, recorded in 1, 2, 3, 5 and 6
+- **THEN** the Jasmine lines disappear and only the Moss connections 1–2, 2–3 and 5–6 appear
+
+#### Scenario: Keep one or more missing infusions visible as a break
+- **WHEN** the traced aroma occurs in 1, 2, 5 and 6
+- **THEN** the only connections are 1–2 and 5–6 with no bridge across 3 and 4
+- **AND** the same break applies whether those infusions are unrecorded, empty, contain only inner choices or contain other aromas, even ones of the same family or color
+- **WHEN** the only occurrences are in 1, 3 and 6
+- **THEN** each occurrence remains inspectable with no line
+
+#### Scenario: Trace the same design on different collections
+- **WHEN** two named wheels use Lotus folio with different compatible collections
+- **THEN** each trace follows the marks and colors of its own tasting, including when the same aroma has a different position in the other collection
+- **AND** a different selection with the same translated name or a related meaning cannot fill a gap
+
+#### Scenario: Reopen a historical tasting after the wheel changes
+- **WHEN** a named wheel is renamed, reassigned or retired after a tasting is saved
+- **THEN** the owner and an authorized viewer of the shared result see the original trace endpoints, gaps and artwork when they select that aroma
+- **AND** an older Minimalist tasting retains its original marks while a Glazed Cup tasting retains its pearls and ribbons
+
+#### Scenario: Leave the whole-aroma trace
+- **WHEN** the viewer inspects a single infusion or a populated cell, clears the trace or chooses All
+- **THEN** all fine trace lines disappear even if the surrounding infusions remain visible
+- **WHEN** the viewer selects an aroma across all infusions again
+- **THEN** the connections return for that aroma alone
+- **AND** hiding or showing infusion labels does not change the trace
+
+#### Scenario: Keep the trace specific to tracked 3D data
+- **WHEN** the viewer moves an active trace to Taste profile and then back to Taste evolution 3D
+- **THEN** the 2D view retains the aroma selection without the fine lines and the 3D view restores its valid connections
+- **AND** Full wheel, untracked data and groups without drawable aromas never acquire fine trace lines
+
+#### Scenario: Keep the marks and the wheel readable
+- **WHEN** the viewer rotates, zooms or resizes a traced 3D scene
+- **THEN** the fine line stays aligned with both measured marks at their actual infusion heights and displayed strengths, including equal strengths and the existing unscored fallback
+- **AND** the wheel retains its underlying artwork, including any Glazed Cup ribbons or Citrus surface, without a second trace line for the same pair
+- **AND** the line adds no selectable value, hides no endpoint and leaves the table, labels and inspection controls usable
+
+#### Scenario: Update the trace with live observations
+- **WHEN** an edit removes the middle occurrence of an aroma traced through 1, 2 and 3
+- **THEN** both connections disappear without a new 1–3 connection
+- **WHEN** the observation returns or its strength changes while the trace is active
+- **THEN** the current pairs follow the updated marks and tracing itself changes no tasting data
+
+### Requirement: Lotus folio veined paper petals
+
+Lotus folio SHALL render Taste profile and Taste evolution 3D with the same matte paper fibres as the wheel, fine curved veins and the published aroma pigments. The finish MUST preserve the measured tip, original bearing, intensity, selection and inspection target of every petal.
+
+#### Scenario: Switching from Full wheel to Taste profile
+- **WHEN** a taster opens a Lotus profile with recorded aromas
+- **THEN** the overhead petals show wheel-scale paper grain clipped to their silhouettes, a fine central vein and lighter side veins without glossy highlights
+- **AND** the center has no stem and the original wheel, labels and markers remain readable
+
+#### Scenario: Opening and inspecting the blooms
+- **WHEN** a taster enters 3D, rotates, zooms or selects an infusion or aroma
+- **THEN** each fibre stays attached to the same part of its petal through rotation, tilt and zoom, with tips aligned to the corresponding observations
+- **AND** the taster can still distinguish selected points, missing scores, recorded scores and any eligible aroma traces
+
+#### Scenario: Paper cannot load
+- **WHEN** the fibre image is pending or unavailable
+- **THEN** colored matte petals, veins and interactive marks remain available in both views
+- **AND** a later successful load adds the grain without resetting the camera or selection
+
+### Requirement: One shared Lotus stem
+
+Taste evolution 3D SHALL show one subtle, gently curved stem connecting the Lotus blooms when at least two infusion levels contain measured petals. The stem MUST be decorative and independent of aroma selection and consecutive-aroma traces.
+
+#### Scenario: Several infusions with a gap
+- **GIVEN** Lotus infusions 1, 3 and 4 have measured aromas and infusion 2 has none
+- **WHEN** the taster enters 3D and rotates the scene
+- **THEN** one stem connects the bases of all three blooms at their existing heights and the gap contains no invented flower, point or trace
+- **AND** the stem remains visible over the lower petals throughout rotation
+- **AND** the stem adds no selection target or label and does not obstruct the marks
+
+#### Scenario: Fewer than two populated levels
+- **WHEN** the Lotus scene is empty, untracked or has only one populated level
+- **THEN** no connecting stem or extra bloom appears and the existing empty or single-profile presentation is preserved
+
+#### Scenario: Returning to a flat view
+- **WHEN** the taster returns from 3D to Taste profile or Full wheel
+- **THEN** the stem disappears with the lift and remains absent in the settled flat view
+
