@@ -46,9 +46,54 @@ BACKUP_PUBLISHER = (
 RECOVERY_PUBLISHER = BACKUP_PUBLISHER | {
     "recovery_publisher.py": "deployment/provider/recovery_publisher.py"
 }
+TRAFFIC_PUBLISHER = (
+    RECORDS
+    | {name: JOB[name] for name in ("edge_jobs.py", "relay.py")}
+    | {"traffic_publisher.py": "deployment/provider/traffic_publisher.py"}
+)
+ACTIVITY_PROBE = TRAFFIC_PUBLISHER | {
+    "activity_probe.py": "deployment/provider/activity_probe.py",
+    "authority.py": "deployment/authority.py",
+}
+INSPECTOR_PUBLISHER = (
+    RECOVERY_PUBLISHER
+    | {
+        name: JOB[name]
+        for name in (
+            "inspection.py",
+            "github_reader.py",
+            "authority_checks.py",
+            "authority.py",
+            "dispatch.py",
+        )
+    }
+    | {
+        f"{name}.py": f"deployment/{name}.py"
+        for name in (
+            "builds",
+            "cloud",
+            "launch",
+            "performance",
+            "recovery",
+            "release",
+            "snapshot",
+        )
+    }
+    | {
+        f"config/{name}.py": f"backend/config/{name}.py"
+        for name in ("__init__", "deployment", "flag_keys", "managed", "social")
+    }
+    | {"inspector_publisher.py": "deployment/provider/inspector_publisher.py"}
+)
 SUPERVISION = RECORDS | {
     f"{name}.py": f"deployment/provider/{name}.py"
-    for name in ("edge_jobs", "relay", "worker_runtime", "worker_lifecycle", "worker_cleanup")
+    for name in (
+        "edge_jobs",
+        "relay",
+        "worker_runtime",
+        "worker_lifecycle",
+        "worker_cleanup",
+    )
 }
 WORKER = {
     "receiver.py": "deployment/provider/receiver.py",
@@ -75,6 +120,9 @@ PACKAGES = dict(
     layer=LAYER,
     pins=PINS,
     supervision=SUPERVISION,
+    traffic_publisher=TRAFFIC_PUBLISHER,
+    activity_probe=ACTIVITY_PROBE,
+    inspector_publisher=INSPECTOR_PUBLISHER,
     backup_publisher=BACKUP_PUBLISHER,
     recovery_publisher=RECOVERY_PUBLISHER,
     worker=WORKER,
@@ -126,6 +174,9 @@ def release_bundle(root, destination, checkpoint, controller):
         "backup_publisher",
         "recovery_publisher",
         "supervision",
+        "traffic_publisher",
+        "activity_probe",
+        "inspector_publisher",
     ):
         data, proof = build(root, PACKAGES[name])
         manifest["packages"][name] = proof
