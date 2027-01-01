@@ -20,9 +20,9 @@ The local procedure depends on the job inventory in task 1.1.
 
 The coordinator integrates groups 1 and 2.
 
-- [ ] 3.1 Run all six groups in the task worktree. Record the results.
-- [ ] 3.2 Check concurrent worktree isolation. Coordinate the protected workflow hash and artifact requirements with the release owner.
-- [ ] 3.3 Check both required GitHub statuses on the pull request. Record the duration and rollback procedure.
-- [ ] 3.4 Run strict OpenSpec and workflow checks. Review the final change against each requirement.
+- [x] 3.1 Run all six groups in the task worktree. Record the results.
+- [x] 3.2 Check concurrent worktree isolation. Coordinate the protected workflow hash and artifact requirements with the release owner.
+- [x] 3.3 Check both required GitHub statuses on the pull request. Record the duration and rollback procedure.
+- [x] 3.4 Run strict OpenSpec and workflow checks. Review the final change against each requirement.
 
 Archive the completed work before merge. Update local main immediately after GitHub reports the merge.
