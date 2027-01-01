@@ -55,6 +55,10 @@ class Head:
     verified_at: str
 
 
+class PendingTimestamp(ValueError):
+    """The stored object's timestamp falls just beyond the reader's clock."""
+
+
 def verified_head(s3, bucket, database, backup_at, now):
     if not SHA256.fullmatch(database) or not re.fullmatch(
         "[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", bucket
@@ -66,6 +70,8 @@ def verified_head(s3, bucket, database, backup_at, now):
     head = json.loads(raw, object_pairs_hook=unique)
     verified = datetime.fromisoformat(head["verified_at"])
     mark = head["committed"]
+    if timedelta() < modified - now <= timedelta(seconds=1):
+        raise PendingTimestamp("Journal object timestamp has not been reached")
     if (
         set(head) != FIELDS
         or head["database"] != database

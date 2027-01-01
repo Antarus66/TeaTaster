@@ -136,7 +136,8 @@ credential or observation from a pull request or an image archive.
   encrypted, versioned evidence bucket. Render the proposed policy
   fragments with `evidence_policy.py`. Initialize once under setup authority
   with `Store.initialize()` and [the coordination records](DRILL.md#interrupted-preparation)
-  after confirmed closure. Never initialize on a
+  after confirmed closure. For an existing site with an untouched original
+  ledger, follow [manual adoption](MANUAL-BASELINE.md) instead. Never initialize on a
   failed read. Only conditional changes to the current lock are permitted.
   The two workflow roles can invoke their own controller only. They have
   no direct access to evidence or edge writes. Check effective permissions

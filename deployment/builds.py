@@ -123,6 +123,9 @@ def unpack(path, expected, digest, directory):
                 or row.flag_bits & 1
             ):
                 raise ValueError("Unsafe release entry")
+        if sum(row.file_size for row in rows) > shutil.disk_usage(directory).free:
+            raise ValueError("Insufficient temporary storage for release files")
+        for row in rows:
             with (
                 archive.open(row) as source,
                 (directory / row.filename).open("xb") as target,

@@ -257,6 +257,14 @@ and [DescribeKeyValueStore](https://boto3.amazonaws.com/v1/documentation/api/lat
 
 ## Execution time
 
+Size the prepare controller's temporary disk for the compressed archive,
+all three extracted images and the contract at the same time. The first
+protected rehearsal build exceeded 512 MB before extraction. Check the
+actual candidate against the configured capacity before registration.
+Use the [binding inventory](BINDING-INVENTORY.md) to compare a clean
+build with the account. A generic IAM resource placeholder cannot prove
+permission on a numbered function. Test the actual target separately.
+
 Install matching controller and layer versions. Use the Lambda
 [remaining time](https://docs.aws.amazon.com/lambda/latest/dg/python-context.html)
 for each invocation. Limit work to the earliest of that timeout, the

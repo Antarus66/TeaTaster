@@ -382,6 +382,26 @@ readiness, and roll back a sequence-backed insert. Destroy the temporary
 cluster, including any advanced sequence. Never run this probe against
 the source. No successful receipt is written if cleanup or verification fails.
 
+For the first head of an existing source without any removals, the
+[bootstrap verifier](provider/journal_verifier.py) checks the source
+counter, events, identity mapping and locks. Run under a separate numbered
+function and a short-lived source-bound role. Permit reading the pinned
+backup reader parameter, bucket protection, event bytes and that database's
+head. Permit only conditional creation of that head. Exclude permission
+to write events or operate the release.
+
+Use the direct source from the serving configuration and compare its
+fingerprint with the current backup. Hold a separate migration session
+with a short idle timeout. Acquire a PostgreSQL SHARE ROW EXCLUSIVE lock
+with NOWAIT on the four tables in `TABLES`. Pass the backend PID, check
+the negative case without locks, then preview and verify under the locks.
+End the session immediately after verification. A fresh object can carry
+the next second's timestamp. The writer waits once under the same fence
+and rechecks the exact version. Never repeat an ambiguous write. Compare
+the stored version and the source again under a fresh lock before use.
+Remove the temporary role and function. This procedure never drains the
+site for a release. Later drills require a fresh independent head.
+
 The independent verifier calls `attest.publish` with a read-only UTC source
 cursor, a protected source fence reader, the last backup time and the previous
 head ETag (absent only on first initialization). Keep the source fenced for
@@ -389,7 +409,7 @@ the full comparison. Verify that the cursor is bound to the intended direct
 endpoint before supplying it. The verifier checks each event byte, prohibits
 a decreasing position and re-reads the written version. Give this role no
 event-write or release authority. On a race or any uncertainty, keep the gate
-closed and repeat verification before a drill. The independent publisher
+closed and repeat verification before a drill. The recurring publisher
 and its access to the actual fenced source remain to be configured.
 
 A failed or cancelled recovery job alerts the restricted topic. The hourly

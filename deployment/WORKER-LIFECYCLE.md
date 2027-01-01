@@ -59,8 +59,9 @@ Start the watchdog first. Only the watchdog writes `ready.json`.
 Only the supervisor creates `claim.json`. Both objects are conditional,
 encrypted, checksummed and versioned. The supervisor checks the owner
 decision, release and recovery slots and operation context on both
-sides of the claim. Registration requires a public predecessor and open
-gate. Maintenance requires a fresh relay request and matching closed gate.
+sides of the claim. Registration requires an open gate with a matching
+public predecessor or a verified [manual baseline](MANUAL-BASELINE.md).
+Maintenance requires a fresh relay request and matching closed gate.
 An existing claim or ambiguous launch stops retries.
 
 The watchdog uses the [EC2 client token filter](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstances.html),
@@ -75,8 +76,8 @@ alone cannot approve the business operation or release the lock.
 
 The synthetic rehearsal covers both principals, registration and
 maintenance preconditions, duplicate claims, uncertain writes, timeouts,
-lock changes and independent cleanup refusal. The current service lacks
-a verified public predecessor. Do not start workers there. Provision
+lock changes and independent cleanup refusal. A manual predecessor
+alone does not authorize workers. Provision
 and verify the independent plan writer, function and template permissions,
 isolated bootstrap, event routing, backup watchdog for process failure,
 resource inventory and alert delivery on disposable resources first.

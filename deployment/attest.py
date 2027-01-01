@@ -4,9 +4,10 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import re
+import time
 from uuid import UUID
 
-from journal import PREFIX, read, verified_head
+from journal import PREFIX, PendingTimestamp, read, verified_head
 from monitor import checksum
 
 
@@ -103,7 +104,15 @@ def publish(s3, bucket, database, cursor, fence, backup_at, *, previous_etag):
         ChecksumSHA256=checksum(body),
         **condition,
     )
-    current = verified_head(s3, bucket, database, backup_at, datetime.now(timezone.utc))
+    try:
+        current = verified_head(s3, bucket, database, backup_at, datetime.now(timezone.utc))
+    except PendingTimestamp:
+        # A new S3 object can be stamped at the next whole second. Keep
+        # the source locked, wait once, and re-read without a second PUT.
+        check()
+        time.sleep(1)
+        check()
+        current = verified_head(s3, bucket, database, backup_at, datetime.now(timezone.utc))
     if (
         result.get("VersionId") != current.version
         or current.sha256 != digest

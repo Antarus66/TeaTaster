@@ -209,6 +209,67 @@ Cleanup removed the subscription, queue and topic. The production alarm
 remained in ALARM with a confirmed email subscription and disabled timer.
 The test did not publish a production metric or contact a person.
 
+## Commissioning on 1 January 2027 UTC
+
+The [protected backup](https://github.com/Antarus66/TeaTaster/actions/runs/53163844523)
+on main `4c9e708d` produced a fresh versioned archive at 16:11 UTC.
+Independent readback matched the database, encryption, byte count and checksum.
+The source contained accounts. We preserved them. A temporary numbered
+verifier rejected an absent lock and checked identity mapping, source
+counters and the empty event stream under a separate database lock.
+The first conditional write produced a single head. Its S3 time was 0.67
+seconds after the verifier timestamp. Immediate confirmation failed. A
+second read-only verifier checked the same stored version between two
+successful fenced source observations. All temporary verifier roles and
+functions were removed.
+
+The [protected drill](https://github.com/Antarus66/TeaTaster/actions/runs/53164579075)
+restored this exact archive in isolation and validated the snapshot and
+runtime. Its receipt matched the head and backup, recorded 7.135 seconds,
+two replays and zero surviving restored sessions. A manual monitor invocation
+produced Fresh=1 at 16:18 UTC. The actual alarm and metric passed the release
+checker. All repository switches were confirmed off after rehearsal. The
+hourly rule remains disabled. This evidence expires. Recurring operation
+requires an independent verifier for later heads and tested scheduling.
+
+The [disposable Lightsail rehearsal](../../../deployment/ISOLATED-LIGHTSAIL.md)
+ran in Frankfurt with one Nano and a synthetic HTTPS response. Initial
+startup took 137.735 s. Replacement took 158.310 s and explicit reversal
+158.943 s. Each transition had 153 successful samples and no detected
+outage. Maximum sample gaps were 1.199 s and 1.309 s. The service was
+absent after cleanup at 461.641 s total. The observed tier was USD 7 per
+month, with an authorized rehearsal limit of USD 0.05. Actual billing was
+not yet available. These measurements exclude the production application,
+CloudFront gate and database maintenance.
+
+The independent operator compared the manual release to the archive and
+running service twice. The original state remains versioned and a
+separate manual marker now identifies deployment 8. The manual ledger
+has no candidate. All coordination records were idle, the edge stayed
+open, the guest journey passed and both alternate hosts returned 403.
+The current main controller cannot consume this new state until the
+change lands and is installed. Keep the release disabled.
+
+The two dormant controllers now use the reviewed main code and ordered
+SDK and provider layers. Prepare temporary storage increased from 512
+to 2048 MB. The compressed build alone was 698,826,885 bytes. The
+[binding inventory](../../../deployment/BINDING-INVENTORY.md) matched the
+main code and layer digests for all 31 targets. It found no numbered
+versions, 32 missing protected parameters and no reviewed installation
+plan. IAM returned a generic placeholder for the requested Lambda resources.
+That simulation cannot prove access. Verify effective positive and negative
+access before enabling release.
+
+The controller now checks combined unpacked size against remaining
+temporary space before extracting either archive. A regression test
+confirms that no entry is written when only the first one would fit.
+
+The [PR check](https://github.com/Antarus66/TeaTaster/actions/runs/53164649696/job/164632956390)
+timed out during the second sign-in in the account draft collision
+journey. The same journey passed five consecutive times through a
+fresh local gateway with the test identity provider. A fresh GitHub
+run is still required.
+
 ## Ownership
 
 This change owns the single-run path and its preflight. The active
