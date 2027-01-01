@@ -50,6 +50,7 @@ def request_policy(name):
             "HeaderBehavior": "whitelist",
             "Headers": _items(
                 "Accept", "Content-Type", "Origin", "X-CSRFToken", "If-Match",
+                "X-Email-Verification-Key", "X-Password-Reset-Key",
                 "X-Tea-Viewer", "X-Tea-Deployment", "CloudFront-Forwarded-Proto",
             ),
         },

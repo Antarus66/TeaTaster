@@ -141,6 +141,7 @@ class ViewerTests(unittest.TestCase):
         self.assertNotIn("Host", headers)
         self.assertNotIn("X-Forwarded-For", headers)
         self.assertTrue({"If-Match", "X-CSRFToken", "Origin", "Accept",
+                         "X-Email-Verification-Key", "X-Password-Reset-Key",
                          "CloudFront-Forwarded-Proto"}.issubset(headers))
         self.assertEqual(request["QueryStringsConfig"]["QueryStringBehavior"], "all")
         config = policy.distribution(
