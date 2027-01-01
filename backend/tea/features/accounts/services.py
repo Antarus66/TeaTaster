@@ -47,9 +47,7 @@ def _principal(request):
     record = records[-1]
     if record["method"] == "password" and user.has_usable_password():
         key = {"provider": "password", "uid": str(user.pk)}
-    elif (
-        record["method"] == "socialaccount" and sign_in_enabled(record["provider"])
-    ):
+    elif record["method"] == "socialaccount" and sign_in_enabled(record["provider"]):
         key = {"provider": record["provider"], "uid": record["uid"]}
         if not user.socialaccount_set.filter(
             **key, user__identity__isnull=False
