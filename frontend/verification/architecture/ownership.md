@@ -55,3 +55,15 @@ session and logout, draft recovery and replay, tea and tasting edits, profile
 parity, share access and revocation. The backend verifier passed 99 harness
 tests, 135 Django tests and 180 HTTP comparisons. This evidence covers the
 local stack and excludes live identity providers and concurrent language work.
+
+## Projection panel scroll appearance
+
+`ProfilePanel` owns the projection tracing panel and selects the existing shared
+`ScrollPanel` Celadon silk appearance. Readability and predictability come from
+using the named appearance already used by the live tasting panels. Cohesion
+stays in the design system; coupling is limited to the existing component API.
+The change preserves panel state, interactions and compact behavior. TypeScript
+review: no public type changes, casts, effects or suppressions were introduced.
+The live tasting Spring Profile and Spring Tower stories cover the wider rollers;
+phone stories retain the compact presentation. Verification results and any gaps
+are recorded in the pull request.

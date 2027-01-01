@@ -128,7 +128,13 @@ export default function ProfilePanel({ data, state, dispatch, mode, title, facts
   const showAll = () => select({ kind: 'all' });
 
   return (
-    <ScrollPanel title={context} hideTitle compact={small} className={s.scroll}>
+    <ScrollPanel
+      appearance="celadon-silk"
+      title={context}
+      hideTitle
+      compact={small}
+      className={s.scroll}
+    >
       <div className={s.intro}>
         <div className={s.facts}>
           {t(mode === 'live' ? 'profile.current' : 'profile.review')}

@@ -154,6 +154,8 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
     "COMPONENT_SPLIT_REQUEST": True,
+    # Preserve the published tasting state name.
+    "ENUM_NAME_OVERRIDES": {"StateEnum": ["active", "trashed"]},
     # Preserve the original operation names as versions are added.
     "SCHEMA_PATH_PREFIX": r"/api/v[12]",
     "POSTPROCESSING_HOOKS": [
@@ -167,6 +169,7 @@ INSTALLED_APPS += [
     "tea",
     "allauth",
     "allauth.account",
+    "allauth.headless",
     "allauth.socialaccount",
     *["allauth.socialaccount.providers." + name for name in PROVIDERS],
 ]
@@ -190,8 +193,26 @@ SOCIALACCOUNT_STORE_TOKENS = False
 SOCIALACCOUNT_QUERY_EMAIL = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
-ACCOUNT_UNIQUE_EMAIL = False
-ACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_ADAPTER = "tea.features.accounts.password.adapters.AccountAdapter"
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
+ACCOUNT_EMAIL_VERIFICATION = (
+    "none" if os.getenv("TEA_LOCAL_UNVERIFIED_EMAIL") == "1" else "mandatory"
+)
+ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = False
+ACCOUNT_LOGIN_ON_PASSWORD_RESET = False
+HEADLESS_CLIENTS = ("browser",)
+HEADLESS_FRONTEND_URLS = {
+    "account_confirm_email": "/account/verify-email#key={key}",
+    "account_reset_password_from_key": "/account/password-reset#key={key}",
+    "account_reset_password": "/account/password-reset",
+    "account_login": "/account/sign-in",
+    "account_signup": "/account/sign-up",
+}
+PASSWORD_AUTH = os.getenv("TEA_LOCAL_PASSWORD_AUTH", "0") == "1"
+PASSWORD_AUTH_MAIL = PASSWORD_AUTH
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 LOGIN_REDIRECT_URL = "/"
 
 # Avoid recording bearer links in Django's request error logs.

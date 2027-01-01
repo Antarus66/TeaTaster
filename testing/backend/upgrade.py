@@ -566,6 +566,10 @@ def original_shape(report, state, source, *, translated=False, rollback=False):
     check_lifecycles(inventory, storage, rollback)
     check_deletion_evidence(report, storage, rollback)
     if not rollback:
+        # Check app order around the headless configuration.
+        installed = inventory["apps"]
+        after_account = installed.index("allauth.account") + 1
+        assert installed.pop(after_account) == "allauth.headless"
         fields = inventory["models"]["tea.Identity"]["fields"]
         assert fields.pop("premium_styles") == (
             "models.BooleanField(db_default=False, default=False)"

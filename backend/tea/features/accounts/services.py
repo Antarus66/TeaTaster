@@ -42,13 +42,20 @@ def _principal(request):
     if not user.is_authenticated or not request.session.session_key:
         return None
     records = get_authentication_records(request, user)
-    if not records or records[-1]["method"] != "socialaccount":
+    if not records:
         return None
     record = records[-1]
-    if not sign_in_enabled(record["provider"]):
-        return None
-    key = {"provider": record["provider"], "uid": record["uid"]}
-    if not user.socialaccount_set.filter(**key, user__identity__isnull=False).exists():
+    if record["method"] == "password" and user.has_usable_password():
+        key = {"provider": "password", "uid": str(user.pk)}
+    elif (
+        record["method"] == "socialaccount" and sign_in_enabled(record["provider"])
+    ):
+        key = {"provider": record["provider"], "uid": record["uid"]}
+        if not user.socialaccount_set.filter(
+            **key, user__identity__isnull=False
+        ).exists():
+            return None
+    else:
         return None
     if not Session.objects.filter(
         session_key=request.session.session_key, expire_date__gt=now()
@@ -129,6 +136,18 @@ def start_verification(request, provider, purpose):
     _discard(request, _CHALLENGE)
     _discard(request, _PROOF)
     return _issue(request, _CHALLENGE, principal, purpose)
+
+
+def issue_password_proof(request, purpose):
+    principal = _principal(request)
+    if not principal or principal["provider"] != "password":
+        return False
+    if purpose not in ("delete", "export"):
+        return False
+    _discard(request, _CHALLENGE)
+    _discard(request, _PROOF)
+    _issue(request, _PROOF, principal, purpose)
+    return True
 
 
 def matches_verification(request, account):

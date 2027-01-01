@@ -10,6 +10,8 @@ function providerName(method: string | null) {
       return 'Facebook';
     case 'google':
       return 'Google';
+    case 'password':
+      return 'password';
     default:
       return null;
   }
@@ -21,6 +23,11 @@ async function verify(
   form: HTMLFormElement | null,
 ) {
   const { href, csrf, next } = await verificationTarget(from, purpose);
+
+  if (from.data.method === 'password') {
+    window.location.assign(new URL('/account/sign-in?purpose=' + purpose, window.location.origin));
+    return;
+  }
 
   if (!form?.isConnected) throw Error('Account closed');
 

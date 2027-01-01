@@ -105,6 +105,14 @@ The two Classic projections SHALL use the same deterministic Shallow folds outli
 - **THEN** the wash follows their outlines, retaining the original tint of repeated aromas and fading one-sided occurrences
 - **AND** folds and intermediate shading introduce no extra scores, infusion numbers or trace targets
 
+### Requirement: Projection panel scroll appearance
+The right-hand tracing panel SHALL use the same Celadon silk scroll appearance as the tasting details and selections panels, scaled to the tracing panel width. Compact layouts SHALL retain their existing green rules without rollers.
+
+#### Scenario: Switch between tasting views
+- **WHEN** a viewer switches from Full wheel to Taste profile or Taste evolution 3D on a desktop
+- **THEN** the right panel uses the same top and bottom Celadon silk artwork as the tasting panels, spanning the wider panel
+- **AND** the panel content, controls and scrolling remain usable
+
 ### Requirement: Projection tracing panel
 Only Taste profile and 3D SHALL display the wider scroll with Table and Infusions tabs, a localized aroma selector, selection summary and an All action when tracking applies. Both projections SHALL support manual inspection only, without Play, Pause or automatic infusion advancement. The scroll SHALL remain usable independently of the drawing.
 

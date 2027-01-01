@@ -66,6 +66,13 @@ class BoundaryTests(unittest.TestCase):
 
     def test_account_and_retention_interfaces(self):
         for caller, imports in {
+            "accounts/password": (
+                "from tea.features.accounts.services import issue_password_proof",
+                "from tea.features.accounts.services import session_provider",
+            ),
+            "accounts": (
+                "from tea.features.accounts.terms.queries import first_password_review",
+            ),
             "accounts/data": (
                 "from tea.features.accounts.services import expire_owner_sessions",
                 "from tea.features.accounts.terms.queries import receipts_for",
@@ -95,7 +102,11 @@ class BoundaryTests(unittest.TestCase):
             "tea/features/tastings/trash/services.py",
             "from tea.features.retention.services import reconcile",
         )
-        self.findings(*(["FEATURE_INTERFACE"] * 4))
+        self.write(
+            "tea/features/accounts/password/services.py",
+            "from tea.features.accounts.services import remove_verification_markers",
+        )
+        self.findings(*(["FEATURE_INTERFACE"] * 5))
 
     def test_registries_cannot_replace_the_feature(self):
         self.write("tea/models.py", "class Order(models.Model): pass")

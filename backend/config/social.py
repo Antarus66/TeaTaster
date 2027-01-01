@@ -9,6 +9,10 @@ PRODUCTION_PROVIDERS = tuple(
 SIGN_IN_RETRY = "/?signin=retry"
 
 
+def safe_return(destination):
+    return destination if destination in ("/new-degustation", "/collection") else "/"
+
+
 def local_providers(values):
     """Allow explicit on and off switches for local checks only."""
     active = []

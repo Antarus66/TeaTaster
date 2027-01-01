@@ -164,19 +164,33 @@ export const Guest: Story = {
   args: { draft: guestDraft },
 };
 
-async function checkGuestActions(surface: HTMLElement, names = ['Google', 'Facebook', 'GitHub']) {
+async function checkGuestActions(
+  surface: HTMLElement,
+  names = ['Google', 'Facebook', 'GitHub'],
+  emailSignIn = false,
+) {
   const scope = within(surface);
   const links = scope.getAllByRole('link');
   const providers = scope.getAllByRole('button', {
     name: /^(Sign in with|Увійти через|Přihlásit se přes) /,
   });
-  await expect(links).toHaveLength(4);
+  await expect(links).toHaveLength(emailSignIn ? 5 : 4);
   await expect(
     providers.map((button) => button.getAttribute('aria-label')?.split(' ').at(-1)),
   ).toEqual(names);
   await expect(links[3].compareDocumentPosition(providers[0])).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
+
+  if (emailSignIn) {
+    await expect(links[4]).toHaveAccessibleName(
+      /^(Sign in with email|Увійти з поштою|Přihlásit se e-mailem)$/i,
+    );
+    await expect(links[4]).toHaveAttribute('href', /^\/account\/sign-in/);
+    await expect(providers.at(-1)?.compareDocumentPosition(links[4])).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  }
 }
 
 export const GuestDetails: Story = {
@@ -225,7 +239,7 @@ export const GuestDetailsUkrainian: Story = {
 };
 
 export const GuestSignIn: Story = {
-  args: { draft: guestDraft, expanded: true, onProvider: fn() },
+  args: { draft: guestDraft, expanded: true, emailSignIn: true, onProvider: fn() },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: /^(Sign in|Увійти|Přihlásit se)$/ });
     trigger.focus();
@@ -237,7 +251,7 @@ export const GuestSignIn: Story = {
     await expect(
       within(dialog).getByRole('button', { name: /Close|Закрити|Zavřít/ }),
     ).toHaveFocus();
-    await checkGuestActions(dialog);
+    await checkGuestActions(dialog, undefined, true);
     await userEvent.keyboard('{Escape}');
     await waitFor(async () => await expect(dialog).not.toBeInTheDocument());
     await expect(trigger).toHaveFocus();
@@ -470,6 +484,21 @@ function openProfile(tower = false, all = false): NonNullable<Story['play']> {
           : /Taste profile|Профіль смаку|Chuťový profil/,
       }),
     );
+
+    const projectionPanel = canvasElement.querySelector(
+      '[data-appearance="celadon-silk"]:has([role="tabpanel"])',
+    );
+    await expect(projectionPanel).toBeInTheDocument();
+    const rollers = projectionPanel?.querySelector(':scope > span[aria-hidden]');
+    await expect(rollers).toBeInTheDocument();
+
+    if (projectionPanel?.getAttribute('data-compact') !== 'true' && rollers && projectionPanel) {
+      await expect(getComputedStyle(rollers).backgroundImage).toContain('celadon-head');
+      await expect(getComputedStyle(rollers).backgroundImage).toContain('celadon-foot');
+      await expect(rollers.getBoundingClientRect().width).toBeGreaterThan(
+        projectionPanel.getBoundingClientRect().width,
+      );
+    }
 
     if (all) await userEvent.click(await canvas.findByRole('button', { name: /^(All|Усі|Vše)$/ }));
 

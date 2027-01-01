@@ -40,12 +40,17 @@ def _controls(data, request):
     links = {"self": path}
     actions = {}
     if provider:
-        target = reverse("provider-login", args=[provider])
+        target = (
+            route("password-proof")
+            if provider == "password"
+            else reverse("provider-login", args=[provider])
+        )
+        action = "verify-password" if provider == "password" else "verify"
         if has_recent_proof(request, "export"):
             links["export-account"] = route("export-account")
         else:
             actions["verify-export"] = form(
-                "verify", target, next="/account", purpose="export"
+                action, target, next="/account", purpose="export"
             )
         if not data["protected"]:
             if confirmation := deletion_confirmation(request):
@@ -54,7 +59,7 @@ def _controls(data, request):
                 )
             else:
                 actions["verify-delete"] = form(
-                    "verify", target, next="/account", purpose="delete"
+                    action, target, next="/account", purpose="delete"
                 )
     return controls(links, actions)
 

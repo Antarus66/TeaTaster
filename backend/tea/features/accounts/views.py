@@ -21,8 +21,9 @@ from config.views import V2APIView
 from .adapters import local_github_adapter
 from .models import Identity
 from .serializers import SessionSerializer
-from .services import start_verification
+from .services import session_provider, start_verification
 from .terms.adapters import pending_registration
+from .terms.queries import first_password_review
 
 REAUTH_PARAMS = {
     "github": {"prompt": "select_account"},
@@ -78,7 +79,8 @@ def _session_response(request):
         social = user.socialaccount_set.filter(provider__in=settings.PROVIDERS).first()
         data = {
             "id": str(identity.pk),
-            "name": user.get_full_name() or user.username,
+            "name": user.get_full_name()
+            or ("" if session_provider(request) == "password" else user.username),
             "image": social.get_avatar_url() if social else None,
             "premium_styles": identity.premium_styles,
             "role": "admin" if user.is_staff and user.is_superuser else "member",
@@ -92,7 +94,13 @@ def _session_response(request):
         },
     }
     return Response(
-        present(request, session_data, discovery, pending_registration(request))
+        present(
+            request,
+            session_data,
+            discovery,
+            pending_registration(request),
+            first_password_review(request),
+        )
     )
 
 

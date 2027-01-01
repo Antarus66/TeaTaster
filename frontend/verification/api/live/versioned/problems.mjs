@@ -9,6 +9,7 @@ const problems = {
   409: ['conflict', 'Refresh the resource before continuing.'],
   412: ['precondition-failed', 'The supplied version did not match.'],
   415: ['unsupported-media-type', 'Send application/json.'],
+  429: ['too-many-requests', 'Wait before making another request.'],
   428: ['precondition-required', 'Supply the current version.'],
   503: ['unavailable', 'The service is temporarily unavailable.'],
 };

@@ -11,7 +11,12 @@ import { SessionContext } from '@/features/account/hooks/useSession';
 import { SignInContext } from '@/features/account/hooks/contexts/signInContext';
 import { SignInDialog } from '@/features/account/components/SignInDialog';
 import { RegistrationContext } from '@/features/account/hooks/contexts/registrationContext';
-import { offeredProviders, termsSource } from '@/features/account/services/session';
+import {
+  awaitingRegistration,
+  offeredEmailActions,
+  offeredProviders,
+  termsSource,
+} from '@/features/account/services/session';
 
 export function SessionProvider<Item>({
   children,
@@ -29,6 +34,7 @@ export function SessionProvider<Item>({
   const failedSignIn = failed || (session && !session.csrf);
   const status = failedSignIn ? 'failed' : session ? 'ready' : 'loading';
   const offered = session && status === 'ready' ? offeredProviders(session) : [];
+  const registration = session && termsSource(session);
 
   useEffect(() => {
     if (!erased) return;
@@ -75,9 +81,11 @@ export function SessionProvider<Item>({
       value={{
         user: session?.user,
         offeredProviders: offered,
+        emailActions: session && status === 'ready' ? offeredEmailActions(session) : undefined,
         featureFlags: status === 'ready' ? session?.feature_flags : undefined,
         failed,
         checking: sessionState.checking,
+        registrationPending: registration && awaitingRegistration(registration),
         erased,
         onAccountErased,
         refresh,
@@ -87,9 +95,7 @@ export function SessionProvider<Item>({
     >
       <SignInContext.Provider value={{ status, start, retry: refresh }}>
         {notice && <Alert>{t(notice)}</Alert>}
-        <RegistrationContext.Provider value={session && termsSource(session)}>
-          {children}
-        </RegistrationContext.Provider>
+        <RegistrationContext.Provider value={registration}>{children}</RegistrationContext.Provider>
         <form ref={providerForm} method="post" hidden>
           <Input type="hidden" name="csrfmiddlewaretoken" value={session?.csrf ?? ''} />
           <Input type="hidden" name="next" ref={returnPath} />

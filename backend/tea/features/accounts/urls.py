@@ -6,7 +6,7 @@ from allauth.socialaccount.providers.google.views import oauth2_callback as goog
 from allauth.socialaccount.providers.oauth2.views import OAuth2CallbackView
 from django.conf import settings
 from django.http import Http404
-from django.urls import path
+from django.urls import include, path
 
 from config.feature_flags import sign_in_enabled
 
@@ -43,4 +43,7 @@ for provider in settings.PROVIDERS:
         )
     )
 
-versioned = [path("session/", views.SessionView.as_view(), name="v2-session")]
+versioned = [
+    path("session/", views.SessionView.as_view(), name="v2-session"),
+    path("account/auth/", include("tea.features.accounts.password.urls")),
+]

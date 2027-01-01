@@ -173,7 +173,17 @@ async function readWheel(call) {
 export async function exercise(
   call,
   login,
-  { project, removeFixtures, stopDatabase, seedTeas, seedNotice, retire, changeAccess, catalog },
+  {
+    project,
+    removeFixtures,
+    stopDatabase,
+    password,
+    seedTeas,
+    seedNotice,
+    retire,
+    changeAccess,
+    catalog,
+  },
 ) {
   check((await call('ready')).ready === true);
   await call('headReady');
@@ -232,6 +242,7 @@ export async function exercise(
   await unavailableAccount(call);
   await read('session', 'unavailable');
   await call('v2MissingCurrent');
+  await password();
   await stopDatabase();
   check(JSON.parse(await call('outage', { anonymous: true })).ready === false);
   await call('headOutage', { anonymous: true });

@@ -32,7 +32,12 @@ function Details({ name, email, method, receipt }: AccountDetails) {
   const rows = [
     [t('memberAccount.name'), name || t('memberAccount.noName')],
     [t('memberAccount.email'), email || t('memberAccount.noEmail')],
-    [t('memberAccount.method'), method || t('memberAccount.noMethod')],
+    [
+      t('memberAccount.method'),
+      method === 'password'
+        ? t('passwordAccount.signInMethod')
+        : method || t('memberAccount.noMethod'),
+    ],
     [t('memberAccount.accepted'), accepted],
   ];
   const fields = rows.map(([label, value]) => (

@@ -8,8 +8,10 @@ export const SessionContext = createContext<{
   user: User | null | undefined;
   featureFlags?: Session['feature_flags'];
   offeredProviders?: readonly SignInProvider[];
+  emailActions?: { signIn: boolean; signUp: boolean; reset: boolean };
   failed: boolean;
   checking?: boolean;
+  registrationPending?: boolean;
   erased?: boolean;
   onAccountErased?: () => void;
   refresh: () => void;

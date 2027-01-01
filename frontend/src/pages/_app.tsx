@@ -14,8 +14,9 @@ import { restoreLanguage } from '@/shared/i18n';
 import { Layout } from '@/features/shell';
 
 function DraftScope({ children }: { children: React.ReactNode }) {
-  const { user } = useSession();
-  const owner = user === undefined ? '' : user?.id || 'guest';
+  const { user, registrationPending } = useSession();
+  const member = registrationPending ? undefined : user;
+  const owner = user === undefined ? '' : member?.id || 'guest';
   return <Drafts owner={owner}>{children}</Drafts>;
 }
 

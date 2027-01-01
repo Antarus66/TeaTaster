@@ -37,6 +37,8 @@ services:
       TEA_AUTH_GOOGLE: ${TEA_AUTH_GOOGLE:-1}
       TEA_AUTH_FACEBOOK: ${TEA_AUTH_FACEBOOK:-1}
       TEA_AUTH_FACEBOOK_LAUNCHDARKLY: ${TEA_AUTH_FACEBOOK_LAUNCHDARKLY:-0}
+      TEA_LOCAL_PASSWORD_AUTH: ${TEA_LOCAL_PASSWORD_AUTH:-0}
+      TEA_LOCAL_UNVERIFIED_EMAIL: ${TEA_LOCAL_UNVERIFIED_EMAIL:-0}
     depends_on:
       migrate: {condition: service_completed_successfully}
     healthcheck:

@@ -77,7 +77,7 @@ Provision an independent staff access service before rollout. It must issue a sh
 
 | Budget | Included paths |
 | --- | --- |
-| `LOGIN` | Provider starts and admin login |
+| `LOGIN` | Provider starts, email and password operations, and admin login |
 | `CALLBACK` | Provider callbacks |
 | `SHARE` | Share pages and public tasting reads, including focus revalidation |
 | `DATA` | Teas, tastings, share issuance, history and trash |

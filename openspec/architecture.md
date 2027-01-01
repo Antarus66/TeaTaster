@@ -230,6 +230,7 @@ An arrow points to a dependency. Each arrow permits only the interfaces that the
 
 ```text
 accounts.data --> accounts --> accounts.terms
+accounts.password --> accounts
 accounts.data --> collection, tastings, sharing, accounts.terms, retention
 tastings.trash --> retention
 sharing --> retention
@@ -274,8 +275,9 @@ The diagram above summarizes the workflows. An edge grants access only to the li
 
 | Caller | Direct dependencies |
 | --- | --- |
+| Accounts/password | Account session method and purpose-bound password proof |
 | Wheels, collection, accounts/terms, retention | No other feature |
-| Accounts | Terms registration adapters and notice snapshots |
+| Accounts | First password review query, registration adapters and notice snapshots |
 | Accounts/data | Account identity, session expiry, provider, proof and confirmation operations. Terms receipt query and representation. Tea, tasting, observation group, pick, purge receipt and grant models. Save owner lock. Retention erasure event and recovery error. |
 | Tastings | Collection tea model and serializer, wheel version model, snapshot readers and wheel serializer |
 | Sharing | Tasting model, active scope, result loading, lock and observation output. Public serializers alone also use the tea and wheel version models. Retention records grant revocation and ensures delivery. |

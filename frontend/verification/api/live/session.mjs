@@ -1,6 +1,5 @@
 // Adapt Node fetch to the same-origin browser contract. No request goes to an identity provider.
-export function createSession(origin) {
-  const fetchLocal = globalThis.fetch;
+export function createSession(origin, fetchLocal = globalThis.fetch) {
   const cookies = new Map();
   const document = {
     get cookie() {

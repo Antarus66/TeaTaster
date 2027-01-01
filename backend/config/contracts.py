@@ -59,6 +59,7 @@ def account_schemas(schemas):
         "additionalProperties": False,
     }
     for name in (
+        "PasswordOutcome",
         "AccountDetails",
         "AccountExport",
         "ExportTea",

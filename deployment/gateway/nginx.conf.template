@@ -14,6 +14,8 @@ map $uri $workload {
     default other;
     ~^/accounts/[^/]+/login/callback/?$ callback;
     ~^/(accounts/[^/]+/login|admin/login)/?$ login;
+    ~^/api/v2/account/auth/ login;
+    ~^/account/(verify-email|password-reset)/?$ password_link;
     ~^/(share|api/v2/public/tastings)(/|$) share;
     ~^/api/v2/(teas|tastings|trash)(/|$) data;
     ~^/admin(/|$) admin;
@@ -50,10 +52,12 @@ map "$upstream_http_content_type|$upstream_http_x_tea_style_nonce" $style_source
 }
 
 map $workload $page_referrer {
+    password_link no-referrer;
     default same-origin;
     share no-referrer;
 }
 map $workload $page_robots {
+    password_link "noindex, nofollow";
     default "";
     share noindex;
 }

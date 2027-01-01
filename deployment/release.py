@@ -209,6 +209,12 @@ OPERATIONS = {
     "/api/v2/account/terms/dismissals/": "POST",
     "/api/v2/account/": "GET DELETE",
     "/api/v2/account/export/": "GET",
+    "/api/v2/account/auth/signup/": "POST",
+    "/api/v2/account/auth/sign-in/": "POST",
+    "/api/v2/account/auth/verify-email/": "GET POST",
+    "/api/v2/account/auth/password-reset/": "POST",
+    "/api/v2/account/auth/password-reset/confirm/": "GET POST",
+    "/api/v2/account/auth/reauthenticate/": "POST",
 }
 STRICT_CASES = (
     "generated-pair", "aliases", "plain-json", "negotiated", "closed-controls", "problems",
