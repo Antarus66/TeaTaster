@@ -205,10 +205,10 @@ test('pointer, keyboard, duplicate, fixed emphasis and chip removal', async ({ p
     await nodes.filter({ hasText: new RegExp('^' + name + '$') }).press('Space');
   }
 
-  await expect(page.locator('svg [aria-pressed=true]')).toHaveCount(2);
-  await expect(lemon).toHaveAttribute('aria-pressed', 'false');
-  await lemon.press('Enter');
   await expect(page.locator('svg [aria-pressed=true]')).toHaveCount(3);
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('slider')).toBeVisible();
+  await page.getByRole('slider').press('Escape');
   await expect(lemon).toHaveAttribute('transform', transform);
   await expect(lemon.locator('text')).toHaveAttribute('font-weight', '700');
   await page.getByLabel('Remove Lemon').click();
@@ -257,6 +257,7 @@ test('hover previews picks and selection stays stronger across rings after a fam
     await page.mouse.move(1, 1);
     await expect(highlight).toHaveCSS('stroke-width', '3px');
     await expect(highlight).toBeVisible();
+    if (name === 'Lemon') await page.getByRole('slider').press('Escape');
   }
 
   await svg.screenshot({ path: info.outputPath('overview.png') });
@@ -282,7 +283,7 @@ for (const touch of [false, true]) {
       viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 },
     });
 
-    test('selected fill and outline extend together and the tip toggles the pick', async ({
+    test('selected fill and outline extend together and the tip opens intensity', async ({
       page,
     }) => {
       await roomDefault(page);
@@ -296,6 +297,7 @@ for (const touch of [false, true]) {
       await lemon.press('Enter');
       await expect(fill).toHaveAttribute('d', /A995,995/);
       await expect(outline).toHaveAttribute('d', await fill.getAttribute('d'));
+      await page.getByRole('slider').press('Escape');
       const { x, y } = await lemon.evaluate((sector) => {
         const point = new DOMPoint(0, -987).matrixTransform(sector.getScreenCTM());
         return { x: point.x, y: point.y };
@@ -307,6 +309,10 @@ for (const touch of [false, true]) {
         await page.mouse.click(x, y);
       }
 
+      await expect(page.getByRole('slider')).toBeVisible();
+      await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('slider').press('Escape');
+      await page.getByLabel('Remove Lemon', { exact: true }).click();
       await expect(lemon).toHaveAttribute('aria-pressed', 'false');
       await expect(fill).toHaveAttribute('d', /A980,980/);
     });
