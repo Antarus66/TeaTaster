@@ -1,6 +1,5 @@
 """Exercise the independent publisher against real relay and recovery readers."""
 
-from datetime import datetime, timedelta, timezone
 import unittest
 from unittest.mock import Mock, patch
 
@@ -215,9 +214,10 @@ class Publisher(unittest.TestCase):
                 Value=value,
                 LastModifiedDate=NOW,
             )
-        pin = lambda operation: hashlib.sha256(
-            rows[root + operation]["Value"].encode()
-        ).hexdigest()
+
+        def pin(operation):
+            return hashlib.sha256(rows[root + operation]["Value"].encode()).hexdigest()
+
         arn = f"arn:aws:lambda:eu-central-1:{ACCOUNT}:function:tea-evidence:2"
         env = dict(
             TEA_PUBLISHER_VERSION_ARN=arn,
