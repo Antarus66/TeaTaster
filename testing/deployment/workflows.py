@@ -111,7 +111,11 @@ def check_pull_request(document):
         raise ValueError("Smoke result must be required")
     if required["steps"][0].get("env") != {"RESULT": "${{ needs.smoke.result }}"} or required["steps"][0].get("run") != 'test "$RESULT" = success':
         raise ValueError("Smoke failure must fail the required check")
-    if not any(step.get("run") == "bash testing/deployment/pr-smoke.sh" for step in smoke["steps"]):
+    if not any(
+        step.get("run") == "bash testing/deployment/pr-smoke.sh"
+        and "if" not in step and "continue-on-error" not in step
+        for step in smoke["steps"]
+    ):
         raise ValueError("Missing smoke test")
     for job in jobs.values():
         if {"permissions", "environment", "secrets", "uses"} & job.keys():
