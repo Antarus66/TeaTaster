@@ -47,12 +47,10 @@ export function LiveWheel({ draft, tree, picks, size, group }: Props) {
 
   function pickAroma(node: Aroma) {
     void edit((current) => {
-      const activeGroup = current.tracking ? current.current : 0;
-
-      if (!sameWheel(current) || activeGroup !== group) return current;
+      if (!sameWheel(current)) return current;
 
       const picked = current.tracking
-        ? current.picks[node.id]?.includes(group)
+        ? current.picks[node.id]?.includes(current.current)
         : !!current.picks[node.id];
 
       if (outer.has(node.id) && picked) return current;
