@@ -305,9 +305,11 @@ On legacy artwork with a dashed rim, the wheel SHALL extend each selected outer 
 - **AND** labels, dividers, unselected neighbors, inner rings and the fitted wheel stay in place
 
 #### Scenario: Selection changes
-- **WHEN** a pick leaves the active selection through removal, tapping its extended tip or switching infusions
+- **WHEN** a pick leaves the active selection through chip removal or switching infusions
 - **THEN** its full sector immediately returns to the ordinary radius
-- **AND** hover or focus alone does not extend an unselected sector
+- **AND** hover or focus alone leaves the unselected sector at the ordinary radius
+- **WHEN** a taster activates the extended tip of an editable aroma
+- **THEN** its intensity slider opens and the tip stays extended
 
 #### Scenario: Read-only review
 - **WHEN** a saved or shared wheel displays selected aromas for the visible infusion filter
@@ -344,9 +346,10 @@ Flowing hues SHALL distinguish navigation from recording. Inspection SHALL be re
 
 #### Scenario: Pick and remove
 - **WHEN** a taster activates Orchid from the wide rim, the center or the compact list
-- **THEN** Garden flowers opens and Orchid toggles once for the current infusion, with matching selection feedback in Selections and wherever Orchid is visible
+- **THEN** Garden flowers opens and the slider edits Orchid in the current group
+- **AND** Orchid joins that group if absent. Its selection appears in Selections and wherever Orchid is visible
 - **AND** a selected aroma on a wide wheel has a deep fill and bold light label, the family has a dot and the rim keeps its shape
-- **AND** hover, keyboard focus and the intensity gesture do not cause an extra toggle
+- **AND** hover, focus and slider actions preserve that selection
 - **WHEN** the taster removes the last visible pick for that family
 - **THEN** its recorded marker clears independently of the inspected group and other infusions
 
@@ -390,9 +393,10 @@ Cloudy Mountains SHALL combine the family and subgroup palette of A · Quiet wit
 
 #### Scenario: Record and remove one occurrence
 - **WHEN** the taster activates Lemon on the detailed wheel or from the compact list
-- **THEN** Lemon toggles once for the current infusion or untracked session and the wheel, any open list and Selections agree
+- **THEN** the slider edits Lemon in the current group
+- **AND** Lemon joins that group if absent. The wheel, any open list and Selections show it as selected
 - **AND** a selected detailed label has a tinted sector, bold dark lettering and an outer dot
-- **AND** keyboard focus, hover, setting intensity and cancelling an intensity gesture do not cause an extra toggle
+- **AND** focus, hover, committing an intensity and dismissing the slider preserve that selection
 - **WHEN** the last visible pick in Citrus is removed
 - **THEN** its recorded marker clears without closing inspection or changing another infusion
 
@@ -455,7 +459,8 @@ Citrus SHALL allow family and subgroup navigation only on the compact wheel. Ope
 
 #### Scenario: Pick on the detailed print
 - **WHEN** a taster clicks Bright fruit or Citrus and then picks Lemon on the detailed rim
-- **THEN** only Lemon toggles, no inspection remains active and the fruit stays visible in the center
+- **THEN** Lemon is selected and its slider opens
+- **AND** the detailed wheel shows the fruit in the center with the inspection closed
 - **AND** the taster can reach the same aroma again by keyboard without opening a list
 
 #### Scenario: Inspect then record
@@ -491,8 +496,9 @@ In guest preview, live tasting and saved or public Full wheel views, a family or
 
 #### Scenario: Preserve individual choices
 - **WHEN** a taster activates an individual choice on an editable wheel
-- **THEN** only that choice toggles once for the current infusion or untracked session, and aroma strength and chip removal remain available
-- **AND** existing taste, texture and character choices remain independently selectable where present
+- **THEN** an eligible aroma joins the current group if absent and its intensity slider opens
+- **AND** the chip removes its own occurrence
+- **AND** each taste, texture and character toggles independently where present
 - **WHEN** a viewer uses the corresponding saved or shared result
 - **THEN** the same hierarchy remains readable without enabling edits
 
@@ -527,8 +533,10 @@ At a diameter of 620 CSS pixels or less, the grouped TeaWheel Ink currents Full 
 
 #### Scenario: Record and remove aromas
 - **WHEN** a taster activates an aroma in the dialog
-- **THEN** that aroma toggles once in the current infusion or untracked session and the dialog stays open
-- **AND** the pressed indication, group mark and Selections agree, with strength editing and chip removal still available
+- **THEN** the aroma joins the current group if absent and its slider opens inside the dialog
+- **WHEN** a taster presses Escape with the slider open
+- **THEN** the dialog stays open and focus returns to that aroma
+- **AND** the pressed indication, group mark and Selections reflect the committed pick
 - **WHEN** the last visible pick in that group is removed or filtered out
 - **THEN** the group mark clears without altering any other infusion
 
