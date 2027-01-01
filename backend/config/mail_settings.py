@@ -29,7 +29,7 @@ def password_state(values):
 
 
 def validate_mail_inputs(values, *, managed):
-    """Check SMTP startup without including any supplied value in errors."""
+    """Check SMTP startup while keeping supplied values private."""
     _, mail = password_state(values)
     keys = {key for key in values if key.startswith("TEA_SMTP_")}
     if keys - SMTP_KEYS or (keys and not mail) or SMTP_PASSWORD in values:

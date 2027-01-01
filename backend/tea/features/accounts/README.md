@@ -150,11 +150,20 @@ to the API container's console. Use a disposable address and follow the
 link in the local browser. `TEA_LOCAL_UNVERIFIED_EMAIL=1` is available for an
 isolated local smoke test. Production settings reject this switch.
 
-Production requires the operator to enable `TEA_PASSWORD_AUTH=1` and provide an
-authorized transactional SMTP service before enabling `TEA_PASSWORD_AUTH_MAIL=1`.
-Configure `TEA_SMTP_HOST`, `TEA_SMTP_PORT` (587 by default), `TEA_SMTP_USER` and
-the verified application address in `TEA_SMTP_FROM`. Mount the credential at
-`/run/secrets/SMTP_PASSWORD` for the serving API container. Use an SMTP service
-that supports authenticated STARTTLS. Verify delivery privately before enabling
-public signup and reset. Turn off `TEA_PASSWORD_AUTH_MAIL` to disable those
-actions while allowing existing verified accounts to sign in.
+Production supports password login with `TEA_PASSWORD_AUTH=1`. Account
+verification and password recovery also require `TEA_PASSWORD_AUTH_MAIL=1`
+and an authorized SMTP sender.
+
+- Lightsail uses the reviewed `password_auth` profile and pinned API credential.
+  Account mail uses SES Frankfurt on port 587 and
+  `accounts@notify.teawheel.com`. The deployment supplies the regional
+  SMTP username as `TEA_SMTP_USER` and the API's reviewed password as
+  `TEA_INPUT_SMTP_PASSWORD`.
+- For a file-based API deployment, set `TEA_SMTP_HOST`, `TEA_SMTP_PORT` (587
+  by default), `TEA_SMTP_USER` and `TEA_SMTP_FROM`. Mount the password at
+  `/run/secrets/SMTP_PASSWORD`. Both paths use authenticated STARTTLS.
+
+Verify delivery privately before enabling public signup and reset.
+To disable delivery, turn off `TEA_PASSWORD_AUTH_MAIL` and remove SMTP
+settings and credentials. Existing verified accounts can still sign in
+while password login is enabled.
