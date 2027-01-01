@@ -9,7 +9,7 @@
    the task worktree before creating a pull request. Commit the task changes
    before the final checks. Record the commit and check results. Fix failures
    and rerun affected checks. Missing checks block pull request creation.
-   Push the branch after the checks pass. Open a separate pull request against
+   Open a separate pull request against
    `main` for each task. Keep a pull
    request containing an OpenSpec proposal open until its change is applied,
    verified and archived. Then merge it once required checks and approvals are
