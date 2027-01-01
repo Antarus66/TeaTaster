@@ -187,6 +187,13 @@ class Worker(unittest.TestCase):
             record = source("migrate")
             record["data"].update(change)
             self.denied(record)
+        for job in ("provision", "migrate"):
+            record = source(job)
+            record["data"]["references"]["SMTP_PASSWORD"] = {
+                "arn": ARN + "SMTP_PASSWORD",
+                "version": 2,
+            }
+            self.denied(record)
         for change in (
             dict(arn=ARN + "BACKUP_PASSWORD"),
             dict(arn=ARN.replace(ACCOUNT, "987654321000") + "MIGRATE_PASSWORD"),

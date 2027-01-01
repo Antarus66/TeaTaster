@@ -212,7 +212,7 @@ class Launch(unittest.TestCase):
             run(self.publish, self.controls)
         self.controls.admit_conditionally.assert_not_called()
 
-    def test_render_and_reinspect(self):
+    def service_inputs(self):
         config = dict(
             service="tea",
             host="tea.example.test",
@@ -232,6 +232,10 @@ class Launch(unittest.TestCase):
             api={k: secrets.token_hex(32) for k in API_KEYS},
             journal=journal_inputs(),
         )
+        return config, images, creds
+
+    def test_render_and_reinspect(self):
+        config, images, creds = self.service_inputs()
         unreviewed = {
             key: value
             for key, value in config.items()
@@ -345,6 +349,95 @@ class Launch(unittest.TestCase):
         current["containers"]["api"]["environment"]["TEA_JOB"] = "migrate"
         with self.assertRaises(ValueError):
             inspect_service(client, updated, digests)
+
+    def test_managed_password_modes_and_recipient_isolation(self):
+        config, images, creds = self.service_inputs()
+        flag = "LAUNCHDARKLY_SDK_KEY"
+        marker = "synthetic-SESSION-smtp-8c2f"
+        username = "SYNTHETICSMTPUSER123"
+        fixture = {"mode": "account-mail", "username": username}
+        smtp_env = {
+            "TEA_SMTP_HOST": "email-smtp.eu-central-1.amazonaws.com",
+            "TEA_SMTP_PORT": "587",
+            "TEA_SMTP_FROM": "accounts@notify.teawheel.com",
+            "TEA_SMTP_USER": username,
+            "TEA_INPUT_SMTP_PASSWORD": marker,
+        }
+        for mode, flags in (
+            (None, {}),
+            ("disabled", {"TEA_PASSWORD_AUTH": "0", "TEA_PASSWORD_AUTH_MAIL": "0"}),
+            ("login-only", {"TEA_PASSWORD_AUTH": "1", "TEA_PASSWORD_AUTH_MAIL": "0"}),
+            ("account-mail", {"TEA_PASSWORD_AUTH": "1", "TEA_PASSWORD_AUTH_MAIL": "1"}),
+        ):
+            with self.subTest(mode=mode):
+                profile = dict(config)
+                if mode:
+                    profile["password_auth"] = (
+                        fixture if mode == "account-mail" else {"mode": mode}
+                    )
+                mail = smtp_env if mode == "account-mail" else {}
+                api_secrets = creds["api"] | {flag: "synthetic-Flag-key-8c2f"}
+                if mail:
+                    api_secrets["SMTP_PASSWORD"] = marker
+                resolved = creds | {"api": api_secrets}
+                recipients = deployment(profile, images, resolved)["containers"]
+                keys = smtp_env.keys() | {"TEA_PASSWORD_AUTH", "TEA_PASSWORD_AUTH_MAIL"}
+                for service, container in recipients.items():
+                    observed = {
+                        k: v for k, v in container["environment"].items() if k in keys
+                    }
+                    expected = flags | mail if service == "api" else {}
+                    self.assertEqual(observed, expected)
+                self.assertEqual(
+                    serving_inputs(recipients["api"]["environment"]), api_secrets
+                )
+
+                wrong = dict(api_secrets)
+                if mail:
+                    del wrong["SMTP_PASSWORD"]
+                else:
+                    wrong["SMTP_PASSWORD"] = marker
+                with self.assertRaisesRegex(ValueError, "^Invalid secret recipients$"):
+                    deployment(profile, images, creds | {"api": wrong})
+        for profile in ({"mode": "account-mail"}, fixture | {"host": "malicious.test"}):
+            with self.assertRaises(ValueError) as error:
+                deployment(config | {"password_auth": profile}, images, creds)
+            self.assertNotIn("malicious.test", str(error.exception))
+
+    def test_mail_credential_rotation_and_recipient_drift_are_redacted(self):
+        config, images, creds = self.service_inputs()
+        config["password_auth"] = {
+            "mode": "account-mail",
+            "username": "SYNTHETICSMTPUSER123",
+        }
+        previous = "synthetic-old-smtp-8c2f"
+        expected = "synthetic-new-smtp-b523"
+        key = "TEA_INPUT_SMTP_PASSWORD"
+        creds["api"]["SMTP_PASSWORD"] = expected
+        desired = deployment(config, images, creds)
+        current = deepcopy(desired) | {"state": "ACTIVE", "version": 17}
+        digests = {name: "sha256:" + secrets.token_hex(32) for name in images}
+        client = Mock()
+        client.get_container_services.return_value = {
+            "containerServices": [
+                dict(power="small", scale=1, state="RUNNING", currentDeployment=current)
+            ]
+        }
+        client.get_container_images.return_value = {
+            "containerImages": [
+                dict(image=image, digest=digests[name])
+                for name, image in images.items()
+            ]
+        }
+        self.assertEqual(inspect_service(client, desired, digests), 17)
+        for recipient in ("api", "web", "gateway"):
+            with self.subTest(recipient=recipient):
+                current["containers"] = deepcopy(desired["containers"])
+                current["containers"][recipient]["environment"][key] = previous
+                with self.assertRaisesRegex(ValueError, "^Container drift$") as error:
+                    inspect_service(client, desired, digests)
+                self.assertNotIn(previous, str(error.exception))
+                self.assertNotIn(expected, str(error.exception))
 
     def test_gate_requires_exact_generation(self):
         import hashlib

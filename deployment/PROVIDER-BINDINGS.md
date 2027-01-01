@@ -188,6 +188,32 @@ The secrets entry contains parameter references grouped by origin, api and
 journal. Require a live credentials check before reading these. Confirm
 session renewal and access to Lightsail history before use.
 
+### Optional account email
+
+In the protected Site profile, set `config.password_auth` to an object
+with exactly `mode` and, for `account-mail`, `username`. The available
+modes are `disabled`, `login-only` and `account-mail`. Omit the field for
+the original disabled configuration. Use the Frankfurt SES username
+from the approved SMTP principal. Lightsail pins the SMTP host, STARTTLS
+port and application sender. The configuration digest covers the selected
+mode and username.
+
+For `account-mail`, include `SMTP_PASSWORD` in the `secrets.api` map as a
+pinned SecureString reference under the reviewed Tea Wheel path. Include
+it in the private job's credential reference review and publish a new
+credential version. Other modes require it to be absent. Reject a stale
+version before reading the secret. The controller supplies the password
+only to the serving API as `TEA_INPUT_SMTP_PASSWORD`. The optional server
+flag credential stays independent. The independent Lightsail readback
+checks exact environments for all three containers and reports drift
+without values.
+
+Before binding the real password, review current and historical service
+read permissions, job inputs and logs with synthetic markers. A login-only
+rollback removes the SMTP settings and reference from the protected
+profile. Revoke a compromised credential and avoid deploying its old
+version. See [HOSTING.md](HOSTING.md) for the credential access review.
+
 Supply exactly the common operations and the operations for the selected
 controller in each `jobs` map. Admission handles both publication and rollback.
 Both controllers need `drain` and `fenced` for emergency closure.
@@ -370,6 +396,16 @@ read access to that prefix. Check the decision and lock and reconstruct
 the live identity independently. Never derive success from this request.
 Install the event routing and observe real delivery before releasing.
 The request role cannot write the inspection results.
+
+For mail-enabled deployments, the independent supervisor compares the
+entire current API environment to the reviewed deployment in memory.
+When the inspected API has `TEA_PASSWORD_AUTH_MAIL=1`, include
+`"account_mail": {"region": "eu-central-1", "sender": "accounts@notify.teawheel.com"}`
+in both canonical identity digests. Omit the field for disabled and
+login-only deployments. Match both request digests before writing
+independent proof. Document the offline replay for the deployed
+supervisor version and repeat the readback on the closed candidate.
+Do not place SMTP credentials or raw container environments in receipts.
 
 Give the appropriate preparation readers exact-prefix listing rights to
 their own inspection or release-verification result paths. Only an empty
