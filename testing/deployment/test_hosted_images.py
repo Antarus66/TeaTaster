@@ -65,6 +65,29 @@ class HostedImages(unittest.TestCase):
             local = "sha256:" + fixtures.sha(name.encode())
             self.assertEqual(result["images"][name], "sha256:" + fixtures.sha(local.encode()))
 
+    def test_retry_after_rollback_requires_same_artifacts_and_registry(self):
+        f = self.fixture
+        f.site.worker.push.side_effect = lambda service, name, image: f.registry.append(
+            dict(image=f":tea.{name}.1", digest="sha256:" + fixtures.sha(image.encode()))
+        )
+        registration = self.register()
+        f.site.worker.push.reset_mock()
+
+        def retry():
+            return hosted_images.retry_registration(
+                f.github, f.site.lightsail, fixtures.REV, "tea", registration
+            )
+
+        self.assertEqual(retry(), registration)
+        with patch.dict(f.artifacts[0], id=7), self.assertRaises(ValueError):
+            retry()
+        with patch.dict(f.registry[0], digest="sha256:" + "0" * 64), self.assertRaises(ValueError):
+            retry()
+        f.registry.pop()
+        with self.assertRaises(ValueError):
+            retry()
+        f.site.worker.push.assert_not_called()
+
     def test_rejects_stale_or_unrelated_artifacts_before_loading(self):
         f = self.fixture
         for row, changes in (
