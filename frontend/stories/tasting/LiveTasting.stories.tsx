@@ -113,7 +113,13 @@ const intensityOnPickDraft = {
   intensities: { 2: { jasmine: 3 as const } },
 };
 
-async function exerciseIntensity(canvasElement: HTMLElement, keyboard: typeof userEvent) {
+async function exerciseIntensity(
+  canvasElement: HTMLElement,
+  keyboard: {
+    keyboard: (keys: string) => Promise<unknown>;
+    click: (element: Element) => Promise<unknown>;
+  },
+) {
   const page = within(canvasElement.ownerDocument.body);
   const lemon = await waitFor(() => {
     const target = canvasElement.querySelector<SVGElement>('[data-ring=outer][data-id=lemon]');
