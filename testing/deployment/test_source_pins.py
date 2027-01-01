@@ -3,6 +3,10 @@
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
@@ -12,6 +16,56 @@ from release import digest
 
 
 class SourcePins(unittest.TestCase):
+    def test_release_bundle_is_complete_separate_and_create_only(self):
+        from fixtures import ROOT
+        from preflight import package
+        from provider.package import release_bundle
+
+        controller = package(ROOT)
+        checkpoint = dict(
+            tracked_and_untracked_clean=True,
+            controller_sha256=sha256(controller).hexdigest(),
+            release_authorized=False,
+        )
+        with TemporaryDirectory() as folder:
+            target = Path(folder, "new")
+            for drift in (dict(tracked_and_untracked_clean=False), dict(controller_sha256="")):
+                with self.assertRaises(ValueError):
+                    release_bundle(ROOT, target, checkpoint | drift, controller)
+                self.assertFalse(target.exists())
+            with self.assertRaises(ValueError):
+                release_bundle(ROOT, ROOT / "invalid", checkpoint, controller)
+            release_bundle(ROOT, target, checkpoint, controller)
+            manifest = json.loads((target / "manifest.json").read_text())
+            self.assertIs(manifest["release_authorized"], False)
+            self.assertEqual(set(manifest["packages"]), {
+                "pins", "worker", "backup", "setup", "job", "layer"
+            })
+            self.assertEqual((target / "controller.zip").read_bytes(), controller)
+            for name, info in manifest["packages"].items():
+                data = (target / f"{name}.zip").read_bytes()
+                self.assertEqual(sha256(data).hexdigest(), info["sha256"])
+            with self.assertRaises(FileExistsError):
+                release_bundle(ROOT, target, checkpoint, controller)
+
+    def test_isolated_pin_reader_contains_no_controller_or_worker(self):
+        from fixtures import ROOT
+        from provider.package import PINS, build
+
+        self.assertEqual(source_pins.OPERATIONS, set(job.OPERATIONS))
+        self.assertEqual(set(PINS), {
+            "source_pins.py", "operations.py", "source_records.py", "costs.py", "journal.py"
+        })
+        with TemporaryDirectory() as folder:
+            path = Path(folder, "pins.zip")
+            path.write_bytes(build(ROOT, PINS)[0])
+            subprocess.run(
+                [sys.executable, "-IBS", "-c",
+                 "import sys; sys.path.insert(0, sys.argv[1]); import source_pins",
+                 str(path)],
+                check=True, cwd=folder, env={},
+            )
+
     def setUp(self):
         self.enterContext(patch("time.time", return_value=NOW))
         self.review = PARAMETER.replace("jobs/", "reviews/tea")

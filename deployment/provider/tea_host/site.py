@@ -15,6 +15,7 @@ from cloud import (
 from journal import unique
 from release import digest
 from .authority_checks import require
+from .operations import COMMON_JOBS, CONTROLLER_JOBS
 
 # The controller SDK client has one 3s connection and one 20s read.
 REQUEST_SECONDS = 23
@@ -24,32 +25,6 @@ MAINTENANCE_SECONDS = 180
 def next_delay(seconds):
     # Every poll validates the live gate. Reduce polls during long waits.
     return min(seconds * 2, 12)
-
-
-# Both controllers must be able to close and drain after a failed change.
-COMMON_JOBS = {
-    "reviewed",
-    "allowances",
-    "alert",
-    "credentials",
-    "observe",
-    "fenced",
-    "drain",
-    "setup_receipt",
-    "ready",
-    "recovery",
-}
-CONTROLLER_JOBS = {
-    "tea-prepare": {
-        "backup",
-        "empty",
-        "verify_backup",
-        "provision",
-        "migrate",
-        "private_start",
-    },
-    "tea-admission": {"compatible", "authority", "smoke"},
-}
 
 
 def job_targets(jobs, account, controller):

@@ -7,8 +7,15 @@ import sys
 import time
 
 from journal import unique
-from provider import job
-from provider.tea_host.site import COMMON_JOBS, CONTROLLER_JOBS
+
+if __package__:
+    from . import source_records
+    from .tea_host.operations import COMMON_JOBS, CONTROLLER_JOBS
+else:
+    import source_records
+    from operations import COMMON_JOBS, CONTROLLER_JOBS
+
+OPERATIONS = COMMON_JOBS.union(*CONTROLLER_JOBS.values())
 
 
 def require(condition):
@@ -21,10 +28,10 @@ def refresh(ssm, account, service, revision, configuration, after, through):
     require(re.fullmatch("[0-9]{12}", account))
     require(re.fullmatch("[a-z][a-z0-9-]{0,50}", service))
     require(re.fullmatch("[a-f0-9]{40}", revision))
-    require(re.fullmatch(job.HEX, configuration))
+    require(re.fullmatch(source_records.HEX, configuration))
     require(type(after) is int and type(through) is int)
     require(0 < after <= time.time() < through)
-    root = f"arn:aws:ssm:{job.REGION}:{account}:parameter/teawheel"
+    root = f"arn:aws:ssm:{source_records.REGION}:{account}:parameter/teawheel"
     review_arn = f"{root}/reviews/{service}"
 
     def review():
@@ -37,16 +44,16 @@ def refresh(ssm, account, service, revision, configuration, after, through):
         require(data["service"] == service and data["revision"] == revision)
         require(data["configuration"] == configuration)
         require(type(data["expires"]) is int and data["expires"] >= through)
-        require(set(data["sources"]) == set(job.OPERATIONS))
+        require(set(data["sources"]) == OPERATIONS)
         return row["Version"], data
 
     version, approval = review()
     pins = {}
-    for operation in sorted(job.OPERATIONS):
+    for operation in sorted(OPERATIONS):
         source = approval["sources"][operation]
         require(set(source) == {"version", "sha256"})
         require(type(source["version"]) is int and source["version"] > 0)
-        require(re.fullmatch(job.HEX, source["sha256"]))
+        require(re.fullmatch(source_records.HEX, source["sha256"]))
         env = dict(
             TEA_JOB_OPERATION=operation,
             TEA_SERVICE=service,
@@ -56,10 +63,10 @@ def refresh(ssm, account, service, revision, configuration, after, through):
             TEA_JOB_SOURCE_VERSION=str(source["version"]),
             TEA_JOB_SOURCE_SHA256=source["sha256"],
         )
-        record = job.approved_record(ssm, env)
+        record = source_records.approved_record(ssm, env)
         require(after <= record["observed"] and record["expires"] >= approval["expires"])
         if operation == "reviewed":
-            manifest = job.reviewed(record, [revision], None, account)
+            manifest = source_records.reviewed(record, [revision], None, account)
             require(manifest["operation"] == "publish")
             require(manifest["expires"] == approval["expires"])
         pins[operation] = env
@@ -87,7 +94,7 @@ def main():
             connect_timeout=2, read_timeout=3,
             retries={"total_max_attempts": 1}, ignore_configured_endpoint_urls=True,
         )
-        ssm = boto3.client("ssm", region_name=job.REGION, config=config)
+        ssm = boto3.client("ssm", region_name=source_records.REGION, config=config)
         result = refresh(ssm, **args)
     except Exception:
         print("Release source refresh blocked", file=sys.stderr)

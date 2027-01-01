@@ -1,5 +1,6 @@
 """Reproducible, allowlisted layer, job and worker packages for offline review."""
 
+import argparse
 import hashlib
 from io import BytesIO
 import json
@@ -10,9 +11,18 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[2]
 LAYER = {
     f"python/tea_host/{name}.py": f"deployment/provider/tea_host/{name}.py"
-    for name in ("__init__", "authority_checks", "site", "worker")
+    for name in ("__init__", "authority_checks", "site", "worker", "operations")
 }
-JOB = {
+RECORDS = {
+    "source_records.py": "deployment/provider/source_records.py",
+    "costs.py": "deployment/costs.py",
+    "journal.py": "deployment/journal.py",
+}
+PINS = RECORDS | {
+    "source_pins.py": "deployment/provider/source_pins.py",
+    "operations.py": "deployment/provider/tea_host/operations.py",
+}
+JOB = RECORDS | {
     "relay.py": "deployment/provider/relay.py",
     "edge_jobs.py": "deployment/provider/edge_jobs.py",
     "recovery_jobs.py": "deployment/provider/recovery_jobs.py",
@@ -24,8 +34,6 @@ JOB = {
     "authority.py": "deployment/authority.py",
     "authority_checks.py": "deployment/provider/tea_host/authority_checks.py",
     "job.py": "deployment/provider/job.py",
-    "costs.py": "deployment/costs.py",
-    "journal.py": "deployment/journal.py",
 }
 WORKER = {
     "receiver.py": "deployment/provider/receiver.py",
@@ -50,6 +58,7 @@ BROKER = {
 STAFF = {"handler.py": "deployment/staff/handler.py"}
 PACKAGES = dict(
     layer=LAYER,
+    pins=PINS,
     worker=WORKER,
     job=JOB,
     backup=BACKUP,
@@ -78,9 +87,39 @@ def build(root, files):
     return data, dict(sources=sources, sha256=hashlib.sha256(data).hexdigest())
 
 
+def release_bundle(root, destination, checkpoint, controller):
+    """Create review inputs only. A complete manifest is always written last."""
+    destination = destination.resolve()
+    if (
+        destination.is_relative_to(root.resolve())
+        or checkpoint["tracked_and_untracked_clean"] is not True
+        or checkpoint["controller_sha256"] != hashlib.sha256(controller).hexdigest()
+    ):
+        raise ValueError("Require a clean checkout and new external destination")
+    destination.mkdir(mode=0o700)
+    manifest = dict(checkpoint, packages={})
+    for name in ("layer", "job", "pins", "worker", "backup", "setup"):
+        data, proof = build(root, PACKAGES[name])
+        manifest["packages"][name] = proof
+        with (destination / f"{name}.zip").open("xb") as stream:
+            stream.write(data)
+    with (destination / "controller.zip").open("xb") as stream:
+        stream.write(controller)
+    with (destination / "manifest.json").open("x") as stream:
+        json.dump(manifest, stream, indent=2, sort_keys=True)
+
+
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT / "deployment"))
-    from preflight import package
+    from preflight import inspect, package
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release-bundle", type=Path)
+    args = parser.parse_args()
+    if args.release_bundle:
+        controller = package(ROOT)
+        release_bundle(ROOT, args.release_bundle, inspect(ROOT, controller), controller)
+        raise SystemExit(0)
 
     print(
         json.dumps(
