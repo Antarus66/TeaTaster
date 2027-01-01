@@ -41,7 +41,8 @@ export function useIntensity(
   const popup = useRef<HTMLDivElement>(null);
   const slider = useRef<IntensityHandle>(null);
   const sliderFocused = useRef(false);
-  const previousSize = useRef(size);
+  const [previousSize, setPreviousSize] = useState(size);
+  const [restore, setRestore] = useState<Anchor>();
 
   const close = useCallback((restoreFocus = false) => {
     show((current) => {
@@ -51,30 +52,30 @@ export function useIntensity(
     });
   }, []);
 
+  if (previousSize !== size) {
+    setPreviousSize(size);
+    setRestore(anchor);
+
+    if (anchor) show(undefined);
+  }
+
   useLayoutEffect(() => {
-    if (previousSize.current === size) return;
+    if (!restore || !sliderFocused.current) return;
 
-    previousSize.current = size;
+    if (restore.opener.isConnected) restore.opener.focus({ preventScroll: true });
 
-    if (!anchor) return;
-
-    if (sliderFocused.current) {
-      if (anchor.opener.isConnected) anchor.opener.focus({ preventScroll: true });
-
-      if (document.activeElement !== anchor.opener && anchor.wheel?.isConnected) {
-        const choices = anchor.wheel.querySelectorAll<SVGElement>('[role=button]');
-        const replacement = Array.from(choices).find(
-          (choice) =>
-            choice.dataset.id === anchor.node.id ||
-            choice.dataset.category === anchor.node.parent.id,
-        );
-        (replacement ?? anchor.wheel).focus({ preventScroll: true });
-      }
+    if (document.activeElement !== restore.opener && restore.wheel?.isConnected) {
+      const choices = restore.wheel.querySelectorAll<SVGElement>('[role=button]');
+      const replacement = Array.from(choices).find(
+        (choice) =>
+          choice.dataset.id === restore.node.id ||
+          choice.dataset.category === restore.node.parent.id,
+      );
+      (replacement ?? restore.wheel).focus({ preventScroll: true });
     }
 
     sliderFocused.current = false;
-    close();
-  }, [size, anchor, close]);
+  }, [restore]);
 
   useLayoutEffect(() => {
     const panel = popup.current;
