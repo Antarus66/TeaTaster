@@ -1,7 +1,7 @@
 # Illustrated wheel backend
 
-See [the installation evidence and design review](../deduplicate-wheel-compositions/backend-evidence.md)
-and [the complete rendering matrix](../../../backend/PRIVATE_API.md#named-wheel-administration).
+See [the installation evidence and design review](../2027-01-01-deduplicate-wheel-compositions/backend-evidence.md)
+and [the complete rendering matrix](../../../../backend/PRIVATE_API.md#named-wheel-administration).
 
 On the six-wheel PostgreSQL fixture from `0025_picker_order`, historical
 publications occupied IDs 1–8. Revision 6 is reserved for the grouped
@@ -28,10 +28,10 @@ tier and revision before accepting a new publication. Tasting retries
 check the original owner receipt before applying the release and grant
 requirements. Public results project only revision and root. Keep
 compatible readers and hide the affected offer during forward recovery.
-See [the operating procedure](../../../testing/backend/README.md#minimalist-publications)
+See [the operating procedure](../../../../testing/backend/README.md#minimalist-publications)
 for the distinction between historical snapshots and editable placements.
 
-The [separated-role cutover and recovery](../deduplicate-wheel-compositions/backend-evidence.md#separated-role-rehearsal)
+The [separated-role cutover and recovery](../2027-01-01-deduplicate-wheel-compositions/backend-evidence.md#separated-role-rehearsal)
 passed on a populated PostgreSQL 17 database. Before the extra named
 wheel was created, the migration, runtime and backup roles each saw
 eight TeaWheel bindings, one TeaRoom binding, 60 TeaWheel placements

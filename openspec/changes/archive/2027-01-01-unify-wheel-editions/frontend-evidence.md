@@ -18,4 +18,4 @@ The enabled pass exercises actual account grants and revocations in the disposab
 
 The clean pre-removal run of `npm run verify:journeys` passed all 170 Chromium journeys with the release flags off, including all 100 required continuity identities. Its Playwright report has zero skipped, flaky or unexpected cases. The enabled run passed the twelve existing release, review and parity checks. The new illustrated test initially observed the closing gallery's preview. Scoping the assertion to the active editor resolved the race and the repeated case passed all three designs.
 
-Local run reports are in `frontend/test-results/wheel-gateway/`. This ignored directory contains the pre-removal report and the final isolated build and gateway logs. The [integration report](../manage-named-wheels/integration.md) records the final disposition.
+Local run reports are in `frontend/test-results/wheel-gateway/`. This ignored directory contains the pre-removal report and the final isolated build and gateway logs. The [integration report](../2027-01-01-manage-named-wheels/integration.md) records the final disposition.

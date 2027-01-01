@@ -1,9 +1,9 @@
 # Backend implementation and verification
 
 The shared workspace started at `e08f7720d8d1c0e8c05e08b02a5944ef6ab7a602`.
-The wheels feature owns the catalog. See [the data model](../../architecture.md),
-[the API contract](../../../backend/PRIVATE_API.md#named-wheel-administration) and
-[the recovery procedure](../../../testing/backend/README.md#minimalist-publications).
+The wheels feature owns the catalog. See [the data model](../../../architecture.md),
+[the API contract](../../../../backend/PRIVATE_API.md#named-wheel-administration) and
+[the recovery procedure](../../../../testing/backend/README.md#minimalist-publications).
 
 ## Installation and recovery
 

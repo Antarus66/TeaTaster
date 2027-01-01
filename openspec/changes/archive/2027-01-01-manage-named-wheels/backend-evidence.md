@@ -1,8 +1,8 @@
 # Named wheel service evidence
 
-The [protected document contract](../../../backend/PRIVATE_API.md#named-wheel-administration)
+The [protected document contract](../../../../backend/PRIVATE_API.md#named-wheel-administration)
 records the server choices, payload fields, conflict handling and
-recovery. [The installation record](../deduplicate-wheel-compositions/backend-evidence.md)
+recovery. [The installation record](../2027-01-01-deduplicate-wheel-compositions/backend-evidence.md)
 covers the populated and fresh migrations and the design review.
 
 Migration `0028_named_wheels` creates a database-unique Unicode name

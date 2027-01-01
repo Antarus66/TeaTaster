@@ -59,4 +59,4 @@ After group 5, use the same reviewed checkout for completion. Coordinate with de
 
 ## Integrated evidence
 
-See the [shared integration report](../manage-named-wheels/integration.md) for the dependency order, capability checks, database recovery, registry and renderer reviews, Storybook comparisons, strict API matrix and gateway results.
+See the [shared integration report](../2027-01-01-manage-named-wheels/integration.md) for the dependency order, capability checks, database recovery, registry and renderer reviews, Storybook comparisons, strict API matrix and gateway results.

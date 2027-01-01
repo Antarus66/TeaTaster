@@ -50,4 +50,4 @@ Integrate after group 4. Coordinate with deployment owners only for local migrat
 
 ## Integrated evidence
 
-See the [shared integration report](../manage-named-wheels/integration.md) for the dependency order, capability checks, database recovery, registry and renderer reviews, Storybook comparisons, strict API matrix and gateway results.
+See the [shared integration report](../2027-01-01-manage-named-wheels/integration.md) for the dependency order, capability checks, database recovery, registry and renderer reviews, Storybook comparisons, strict API matrix and gateway results.
