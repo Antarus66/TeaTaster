@@ -41,7 +41,8 @@ export const Wheel: Story = {
     await expect(honey).toHaveAttribute('aria-pressed', 'true');
   },
 };
-export const Profile: Story = { args: { wheel: 'citrus', time: stops.profile, selected: [] } };
+export const Profile: Story = { args: { wheel: 'citrus', time: stops.profile } };
+export const EmptyProfile: Story = { ...Profile, args: { ...Profile.args, selected: [] } };
 export const Evolution: Story = {
   args: { wheel: 'cloudy-mountains', time: stops.tower },
   globals: { viewport: { value: 'phone' }, locale: 'ua' },

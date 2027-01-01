@@ -43,6 +43,13 @@
       "source": "minimax-ai/skills",
       "sourceType": "github"
     },
+    "streamline": {
+      "commit": "4d30aa40aea1db05797ed3041cc6cd3b03dfe3ca",
+      "computedHash": "aa1e1119c4f55e23cc37db723d7d216fa34afa4f33cde84506e16eaf40b410d4",
+      "skillPath": "skills/streamline/SKILL.md",
+      "source": "standardagents/skills",
+      "sourceType": "github"
+    },
     "threejs-animation": {
       "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
       "computedHash": "4a66c1ac0d29850182cb7df0c5f38e207eefe8efb154a27dd7a23228d747e461",
