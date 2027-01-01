@@ -67,8 +67,8 @@ for (const story of entries) {
     // Scan the selected sample in its settled state, not the underlying wheel.
     if (story.id === 'pages-tasting-wheels--preview-only') {
       const dialog = page.getByRole('dialog');
-      await expect(dialog.locator('[data-sample=ink-currents]')).toHaveAttribute(
-        'aria-pressed',
+      await expect(dialog.getByRole('tab', { name: 'Full wheel' })).toHaveAttribute(
+        'aria-selected',
         'true',
       );
       await expect(dialog.locator('..')).toHaveCSS('opacity', '1');
@@ -77,7 +77,8 @@ for (const story of entries) {
     // The assignment stories open a dialog from their play function.
     if (
       story.id.startsWith('pages-live-tasting-assign-infusions--') ||
-      story.id === 'pages-live-tasting--czech-assignment'
+      story.id === 'pages-live-tasting--czech-assignment' ||
+      story.id === 'organisms-aroma-circle-ink-currents--garden-flowers'
     ) {
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
