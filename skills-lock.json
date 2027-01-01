@@ -7,6 +7,13 @@
       "source": "danyuchn/asd-ste100-skill",
       "sourceType": "github"
     },
+    "caveman": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
+      "skillPath": "skills/caveman/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
     "owasp-security-check": {
       "commit": "40e21b46189d5c7de6610b68a25280af863f8775",
       "computedHash": "a1439994acc9dfc5e0af601ef66c86dc7f763803c51c97c7d763a2d7fb28f37c",
