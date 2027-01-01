@@ -52,7 +52,7 @@ def _template(ec2, plan):
     relay.require(
         data["IamInstanceProfile"]["Arn"]
         == (
-            f"arn:aws:iam::{plan['account']}:instance-profile/tea-worker-{plan['operation']}"
+            f"arn:aws:iam::{plan['account']}:instance-profile/tea-worker-{plan['operation']}-{plan['token']}"
         )
     )
 
@@ -243,7 +243,15 @@ def watchdog(
                 instance_id = instance_id or row["InstanceId"]
                 relay.require(instance_id == row["InstanceId"])
                 if row["State"]["Name"] == "terminated":
-                    return dict(instance=instance_id, plan=digest, state="terminated")
+                    receipt = dict(
+                        instance=instance_id, plan=digest, state="terminated"
+                    )
+                    relay.create(s3, target, prefix + "termination.json", receipt)
+                    saved, version = relay.load(s3, target, prefix + "termination.json")
+                    relay.require(saved == receipt and version not in ("", "null"))
+                    return dict(
+                        receipt=receipt, version=version, sha256=relay.digest(receipt)
+                    )
                 if not attempted:
                     attempted = True
                     try:

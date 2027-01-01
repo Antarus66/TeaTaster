@@ -48,7 +48,7 @@ RECOVERY_PUBLISHER = BACKUP_PUBLISHER | {
 }
 SUPERVISION = RECORDS | {
     f"{name}.py": f"deployment/provider/{name}.py"
-    for name in ("edge_jobs", "relay", "worker_runtime", "worker_lifecycle")
+    for name in ("edge_jobs", "relay", "worker_runtime", "worker_lifecycle", "worker_cleanup")
 }
 WORKER = {
     "receiver.py": "deployment/provider/receiver.py",

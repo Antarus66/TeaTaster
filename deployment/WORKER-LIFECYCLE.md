@@ -1,10 +1,32 @@
 # Disposable worker supervision
 
-The `supervision` package contains two entry points through
-`worker_runtime.handler`. Install it only on separately authorized,
-numbered `tea-worker-supervisor` and `tea-worker-watchdog` functions.
-Each receives an empty event. Neither may write a release decision,
-change an execution role, write a plan, or clear a release lock.
+Install `worker_runtime.handler` on four independent numbered functions.
+The supervisor, watchdog, inventory reader and cleanup verifier use the
+`tea-worker-` prefix and the exact suffixes `supervisor`, `watchdog`,
+`inventory` and `cleanup`. None may write a release decision, change an
+execution role, write a plan or clear a release lock.
+
+The independent inventory reader captures the running host's single
+attached disk and network interface before termination. The watchdog
+writes a conditional, checksummed termination receipt. Restrict each
+write to its producer. The cleanup verifier reads both pinned versions,
+checks the same instance and accepts only explicit resource-not-found
+responses for the disk and interface. IAM denial or absence of evidence
+leaves cleanup uncertain.
+
+Create a unique profile and role named
+`tea-worker-<operation>-<32-character token>` for each plan. Never reuse
+it. Pin the reviewed policy digest via `TEA_WORKER_POLICY_SHA256` for the
+inventory and cleanup functions. The only policy is the inline
+`SingleRun` document. Require the exact denial statements in
+`worker_cleanup.deadline` in addition to the reviewed scoped grants.
+Explicitly deny resource attachment, identity changes and role chaining.
+Deny all use at and after the approved expiry. Check the policy again
+after expiry. Verify effective denial separately in AWS before commissioning.
+Do not infer revocation from instance termination or session duration.
+Verify no other identity can modify the role or attach resources.
+Keep enough time between the access cutoff and the relay deadline for
+the final independent checks.
 
 ## Protected inputs
 

@@ -60,7 +60,7 @@ class Lifecycle(unittest.TestCase):
                 dict(Ebs=dict(Encrypted=True, DeleteOnTermination=True))
             ],
             IamInstanceProfile=dict(
-                Arn=f"arn:aws:iam::{ACCOUNT}:instance-profile/tea-worker-{operation}"
+                Arn=f"arn:aws:iam::{ACCOUNT}:instance-profile/tea-worker-{operation}-{'a' * 32}"
             ),
         )
         self.plan = dict(
@@ -231,7 +231,7 @@ class Lifecycle(unittest.TestCase):
                 receipt = self.watch(self.launch)
                 self.assertEqual(self.instance["State"]["Name"], "terminated")
                 self.assertEqual(self.store[self.state][0]["mode"], "locked")
-                args = dict(receipt=receipt, plan=self.plan, ec2=self.ec2)
+                args = dict(receipt=receipt["receipt"], plan=self.plan, ec2=self.ec2)
                 self.assertTrue(
                     worker.confirm_cleanup(**args, check_resources=lambda *_: True)
                 )
@@ -246,7 +246,7 @@ class Lifecycle(unittest.TestCase):
                 self.launch()
             self.store[self.state][0]["run"] = "changed"
 
-        self.assertEqual(self.watch(action)["state"], "terminated")
+        self.assertEqual(self.watch(action)["receipt"]["state"], "terminated")
         self.ec2.run_instances.assert_called_once()
         self.ec2.terminate_instances.assert_called_once()
         self.assertIn(self.prefix + "claim.json", self.store)
@@ -444,3 +444,113 @@ class Lifecycle(unittest.TestCase):
             for event in ({}, {"plan": "override"}):
                 with self.assertRaises(worker.Unconfirmed):
                     worker_runtime.handler(event, context)
+
+    def test_inventory_and_policy_checked_before_and_after_termination(self):
+        from provider import worker_cleanup
+        from test_worker_cleanup import Missing
+
+        iam = Mock()
+        name = worker_cleanup.profile(self.plan)
+        prefix = f"arn:aws:iam::{ACCOUNT}:"
+        instance_profile = prefix + "instance-profile/" + name
+        role = dict(
+            Arn=prefix + "role/" + name,
+            AssumeRolePolicyDocument=dict(
+                Version="2012-10-17",
+                Statement=[
+                    dict(
+                        Effect="Allow",
+                        Principal=dict(Service="ec2.amazonaws.com"),
+                        Action="sts:AssumeRole",
+                    )
+                ],
+            ),
+        )
+        iam.get_instance_profile.return_value = dict(
+            InstanceProfile=dict(Arn=instance_profile, Roles=[role])
+        )
+        iam.list_role_policies.return_value = dict(
+            IsTruncated=False, PolicyNames=["SingleRun"]
+        )
+        iam.list_attached_role_policies.return_value = dict(
+            IsTruncated=False, AttachedPolicies=[]
+        )
+        policy = dict(
+            Version="2012-10-17",
+            Statement=[
+                dict(Effect="Deny", Action=["ec2:*", "iam:*", "sts:*"], Resource="*"),
+                dict(
+                    Effect="Deny",
+                    Action="*",
+                    Resource="*",
+                    Condition=dict(
+                        DateGreaterThanEquals={
+                            "aws:CurrentTime": "1970-01-01T00:01:40Z"
+                        }
+                    ),
+                ),
+            ],
+        )
+        iam.get_role_policy.return_value = dict(PolicyDocument=policy)
+        expected = relay.digest(policy)
+
+        def policy_check(plan):
+            return worker_cleanup.deadline(iam, plan, expected)
+
+        proof = {}
+
+        def begin():
+            self.launch()
+            self.instance.update(
+                IamInstanceProfile=dict(Arn=instance_profile),
+                BlockDeviceMappings=[
+                    dict(
+                        Ebs=dict(
+                            VolumeId="vol-" + "1" * 17,
+                            Status="attached",
+                            DeleteOnTermination=True,
+                        )
+                    )
+                ],
+                NetworkInterfaces=[
+                    dict(
+                        NetworkInterfaceId="eni-" + "2" * 17,
+                        Attachment=dict(
+                            DeviceIndex=0, Status="attached", DeleteOnTermination=True
+                        ),
+                    )
+                ],
+            )
+            proof.update(
+                worker_cleanup.capture(
+                    sts=identity("inventory"), policy_check=policy_check, **self.args
+                )
+            )
+
+        receipt = self.watch(begin)
+        args = dict(
+            self.args,
+            sts=identity("cleanup"),
+            policy_check=policy_check,
+            inventory_pin=(
+                self.prefix + "inventory.json",
+                proof["version"],
+                proof["sha256"],
+            ),
+            receipt_pin=(
+                self.prefix + "termination.json",
+                receipt["version"],
+                receipt["sha256"],
+            ),
+        )
+        self.ec2.describe_volumes.side_effect = Missing("InvalidVolume.NotFound")
+        self.ec2.describe_network_interfaces.side_effect = Missing(
+            "InvalidNetworkInterfaceID.NotFound"
+        )
+        self.assertEqual(worker_cleanup.verify(**args)["cleanup"], "verified")
+        self.assertEqual(iam.get_role_policy.call_count, 2)
+        policy["Statement"].pop()
+        with self.assertRaises(worker.Unconfirmed):
+            worker_cleanup.verify(**args)
+        with self.assertRaises(ValueError):
+            worker_cleanup.deadline(iam, self.plan, relay.digest(policy))
