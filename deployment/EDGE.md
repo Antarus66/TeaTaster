@@ -32,7 +32,7 @@ The KVS record has version 1, the canonical `host`, the exact `deployment` and a
 * Close conditionally using the latest store ETag. Confirm propagation at all required observation points and drain writers before changing the database. Never infer propagation from an accepted write. The preparation controller retains the exact closed state and ETag across the drain. Before starting Lightsail it checks the gateway host and deployment against the reviewed configuration. It binds the closed record to the replacement with [If-Match](https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_kvs_PutKey.html), reads back the new version and requires independent confirmation of closure. On drift or timeout, keep access closed and repeat the drain. This step issues no tester credentials.
 * Under the preparation lock, read back the candidate, the closed record and the matching ETag. Use `stage_tester` to replace the closed state conditionally. Only its SHA-256 digest and Unix expiry are added to the record as `testerDigest` and `expires`. Transfer the returned `__Host-tea_tester` cookie directly into an authorized isolated HTTPS browser context on the canonical domain. Keep it host-only, Secure, HttpOnly, SameSite=Lax, with path / and a maximum lifetime of 900 seconds. Never use a URL token. Only that browser should pass, including the provider redirect back. The viewer removes the cookie before forwarding.
 * Replace the record with closed state to revoke access. Verify denial after propagation and discard the browser context. Rotate the origin key under closure after suspected disclosure. Deployment retries and rollback need a fresh decision.
-* The owner's default **Deploy production** dispatch authorizes conditional publication within the same run. Standalone preparation and rollback require separate admission decisions. The admission controller must validate the tested candidate, current checks and unchanged state. Only the publisher may authorize an open transition. Restrict KVS writes to trusted controller code. A principal that can issue arbitrary writes to the same entry could also forge an open record. Never give raw write credentials to the preparation workflow, test browser or backup job.
+* Publication requires a separate owner decision and controller validation of the tested candidate, current checks and unchanged state. Only the publisher may authorize an open transition. Restrict KVS writes to trusted controller code. A principal that can issue arbitrary writes to the same entry could also forge an open record. Never give raw write credentials to the preparation workflow, test browser or backup job.
 
 ## Request handling
 
@@ -93,11 +93,7 @@ CSRF values or response bodies.
   Require the same unexpired `opening` state within the 120-second limit.
   Check the Next.js homepage and the v2 guest session with the vendor
   media type, secure CSRF cookie, no-store and GitHub as the only sign-in
-  action. The gateway forwards an empty session ID for guests. Accept
-  one optional, exact Django deletion of that empty session cookie with
-  zero lifetime and the epoch expiry. Reject a session value, a second
-  deletion, a missing secure CSRF cookie or any other cookie.
-  Revisit this expectation before adding providers. The job starts
+  action. Revisit this expectation before adding providers. The job starts
   no OAuth flow. Keep the controller's separate live image inspection,
   private browser journeys, owner authorization and conditional gate
   transition. A successful response alone cannot identify the serving images.

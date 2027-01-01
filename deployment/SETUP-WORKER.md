@@ -159,26 +159,12 @@ the logging checks fail. Use synthetic values to check statement history
 and failure reporting. Recheck provider diagnostics separately.
 After commit, test each login and its effective privileges before migration.
 
-Migration checks the full pending plan under the same session lock as
-the backend migration and seed. Only the independently verified empty
-installation can run the original forward migrations on a fresh schema.
-The relay verifies the evidence before handing off to the worker. The
-worker inspects the actual schema. Keep admission closed for first-install
-recovery verification.
-
-A populated schema must have exactly one record of
-`0032_remove_obsolete_teawheel` and consistent history known to the
-candidate. Automatic upgrades allow an empty plan or forward, atomic
-migrations that add only nullable Boolean, integer, text, date-time or
-UUID columns. Only the built-in field classes with `null=True` and
-optional `blank` pass. Stop before applying any step if the plan includes
-defaults, constraints, indexes, replacements, data changes, removals or
-unknown operations. Rehearse other changes on an isolated copy and obtain
-a preservation decision before a separately reviewed upgrade.
-
-Review the seed, application behavior and writer drain separately. The
-plan check covers Django migration operations only. Never edit history,
-reverse migrations automatically or restore a snapshot over newer writes.
+Migration checks the schema under the same session lock as the backend
+migration and seed. A fresh schema can proceed. A populated schema must
+have exactly one record of `0032_remove_obsolete_teawheel` and consistent
+history. Stop on unknown history or a pending removal. Rehearse on an
+isolated copy and obtain a preservation decision before a separately
+reviewed upgrade. Never edit migration history to bypass this stop.
 
 Only a zero exit, completed cleanup, matching current versions and
 unchanged registry binding return `True`. The worker also rechecks

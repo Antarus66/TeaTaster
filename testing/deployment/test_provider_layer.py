@@ -33,7 +33,7 @@ def job_targets(environment):
         "tea-admission": "compatible authority smoke",
     }
     return {
-        name: FUNCTION + "tea-job-" + environment[4] + "-" + name.replace("_", "-") + ":5"
+        name: FUNCTION + "tea-job-" + name.replace("_", "-") + ":5"
         for name in (common + " " + specific[environment]).split()
     }
 
@@ -362,25 +362,6 @@ class SiteChecks(unittest.TestCase):
         self.edge.describe_key_value_store.side_effect = [{"ETag": "1"}, {"ETag": "2"}]
         with self.assertRaises(ValueError):
             self.site.gate()
-        self.edge.put_key.assert_not_called()
-
-    def test_monitor_requires_exact_database_and_separate_result(self):
-        database = "f" * 64
-        self.site.manifest = self.row | dict(database=database)
-        for result in (True, "pending", {"monitor": "e" * 64}):
-            self.results["recovery"] = result
-            self.assertFalse(self.site.recovery_monitor_ready(database))
-        self.results["recovery"] = {"monitor": database}
-        self.assertTrue(self.site.recovery_monitor_ready(database))
-        with self.assertRaises(ValueError):
-            self.site.recovery_monitor_ready("a" * 64)
-
-    def test_refuse_newer_edge_before_initial_close(self):
-        self.gate("open")
-        checked = self.site.gate()
-        self.edge.describe_key_value_store.return_value = {"ETag": "2"}
-        with self.assertRaises(ValueError):
-            self.site.close_and_drain("tea", expected_gate=checked)
         self.edge.put_key.assert_not_called()
 
     def prepare_closed(self):
@@ -778,8 +759,6 @@ class SiteChecks(unittest.TestCase):
                 target.replace(REGION, "eu-west-1"),
                 target.replace(ACCOUNT, "012345678901"),
                 target.replace("tea-job-", "tea-"),
-                jobs["alert"],
-                job_targets("tea-prepare" if role == "tea-admission" else "tea-admission")["recovery"],
                 target.removesuffix(":5"),
                 target.replace(":5", ":$LATEST"),
                 target.replace(":5", ":0"),

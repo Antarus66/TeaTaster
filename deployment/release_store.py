@@ -110,16 +110,7 @@ class Lease:
         event = self.event
         run = event["run"]
         self.previous, etag, _ = self.store.read("state")
-        if self.previous["mode"] == "manual":
-            if not (
-                event.get("release") is True
-                and event["action"] == "prepare"
-                and self.previous["candidate"] == ""
-                and re.fullmatch("[a-f0-9]{64}", self.previous["baseline"])
-                and self.previous["baseline_version"] not in ("", "null", None)
-            ):
-                raise ValueError("Manual predecessor requires a new owner release")
-        elif self.previous["mode"] not in ("private", "public", "closed"):
+        if self.previous["mode"] not in ("private", "public", "closed"):
             raise ValueError("Target is busy or requires reconciliation")
         if event["action"] != "prepare" and (
             self.previous["mode"] != "private"

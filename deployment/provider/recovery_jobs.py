@@ -236,10 +236,6 @@ def recovery(record, args, client, account):
         require(re.fullmatch(HEX, subject))
         now = datetime.fromtimestamp(time.time(), timezone.utc)
         check_alarm(client("cloudwatch"), record["data"], account, now)
-        if window == {"mode": "monitor"}:
-            require(subject == record["data"]["database"])
-            # Only a full recovery check may return the boolean True.
-            return {"monitor": subject}
         evidence(record, "recovery", subject, client("s3"), account, now, window)
         return True
     except Exception:

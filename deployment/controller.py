@@ -4,7 +4,6 @@ from contextlib import closing, contextmanager
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import re
 from tempfile import TemporaryDirectory
 
 from builds import dispatch, register, selected, stage_archives
@@ -86,62 +85,9 @@ def evidence_status(store, event):
     return result | dict(status="ready")
 
 
-def check_serving_origin(
-    client, service_name, identity, registered, check, *, manual=False
-):
-    """Match the serving version and registry before a conditional gate change."""
-    check(23)
-    response = client.get_container_services(serviceName=service_name)
-    (service,) = response["containerServices"]
-    active = service["currentDeployment"]
-    containers = active["containers"]
-    gateway = containers["gateway"]["environment"]
-    require(
-        service["containerServiceName"] == service_name
-        and service["isDisabled"] is False
-        and service["state"] == "RUNNING"
-        and service["power"] == "small"
-        and type(service["scale"]) is int
-        and service["scale"] == 1
-        and not service.get("nextDeployment")
-        and active["state"] == "ACTIVE"
-        and type(active["version"]) is int
-        and active["version"] == identity["service_version"]
-        and gateway["PUBLIC_HOST"] == identity["host"]
-        and gateway["TEA_DEPLOYMENT"] == identity["deployment"]
-        and set(containers) == set(registered) == {"api", "web", "gateway"}
-    )
-    if manual:
-        api = containers["api"]["environment"]
-        endpoint = active["publicEndpoint"]
-        require(
-            api["TEA_DATABASE"] == "neon"
-            and source(api["TEA_NEON_HOST"]) == identity["database"]
-            and api["PUBLIC_ORIGIN"] == "https://" + identity["host"]
-            and api["DEBUG"] == "0"
-            and endpoint["containerName"] == "gateway"
-            and endpoint["containerPort"] == 8080
-            and containers["gateway"]["ports"] == {"8080": "HTTP"}
-            and not containers["web"].get("ports")
-            and not containers["api"].get("ports")
-        )
-    check(23)
-    images = client.get_container_images(serviceName=service_name)
-    registry = images["containerImages"]
-    for name, image in registered.items():
-        require(containers[name]["image"] == image)
-        digests = [i["digest"] for i in registry if i["image"] == image]
-        require(digests == [identity["images"][name]])
-
-
-def launch(
-    intent, environment, github, store, site, coordination, *, milliseconds,
-    binding_expires=None,
-):
+def launch(intent, environment, github, store, site, coordination, *, milliseconds):
     """The controller's role sets the environment, never a request parameter."""
     clock = ReleaseClock(milliseconds)
-    if binding_expires is not None:
-        clock.limit(binding_expires)
     clock.check(30)
     github.set_deadline(clock.check)
     site.set_deadline(clock.check)
@@ -165,7 +111,6 @@ class Controls:
         self.revision = event["revision"]
         self.issue = datetime.fromisoformat(event["issued"])
         self.changed = False
-        self.initial_close_pending = False
         self.opening = False
         self.receipts = {}
 
@@ -207,13 +152,7 @@ class Controls:
                         self.lease.outcome = self.lease.previous
                     raise
         except BaseException:
-            # A failed first close cannot grant access. Keep the lock and
-            # never retry against a gate that may belong to another release.
-            if self.opening or (
-                self.changed
-                and not self.initial_close_pending
-                and self.lease.outcome is None
-            ):
+            if self.opening or (self.changed and self.lease.outcome is None):
                 self.clock.closing = True
                 self.site.emergency_close(self.manifest["deployment"])
             raise
@@ -262,74 +201,16 @@ class Controls:
         self.revalidate_build()
         return self.names
 
-    def checked_gate(self):
-        """Bind the first close to the recorded release and live origin."""
-        self.desired()  # Render privately now, then re-read at deployment.
-        previous = self.lease.previous
-        key = previous["candidate"]
-        state, etag = self.site.gate()
-        require(isinstance(etag, str) and bool(etag.strip()) and etag != "*")
-        require(state["host"] == self.manifest["host"])
-        if previous["mode"] == "closed":
-            require(key == "" and state["mode"] == "closed")
-        else:
-            manual = previous["mode"] == "manual"
-            self.clock.check(23)
-            if manual:
-                row, _, version = self.store.read("manual-baseline")
-                require(
-                    self.event.get("release") is True
-                    and self.event["action"] == "prepare"
-                    and self.manifest["operation"] == "publish"
-                    and key == ""
-                    and previous["baseline_version"] == version
-                    and previous["baseline"] == digest(row)
-                    and row["bucket"] == self.store.bucket
-                    and row["edge"] == self.site.arn
-                    and row["edge_etag"] == etag
-                    and row["identity"]["database"] == self.manifest["database"]
-                )
-            else:
-                require(re.fullmatch("[a-f0-9]{64}", key) is not None)
-                row, _, _ = self.store.read("candidates/" + key)
-                require(digest(row["identity"]) == key)
-            identity = row["identity"]
-            require(
-                state["mode"] == ("test" if previous["mode"] == "private" else "open")
-                and state["deployment"] != self.manifest["deployment"]
-                and identity["project"] == self.store.target
-                and identity["host"] == state["host"]
-                and identity["deployment"] == state["deployment"]
-            )
-            check_serving_origin(
-                self.site.lightsail,
-                self.store.target,
-                identity,
-                row["registered"],
-                self.clock.check,
-                manual=manual,
-            )
-            require(self.site.recovery_monitor_ready(self.manifest["database"]))
-        self.guard()
-        self.revalidate_build()
-        self.clock.check(180)
-        return state, etag
-
     def close_and_drain(self, *, failure=False):
-        options = {}
         if failure:
             # From here the exception always propagates. No forward work resumes.
             self.clock.closing = True
-        else:
-            options["expected_gate"] = self.checked_gate()
         self.clock.check(60)
         self.lease.verify()
-        self.initial_close_pending = not failure
         self.changed = True
         self.lease.outcome = None
-        require(self.site.close_and_drain(self.store.target, **options))
+        require(self.site.close_and_drain(self.store.target))
         require(self.site.fenced())
-        self.initial_close_pending = False
         self.lease.outcome = dict(mode="closed", candidate="")
         self.opening = False
 

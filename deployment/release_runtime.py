@@ -5,14 +5,12 @@ import os
 import re
 from pathlib import Path
 import sys
-import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from authority import REPO, release_role
 from controller import launch
 from github_reader import GitHub
 from performance import PerformanceFailure
-from release import digest
 from release_store import Coordination, Store
 
 
@@ -25,14 +23,6 @@ def invoke(intent, context, bindings, settings):
         raise ValueError("Unexpected request")
     if not re.fullmatch("[a-f0-9]{40}", intent["revision"]):
         raise ValueError("Malformed revision")
-    if (
-        settings["TEA_REVISION"] != intent["revision"]
-        or time.time() >= int(settings["TEA_BINDING_EXPIRES"])
-        or not re.fullmatch("[a-f0-9]{64}", settings["TEA_CI_SHA256"])
-        or (env == "tea-prepare" and digest(intent["ci"]) != settings["TEA_CI_SHA256"])
-        or (env == "tea-admission" and intent["ci"] != {})
-    ):
-        raise ValueError("Unbound or expired release inputs")
     store = Store(
         bindings.storage, settings["TEA_RELEASE_BUCKET"], settings["TEA_SERVICE"]
     )
@@ -55,7 +45,6 @@ def invoke(intent, context, bindings, settings):
         bindings.site,
         coordination,
         milliseconds=context.get_remaining_time_in_millis,
-        binding_expires=int(settings["TEA_BINDING_EXPIRES"]),
     )
     return report | dict(
         run_url=f"https://github.com/{REPO}/actions/runs/{intent['run']}"

@@ -674,7 +674,6 @@ class PrivateJobChecks(unittest.TestCase):
                 set(archive.namelist()),
                 {
                     "job.py",
-                    "source_records.py",
                     "costs.py",
                     "journal.py",
                     "authority_checks.py",

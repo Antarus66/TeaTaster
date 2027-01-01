@@ -15,7 +15,6 @@ from cloud import (
 from journal import unique
 from release import digest
 from .authority_checks import require
-from .operations import COMMON_JOBS, CONTROLLER_JOBS, targets
 
 # The controller SDK client has one 3s connection and one 20s read.
 REQUEST_SECONDS = 23
@@ -27,6 +26,32 @@ def next_delay(seconds):
     return min(seconds * 2, 12)
 
 
+# Both controllers must be able to close and drain after a failed change.
+COMMON_JOBS = {
+    "reviewed",
+    "allowances",
+    "alert",
+    "credentials",
+    "observe",
+    "fenced",
+    "drain",
+    "setup_receipt",
+    "ready",
+    "recovery",
+}
+CONTROLLER_JOBS = {
+    "tea-prepare": {
+        "backup",
+        "empty",
+        "verify_backup",
+        "provision",
+        "migrate",
+        "private_start",
+    },
+    "tea-admission": {"compatible", "authority", "smoke"},
+}
+
+
 def job_targets(jobs, account, controller):
     """Validate the entire operation map before any release side effect."""
     require(controller in CONTROLLER_JOBS)
@@ -34,12 +59,11 @@ def job_targets(jobs, account, controller):
         isinstance(jobs, dict)
         and jobs.keys() == COMMON_JOBS | CONTROLLER_JOBS[controller]
     )
-    for side, operation, name, _, _ in targets():
-        if side != controller:
-            continue
-        target = rf"arn:aws:lambda:eu-central-1:{account}:function:{name}:[1-9][0-9]*"
-        arn = jobs[operation]
-        require(isinstance(arn, str) and re.fullmatch(target, arn) is not None)
+    target = re.compile(
+        f"arn:aws:lambda:eu-central-1:{account}:function:tea-job-[a-z-]+:[1-9][0-9]*"
+    )
+    for arn in jobs.values():
+        require(isinstance(arn, str) and target.fullmatch(arn) is not None)
     return MappingProxyType(jobs.copy())
 
 
@@ -278,7 +302,7 @@ class Site:
                 return result
         raise ValueError("Private operation timed out")
 
-    def close_and_drain(self, service, *, expected_gate=None):
+    def close_and_drain(self, service):
         require(service == self.service)
         self._drained = None
         self._challenge = None
@@ -286,8 +310,6 @@ class Site:
         self._inspection_deadline = None
         challenge = secrets.token_hex(16)
         current, version = self.gate()
-        if expected_gate is not None:
-            require((current, version) == expected_gate)
         closed, etag = self._close(current, version)
         require(
             closed
@@ -420,12 +442,6 @@ class Site:
 
     def private_readiness(self, identity):
         return self._proof("ready", digest(identity)) is True
-
-    def recovery_monitor_ready(self, database):
-        require(self.prepare and database == self.manifest["database"])
-        return self._reviewed_job("recovery", database, {"mode": "monitor"}) == {
-            "monitor": database
-        }
 
     def verify_recovery(self, identity, window=None):
         require(window is None or not self.prepare)

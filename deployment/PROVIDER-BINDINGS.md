@@ -64,31 +64,10 @@ claims. The admission role continues to accept only `Deploy production`.
 For activation, install independently reviewed numbered prepare and admission
 controllers and the matching relay package. Pin the protected workflow files
 from the merged revision in the controller and independent authority job.
-The GitHub reader needs the repository Variables permission set to read-only
-to check the release switch. It also needs read access to run jobs.
+The GitHub reader needs read access to the repository release switch and run jobs.
 Bind each environment to its own role ARN and numbered controller ARN.
 Verify the exact controller and relay versions and effective permissions
 before setting `TEA_RELEASE_ENABLED` to `true`.
-
-### Inactive job inventory
-
-Use `provider/stage_jobs.py` for the one-time setup inventory only.
-Package it as `__main__.py` with `provider/tea_host/operations.py` as
-`operations.py` and an independently verified protected-main `job.zip`
-at the ZIP root. Verify the complete ZIP digest after transfer. Run it
-with Python 3, the reviewed Boto3 runtime, `--account`, the numbered
-`--sdk` layer ARN and the reviewed job ZIP `--sha256`. The default
-operation reads the expected account, per-function parameter bindings,
-controller SDK layer and current functions. It does not evaluate all
-effective IAM permissions.
-
-Only `--create-missing` creates functions. It never updates an existing
-function or publishes a version. On uncertain submission, repeat the
-read-only inventory first. Check for configuration drift, invocation
-policies, aliases and triggers independently. Do not bind a controller
-to an unnumbered function. Installing the reviewed code, immutable
-settings, numbered versions and scoped caller policies is a separate
-commissioning step. Never use job execution as an installation test.
 
 ## Controller and evidence
 
@@ -101,9 +80,7 @@ Keep registration on an isolated worker with no evidence or edge rights.
 Scope the seven evidence policies to one service in a separate private
 versioned bucket. Only initialize may create state, after proven closure.
 Prepare and admission conditionally replace state and create decisions.
-Prepare reads the previous candidate to check the serving deployment and
-creates immutable candidates and inspection requests. It cannot read or
-write launch proofs. Admission reads candidates and proofs and
+Prepare writes candidates and inspection requests. Admission reads candidates and proofs and
 writes smoke and approval records. Individual submitted, verified, bursts
 and observations writers each own only their folder. Never initialize on
 a failed read. Deny deletes and bucket changes to all seven identities.
@@ -183,18 +160,6 @@ comparison has no unplanned changes. Never start an operational job to test setu
 
 ## Single-repository source
 
-From the clean review commit, run
-`python3 -B deployment/provider/package.py --release-bundle /new/private/path`
-with a new directory outside the checkout. The fifteen ZIPs separate the
-controller, provider layer, operation jobs, pin reader, CI reader,
-numbered installer, three workers,
-[worker supervision](WORKER-LIFECYCLE.md), two independent
-[recovery publishers](PUBLISHERS.md), the [traffic and activity checks](TRAFFIC-PUBLISHER.md)
-and the [private inspector](INSPECTOR.md).
-Verify every hash against a separate build of that revision. Discard an
-incomplete directory. The manifest is written last and grants no release
-authority. Supply the reviewed SDK and isolated worker runtime separately.
-
 Build deployment/provider/tea_host only from an independently reviewed
 revision. Install it as a separate Lambda layer. The runtime checkout and
 the application images cannot select a layer. Keep its approved digest
@@ -256,14 +221,6 @@ See [GetKey](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/s
 and [DescribeKeyValueStore](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudfront-keyvaluestore/client/describe_key_value_store.html).
 
 ## Execution time
-
-Size the prepare controller's temporary disk for the compressed archive,
-all three extracted images and the contract at the same time. The first
-protected rehearsal build exceeded 512 MB before extraction. Check the
-actual candidate against the configured capacity before registration.
-Use the [binding inventory](BINDING-INVENTORY.md) to compare a clean
-build with the account. A generic IAM resource placeholder cannot prove
-permission on a numbered function. Test the actual target separately.
 
 Install matching controller and layer versions. Use the Lambda
 [remaining time](https://docs.aws.amazon.com/lambda/latest/dg/python-context.html)
@@ -349,80 +306,6 @@ activation. Requests must be younger than 30 seconds at entry and completion.
 Bound the job timeout below the controller's 20-second read timeout and
 measure real latency. An invalid request, replay, provider error or response
 over 65,536 bytes yields no success receipt. Do not retry automatically.
-
-## Refresh the reviewed source pins
-
-Use the protected installer after successful CI for the selected revision.
-Keep the following authorities separate. Verify effective permissions
-and test denials before installing a target.
-
-| Principal | Scope |
-| --- | --- |
-| Operation observer | Create or refresh only its own encrypted `/teawheel/jobs/<side>/<operation>` record after a fresh observation. No access to the review or installer. |
-| Independent reviewer | Check the selected protected push, protected workflow files, configuration, approved prices and expiry. Compare each source with independent evidence. Write only the encrypted `/teawheel/reviews/<service>` approval. |
-| Pin reader | Read only the exact review and 29 job parameters with decryption. No writes, role changes, job execution, candidate or application credentials. |
-| Installer | Apply the complete checked pin set to the corresponding reviewed job versions. Keep caller, execution role, package and workflow policy outside source control by the observers. No authority to create reviews or evidence. |
-| Dispatch and candidate | No write access to any review, source, pin, version or release policy. |
-
-The independent review contains only `service`, `revision`, `configuration`,
-`expires` and `sources`. Key each source by `p/<operation>` for preparation or
-`a/<operation>` for admission, each with a positive
-integer `version` and the lowercase `sha256` of the exact parameter bytes.
-The 16 preparation and 13 admission sources implement 19 operations.
-For the ten shared operations, write identical bytes to both paths.
-Each side has its own version and IAM restriction.
-Use the reviewed manifest expiry for the review. All observations must
-cover that expiry. The independent reviewer must obtain the actual evidence
-before approving any digest. Never derive the approval from the caller.
-
-Run the reader from a trusted copy of the deployment directory using
-`python3 -B -m provider.source_pins`. Supply `--account`, `--service`,
-`--revision`, `--configuration`, `--after` (the successful CI completion
-second) and `--through` (the required release deadline in UTC epoch seconds)
-from protected installer settings. Exclude credentials and raw evidence
-from logs. Discard output on a nonzero exit. Never fall back to old pins.
-
-The reader checks the latest version, bytes, identity and freshness of
-each record and rereads the independent review before returning the two
-operation maps. It cannot grant permissions, refresh observations or
-approve a candidate. Recheck the review version, deadline and installed
-bindings before activation. Each job independently checks its pin again on
-use. A failed refresh or changed source blocks the release. The reader
-alone does not provision the observer, reviewer or installer.
-
-## Numbered installation
-
-1. A separate reader runs [review_gate.refresh](provider/review_gate.py)
-   with the protected GitHub reader, exact revision and required UTC deadline.
-   Read the two environments and the push before and after the source refresh.
-   Supply the dedicated pin reader over an authenticated channel. Its
-   `read_sources` call receives only revision, CI completion second and
-   deadline. Fix the account, service and configuration on the reader.
-   Retain its own limited identity. Do not copy GitHub or pin-reader
-   credentials into the installer.
-2. Independently validate the setup settings. Pin account, service, bucket,
-   revision, configuration digest, workflow digests, next positive numeric
-   versions and the two reviewed package hashes. For each function, supply
-   the `numbered.runtime` digest of the approved runtime, ordered immutable
-   layers and network configuration. Check the actual layer bytes first.
-   Supply the readback of each encrypted profile's version, controller ARN
-   and complete job map. Include the two public identity fields described
-   under [registration](#registration-and-local-rollback) only in the
-   prepare installer settings. Never trust a profile from the candidate.
-3. Use [numbered.install](provider/numbered.py) with those settings, an
-   authenticated callback to the CI reader and the regional Lambda client
-   with alternate endpoints and SDK retries disabled. Preview first. Use
-   `apply=True` only with isolated setup authority, verified IAM and a
-   serialized installation. Keep old numbered permissions separate. The
-   installer can set the environment and publish versions on pre-staged
-   code. It cannot change code, profiles, roles, triggers or grants.
-4. An uncertain update stops installation. Repeat the complete readback
-   before proceeding. Check the exact published versions and the review
-   after every interruption. A missing version, unexpected version or
-   changed digest blocks activation. Only a separate binding authority
-   may expose the matching pair of controllers to GitHub. Verify both
-   allowed invocations and cross-role denials before enabling release.
-   An installer result alone grants no permission or release approval.
 
 ## Maintenance and inspection jobs
 
@@ -528,29 +411,6 @@ checks.
 
 ## Registration and local rollback
 
-Run [registration_identity.issue](provider/registration_identity.py)
-in a separate, restricted setup process with a trusted OpenSSL 3 binary,
-no tracing or debug logging and the serialized setup slot. Supply clients
-from one reviewed Frankfurt session with endpoint overrides and retries
-disabled, the approved account, private IPv4 address and release deadline
-less than 23 hours away. Restrict creation to the two exact encrypted
-parameters under `/teawheel/worker/`. Verify the key and ticket names
-are free and that no previous worker or controller can read the new
-values. An ambiguous response or existing value requires reconciliation.
-Never overwrite the previous attempt or rerun the issuer blindly.
-
-The worker alone reads `registration-tls`. Only the worker and preparation
-controller read `ticket`. Independently verify the key pair, endpoint,
-expiry and parameter versions. Supply the returned public certificate
-as base64 DER in `settings.profiles["tea-prepare"].certificate_der`
-and its `certificate_sha256` alongside it. Pin the same digest in the
-encrypted worker profile. Only the numbered prepare function receives
-`TEA_WORKER_CERTIFICATE`. The client checks the certificate, hostname
-and validity through the release deadline before reading the ticket.
-Do not install an extra trust layer or change global TLS defaults.
-Revoke access and remove only the reconciled disposable credentials
-after teardown. Test denial for the expired worker before reusing names.
-
 The prepare layer streams three files to a single disposable worker over
 TLS. Pin the private host and certificate_sha256 and give this worker
 one 64-character random hex ticket via a versioned parameter reference.
@@ -587,12 +447,10 @@ previously reviewed numbered target and its matching configuration.
 
 ## Reduce the cost of each release
 
-A merge runs CI. For a normal release start the
-[production workflow](../.github/workflows/deploy.yml) on main once.
-The same run prepares and admits the selected build after checks pass.
-Use [manual preparation](../.github/workflows/prepare.yml) for a separate
-maintenance decision or compatible reversal. Later merges do not start a
-deployment.
+A merge runs CI. Start [preparation](../.github/workflows/prepare.yml)
+manually with the selected successful main commit. Use the separate
+[production workflow](../.github/workflows/deploy.yml) for the approved
+candidate. Later merges do not start a deployment.
 
 While a worker or proof is pending,
 the controller waits 3, 6, then at most 12 seconds between polls. Private

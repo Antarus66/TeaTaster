@@ -7,7 +7,7 @@ import re
 from recovery_setup import allow, policy
 
 
-def render(bucket, service, *, manual_revision=None):
+def render(bucket, service):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]", bucket) or not re.fullmatch(
         "[a-z][a-z0-9-]{0,50}", service
     ):
@@ -47,9 +47,7 @@ def render(bucket, service, *, manual_revision=None):
     result = {
         "initialize": policy(metadata, deny, put(state)),
         "prepare": policy(
-            *lock,
-            read(objects("candidates")),
-            put(objects("candidates"), objects("inspection-requests")),
+            *lock, put(objects("candidates"), objects("inspection-requests"))
         ),
         "admission": policy(
             *lock,
@@ -71,32 +69,6 @@ def render(bucket, service, *, manual_revision=None):
         result["coordinate-" + op] = policy(
             metadata, deny, read(*slots.values()), put(path, replace=True)
         )
-    if manual_revision is not None:
-        if not re.fullmatch("[a-f0-9]{40}", manual_revision):
-            raise ValueError("Invalid manual release revision")
-        marker = prefix + "manual-baseline.json"
-        # Separate add-on for the prepare controller and registration readers.
-        result["manual-reader"] = policy(read(marker))
-        result["manual-setup"] = policy(
-            metadata,
-            deny,
-            allow(
-                ["s3:ListBucketVersions"],
-                arn,
-                StringEquals={"s3:prefix": f"releases/{service}/"},
-            ),
-            read(
-                state,
-                marker,
-                *slots.values(),
-                *(
-                    f"{arn}/release-input/{manual_revision}/{name}.tar"
-                    for name in ("api", "web", "gateway")
-                ),
-            ),
-            put(marker),
-            put(state, slots["release"], replace=True),
-        )
     return result
 
 
@@ -104,11 +76,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bucket", required=True)
     parser.add_argument("--service", required=True)
-    parser.add_argument("--manual-revision")
     args = parser.parse_args()
-    print(
-        json.dumps(
-            render(args.bucket, args.service, manual_revision=args.manual_revision),
-            indent=2,
-        )
-    )
+    print(json.dumps(render(args.bucket, args.service), indent=2))

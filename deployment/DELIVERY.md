@@ -45,25 +45,13 @@ fields blank. Starting the run authorizes the maintenance window and publication
 of this revision once its production checks pass.
 
 The workflow pins the dispatch revision, waits for its protected push CI and
-validates both release artifacts. During registration the current release
-continues serving. Before maintenance the controller renders the replacement
-with the protected inputs and compares the ledger, candidate, CloudFront
-gate, Lightsail version, gateway identity and registry digests. It also
-requires the recovery monitor to be reporting healthy observations.
-An open gate with an empty ledger requires independent reconciliation.
-Never initialize the ledger again or infer approval from a working site.
-
-The controller closes only the checked gate version. An uncertain first
-close leaves a durable lock. Check the actual gate and reconcile the lock
-before retrying. After confirmed closure it drains writers, takes the
-recovery point, migrates, prepares the service privately, waits
+validates both release artifacts. It prepares the service privately, waits
 for the independent candidate evidence and passes the fingerprint to admission
 in the same run. The separate evidence writers still supply performance,
 host observations and the submitted and verified launch checklists.
 Admission revalidates the live candidate, current recovery, checklist and
 authority. Its public smoke test must pass within the existing opening window.
 The final summary must show **Verified publish** and `admission-verified`.
-Measure [public availability](AVAILABILITY.md) independently of run duration.
 
 A first installation that returns `private-recovery-pending` stops after
 private preparation. Complete the [first-install recovery procedure](DRILL.md#first-installation)
@@ -120,9 +108,6 @@ credential or observation from a pull request or an image archive.
   `deployment.release_runtime.handler` with `TEA_ENVIRONMENT`,
   `TEA_CONTROLLER_VERSION_ARN`, `TEA_RELEASE_BUCKET`, `TEA_SERVICE` and
   reviewed `TEA_WORKFLOW_PINS` from the exact trusted main revision.
-  Set `TEA_REVISION`, `TEA_CI_SHA256` and `TEA_BINDING_EXPIRES` from the
-  [independent CI and source readback](PROVIDER-BINDINGS.md#numbered-installation).
-  Bind the same revision, CI proof and expiry on both controllers.
   Recheck the controller ZIP digest and workflow hashes after any change.
   Test actual timeout, temporary storage, network and cost limits with
   synthetic data before using this path.
@@ -136,8 +121,7 @@ credential or observation from a pull request or an image archive.
   encrypted, versioned evidence bucket. Render the proposed policy
   fragments with `evidence_policy.py`. Initialize once under setup authority
   with `Store.initialize()` and [the coordination records](DRILL.md#interrupted-preparation)
-  after confirmed closure. For an existing site with an untouched original
-  ledger, follow [manual adoption](MANUAL-BASELINE.md) instead. Never initialize on a
+  after confirmed closure. Never initialize on a
   failed read. Only conditional changes to the current lock are permitted.
   The two workflow roles can invoke their own controller only. They have
   no direct access to evidence or edge writes. Check effective permissions
