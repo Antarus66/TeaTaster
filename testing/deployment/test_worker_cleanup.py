@@ -88,6 +88,28 @@ class CleanupTests(unittest.TestCase):
         with self.assertRaises(worker_lifecycle.Unconfirmed):
             self.run_verify()
 
+    def test_inventory_denies_unverified_policy(self):
+        with (
+            patch.object(
+                worker_lifecycle,
+                "_prepare",
+                return_value=(self.plan, self.digest, {}, "p/"),
+            ),
+            patch.object(worker_lifecycle, "_active"),
+        ):
+            with self.assertRaises(worker_lifecycle.Unconfirmed):
+                cleanup.capture(
+                    s3=Mock(),
+                    ec2=self.ec2,
+                    sts=Mock(),
+                    account="1",
+                    plan_pin=("x", "y", self.digest),
+                    bucket="b",
+                    clock=lambda: 60,
+                    readback=Mock(),
+                    policy_check=lambda _: False,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

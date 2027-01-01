@@ -21,6 +21,51 @@ def _absent(call, code):
     raise ValueError("Resource still exists")
 
 
+def capture(*, s3, ec2, sts, account, plan_pin, bucket, clock, readback, policy_check):
+    """Independent observer snapshots a terminated host's remaining attachments.
+
+    policy_check must independently verify denied resource attachment and
+    role chaining and return the enforced credential access deadline. This
+    must come from an independently checked policy, not the instance.
+    """
+    try:
+        plan, digest, target, prefix = worker_lifecycle._prepare(
+            s3, ec2, sts, account, plan_pin, bucket, "inventory"
+        )
+        worker_lifecycle._active(s3, target, plan, readback, digest)
+        access_deadline = policy_check(plan)
+        relay.require(
+            type(access_deadline) is int and access_deadline >= plan["issued"]
+        )
+        row = worker_lifecycle._instances(ec2, plan)
+        relay.require(row and row["State"]["Name"] == "terminated")
+        (disk,) = row["BlockDeviceMappings"]
+        (interface,) = row["NetworkInterfaces"]
+        volume = disk["Ebs"]["VolumeId"]
+        eni = interface["NetworkInterfaceId"]
+        relay.require(re.fullmatch(r"vol-[a-f0-9]{17}", volume))
+        relay.require(re.fullmatch(r"eni-[a-f0-9]{17}", eni))
+        observed = clock()
+        relay.require(type(observed) in (float, int) and observed >= plan["issued"])
+        inventory = dict(
+            plan=digest,
+            instance=row["InstanceId"],
+            volumes=[volume],
+            interfaces=[eni],
+            credentials_expire=access_deadline,
+            complete=True,
+        )
+        worker_lifecycle._active(s3, target, plan, readback, digest)
+        relay.create(s3, target, prefix + "inventory.json", inventory)
+        saved, version = relay.load(s3, target, prefix + "inventory.json")
+        relay.require(saved == inventory and version not in ("", "null"))
+        return {"version": version, "sha256": relay.digest(inventory)}
+    except Exception:
+        raise worker_lifecycle.Unconfirmed(
+            "Inventory unconfirmed. Retain the lock."
+        ) from None
+
+
 def verify(
     *,
     s3,

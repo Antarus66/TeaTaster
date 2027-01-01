@@ -6,11 +6,12 @@ import re
 import time
 
 if __package__:
-    from . import edge_jobs, relay, source_records, worker_lifecycle
+    from . import edge_jobs, relay, source_records, worker_cleanup, worker_lifecycle
 else:
     import edge_jobs
     import relay
     import source_records
+    import worker_cleanup
     import worker_lifecycle
 
 
@@ -95,7 +96,7 @@ def handler(event, context):
         arn = context.invoked_function_arn
         relay.require(event == {} and arn == env["TEA_RUNTIME_VERSION_ARN"])
         match = re.fullmatch(
-            r"arn:aws:lambda:eu-central-1:([0-9]{12}):function:tea-worker-(supervisor|watchdog):([1-9][0-9]*)",
+            r"arn:aws:lambda:eu-central-1:([0-9]{12}):function:tea-worker-(supervisor|watchdog|cleanup):([1-9][0-9]*)",
             arn,
         )
         relay.require(match and match[3] == context.function_version)
@@ -134,6 +135,20 @@ def handler(event, context):
         if match[2] == "watchdog":
             return worker_lifecycle.watchdog(
                 **args, remaining=context.get_remaining_time_in_millis, wait=time.sleep
+            )
+        if match[2] == "cleanup":
+            return worker_cleanup.verify(
+                **args,
+                inventory_pin=(
+                    env["TEA_INVENTORY_KEY"],
+                    env["TEA_INVENTORY_VERSION"],
+                    env["TEA_INVENTORY_SHA256"],
+                ),
+                receipt_pin=(
+                    env["TEA_TERMINATION_KEY"],
+                    env["TEA_TERMINATION_VERSION"],
+                    env["TEA_TERMINATION_SHA256"],
+                ),
             )
         relay.require(context.get_remaining_time_in_millis() > 60000)
         return {"instance": worker_lifecycle.launch(**args)}

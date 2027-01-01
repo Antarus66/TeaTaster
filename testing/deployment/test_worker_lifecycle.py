@@ -231,7 +231,7 @@ class Lifecycle(unittest.TestCase):
                 receipt = self.watch(self.launch)
                 self.assertEqual(self.instance["State"]["Name"], "terminated")
                 self.assertEqual(self.store[self.state][0]["mode"], "locked")
-                args = dict(receipt=receipt, plan=self.plan, ec2=self.ec2)
+                args = dict(receipt=receipt["receipt"], plan=self.plan, ec2=self.ec2)
                 self.assertTrue(
                     worker.confirm_cleanup(**args, check_resources=lambda *_: True)
                 )
@@ -246,7 +246,7 @@ class Lifecycle(unittest.TestCase):
                 self.launch()
             self.store[self.state][0]["run"] = "changed"
 
-        self.assertEqual(self.watch(action)["state"], "terminated")
+        self.assertEqual(self.watch(action)["receipt"]["state"], "terminated")
         self.ec2.run_instances.assert_called_once()
         self.ec2.terminate_instances.assert_called_once()
         self.assertIn(self.prefix + "claim.json", self.store)
