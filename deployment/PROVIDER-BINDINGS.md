@@ -309,6 +309,42 @@ Bound the job timeout below the controller's 20-second read timeout and
 measure real latency. An invalid request, replay, provider error or response
 over 65,536 bytes yields no success receipt. Do not retry automatically.
 
+## Refresh the reviewed source pins
+
+Use the protected installer after successful CI for the selected revision.
+Keep the following authorities separate. Verify effective permissions
+and test denials before installing a target.
+
+| Principal | Scope |
+| --- | --- |
+| Operation observer | Create or refresh only its own encrypted `/teawheel/jobs/<service>/<operation>` record after a fresh observation. No access to the review or installer. |
+| Independent reviewer | Check the selected protected push, protected workflow files, configuration, approved prices and expiry. Compare each source with independent evidence. Write only the encrypted `/teawheel/reviews/<service>` approval. |
+| Pin reader | Read only the exact review and 19 job parameters with decryption. No writes, role changes, job execution, candidate or application credentials. |
+| Installer | Apply the complete checked pin set to the corresponding reviewed job versions. Keep caller, execution role, package and workflow policy outside source control by the observers. No authority to create reviews or evidence. |
+| Dispatch and candidate | No write access to any review, source, pin, version or release policy. |
+
+The independent review contains only `service`, `revision`, `configuration`,
+`expires` and `sources`. Key sources by operation, each with a positive
+integer `version` and the lowercase `sha256` of the exact parameter bytes.
+Use the reviewed manifest expiry for the review. All observations must
+cover that expiry. The independent reviewer must obtain the actual evidence
+before approving any digest. Never derive the approval from the caller.
+
+Run the reader from a trusted copy of the deployment directory using
+`python3 -B -m provider.source_pins`. Supply `--account`, `--service`,
+`--revision`, `--configuration`, `--after` (the successful CI completion
+second) and `--through` (the required release deadline in UTC epoch seconds)
+from protected installer settings. Exclude credentials and raw evidence
+from logs. Discard output on a nonzero exit. Never fall back to old pins.
+
+The reader checks the latest version, bytes, identity and freshness of
+each record and rereads the independent review before returning the two
+operation maps. It cannot grant permissions, refresh observations or
+approve a candidate. Recheck the review version, deadline and installed
+bindings before activation. Each job independently checks its pin again on
+use. A failed refresh or changed source blocks the release. The reader
+alone does not provision the observer, reviewer or installer.
+
 ## Maintenance and inspection jobs
 
 The [dispatch table](provider/job.py) covers all 19 operations in the

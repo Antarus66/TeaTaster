@@ -15,8 +15,8 @@ Packet 1.1–1.3: coordinator; no implementation writes; context `deployment/HOS
 Packet 2.1–2.3 use the existing single-service interfaces. Offline changes can proceed alongside inventory. Live commissioning requires all of group 1. The coordinator owns controller, workflow and shared contracts. Read deployment/DELIVERY.md, EDGE.md, PROVIDER-BINDINGS.md and the delta.
 
 - [x] 2.1 Validate prepared configuration, ledger and edge identity before maintenance. Test denied or stale reads, conditional closure and preservation of traffic on preflight failure.
-- [ ] 2.2 Define fresh revision-bound review, evidence, refresh and pinning authority with separate roles; test forged evidence, cross-revision records, stale sources, role escalation and failed refresh.
-- [ ] 2.3 Reconcile the existing maintenance, first-install and rollback specs and runbooks with the accepted design; validate compatible behavior and update overlapping change ownership without claiming unfinished tasks complete.
+- [x] 2.2 Define fresh revision-bound review, evidence, refresh and pinning authority with separate roles; test forged evidence, cross-revision records, stale sources, role escalation and failed refresh.
+- [x] 2.3 Reconcile the existing maintenance, first-install and rollback specs and runbooks with the accepted design; validate compatible behavior and update overlapping change ownership without claiming unfinished tasks complete.
 
 ## 3. Build isolated release and recovery automation
 

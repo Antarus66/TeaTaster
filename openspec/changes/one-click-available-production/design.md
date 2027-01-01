@@ -30,6 +30,16 @@ Keep GitHub as a narrow owner dispatch with scoped OIDC; controllers and indepen
 
 Use numbered controllers, isolated workers, independent observers and a watchdog. Leave the existing service serving on preflight failure. After closure keep access restricted until admission. Reconcile uncertain locks and writes independently before retrying.
 
+### Independent source refresh
+
+Follow the [source review contract](../../../deployment/PROVIDER-BINDINGS.md#refresh-the-reviewed-source-pins).
+Each observer writes one operation source. A separate reviewer verifies
+all sources and binds their exact versions and digests to one revision,
+configuration and expiry. A read-only process produces the complete pin
+set for a separate installer. The caller cannot select its role or source.
+Active jobs recheck their own source pins. Candidate-specific launch,
+recovery and traffic evidence remain separate mandatory checks.
+
 ## Risks / Trade-offs
 
 - Worker and transfer costs may breach the budget → check all charges before maintenance.
