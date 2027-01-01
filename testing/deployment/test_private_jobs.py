@@ -413,6 +413,57 @@ class PrivateJobChecks(unittest.TestCase):
             )
         self.assertEqual(len(self.markers), 5)
 
+    def test_mail_reference_needs_current_version_before_any_secret_read(self):
+        smtp_ref = reference("SMTP_PASSWORD") | {"version": 2}
+        refs = REFS | {"api": REFS["api"] | {"SMTP_PASSWORD": smtp_ref}}
+        data = dict(credential_version="rotation-2", references=refs)
+        self.bind("credentials", data)
+        self.site.profile["config"] = CONFIG | {
+            "password_auth": {"mode": "account-mail", "username": "sample-smtp-user"}
+        }
+        configuration = digest(self.site.profile["config"])
+        self.site.manifest = reviewed() | {"configuration": configuration}
+        self.record["configuration"] = configuration
+        self.env["TEA_CONFIGURATION_SHA256"] = configuration
+        self.publish()
+        live = self.clients["ssm"].get_parameters
+
+        def metadata(Names, WithDecryption):
+            self.assertFalse(WithDecryption)
+            return dict(
+                Parameters=[
+                    dict(ARN=arn, Type="SecureString", Version=2 if arn in current else 1)
+                    for arn in Names
+                ]
+            )
+
+        current = set()
+        live.side_effect = metadata
+        journal_mail = refs | {
+            "journal": refs["journal"] | {"SMTP_PASSWORD": smtp_ref}
+        }
+        for unreviewed in (REFS, journal_mail):
+            with self.assertRaisesRegex(ValueError, "Invalid secret recipients"):
+                self.site.profile["secrets"] = unreviewed
+                self.site.secrets()
+        live.assert_not_called()
+        self.site.read.assert_not_called()
+
+        self.site.profile["secrets"] = refs
+        with self.assertRaises(ValueError):
+            self.site.secrets()
+        live.assert_called()
+        self.site.read.assert_not_called()
+
+        current.add(smtp_ref["arn"])
+        marker = "synthetic-mail-secret-f71b"
+        self.site.read.side_effect = lambda ref: journal_inputs().get(
+            ref["arn"].split("/")[-1], marker if ref == smtp_ref else "other-marker"
+        )
+        self.assertEqual(self.site.secrets()["api"]["SMTP_PASSWORD"], marker)
+        self.assertIn(smtp_ref, [call.args[0] for call in self.site.read.call_args_list])
+        self.assertNotIn(marker, repr(self.clients["lambda"].invoke.call_args_list))
+
     def test_alert_is_derived_from_reviewed_meters_only(self):
         topic = f"arn:aws:sns:{REGION}:{ACCOUNT}:tea-alerts"
         meters = {name: dict(used=0, projected=1, limit=10) for name in METERS}

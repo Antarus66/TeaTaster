@@ -12,6 +12,7 @@ from cloud import (
     validate_journal_identity,
     validate_secret_names,
 )
+from config.managed import managed_mail_environment
 from journal import unique
 from release import digest
 from .authority_checks import require
@@ -191,7 +192,11 @@ class Site:
         require(self.manifest is not None and time.time() < self.manifest["expires"])
         refs = self.profile.get("secrets")
         require(isinstance(refs, dict) and set(refs) == {"origin", "api", "journal"})
-        validate_secret_names(refs)
+        config = self.config()
+        require(self.manifest["configuration"] == digest(config))
+        validate_secret_names(
+            refs, managed_mail_environment(config.get("password_auth"))
+        )
         require(
             self._reviewed_job(
                 "credentials", self.manifest["credential_version"], digest(refs)
@@ -205,7 +210,7 @@ class Site:
             }
         validate_journal_identity(
             dict(
-                result["journal"], AWS_DEFAULT_REGION=self.profile["config"]["region"]
+                result["journal"], AWS_DEFAULT_REGION=config["region"]
             ),
             account=self.account,
         )
