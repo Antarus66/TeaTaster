@@ -235,6 +235,9 @@ class Controller(unittest.TestCase):
         )
         self.site.start_private.side_effect = self.stage
         self.etag = "etag"
+        self.gate = dict(
+            mode="closed", version=1, host=self.config["host"], deployment="0" * 64
+        )
         self.site.gate.side_effect = lambda: (deepcopy(self.gate), self.etag)
         self.site.edge.put_key.side_effect = self.switch
         self.site.close_and_drain.side_effect = self.close
@@ -263,8 +266,13 @@ class Controller(unittest.TestCase):
         )
         return True
 
-    def close(self, name):
-        self.gate = dict(mode="closed")
+    def close(self, name, *, expected_gate=None):
+        if expected_gate is not None:
+            self.assertEqual(expected_gate, (self.gate, self.etag))
+        self.gate = dict(
+            mode="closed", version=1, host=self.config["host"],
+            deployment=self.gate["deployment"],
+        )
         return True
 
     def switch(self, **params):
@@ -962,13 +970,95 @@ class Controller(unittest.TestCase):
         self.site.close_and_drain.assert_not_called()
 
     def test_successful_registration_closes_worker_before_maintenance(self):
-        def drain(name):
+        def drain(name, *, expected_gate):
             self.assertEqual(self.site.worker.push.call_count, 3)
             self.site.worker.close.assert_called_once_with()
-            return self.close(name)
+            self.site.secrets.assert_called_once_with()
+            return self.close(name, expected_gate=expected_gate)
 
         self.site.close_and_drain.side_effect = drain
         self.assertEqual(self.invoke()["state"], "private")
+
+    def serving(self):
+        self.private()
+        self.assertEqual(self.invoke("publish", 13)["state"], "public")
+        self.site.reset_mock()
+        self.config["deployment"] = self.manifest["deployment"] = "e" * 64
+        self.manifest["configuration"] = fingerprint(self.config)
+        self.site.worker.push.side_effect = lambda service, name, image: self.registry.append(
+            dict(image=f":tea.{name}.2", digest=image)
+        )
+
+    def assert_untouched(self):
+        self.assertEqual(self.gate["mode"], "open")
+        self.site.close_and_drain.assert_not_called()
+        self.site.emergency_close.assert_not_called()
+        self.site.backup.assert_not_called()
+        self.site.setup.assert_not_called()
+        self.site.start_private.assert_not_called()
+
+    def test_open_site_with_empty_ledger_is_not_a_first_install(self):
+        self.gate["mode"] = "open"
+        self.start_release()
+        with self.assertRaises(ValueError):
+            self.release_stage()
+        self.assert_untouched()
+        self.assertEqual(self.store.read("state")[0]["mode"], "closed")
+
+    def test_invalid_replacement_secrets_preserve_public_release(self):
+        self.serving()
+        self.site.secrets.return_value["origin"] = ""
+        with self.assertRaises(ValueError):
+            self.invoke(run=14)
+        self.assert_untouched()
+        self.assertEqual(self.store.read("state")[0]["candidate"], self.key)
+
+    def test_denied_prior_candidate_read_preserves_public_release(self):
+        self.serving()
+
+        def deny(Key, **kwargs):
+            if Key == self.store.path("candidates/" + self.key):
+                raise PermissionError
+            return self.client.get(Key, **kwargs)
+
+        self.client.s3.get_object.side_effect = deny
+        with self.assertRaises(PermissionError):
+            self.invoke(run=14)
+        self.assert_untouched()
+        self.assertEqual(self.store.read("state")[0]["mode"], "public")
+
+    def test_service_drift_preserves_traffic(self):
+        self.serving()
+        self.current["version"] += 1
+        with self.assertRaises(ValueError):
+            self.invoke(run=14)
+        self.assert_untouched()
+
+    def test_edge_drift_preserves_traffic(self):
+        self.serving()
+        self.gate["deployment"] = "a" * 64
+        with self.assertRaises(ValueError):
+            self.invoke(run=14)
+        self.assert_untouched()
+
+    def test_initial_close_timeout_never_retries_with_a_new_etag(self):
+        self.serving()
+        self.site.close_and_drain.side_effect = TimeoutError
+        with self.assertRaises(TimeoutError):
+            self.invoke(run=14)
+        self.site.close_and_drain.assert_called_once_with(
+            "tea", expected_gate=(self.gate, self.etag)
+        )
+        self.site.emergency_close.assert_not_called()
+        self.site.backup.assert_not_called()
+        self.assertEqual(self.store.read("state")[0]["mode"], "locked")
+
+    def test_prepared_replacement_uses_checked_public_gate(self):
+        self.serving()
+        expected = deepcopy(self.gate), self.etag
+        self.assertEqual(self.invoke(run=14)["state"], "private")
+        self.site.close_and_drain.assert_called_once_with("tea", expected_gate=expected)
+        self.assertEqual(self.gate["deployment"], "e" * 64)
 
     def test_reject_stale_contract_or_mutable_registry(self):
         self.manifest["input"] = "e" * 64

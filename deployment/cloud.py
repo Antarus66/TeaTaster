@@ -206,8 +206,10 @@ def run(event, controls):
         if event["action"] == "prepare":
             archive = controls.trusted_push(event["revision"])
             images = controls.register_verified_images(archive)
+            # Do not retry a refused or ambiguous initial close against a
+            # different edge version. Cleanup belongs to maintenance only.
+            controls.close_and_drain()
             try:
-                controls.close_and_drain()
                 backup = controls.backup_before_change()
                 if not controls.verified_backup(backup):
                     raise ValueError("No current recovery point")

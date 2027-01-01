@@ -80,7 +80,9 @@ Keep registration on an isolated worker with no evidence or edge rights.
 Scope the seven evidence policies to one service in a separate private
 versioned bucket. Only initialize may create state, after proven closure.
 Prepare and admission conditionally replace state and create decisions.
-Prepare writes candidates and inspection requests. Admission reads candidates and proofs and
+Prepare reads the previous candidate to check the serving deployment and
+creates immutable candidates and inspection requests. It cannot read or
+write launch proofs. Admission reads candidates and proofs and
 writes smoke and approval records. Individual submitted, verified, bursts
 and observations writers each own only their folder. Never initialize on
 a failed read. Deny deletes and bucket changes to all seven identities.
@@ -447,10 +449,12 @@ previously reviewed numbered target and its matching configuration.
 
 ## Reduce the cost of each release
 
-A merge runs CI. Start [preparation](../.github/workflows/prepare.yml)
-manually with the selected successful main commit. Use the separate
-[production workflow](../.github/workflows/deploy.yml) for the approved
-candidate. Later merges do not start a deployment.
+A merge runs CI. For a normal release start the
+[production workflow](../.github/workflows/deploy.yml) on main once.
+The same run prepares and admits the selected build after checks pass.
+Use [manual preparation](../.github/workflows/prepare.yml) for a separate
+maintenance decision or compatible reversal. Later merges do not start a
+deployment.
 
 While a worker or proof is pending,
 the controller waits 3, 6, then at most 12 seconds between polls. Private

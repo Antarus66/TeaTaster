@@ -47,7 +47,9 @@ def render(bucket, service):
     result = {
         "initialize": policy(metadata, deny, put(state)),
         "prepare": policy(
-            *lock, put(objects("candidates"), objects("inspection-requests"))
+            *lock,
+            read(objects("candidates")),
+            put(objects("candidates"), objects("inspection-requests")),
         ),
         "admission": policy(
             *lock,

@@ -302,7 +302,7 @@ class Site:
                 return result
         raise ValueError("Private operation timed out")
 
-    def close_and_drain(self, service):
+    def close_and_drain(self, service, *, expected_gate=None):
         require(service == self.service)
         self._drained = None
         self._challenge = None
@@ -310,6 +310,8 @@ class Site:
         self._inspection_deadline = None
         challenge = secrets.token_hex(16)
         current, version = self.gate()
+        if expected_gate is not None:
+            require((current, version) == expected_gate)
         closed, etag = self._close(current, version)
         require(
             closed

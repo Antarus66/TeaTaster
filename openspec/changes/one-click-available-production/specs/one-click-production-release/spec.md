@@ -37,6 +37,12 @@ The system SHALL keep the current service available through preflight and image 
 - **AND** the system SHALL verify closure, drain, a current backup or proven empty installation, migration and private readiness before opening for smoke checks
 - **AND** the run SHALL verify the serving revision after promotion
 
+#### Scenario: Independently proven empty installation
+- **WHEN** a closed installation without a candidate has independently verified empty database evidence
+- **THEN** preparation SHALL keep traffic closed after the initial migration and report pending recovery
+- **AND** first admission SHALL require an independent backup, journal head, restore drill and monitor verification for that installation and an explicit candidate-specific decision
+- **AND** an open site with a closed ledger SHALL block preparation before maintenance
+
 #### Scenario: Incompatible migration or uncertain state
 - **WHEN** compatibility, recovery, isolation, or safe traffic switching cannot be established
 - **THEN** the run SHALL stop before promotion and report the blocking evidence

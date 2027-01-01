@@ -45,13 +45,24 @@ fields blank. Starting the run authorizes the maintenance window and publication
 of this revision once its production checks pass.
 
 The workflow pins the dispatch revision, waits for its protected push CI and
-validates both release artifacts. It prepares the service privately, waits
+validates both release artifacts. During registration the current release
+continues serving. Before maintenance the controller renders the replacement
+with the protected inputs and compares the ledger, candidate, CloudFront
+gate, Lightsail version, gateway identity and registry digests.
+An open gate with an empty ledger requires independent reconciliation.
+Never initialize the ledger again or infer approval from a working site.
+
+The controller closes only the checked gate version. An uncertain first
+close leaves a durable lock. Check the actual gate and reconcile the lock
+before retrying. After confirmed closure it drains writers, takes the
+recovery point, migrates, prepares the service privately, waits
 for the independent candidate evidence and passes the fingerprint to admission
 in the same run. The separate evidence writers still supply performance,
 host observations and the submitted and verified launch checklists.
 Admission revalidates the live candidate, current recovery, checklist and
 authority. Its public smoke test must pass within the existing opening window.
 The final summary must show **Verified publish** and `admission-verified`.
+Measure [public availability](AVAILABILITY.md) independently of run duration.
 
 A first installation that returns `private-recovery-pending` stops after
 private preparation. Complete the [first-install recovery procedure](DRILL.md#first-installation)

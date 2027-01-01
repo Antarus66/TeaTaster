@@ -8,13 +8,13 @@ Packet 1.1–1.3: coordinator; no implementation writes; context `deployment/HOS
 
 - [ ] 1.1 Recheck protected main, CI, provider identities, deployed revision, release switches, controller versions, gate, ledger, database and recovery; verify each finding against live readbacks and record discrepancies.
 - [ ] 1.2 Establish the current installation's backup, removal journal, restore and monitor status; reconcile first-install requirements and gate/ledger divergence from independent evidence, with no fabricated state or production mutation.
-- [ ] 1.3 Verify the existing single Small node, compare the cost with the hosting limit and document the selected topology. Retain the full budget check for commissioning.
+- [x] 1.3 Verify the existing single Small node, compare the cost with the hosting limit and document the selected topology. Retain the full budget check for commissioning.
 
 ## 2. Interfaces and independent verification
 
 Packet 2.1–2.3 use the existing single-service interfaces. Offline changes can proceed alongside inventory. Live commissioning requires all of group 1. The coordinator owns controller, workflow and shared contracts. Read deployment/DELIVERY.md, EDGE.md, PROVIDER-BINDINGS.md and the delta.
 
-- [ ] 2.1 Validate prepared configuration, ledger and edge identity before maintenance. Test denied or stale reads, conditional closure and preservation of traffic on preflight failure.
+- [x] 2.1 Validate prepared configuration, ledger and edge identity before maintenance. Test denied or stale reads, conditional closure and preservation of traffic on preflight failure.
 - [ ] 2.2 Define fresh revision-bound review, evidence, refresh and pinning authority with separate roles; test forged evidence, cross-revision records, stale sources, role escalation and failed refresh.
 - [ ] 2.3 Reconcile the existing maintenance, first-install and rollback specs and runbooks with the accepted design; validate compatible behavior and update overlapping change ownership without claiming unfinished tasks complete.
 

@@ -364,6 +364,14 @@ class SiteChecks(unittest.TestCase):
             self.site.gate()
         self.edge.put_key.assert_not_called()
 
+    def test_refuse_newer_edge_before_initial_close(self):
+        self.gate("open")
+        checked = self.site.gate()
+        self.edge.describe_key_value_store.return_value = {"ETag": "2"}
+        with self.assertRaises(ValueError):
+            self.site.close_and_drain("tea", expected_gate=checked)
+        self.edge.put_key.assert_not_called()
+
     def prepare_closed(self):
         self.results.update(drain=True, private_start=True)
         host = self.profile["config"]["host"]
