@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "zone": "teawheel.com.",
+  "zone_id": "Z_SYNTHETIC",
+  "ds": [],
+  "records": [
+    {
+      "name": "teawheel.com.",
+      "type": "MX",
+      "identifier": "",
+      "writer": "mail",
+      "purpose": "synthetic complete MX replacement",
+      "before": {"ttl": 300, "values": ["10 old.example.invalid."]},
+      "after": {"ttl": 300, "values": ["10 new.example.invalid."]}
+    },
+    {
+      "name": "teawheel.com.",
+      "type": "TXT",
+      "identifier": "",
+      "writer": "mail",
+      "purpose": "synthetic root SPF preserving unrelated TXT",
+      "before": {"ttl": 300, "values": ["v=spf1 include:old.example.invalid -all", "synthetic-site-verification"]},
+      "after": {"ttl": 300, "values": ["v=spf1 include:old.example.invalid include:new.example.invalid include:ses.example.invalid -all", "synthetic-site-verification"]}
+    },
+    {
+      "name": "new._domainkey.teawheel.com.",
+      "type": "TXT",
+      "identifier": "",
+      "writer": "mail",
+      "purpose": "synthetic new signer with multipart TXT",
+      "before": null,
+      "after": {"ttl": 300, "values": [["v=DKIM1; k=rsa; p=", "SYNTHETIC_KEY"]]}
+    }
+  ]
+}
