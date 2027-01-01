@@ -12,7 +12,7 @@
   height: 100%;
 }
 
-.art [data-sample-picks] [data-ring][role='button'] {
+.art [data-editable] [data-ring][role='button'] {
   pointer-events: visiblePainted;
   touch-action: pan-y pinch-zoom;
 }
