@@ -44,13 +44,36 @@ def read_plan(s3, bucket, key, version, digest):
     return plan
 
 
-def launch(*, s3, ec2, plan, digest, bucket, ready_key, claim_prefix, clock, readback):
+def _client(client, service):
+    meta = client.meta
+    _require(meta.region_name == "eu-central-1")
+    _require(meta.endpoint_url == f"https://{service}.eu-central-1.amazonaws.com")
+    config = meta.config
+    _require(config.ignore_configured_endpoint_urls is True)
+    _require(config.retries.get("total_max_attempts") == 1)
+    _require(0 < config.connect_timeout <= 2 and 0 < config.read_timeout <= 3)
+
+
+def _actor(sts, account, role):
+    _client(sts, "sts")
+    row = sts.get_caller_identity()
+    _require(row["Account"] == account)
+    _require(re.fullmatch(r"arn:aws:sts::" + re.escape(account) + r":assumed-role/" + re.escape(role) + r"/[A-Za-z0-9_+=,.@-]{2,64}", row["Arn"]))
+
+
+def launch(*, s3, ec2, sts, account, role, plan_pin, bucket, ready_key, claim_prefix, clock, readback):
     """Launch once after independent watchdog and live context checks.
 
     Clients must be configured by the protected runtime with verified endpoints,
     scoped identity, bounded timeouts and SDK retries disabled.
     """
     try:
+        _client(s3, "s3")
+        _client(ec2, "ec2")
+        _actor(sts, account, role)
+        key, version, digest = plan_pin
+        plan = read_plan(s3, bucket, key, version, digest)
+        _require(plan["account"] == account)
         def verify():
             _require(plan["issued"] <= clock() < plan["expires"])
             _require(readback(plan, digest) is True)
@@ -69,6 +92,59 @@ def launch(*, s3, ec2, plan, digest, bucket, ready_key, claim_prefix, clock, rea
         _require(response.get("OwnerId") == plan["account"] and len(response["Instances"]) == 1)
         instance = response["Instances"][0]
         _require(instance.get("ClientToken") == plan["token"] and re.fullmatch(r"i-[0-9a-f]{17}", instance["InstanceId"]))
-        return instance["InstanceId"]
+        instance_id = instance["InstanceId"]
+        _instance(ec2, plan, instance_id)
+        return instance_id
     except Exception:
         raise Unconfirmed("Worker launch unconfirmed; retain lock and reconcile") from None
+
+
+def _instance(ec2, plan, instance_id):
+    response = ec2.describe_instances(InstanceIds=[instance_id])
+    _require(not response.get("NextToken") and len(response["Reservations"]) == 1)
+    reservation = response["Reservations"][0]
+    _require(reservation["OwnerId"] == plan["account"] and len(reservation["Instances"]) == 1)
+    row = reservation["Instances"][0]
+    _require(row["InstanceId"] == instance_id and row.get("ClientToken") == plan["token"])
+    _require(row.get("LaunchTemplate") == {"LaunchTemplateId": plan["template"], "Version": plan["version"]} or (row.get("LaunchTemplate", {}).get("LaunchTemplateId") == plan["template"] and row["LaunchTemplate"].get("Version") == plan["version"]))
+    tags = {item["Key"]: item["Value"] for item in row.get("Tags", [])}
+    _require(all(tags.get(key) == value for key, value in (("TeaService", plan["service"]), ("TeaRun", plan["run"]), ("TeaOperation", plan["operation"]))))
+    return row
+
+
+def watchdog(*, s3, ec2, sts, account, role, plan_pin, bucket, ready_key, clock, remaining, wait, readback):
+    """Publish readiness and terminate one pinned host; never clear release locks."""
+    try:
+        _client(s3, "s3")
+        _client(ec2, "ec2")
+        _actor(sts, account, role)
+        key, version, digest = plan_pin
+        plan = read_plan(s3, bucket, key, version, digest)
+        _require(plan["account"] == account and plan["issued"] <= clock() < plan["expires"] and remaining() > (plan["expires"] - clock() + 120) * 1000)
+        _require(readback(plan, digest) is True)
+        result = ec2.describe_instances(Filters=[{"Name": "client-token", "Values": [plan["token"]]}])
+        _require(not result.get("NextToken") and not result["Reservations"])
+        ready = {"plan": digest, "service": plan["service"], "run": plan["run"], "operation": plan["operation"], "issued": plan["issued"], "expires": plan["expires"]}
+        s3.put_object(Bucket=bucket, Key=ready_key, Body=json.dumps(ready).encode(), ServerSideEncryption="AES256", IfNoneMatch="*")
+        while clock() < plan["expires"]:
+            _require(remaining() > 120000)
+            wait(min(2, plan["expires"] - clock()))
+        result = ec2.describe_instances(Filters=[{"Name": "client-token", "Values": [plan["token"]]}])
+        _require(not result.get("NextToken") and len(result["Reservations"]) == 1)
+        reservation = result["Reservations"][0]
+        _require(reservation["OwnerId"] == account and len(reservation["Instances"]) == 1)
+        instance_id = reservation["Instances"][0]["InstanceId"]
+        row = _instance(ec2, plan, instance_id)
+        if row["State"]["Name"] != "terminated":
+            try:
+                ec2.terminate_instances(InstanceIds=[instance_id])
+            except Exception:
+                pass
+        deadline = clock() + 120
+        while clock() < deadline and remaining() > 5000:
+            if _instance(ec2, plan, instance_id)["State"]["Name"] == "terminated":
+                return instance_id
+            wait(2)
+        raise ValueError("Termination not confirmed")
+    except Exception:
+        raise Unconfirmed("Worker teardown unconfirmed; retain lock and reconcile") from None

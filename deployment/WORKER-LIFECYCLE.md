@@ -1,0 +1,7 @@
+# Worker lifecycle draft
+
+`provider/worker_lifecycle.py` is an uncommissioned draft, not an installed worker supervisor. Protected setup must supply independently reviewed bucket, exact plan key, version and digest, launch template version, role names and live lock and gate readback. The function arguments must never originate in a caller event. S3 versioning, encrypted objects and IAM isolation of the plan, watchdog ready prefix and supervisor claim prefix require independent verification.
+
+The watchdog writes a conditional ready record before launch and the supervisor conditionally consumes a service/run/operation claim before sending one EC2 launch. Uncertain outcomes retain the release lock for independent reconciliation. The watchdog identifies the instance by client token, requests termination at expiry and requires a terminated readback. Terminated state alone does not establish volume, network or credential cleanup, or success of the worker's business operation.
+
+Before use, independently review identity, complete launch-template and instance configuration, watchdog isolation, clock and deadline bounds, lost responses, conditional record provenance, token reuse and IAM policy enforcement. Supply real runtime adapters, independent alerting, cleanup inventory and packaging. Run isolation, denial and timeout rehearsals with disposable synthetic resources and confirm charges. This draft does not establish any live protection.
