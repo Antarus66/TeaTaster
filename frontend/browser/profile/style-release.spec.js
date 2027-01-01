@@ -280,6 +280,23 @@ test('Ink currents keeps strengths on their own infusion across compact and deta
 
     await expect(page.locator('[data-ink-bands=detail]')).toBeVisible();
     await expect(picker).toHaveCount(premiumEnabled ? 1 : 0);
+    const detailedRose = page.locator('[data-ring=outer][aria-label=Rose]');
+    await detailedRose.press('Enter');
+    const slider = page.getByRole('slider');
+    await expect(slider).toBeFocused();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(slider).toHaveCount(0);
+    const compactFlowers = page.locator('[data-ink-bands=compact] [aria-label^="Garden flowers"]');
+    await expect(compactFlowers).toBeFocused();
+    await compactFlowers.press('Enter');
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Rose' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: /Remove Rose/ }).click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(detailedRose).toBeVisible();
     await page.getByLabel('Track infusions').click();
     await expect(page.getByLabel('Track infusions')).toBeChecked();
     await page.locator('[data-ring=outer][aria-label=Rose]').press('3');
