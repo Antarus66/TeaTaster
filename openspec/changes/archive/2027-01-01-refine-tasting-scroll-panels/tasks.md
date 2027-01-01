@@ -72,3 +72,15 @@ After group 3, one owner reviews visual references and the continuity inventory 
 - English and Ukrainian desktop and phone interaction checks passed, including focus, notes, infusions, removal, validation, resizing and axe. The gateway journey passed with both Celadon silk panels on Shino, Cloudy Mountains and Citrus. All 10 targeted catalog checks passed. The macOS comparison passed 18 of 19 boards together and the History comparison passed on retry.
 - The frontend check passed architecture and stopped at Prettier in unrelated `browser/history/historyFilters.spec.js`. All files edited for this switch passed formatting. Lint, type checking and all 777 unit tests passed in the design run.
 - All six Linux comparisons passed against the reviewed references. The full catalog passed 805 of 807 checks together. Both header hover checks passed on focused rerun at 1440 and 390 px. The combined design command exited at the catalog stage, so the visual board results above come from separate runs.
+
+### Later integrated verification
+
+The history-profile candidate was based on `5163e468`, a descendant of the
+Celadon silk implementation `c67348b0`. The scroll component and tasting
+feature sources did not change between those revisions or in the history
+integration through `cf36d488`. Its [post-retirement verification](../2027-01-01-add-tasting-history-profiles/verification.md)
+records a full passing `npm run verify:design`, `npm run verify:frontend`,
+and all 173 `npm run verify:journeys` cases on the integrated candidate.
+The earlier targeted Celadon silk, viewport and gateway evidence above remains
+the specific comparison for this change; the later full runs resolve the
+combined-run gaps recorded at the original checkpoint.
