@@ -1,4 +1,4 @@
-"""Read-only, anonymous observations from one edge location. Never authorize a write."""
+"""Read-only observations from one edge location. Never authorize a write."""
 
 from base64 import b64encode
 from contextlib import closing
@@ -49,7 +49,7 @@ def target(record, args, account, operation):
     return data["edge"]
 
 
-def gate(kvs, arn, deployment, mode):
+def gate(kvs, arn, deployment, mode, *, tester_digest=None):
     def version():
         meta = kvs.describe_key_value_store(KvsARN=arn)
         require(
@@ -58,7 +58,7 @@ def gate(kvs, arn, deployment, mode):
             and meta["ItemCount"] == 1
         )
         tag = meta["ETag"]
-        require(isinstance(tag, str) and tag.strip() and tag != "*")
+        require(isinstance(tag, str) and tag.strip() not in ("", "*"))
         return tag
 
     tag = version()
@@ -66,7 +66,10 @@ def gate(kvs, arn, deployment, mode):
     require(row["Key"] == "admission" and version() == tag)
     state = json.loads(row["Value"], object_pairs_hook=unique)
     expected = dict(version=1, host=HOST, deployment=deployment, mode=mode)
-    if mode == "opening":
+    if mode == "test":
+        require(isinstance(tester_digest, str) and re.fullmatch(HEX, tester_digest))
+        expected["testerDigest"] = tester_digest
+    if mode in ("opening", "test"):
         expiry = state["expires"]
         now = time.time()
         require(type(expiry) is int and now < expiry <= now + 120)
@@ -111,13 +114,23 @@ def candidate(s3, record, account, key):
     return identity["deployment"], version, row["ETag"]
 
 
-def get(path, status, media, limit):
+class PendingPropagation(ValueError):
+    """The canonical homepage still has the previous access status."""
+
+
+def get(path, status, media, limit, *, cookie=None, host=HOST):
     # A new direct TLS connection per request. No redirect handler, cookie jar,
     # environment proxy, caller headers, query strings or origin credentials.
+    request = {"Accept": media}
+    if cookie is not None:
+        require(host == HOST and re.fullmatch("__Host-tea_tester=" + HEX, cookie))
+        request["Cookie"] = cookie
     context = ssl.create_default_context()
-    with closing(HTTPSConnection(HOST, timeout=3, context=context)) as conn:
-        conn.request("GET", path, headers={"Accept": media})
+    with closing(HTTPSConnection(host, timeout=3, context=context)) as conn:
+        conn.request("GET", path, headers=request)
         with conn.getresponse() as reply:
+            if path == "/" and {status, reply.status} == {200, 503}:
+                raise PendingPropagation("Unexpected homepage access")
             headers = reply.headers
             require(
                 reply.status == status
@@ -144,14 +157,18 @@ def fenced(record, args, client, account):
     arn = target(record, args, account, "fenced")
     kvs = client("cloudfront-keyvaluestore")
     before = gate(kvs, arn, args[0], "closed")
+    observe_denial()
+    require(gate(kvs, arn, args[0], "closed") == before)
+    return True
+
+
+def observe_denial():
     headers, _ = get("/", 503, "application/json", 0)
     require(headers.get_all("cache-control") == ["private, no-store"])
     require(headers.get_all("referrer-policy") == ["no-referrer"])
     require(
         headers.get_all("x-robots-tag") == ["noindex"] and "set-cookie" not in headers
     )
-    require(gate(kvs, arn, args[0], "closed") == before)
-    return True
 
 
 class Homepage(HTMLParser):
@@ -174,8 +191,8 @@ class Homepage(HTMLParser):
             self.reading = False
 
 
-def public_journey():
-    _, html = get("/", 200, "text/html", LIMIT)
+def public_journey(*, cookie=None):
+    _, html = get("/", 200, "text/html", LIMIT, cookie=cookie)
     page = Homepage()
     page.feed(html.decode())
     page.close()
@@ -184,7 +201,7 @@ def public_journey():
         and page.pages[0]["page"] == "/"
         and page.pages[0]["buildId"]
     )
-    headers, body = get("/api/v2/session/", 200, MEDIA, 65536)
+    headers, body = get("/api/v2/session/", 200, MEDIA, 65536, cookie=cookie)
     require(len(headers.get_all("cache-control", [])) == 1)
     directives = {item.strip().lower() for item in headers["cache-control"].split(",")}
     require("no-store" in directives and "public" not in directives)
