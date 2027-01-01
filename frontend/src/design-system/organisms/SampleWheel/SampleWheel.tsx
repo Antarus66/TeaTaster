@@ -113,11 +113,13 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
 
   const choose = useCallback((note: Aroma) => pick?.(note.id), [pick]);
 
-  useLayoutEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    const artwork = ref.current;
+  const ceramic = frame.lift > 0 ? kiln : undefined;
+  const surface = ceramic ? 'kiln-freckles' : petals.ready ? 'painted-petals' : undefined;
 
-    if (!size || !artwork || unavailable) return;
+  useLayoutEffect(() => {
+    if (!size || unavailable) return;
+
+    const ctx = canvas.current?.getContext('2d');
 
     if (!ctx) {
       setUnavailable(true);
@@ -125,17 +127,11 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
     }
 
     ctx.setTransform(2, 0, 0, 2, 0, 0);
+
     try {
-      const ceramic =
-        frame.lift > 0 ? kiln?.artwork(state, i18n.language, sections.current) : undefined;
-
-      if (ceramic) artwork.dataset.surface = 'kiln-freckles';
-      else if (petals.ready) artwork.dataset.surface = 'painted-petals';
-      else delete artwork.dataset.surface;
-
       paint(ctx, frame, model, state, labels, [], undefined, {
         style: wheel,
-        surface: ceramic ?? petals.surface,
+        surface: ceramic?.artwork(state, i18n.language, sections.current) ?? petals.surface,
         preview: true,
         relief,
       });
@@ -145,15 +141,13 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
       queueMicrotask(failed);
     }
   }, [
-    ref,
     size,
     unavailable,
     frame,
-    kiln,
+    ceramic,
     state,
     i18n.language,
     sections,
-    petals.ready,
     petals.surface,
     model,
     labels,
@@ -168,6 +162,7 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
       ref={ref}
       className={s.art + ' ' + scene.stage}
       data-ready={time === stops.profile ? '2d' : undefined}
+      data-surface={surface}
       data-wheel={wheel}
     >
       {unavailable && <p role="status">{t('ui.wheelMissing')}</p>}
