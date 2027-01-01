@@ -6,8 +6,10 @@
    changes. Do task work in its worktree and preserve other tasks' branches
    and worktrees.
 2. Run the applicable checks, commit the task's changes, and push the branch.
-   Open a separate pull request against `main` for each task. Merge it once
-   required checks and approvals are satisfied and conflicts are resolved.
+   Open a separate pull request against `main` for each task. Keep a pull
+   request containing an OpenSpec proposal open until its change is applied,
+   verified and archived. Then merge it once required checks and approvals are
+   satisfied and conflicts are resolved.
 3. Immediately after GitHub confirms a pull request has merged into `main`,
    run `git pull --ff-only origin main` in the local `main` checkout. Do this
    before reporting completion or starting another task. Preserve local edits.
