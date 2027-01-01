@@ -320,6 +320,7 @@ class Update:
             live["endpoint"],
             check,
             restoring=restoring,
+            password_mode=live.get("password_mode", "disabled"),
         )
         try:
             opened = now()

@@ -135,6 +135,17 @@ class Replacement(unittest.TestCase):
         self.create.side_effect = self.stage
         self.sleep.side_effect = self.activate
 
+    def test_password_mode_comes_from_the_inspected_api(self):
+        api = self.live["containers"]["api"]["environment"]
+        self.assertNotIn("password_mode", self.previous)
+        api["TEA_PASSWORD_AUTH"] = "1"
+        self.assertEqual(service.inspect_service(self.api, "tea")["password_mode"], "login-only")
+        api["TEA_PASSWORD_AUTH_MAIL"] = "1"
+        self.assertEqual(service.inspect_service(self.api, "tea")["password_mode"], "account-mail")
+        api["TEA_PASSWORD_AUTH"] = "0"
+        with self.assertRaises(ValueError):
+            service.inspect_service(self.api, "tea")
+
     def stage(self, serviceName, **spec):
         self.row.update(
             state="DEPLOYING", nextDeployment=dict(spec, version=9, state="ACTIVATING")
