@@ -185,8 +185,9 @@ comparison has no unplanned changes. Never start an operational job to test setu
 
 From the clean review commit, run
 `python3 -B deployment/provider/package.py --release-bundle /new/private/path`
-with a new directory outside the checkout. The thirteen ZIPs separate the
-controller, provider layer, operation jobs, pin reader, three workers,
+with a new directory outside the checkout. The fifteen ZIPs separate the
+controller, provider layer, operation jobs, pin reader, CI reader,
+numbered installer, three workers,
 [worker supervision](WORKER-LIFECYCLE.md), two independent
 [recovery publishers](PUBLISHERS.md), the [traffic and activity checks](TRAFFIC-PUBLISHER.md)
 and the [private inspector](INSPECTOR.md).
@@ -380,6 +381,38 @@ approve a candidate. Recheck the review version, deadline and installed
 bindings before activation. Each job independently checks its pin again on
 use. A failed refresh or changed source blocks the release. The reader
 alone does not provision the observer, reviewer or installer.
+
+## Numbered installation
+
+1. A separate reader runs [review_gate.refresh](provider/review_gate.py)
+   with the protected GitHub reader, exact revision and required UTC deadline.
+   Read the two environments and the push before and after the source refresh.
+   Supply the dedicated pin reader over an authenticated channel. Its
+   `read_sources` call receives only revision, CI completion second and
+   deadline. Fix the account, service and configuration on the reader.
+   Retain its own limited identity. Do not copy GitHub or pin-reader
+   credentials into the installer.
+2. Independently validate the setup settings. Pin account, service, bucket,
+   revision, configuration digest, workflow digests, next positive numeric
+   versions and the two reviewed package hashes. For each function, supply
+   the `numbered.runtime` digest of the approved runtime, ordered immutable
+   layers and network configuration. Check the actual layer bytes first.
+   Supply the readback of each encrypted profile's version, controller ARN
+   and complete job map. Never trust a profile from the candidate.
+3. Use [numbered.install](provider/numbered.py) with those settings, an
+   authenticated callback to the CI reader and the regional Lambda client
+   with alternate endpoints and SDK retries disabled. Preview first. Use
+   `apply=True` only with isolated setup authority, verified IAM and a
+   serialized installation. Keep old numbered permissions separate. The
+   installer can set the environment and publish versions on pre-staged
+   code. It cannot change code, profiles, roles, triggers or grants.
+4. An uncertain update stops installation. Repeat the complete readback
+   before proceeding. Check the exact published versions and the review
+   after every interruption. A missing version, unexpected version or
+   changed digest blocks activation. Only a separate binding authority
+   may expose the matching pair of controllers to GitHub. Verify both
+   allowed invocations and cross-role denials before enabling release.
+   An installer result alone grants no permission or release approval.
 
 ## Maintenance and inspection jobs
 

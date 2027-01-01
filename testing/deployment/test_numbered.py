@@ -1,0 +1,226 @@
+"""Exercise the inactive installer with synthetic AWS and independent review data."""
+
+from base64 import b64encode
+from copy import deepcopy
+from unittest.mock import Mock
+import unittest
+
+import test_source_pins
+from test_private_jobs import ACCOUNT, REGION, REVISION
+from provider import numbered
+
+
+class Installation(unittest.TestCase):
+    def setUp(self):
+        reader = test_source_pins.SourcePins()
+        self.addCleanup(reader.doCleanups)
+        reader.setUp()
+        self.reader = Mock()
+        self.reader.refresh.side_effect = lambda: reader.refresh() | dict(
+            workflows=self.settings["workflows"], revision=REVISION, ci_sha256="e"*64,
+        )
+        self.lam = Mock(
+            spec=[
+                "meta",
+                "get_function_configuration",
+                "list_versions_by_function",
+                "get_waiter",
+                "update_function_configuration",
+                "publish_version",
+            ]
+        )
+        self.lam.meta.region_name = REGION
+        self.lam.meta.endpoint_url = f"https://lambda.{REGION}.amazonaws.com"
+        self.lam.meta.config.retries = {"total_max_attempts": 1}
+        self.lam.meta.config.ignore_configured_endpoint_urls = True
+        self.lam.get_function_configuration.side_effect = self.get
+        self.lam.list_versions_by_function.side_effect = self.versions
+        self.lam.update_function_configuration.side_effect = self.update
+        self.lam.publish_version.side_effect = self.publish
+        self.state = {}
+        self.settings = dict(
+            account=ACCOUNT,
+            bucket="evidence",
+            **reader.scope,
+            packages={"job": "a" * 64, "controller": "b" * 64},
+            workflows={
+                k + ".yml": "c" * 64
+                for k in (
+                    "prepare",
+                    "deploy",
+                    "protected-release",
+                    "frontend-architecture",
+                )
+            },
+            versions={},
+            runtime={},
+            profiles={},
+        )
+        self.prefix = f"arn:aws:lambda:{REGION}:{ACCOUNT}:function:"
+        for side in numbered.CONTROLLER_JOBS:
+            self.stage(side, side + "-execution", "controller")
+            self.settings["profiles"][side] = dict(
+                controller=self.prefix + side + ":1", jobs={}, version=1
+            )
+        for side, op, name, role, _ in numbered.targets():
+            self.stage(name, role, "job")
+            self.settings["profiles"][side]["jobs"][op] = self.prefix + name + ":1"
+        self.job = "tea-job-a-smoke"
+        self.lose = None
+
+    def stage(self, name, role, package):
+        controller = package == "controller"
+        checksum = bytes.fromhex(self.settings["packages"][package])
+        row = dict(
+            FunctionName=name,
+            FunctionArn=self.prefix + name,
+            Version="$LATEST",
+            Role=f"arn:aws:iam::{ACCOUNT}:role/{role}",
+            State="Active",
+            CodeSha256=b64encode(checksum).decode(),
+            RevisionId="original",
+            Runtime="python3.12",
+            PackageType="Zip",
+            Handler="deployment.release_runtime.handler"
+            if controller
+            else "job.handler",
+            Timeout=900 if controller else 18,
+            MemorySize=2048 if controller else 256,
+            Architectures=["x86_64"],
+            EphemeralStorage={"Size": 512},
+            Layers=[
+                {"Arn": f"arn:aws:lambda:{REGION}:{ACCOUNT}:layer:tea-release-sdk:1"}
+            ],
+        )
+        self.state[name] = {"$LATEST": row}
+        self.settings["versions"][name] = 1
+        self.settings["runtime"][name] = numbered.runtime(row)
+
+    def versions(self, FunctionName):
+        return {"Versions": [{"Version": v} for v in self.state[FunctionName]]}
+
+    def get(self, FunctionName, Qualifier="$LATEST"):
+        return deepcopy(self.state[FunctionName][Qualifier])
+
+    def update(self, FunctionName, RevisionId, Environment):
+        row = self.state[FunctionName]["$LATEST"]
+        self.assertEqual(row["RevisionId"], RevisionId)
+        row.update(RevisionId="updated", Environment=Environment)
+        if self.lose == "update":
+            raise TimeoutError
+
+    def publish(self, FunctionName, RevisionId, CodeSha256):
+        row = self.get(FunctionName)
+        self.assertEqual(
+            (row["RevisionId"], row["CodeSha256"]), (RevisionId, CodeSha256)
+        )
+        versions = self.state[FunctionName]
+        self.assertNotIn("1", versions)
+        row.update(Version="1", FunctionArn=row["FunctionArn"] + ":1")
+        versions["1"] = row
+        if self.lose == "publish":
+            raise TimeoutError
+        return row
+
+    def install(self, apply=True, reader=None):
+        return numbered.install(
+            self.lam, self.settings, reader or self.reader.refresh, apply=apply
+        )
+
+    def test_preview_then_bind_jobs_before_controllers_and_recheck(self):
+        self.assertEqual(len(self.install(False)["pending"]), 31)
+        self.lam.update_function_configuration.assert_not_called()
+        result = self.install()
+        self.assertEqual(
+            result, {s: self.prefix + s + ":1" for s in numbered.CONTROLLER_JOBS}
+        )
+        names = [
+            c.kwargs["FunctionName"] for c in self.lam.publish_version.call_args_list
+        ]
+        self.assertEqual(len(names), 31)
+        self.assertEqual(set(names[-2:]), set(numbered.CONTROLLER_JOBS))
+        env = self.get(self.job, "1")["Environment"]["Variables"]
+        self.assertEqual(env["TEA_CONTROLLER_VERSION_ARN"], result["tea-admission"])
+        self.assertEqual(env["TEA_REVISION"], REVISION)
+        self.assertEqual(self.install(), result)
+        self.assertEqual(self.lam.publish_version.call_count, 31)
+
+    def test_previous_uncertain_writes_are_read_back(self):
+        for stage in ("update", "publish"):
+            self.lose = stage
+            with self.assertRaises(TimeoutError):
+                self.install()
+        self.lose = None
+        self.install()
+        self.assertEqual(self.lam.publish_version.call_count, 31)
+        self.assertEqual(self.lam.update_function_configuration.call_count, 31)
+
+    def test_last_function_preflight_failure_prevents_all_writes(self):
+        row = self.state["tea-admission"]["$LATEST"]
+        for key, value in (
+            ("Role", "wrong"),
+            ("Layers", []),
+            ("Timeout", 8),
+            ("CodeSha256", "wrong"),
+            ("Version", "1"),
+            ("LastUpdateStatus", "Failed"),
+            ("State", "Pending"),
+        ):
+            with self.subTest(key=key):
+                self.state["tea-admission"]["$LATEST"] = row | {key: value}
+                with self.assertRaises(ValueError):
+                    self.install()
+        self.lam.update_function_configuration.assert_not_called()
+
+    def test_version_alias_skipped_version_and_cross_side_are_denied(self):
+        for bad in ("alias", "$LATEST", 0, True, 2):
+            self.settings["versions"][self.job] = bad
+            with self.assertRaises(ValueError):
+                self.install()
+        self.settings["versions"][self.job] = 1
+        self.settings["profiles"]["tea-prepare"]["jobs"]["backup"] = (
+            self.prefix + self.job + ":1"
+        )
+        with self.assertRaises(ValueError):
+            self.install()
+        self.lam.update_function_configuration.assert_not_called()
+
+    def test_no_result_on_expired_or_changed_review_or_numbered_mismatch(self):
+        snapshot = self.reader.refresh()
+        stale = snapshot | {"through": test_source_pins.NOW}
+        changed = snapshot | {"review_version": 3}
+        for results in ([stale], [snapshot, changed]):
+            with self.assertRaises(ValueError):
+                self.install(reader=Mock(side_effect=results))
+        self.lam.update_function_configuration.assert_not_called()
+        with self.assertRaises(ValueError):
+            self.install(reader=Mock(side_effect=[snapshot, snapshot, changed]))
+        self.state[self.job]["1"]["Environment"]["Variables"]["TEA_JOB_OPERATION"] = (
+            "backup"
+        )
+        with self.assertRaises(ValueError):
+            self.install()
+
+    def test_deny_source_substitution_and_injected_settings(self):
+        for change in (
+            {"AWS_ENDPOINT_URL": "other"},
+            {"TEA_REVISION": "b" * 40},
+            {"TEA_JOB_SOURCE_ARN": "other"},
+            {"TEA_JOB_OPERATION": "credentials"},
+        ):
+            pins = self.reader.refresh()
+            pins["targets"]["tea-admission"]["smoke"].update(change)
+            with self.assertRaises(ValueError):
+                self.install(reader=lambda: pins)
+        self.lam.update_function_configuration.assert_not_called()
+
+    def test_deny_update_if_setup_changed_during_audit(self):
+        with self.assertRaises(ValueError):
+            self.install(reader=Mock(side_effect=self.change_later()))
+        self.assertNotIn("1", self.state[self.job])
+        self.assertNotIn("1", self.state["tea-prepare"])
+
+    def change_later(self):
+        yield self.reader.refresh()
+        self.state[self.job]["$LATEST"]["RevisionId"] = "changed"
+        yield self.reader.refresh()

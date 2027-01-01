@@ -211,6 +211,9 @@ class ProviderBindings(unittest.TestCase):
                 TEA_SERVICE="tea",
                 TEA_RELEASE_BUCKET="example-tea-evidence",
                 TEA_WORKFLOW_PINS="{}",
+                TEA_REVISION=REVISION,
+                TEA_CI_SHA256=release_runtime.digest(event["ci"]),
+                TEA_BINDING_EXPIRES="4102444800",
             )
             layer = Mock()
             bound = layer.bindings.return_value

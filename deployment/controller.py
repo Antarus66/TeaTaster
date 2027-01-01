@@ -86,9 +86,14 @@ def evidence_status(store, event):
     return result | dict(status="ready")
 
 
-def launch(intent, environment, github, store, site, coordination, *, milliseconds):
+def launch(
+    intent, environment, github, store, site, coordination, *, milliseconds,
+    binding_expires=None,
+):
     """The controller's role sets the environment, never a request parameter."""
     clock = ReleaseClock(milliseconds)
+    if binding_expires is not None:
+        clock.limit(binding_expires)
     clock.check(30)
     github.set_deadline(clock.check)
     site.set_deadline(clock.check)

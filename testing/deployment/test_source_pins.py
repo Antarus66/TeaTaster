@@ -39,7 +39,7 @@ class SourcePins(unittest.TestCase):
             manifest = json.loads((target / "manifest.json").read_text())
             self.assertIs(manifest["release_authorized"], False)
             self.assertEqual(set(manifest["packages"]), {
-                "pins", "worker", "backup", "setup", "job", "layer",
+                "pins", "installer", "review_gate", "worker", "backup", "setup", "job", "layer",
                 "backup_publisher", "recovery_publisher", "supervision",
                 "traffic_publisher", "activity_probe", "inspector_publisher"
             })

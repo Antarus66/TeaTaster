@@ -28,7 +28,7 @@ IMAGE_FILES = {"SHA256SUMS", "revision"} | {
 }
 
 
-def selected(github, revision, now, hint=None):
+def selected(github, revision, now, hint=None, *, through=None):
     """No fallback to an older passing run when a newer attempt failed."""
     run = github.latest_push(CI, revision)
     check_repository(run)
@@ -85,6 +85,22 @@ def selected(github, revision, now, hint=None):
     )
     if images["id"] == contract["id"] or (hint is not None and proof != hint):
         raise ValueError("CI result changed")
+    if through is not None:
+        # A binding installed after CI must cover the entire requested window.
+        if through <= now or any(
+            job["status"] != "completed" or job["run_attempt"] != 1
+            for job in jobs
+        ):
+            raise ValueError("Unconfirmed push completion")
+        completed = max(datetime.fromisoformat(job["completed_at"]) for job in jobs)
+        if completed > now or any(
+            datetime.fromisoformat(item["created_at"]) > completed
+            or datetime.fromisoformat(item["expires_at"]) <= through
+            or through - datetime.fromisoformat(item["created_at"]) >= timedelta(days=3)
+            for item in (images, contract)
+        ):
+            raise ValueError("CI evidence outside review window")
+        return proof, completed
     return proof
 
 

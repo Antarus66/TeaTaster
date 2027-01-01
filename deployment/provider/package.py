@@ -22,6 +22,10 @@ PINS = RECORDS | {
     "source_pins.py": "deployment/provider/source_pins.py",
     "operations.py": "deployment/provider/tea_host/operations.py",
 }
+INSTALLER = {
+    "numbered.py": "deployment/provider/numbered.py",
+    "operations.py": PINS["operations.py"],
+}
 JOB = RECORDS | {
     "relay.py": "deployment/provider/relay.py",
     "edge_jobs.py": "deployment/provider/edge_jobs.py",
@@ -85,6 +89,24 @@ INSPECTOR_PUBLISHER = (
     }
     | {"inspector_publisher.py": "deployment/provider/inspector_publisher.py"}
 )
+REVIEW_GATE = {
+    name: path
+    for name, path in INSPECTOR_PUBLISHER.items()
+    if name.startswith("config/")
+    or name
+    in {
+        "authority.py",
+        "authority_checks.py",
+        "builds.py",
+        "cloud.py",
+        "dispatch.py",
+        "github_reader.py",
+        "journal.py",
+        "launch.py",
+        "performance.py",
+        "release.py",
+    }
+} | {"review_gate.py": "deployment/provider/review_gate.py"}
 SUPERVISION = RECORDS | {
     f"{name}.py": f"deployment/provider/{name}.py"
     for name in (
@@ -119,6 +141,8 @@ STAFF = {"handler.py": "deployment/staff/handler.py"}
 PACKAGES = dict(
     layer=LAYER,
     pins=PINS,
+    installer=INSTALLER,
+    review_gate=REVIEW_GATE,
     supervision=SUPERVISION,
     traffic_publisher=TRAFFIC_PUBLISHER,
     activity_probe=ACTIVITY_PROBE,
@@ -168,6 +192,8 @@ def release_bundle(root, destination, checkpoint, controller):
         "layer",
         "job",
         "pins",
+        "installer",
+        "review_gate",
         "worker",
         "backup",
         "setup",

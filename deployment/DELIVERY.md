@@ -120,6 +120,9 @@ credential or observation from a pull request or an image archive.
   `deployment.release_runtime.handler` with `TEA_ENVIRONMENT`,
   `TEA_CONTROLLER_VERSION_ARN`, `TEA_RELEASE_BUCKET`, `TEA_SERVICE` and
   reviewed `TEA_WORKFLOW_PINS` from the exact trusted main revision.
+  Set `TEA_REVISION`, `TEA_CI_SHA256` and `TEA_BINDING_EXPIRES` from the
+  [independent CI and source readback](PROVIDER-BINDINGS.md#numbered-installation).
+  Bind the same revision, CI proof and expiry on both controllers.
   Recheck the controller ZIP digest and workflow hashes after any change.
   Test actual timeout, temporary storage, network and cost limits with
   synthetic data before using this path.
