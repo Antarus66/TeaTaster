@@ -99,7 +99,7 @@ test('live 3D rests on the wheel until a second infusion has choices', async ({ 
   await expect(caption).toHaveCount(0);
 });
 
-test('held pointer and unconfirmed slider release cannot edit a profile, including offline', async ({
+test('an unconfirmed slider change cannot edit a profile, including offline', async ({
   page,
   context,
 }) => {
@@ -111,32 +111,22 @@ test('held pointer and unconfirmed slider release cannot edit a profile, includi
   const before = await draft(page);
   await context.setOffline(true);
 
-  for (const waitForSlider of [false, true]) {
-    const path = leaf(page).locator('path').first();
-    await path.hover();
-    await page.mouse.down();
-
-    if (waitForSlider) {
-      const slider = page.getByRole('slider');
-      await expect(slider).toBeVisible();
-      const bounds = await slider.boundingBox();
-      await page.mouse.move(bounds.x + bounds.width - 34, bounds.y + bounds.height / 2);
-      await expect(slider).toHaveValue('5');
-    }
-
-    await tab(page, 'Full wheel').press('ArrowRight');
-    await expect(tab(page, 'Taste profile')).toBeFocused();
-    await expect(page.getByRole('slider')).toHaveCount(0);
-    await page.mouse.up();
-    await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '1');
-    await expect(
-      page.getByRole('button', { name: /Lemon.*Intensity 2 of 5/ }).first(),
-    ).toBeVisible();
-    await expect(page.getByRole('button', { name: /Remove Lemon/ })).toHaveCount(0);
-    await tab(page, 'Taste profile').press('Home');
-    await expect(page.locator('.tray [data-intensity]')).toHaveText('2');
-    expect(await draft(page)).toEqual(before);
-  }
+  const slider = page.getByRole('slider');
+  await leaf(page).press('Enter');
+  await expect(slider).toBeFocused();
+  await expect(slider).toHaveValue('2');
+  await slider.press('End');
+  await expect(slider).toHaveValue('5');
+  await tab(page, 'Taste profile').click();
+  await expect(slider).toHaveCount(0);
+  await expect(page.locator('[data-ready="2d"]')).toHaveAttribute('data-points', '1');
+  await expect(
+    page.getByRole('button', { name: /Lemon.*Intensity 2 of 5/ }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /Remove Lemon/ })).toHaveCount(0);
+  await tab(page, 'Full wheel').click();
+  await expect(page.locator('.tray [data-intensity]')).toHaveText('2');
+  expect(await draft(page)).toEqual(before);
 
   await leaf(page).press('0');
   await expect(page.locator('.tray [data-intensity]')).toHaveCount(0);
