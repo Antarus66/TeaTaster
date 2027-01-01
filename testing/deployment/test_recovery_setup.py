@@ -312,3 +312,24 @@ class RecoverySetup(unittest.TestCase):
         self.assertEqual(head.watermark, 1)
         with self.assertRaises(ValueError):
             publish(lambda db: True)
+
+    def test_attestation_waits_for_storage_clock_without_rewriting(self):
+        stamp = datetime.now(timezone.utc)
+        self.copy.modified = stamp + timedelta(milliseconds=700)
+        cursor = Mock()
+        cursor.fetchone.return_value = ("on",)
+        cursor.fetchall.return_value = []
+        cursor.__iter__ = Mock(side_effect=lambda: iter(()))
+        fence = Mock(return_value=True)
+        with patch.object(attest, "datetime", wraps=datetime) as clock, patch.object(
+            attest.time, "sleep"
+        ) as sleep:
+            clock.now.side_effect = [stamp, stamp, stamp + timedelta(seconds=1)]
+            result = attest.publish(
+                self.copy.s3, "tea-events", fixture.DATABASE, cursor, fence,
+                stamp, previous_etag=None,
+            )
+        self.assertEqual(result.watermark, 0)
+        sleep.assert_called_once_with(1)
+        self.copy.s3.put_object.assert_called_once()
+        self.assertEqual(fence.call_count, 5)

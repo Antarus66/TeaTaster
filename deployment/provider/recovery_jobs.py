@@ -156,6 +156,7 @@ def check_alarm(cw, data, account, now):
             all(type(point[field]) in (int, float) for field in ("Minimum", "Maximum"))
         )
         require(point["Minimum"] == point["Maximum"] == 1)
+    return max(point["Timestamp"] for point in points)
 
 
 def evidence(record, operation, subject, s3, account, now, window=None):

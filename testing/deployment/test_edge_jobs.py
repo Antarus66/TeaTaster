@@ -44,6 +44,10 @@ SESSION = (
     "Cache-Control: private, no-store",
     "Set-Cookie: csrftoken=synthetic; Path=/; Secure; SameSite=Lax",
 )
+DELETE_SESSION = (
+    'Set-Cookie: sessionid=""; expires=Thu, 01 Jan 1970 00:00:00 GMT; '
+    "Max-Age=0; Path=/; SameSite=Lax"
+)
 
 
 def response(status=503, media="application/json", body=b"", headers=DENIED):
@@ -280,6 +284,27 @@ class EdgeJobs(unittest.TestCase):
         self.s3.get_object.side_effect = [receipt(), receipt(VersionId="v2")]
         with self.assertRaises(ValueError):
             self.run_job(page(), session(), smoke=True)
+
+    def test_guest_may_clear_the_empty_gateway_session(self):
+        for headers in (SESSION + (DELETE_SESSION,), (DELETE_SESSION,) + SESSION):
+            with self.subTest(headers=headers):
+                self.assertIs(self.run_job(page(), session(headers=headers), smoke=True), True)
+
+    def test_guest_must_never_create_a_session_or_set_an_unexpected_cookie(self):
+        for headers in (
+            (SESSION[0], DELETE_SESSION),
+            SESSION + (DELETE_SESSION, DELETE_SESSION),
+            SESSION + (SESSION[1], DELETE_SESSION),
+            SESSION + ("Set-Cookie: sessionid=active; HttpOnly; Secure",),
+            SESSION + (DELETE_SESSION.replace('""', '"active"'),),
+            SESSION + (DELETE_SESSION.replace("Max-Age=0", "Max-Age=1"),),
+            SESSION + (DELETE_SESSION.replace("sessionid", "other"),),
+            SESSION + (DELETE_SESSION + "; Domain=example.test",),
+            SESSION + (DELETE_SESSION + ", another=value",),
+            (SESSION[0], "Set-Cookie: csrftoken=bad; Path=/", DELETE_SESSION),
+        ):
+            with self.subTest(headers=headers), self.assertRaises(ValueError):
+                self.run_job(page(), session(headers=headers), smoke=True)
 
     def test_reject_redirects_wrong_app_and_bad_guest_results(self):
         for reply in (

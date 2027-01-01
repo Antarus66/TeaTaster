@@ -5,11 +5,14 @@
 1. Give each task its own Git branch and separate worktree before making any
    changes. Do task work in its worktree and preserve other tasks' branches
    and worktrees.
-2. Run the applicable checks, commit the task's changes, and push the branch.
-   Open a separate pull request against `main` for each task. Keep a pull
-   request containing an OpenSpec proposal open until its change is applied,
-   verified and archived. Then merge it once required checks and approvals are
-   satisfied and conflicts are resolved.
+2. Complete [local pull request verification](docs/local-pr-verification.md) in
+   the task worktree before creating a pull request. Commit the task changes
+   before the final checks. Record the commit and check results. Fix failures
+   and rerun affected checks. Missing checks block pull request creation.
+   Push the checked commit. Open a separate pull request against `main` for each task.
+   Keep a pull request with an OpenSpec proposal open until you apply, check
+   and archive the change. Resolve conflicts. Merge only after all required
+   checks pass and all required approvals arrive.
 3. Immediately after GitHub confirms a pull request has merged into `main`,
    run `git pull --ff-only origin main` in the local `main` checkout. Do this
    before reporting completion or starting another task. Preserve local edits.
@@ -77,6 +80,13 @@ for wheel, 2D taste profile and 3D evolution explorations. Follow the
    `frontend/`, run `npm run build-storybook` then `npm run test:storybook -- wheels/`.
    Check the alphabetical list, search and direct links on desktop and phone.
    Report the catalog link, wheel names, modes checked and any gaps.
+
+## OpenSpec writing
+
+Every agent must read [ASD-STE100](.agents/skills/asd-ste100/SKILL.md)
+before starting OpenSpec Propose or any later phase. Apply the skill to all
+agent work from Propose through archive. This includes Apply, Parallel Apply,
+updates, verification, review, sync, instructions, artifacts and handoffs.
 
 ## Choose UI designs before OpenSpec Propose
 

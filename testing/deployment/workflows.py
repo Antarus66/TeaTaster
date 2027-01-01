@@ -1,6 +1,7 @@
 """Keep untrusted code out of privileged Actions jobs."""
 
 import re
+from hashlib import sha256
 import json
 import subprocess
 from copy import deepcopy
@@ -21,13 +22,8 @@ def check(document):
     if document["permissions"] != {"contents": "read"}:
         raise ValueError("CI must be read only")
     events = document["on"]
-    if (
-        set(events) != {"pull_request", "merge_group", "push"}
-        or events["push"] != {"branches": ["main"]}
-        or events["pull_request"]
-        != {"types": ["opened", "reopened", "synchronize", "ready_for_review"]}
-    ):
-        raise ValueError("CI must run on every change")
+    if events != {"push": {"branches": ["main"]}}:
+        raise ValueError("Run full CI on each push to main")
     jobs = document["jobs"]
     if (
         set(jobs) != required | {"required"}
@@ -93,6 +89,49 @@ def check(document):
                     != "github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.images.outputs.eligible == 'true'"
                 ):
                     raise ValueError("PR releases are forbidden")
+
+
+def check_pull_request(document):
+    if document["permissions"] != {"contents": "read"}:
+        raise ValueError("Pull request checks must be read only")
+    events = document["on"]
+    if set(events) != {"pull_request", "merge_group"} or events["pull_request"] != {
+        "types": ["opened", "reopened", "synchronize", "ready_for_review"]
+    }:
+        raise ValueError("Pull request check must run for every pull request")
+    jobs = document["jobs"]
+    if set(jobs) != {"smoke", "required"}:
+        raise ValueError("Unexpected pull request jobs")
+    smoke, required = jobs["smoke"], jobs["required"]
+    if smoke["name"] != "Frontend architecture" or required["name"] != "Tea Taster CI":
+        raise ValueError("Required status names changed")
+    if required["if"] != "always()" or required["needs"] != ["smoke"]:
+        raise ValueError("Smoke result must be required")
+    gate = required["steps"]
+    if (
+        len(gate) != 1
+        or gate[0].get("env") != {"RESULT": "${{ needs.smoke.result }}"}
+        or gate[0].get("run") != 'test "$RESULT" = success'
+    ):
+        raise ValueError("Smoke failure must fail the required check")
+    if smoke["steps"][-1].get("run") != "bash testing/deployment/pr-smoke.sh":
+        raise ValueError("Missing smoke test")
+    for job in jobs.values():
+        if (
+            {"permissions", "environment", "secrets", "uses", "continue-on-error"} & job.keys()
+            or job["runs-on"] != "ubuntu-24.04"
+        ):
+            raise ValueError("Unsafe pull request job")
+        if job is smoke and "if" in job:
+            raise ValueError("Smoke job cannot be conditional")
+        for step in job["steps"]:
+            if {"if", "continue-on-error"} & step.keys():
+                raise ValueError("Every pull request step must pass")
+            pin(step)
+            if "uses" in step and step["uses"].split("@")[0] not in {
+                "actions/checkout", "actions/setup-node"
+            }:
+                raise ValueError("Unexpected pull request action")
 
 
 def pin(step):
@@ -334,14 +373,9 @@ def pinned_release(jobs):
 def one_click(flow, permissions):
     jobs = flow["jobs"]
     inputs = flow["on"]["workflow_dispatch"]["inputs"]
-    outputs = {"candidate": "${{ needs.prepare-release.outputs.candidate }}"}
-    stage_inputs = (
-        ("prepare", "eligible", {"maintenance": "true"}),
-        ("observe", "prepare-release", outputs),
-        ("publish", ["prepare-release", "observe-release"], outputs),
-    )
+    stages = ("register", "close", "replace", "publish","restore","reopen")
     if (
-        set(jobs) != {"admit", "eligible", "prepare-release", "observe-release", "publish-release"}
+        set(jobs) != {"admit", "eligible", *(name + "-release" for name in stages)}
         or inputs["operation"].get("default") != "release"
         or any(inputs[field].get("required") != "false" for field in ("revision", "candidate"))
         or jobs["admit"].get("if") != "inputs.operation != 'release'"
@@ -350,14 +384,34 @@ def one_click(flow, permissions):
         or "head_sha=$GITHUB_SHA" not in jobs["eligible"]["steps"][-1]["run"]
     ):
         raise ValueError("Invalid one-click release selection")
-    for action, needs, arguments in stage_inputs:
-        if jobs[action + "-release"] != {
-            "needs": needs,
-            "uses": "./.github/workflows/protected-release.yml",
+    previous = "eligible"
+    for stage in stages:
+        name = stage + "-release"
+        extra = {}
+        if stage == "restore":
+            previous = ["close-release", "replace-release", "publish-release"]
+            extra["if"] = ("always() && !cancelled() && needs.close-release.result == 'success' && "
+                           "(needs.replace-release.result == 'failure' || needs.publish-release.result == 'failure')")
+        elif stage == "reopen":
+            extra["if"] = "always() && !cancelled() && needs.restore-release.result == 'success'"
+        if jobs[name] != {
+            **extra,
+            "needs": previous,
+            "uses": "./.github/workflows/hosted-release.yml",
             "permissions": permissions,
-            "with": {"revision": "${{ github.sha }}", "action": action} | arguments,
+            "with": {"stage": stage},
         }:
             raise ValueError("Invalid one-click release stage")
+        previous = name
+
+
+def hosted(flow):
+    # Review the owner predicate, runner, checkout, code pin and credential
+    # boundary together. Reject added steps and overrides anywhere in the job.
+    reviewed = "708628bde9141661c116ccdfe1ceb435130229c5140fceec19dd0074033d2363"
+    if sha256(json.dumps(flow, sort_keys=True).encode()).hexdigest() != reviewed:
+        raise ValueError("Unreviewed privileged release workflow")
+
 
 def privileged(flows, source):
     identity(flows, source)
@@ -383,6 +437,7 @@ def privileged(flows, source):
     if "concurrency" in flows["protected-release"]:
         raise ValueError("Nested release stages would contend with their caller")
     one_click(flows["deploy"], release_permissions)
+    hosted(flows["hosted-release"])
     dispatch = flows["protected-release"]["jobs"]["dispatch"]
     pinned_release(flows["protected-release"]["jobs"])
     if (
@@ -534,13 +589,36 @@ if __name__ == "__main__":
         (directory / "frontend-architecture.yml").read_text(), Loader=yaml.BaseLoader
     )
     check(ci)
+    smoke = yaml.load(
+        (directory / "pull-request-smoke.yml").read_text(), Loader=yaml.BaseLoader
+    )
+    check_pull_request(smoke)
+    for mutate in (
+        lambda d: d["jobs"]["required"].update(needs=[]),
+        lambda d: d["jobs"]["required"]["steps"][0].update(run="true"),
+        lambda d: d["on"].update(pull_request_target={}),
+        lambda d: d["jobs"]["smoke"].update(permissions={"contents": "write"}),
+        lambda d: d["jobs"]["smoke"].update({"if": "false"}),
+        lambda d: d["jobs"]["smoke"]["steps"][-1].update({"continue-on-error": True}),
+        lambda d: d["jobs"]["required"]["steps"][0].update({"if": "false"}),
+        lambda d: d["jobs"]["smoke"]["steps"][0].update(
+            uses="actions/upload-artifact@" + "a" * 40
+        ),
+    ):
+        modified = deepcopy(smoke)
+        mutate(modified)
+        try:
+            check_pull_request(modified)
+        except ValueError:
+            continue
+        raise SystemExit("Unsafe pull request check accepted")
     for mutate in (
         lambda d: d["jobs"].pop("backend"),
         lambda d: d["jobs"]["production"].update(environment="production"),
         lambda d: d["permissions"].update({"id-token": "write"}),
         lambda d: d["jobs"]["production"]["steps"][-1].pop("if"),
         lambda d: d["on"].update(pull_request_target={}),
-        lambda d: d["on"]["pull_request"].update(paths=["frontend/**"]),
+        lambda d: d["on"]["push"].update(paths=["frontend/**"]),
         lambda d: d["jobs"]["journeys"]["steps"].pop(),
         lambda d: d["jobs"]["journeys"]["steps"].pop(-3),
         lambda d: d["jobs"]["contract"]["steps"][-2].update(
@@ -566,13 +644,14 @@ if __name__ == "__main__":
         except ValueError:
             continue
         raise SystemExit("Unsafe workflow accepted")
-    print("Workflow policy and fifteen denial cases passed")
+    print("Workflow policy and denial cases passed")
 
     release = {}
     for name, triggers in {
         "prepare": {"workflow_dispatch"},
         "deploy": {"workflow_dispatch"},
         "protected-release": {"workflow_call"},
+        "hosted-release": {"workflow_call"},
         "recovery": {"schedule", "workflow_dispatch"},
         "protected-recovery": {"workflow_call"},
     }.items():
@@ -592,6 +671,13 @@ if __name__ == "__main__":
         lambda d: d["prepare"]["jobs"]["prepare"]["with"].update(action="prepare"),
         lambda d: d["deploy"]["jobs"]["admit"]["with"].update(action="publish"),
         lambda d: d["deploy"].update({"run-name": "tea publish"}),
+        lambda d: d["hosted-release"]["jobs"]["run"].update({"if": "true"}),
+        lambda d: d["hosted-release"]["jobs"]["run"].update(environment="tea-prepare"),
+        lambda d: d["hosted-release"]["jobs"]["run"]["steps"].pop(1),
+        lambda d: d["hosted-release"]["jobs"]["run"]["steps"][0]["with"].update(
+            {"persist-credentials": "true"}
+        ),
+        lambda d: d["deploy"]["jobs"]["replace-release"]["with"].update(stage="publish"),
         lambda d: d["deploy"]["jobs"]["publish-release"].update(needs="prepare-release"),
         lambda d: d["deploy"]["jobs"]["publish-release"]["with"].update(
             candidate="${{ inputs.candidate }}"
