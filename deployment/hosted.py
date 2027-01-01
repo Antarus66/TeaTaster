@@ -16,7 +16,7 @@ from authority import OWNER
 from dispatch import check_repository, verified_tip
 from github_reader import GitHub, WORKFLOWS
 from hosted_gate import Gate
-from hosted_images import register
+from hosted_images import register, retry_registration
 from hosted_mail import binding
 from hosted_service import inspect_service, replace, compatible, check_mail
 from journal import unique
@@ -168,7 +168,17 @@ class Update:
             )
         tag = self.gate.verify("open", previous["deployment"])
         print("Check the CI build and register its images.", flush=True)
-        registration = register(self.github, self.lightsail, self.revision, SERVICE)
+        registration = None
+        if state.get("rollback") is True:
+            prior, _, _ = self.store.read("updates/" + state["run"] + "/plan")
+            require(prior["run"] == state["run"])
+            if prior["revision"] == self.revision:
+                require(prior["profile"] == digest(self.profile))
+                registration = retry_registration(
+                    self.github, self.lightsail, self.revision, SERVICE, prior["registration"]
+                )
+        if registration is None:
+            registration = register(self.github, self.lightsail, self.revision, SERVICE)
         require(self.current() == previous)
         plan = dict(
             run=self.run,

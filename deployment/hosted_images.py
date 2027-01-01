@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import builds
 from dispatch import DISPATCH_WINDOW
 from image_worker import ImageWorker
+from hosted_service import _images
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,3 +68,16 @@ def register(github, lightsail, revision, service):
         print("Load verified images and register them with Lightsail.", flush=True)
         names, digests = builds.register(worker, lightsail, service, ids, images)
     return dict(ci=proof, registered=names, images=digests)
+
+
+def retry_registration(github, lightsail, revision, service, registration):
+    """Reuse the immutable plan after rollback of the exact same build."""
+    now = datetime.now(timezone.utc)
+    builds.selected(
+        github, revision, now, hint=registration["ci"], through=now + DISPATCH_WINDOW
+    )
+    registry = lightsail.get_container_images(serviceName=service)["containerImages"]
+    if _images(registry, service, registration["registered"]) != registration["images"]:
+        raise ValueError("Previous registration no longer matches Lightsail")
+    print("Verified the same CI artifacts and Lightsail image digests.", flush=True)
+    return registration
