@@ -34,7 +34,7 @@ The observables are CI results, deployment status, operator approvals and servic
 
 **Parallel implementation.** No prerequisite change blocks local work. This change owns `.github/workflows/`, cloud adapters under `deployment/`, new cloud fixtures in `testing/deployment/`, CI reference selection and the operating guide. Agree on the release record and health contracts first. CI, backup and hosting work can then proceed independently. One integrator owns the production probe edit in `compose.production.yaml` and serializes shared settings, gateway, release checker and README edits.
 
-`harden-production-deployment` owns the existing security requirements and production verification tasks 5.3–5.4. Public release depends on their verified outcomes for this candidate, without requiring archival first. This change supplies cloud evidence without changing those tasks. Use the integrated Czech and v2 fixtures. Coordinate release controls with `verify-public-launch-readiness` and preserve the wheel assertions from `extend-selected-wheel-segments`. Establish CI references against an agreed clean revision and serialize shared fixture edits.
+`verify-public-launch-readiness` owns candidate-specific release checks. This change supplies cloud evidence for those checks. Use the integrated Czech and v2 fixtures. Coordinate release controls with `verify-public-launch-readiness` and preserve the wheel assertions from `extend-selected-wheel-segments`. Establish CI references against an agreed clean revision and serialize shared fixture edits.
 
 ### Handoff from the launch changes
 

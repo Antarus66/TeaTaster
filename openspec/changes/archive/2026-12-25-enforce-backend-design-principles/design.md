@@ -125,7 +125,7 @@ The integrator owns `verify.py`, stage contracts, supplemental test IDs, common 
 
 After that point, infrastructure/accounts, wheel seeding and tasting representation work have disjoint production paths. Publish the scoped tasting loader and output interface before switching sharing. Serialize sharing and trash writes with tasting lock changes. The owners of collection and common helpers coordinate any edit consumed by tastings. Each feature owner supplies tests and evidence. The integrator registers new test IDs, reconciles remaining findings and reruns the combined checks. Keep finding IDs and evidence local to this change. Preserve explicit backend review instructions after archive.
 
-Coordinate [production hardening](../../harden-production-deployment/proposal.md) for shared configuration and deployment fixtures. Preserve its pending staging checks. Leave root workflow guidance, Compose mounts, renderer files and browser expectations to their existing owners. Use the original client on this candidate. If the frontend change is combined later, record its exact commit and compare both clients with the same backend candidate. Do not require another active change to land first.
+Coordinate [production hardening](../2027-01-01-harden-production-deployment/proposal.md) for shared configuration and deployment fixtures. Preserve its pending staging checks. Leave root workflow guidance, Compose mounts, renderer files and browser expectations to their existing owners. Use the original client on this candidate. If the frontend change is combined later, record its exact commit and compare both clients with the same backend candidate. Do not require another active change to land first.
 
 ## Risks / Trade-offs
 
