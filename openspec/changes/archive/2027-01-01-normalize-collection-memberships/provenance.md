@@ -30,7 +30,7 @@ Only the entire unassigned source of the original Minimalist edition is
 eligible. Require all of the following together.
 
 1. Match the 16 original families and 144 members to the versioned
-   [Minimalist seed](../../../backend/tea/seed/minimalist.json). Check their
+   [Minimalist seed](../../../../backend/tea/migrations/fixtures/minimalist.json). Check their
    exact stable keys, seed identifiers, order, local styles, availability and
    effective English, Ukrainian and Czech labels.
 2. Verify the sparse overrides. Fresh seeds store differences. Older

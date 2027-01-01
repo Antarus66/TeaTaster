@@ -39,4 +39,4 @@ After group 3, update common views before dependent feature adapters. Keep the e
 
 ## Integrated evidence
 
-See the [shared integration report](../../manage-named-wheels/integration.md) for the dependency order, capability checks, database recovery, registry and renderer reviews, Storybook comparisons, strict API matrix and gateway results.
+See the [shared integration report](../2027-01-01-manage-named-wheels/integration.md) for the dependency order, capability checks, database recovery, registry and renderer reviews, Storybook comparisons, strict API matrix and gateway results.

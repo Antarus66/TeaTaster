@@ -2,7 +2,7 @@
 
 The incoming local checkout was baa027371c0aba6451299448fba57f3e1f0b5188 with 344 dirty paths, including wheel services, admin, seeding, models, tastings, frontend registry, Storybook, deployment and verification. The pre-change source, full status and database dump are stored privately outside the worktree. No protected reference or unrelated source was reset.
 
-The five prerequisites were complete in [the integrated wheel report](../../manage-named-wheels/integration.md). PostgreSQL restored the 0028_named_wheels backup into a disposable database. Inspection found eight TeaWheel and one TeaRoom assignment, 11 inline and nine shared publications, 81 picks and 13 supported assignment tuples in the registry. All eight named-wheel tests passed on an isolated test database.
+The five prerequisites were complete in [the integrated wheel report](../2027-01-01-manage-named-wheels/integration.md). PostgreSQL restored the 0028_named_wheels backup into a disposable database. Inspection found eight TeaWheel and one TeaRoom assignment, 11 inline and nine shared publications, 81 picks and 13 supported assignment tuples in the registry. All eight named-wheel tests passed on an isolated test database.
 
 Wheel callers include the catalog and family admins, translation review and seed commands, stock migration helpers, current and pinned readers, named assignments and publication. Tasting submission, history, sharing and portable export consume exact IDs. The historical upgrade probe and deployment role fixture query SQL directly. Preserve the protected reference files under testing/backend/reference and the original-client comparison.
 
