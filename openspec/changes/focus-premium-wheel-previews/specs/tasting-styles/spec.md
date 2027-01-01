@@ -49,10 +49,10 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 - **WHEN** a taster sees the unmodified stock Ripple pools wheel in any position in a picker, sample or wheel label
 - **THEN** its localized name is Ripple pools alone and its Full wheel has an engraved lake inside a printed aroma rim
 - **AND** all versioned measurements, labels, hierarchy, selections and wheel controls remain available
-- **AND** the locked sample shows matching views of the assigned example for the wheel, profile and 3D view, with the same stone treatment and water colors in both projections
+- **AND** the locked wheel, profile and 3D views agree on Yunnan Dian Hong for current TeaWheel editions or the original example for historical editions, with the same stone treatment and water colors in both projections
 
 ### Requirement: Hover previews
-The gallery SHALL animate only the hovered wheel illustration on wide screens using a fixed example. Clicking a locked premium entry SHALL open the selected wheel on Full wheel.
+The gallery SHALL animate only the hovered wheel illustration on wide screens using the standard Yunnan Dian Hong example for current TeaWheel editions and the original fixed example for other compositions. Clicking a locked premium entry SHALL open the selected wheel on Full wheel.
 
 #### Scenario: Preview a wheel
 - **WHEN** a pointing device hovers over any wide-screen wheel with motion allowed

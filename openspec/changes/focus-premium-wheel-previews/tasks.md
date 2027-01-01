@@ -9,8 +9,8 @@ Paths below start in frontend/. Record the commit, commands, results and gaps fo
 The coordinator starts here. Resolve conflicts with standardize-dian-hong-showcase first.
 Own src/design-system/profile/styles/menu.ts and its tests. Read catalog.ts, wheels/types.ts and shared/models/wheel/publication/edition.ts.
 
-- [ ] 1.1 Model published and temporary samples separately. Retain the exact edition, composition, title and stable key.
-- [ ] 1.2 Verify eligibility, Lotus, duplicate designs, disabled entries and legacy examples with unit tests. Publish the tested type for group 2.
+- [x] 1.1 Model published and temporary samples separately. Retain the exact edition, composition, title and stable key.
+- [x] 1.2 Verify eligibility, Lotus, duplicate designs, disabled entries and legacy examples with unit tests. Publish the tested type for group 2.
 
 ## 2. Build the shared preview
 
@@ -23,14 +23,14 @@ Agree on a scene with one sample and one View. Test the panel with a local subst
 
 - [ ] 2.1 Render the matching locked wheel and review projections. Verify current Ink currents, Lotus and historical identities with deterministic stories.
 - [ ] 2.2 Verify rotation, zoom, reset, isolation, localized failure and disposal in the scene tests.
-- [ ] 2.3 Build the selected top tabs and responsive square with shared controls. Remove the second picker. Test initial state and keyboard operation.
+- [x] 2.3 Build the selected top tabs and responsive square with shared controls. Remove the second picker. Test initial state and keyboard operation.
 
 ## 3. Integrate and verify the chooser
 
 The coordinator connects both parts after 2.1–2.3. Own StyleGallery.tsx, SampleSheet.tsx and gallery stories and tests.
 Use the existing gallery trigger, picker and focus contract. After 3.1, a browser worker can perform 3.3 alongside 3.2.
 
-- [ ] 3.1 Connect locked offers to one preview. Verify All wheels, Close, Escape, focus, camera reset and granted selection.
+- [x] 3.1 Connect locked offers to one preview. Verify All wheels, Close, Escape, focus, camera reset and granted selection.
 - [ ] 3.2 Update permanent Style gallery stories, .storybook/catalog.spec.mjs and src/design-system/Components.md. Check all views and failure states.
 - [ ] 3.3 Update browser/profile/{styles,style-release}.spec.js, browser/tasting/availability.spec.js and browser/tasting/editions/{order,flowing}.spec.js. Run affected gateway journeys. Record access, order, isolation and draft checks.
 
@@ -47,3 +47,5 @@ The coordinator runs final checks serially because builds share output directori
 
 Reconcile overlapping requirements before sync. Archive after verification. Keep the proposal PR open until then.
 Follow docs/local-pr-verification.md and the repository approval and merge rules.
+
+Revision 2 comparison on the integration worktree opened Ink currents in English, Ukrainian and Czech at 1440 × 900 and 390 × 844. Full wheel, named profile and keyboard 3D rotation passed. Focused gallery, sample and scene tests passed with 17 tests.
