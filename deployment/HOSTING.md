@@ -75,7 +75,8 @@ verify the result after each authorized change. Keep unrelated records intact.
 Run [all six checks locally](../docs/local-pr-verification.md) before creating a pull request.
 GitHub requires **Frontend architecture** and **Tea Taster CI** on pull requests and merge groups.
 The first status checks application startup and a guest tasting through the gateway.
-The second status requires the first to succeed. A newer pull request run cancels the previous run.
+Tea Taster CI requires the smoke test, frontend unit tests and backend harness unit tests to pass.
+These jobs run in parallel. A newer pull request run cancels the previous run.
 
 Each push to `main` runs all six jobs on separate runners.
 **Tea Taster CI** requires all six results to pass.
