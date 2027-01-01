@@ -1,0 +1,47 @@
+.fan,
+.disc {
+  display: block;
+  flex: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pinch-zoom;
+  cursor: grab;
+  color: var(--tt-color-ink);
+  fill: currentColor;
+  font-family: var(--tt-font-wheel);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fan {
+  width: min(100cqw + 2 * var(--tt-space-16), 70cqh);
+  aspect-ratio: 490 / 700;
+}
+
+.disc {
+  width: 100%;
+}
+
+.nested {
+  position: relative;
+  width: min(100cqw + 2 * var(--tt-space-16), 100cqh - var(--tt-space-40));
+  aspect-ratio: 1;
+}
+
+.nested .back {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 28%;
+  height: 28%;
+  min-height: var(--tt-size-target);
+  min-width: var(--tt-size-target);
+  border-radius: var(--tt-radius-round);
+  color: var(--tt-color-ink);
+  background: color-mix(in srgb, var(--tt-color-panel) 74%, transparent);
+  font: var(--tt-weight-strong) var(--tt-type-lead) var(--tt-font-body);
+}
