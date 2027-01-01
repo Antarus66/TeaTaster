@@ -1,5 +1,7 @@
 # Disposable worker supervision
 
+`worker_cleanup.verify` checks a pinned independent inventory and watchdog termination receipt, rechecks the release lock and supplied live gate readback before and after the AWS reads, requires credential expiry, and accepts only exact EC2 not-found errors for each inventoried volume and network interface. IAM must restrict inventory and receipt writes to independent observers; the worker, supervisor and candidate must not write them. An independent issuer must establish a complete resource inventory and the latest possible role-session expiry after the host can no longer issue credentials. These issuers and their live policy proofs are not supplied by this module. Passing synthetic checks alone cannot establish completeness or credential revocation.
+
 The `supervision` package contains two entry points through
 `worker_runtime.handler`. Install it only on separately authorized,
 numbered `tea-worker-supervisor` and `tea-worker-watchdog` functions.
