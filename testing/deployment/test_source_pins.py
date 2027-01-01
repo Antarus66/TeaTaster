@@ -39,7 +39,8 @@ class SourcePins(unittest.TestCase):
             manifest = json.loads((target / "manifest.json").read_text())
             self.assertIs(manifest["release_authorized"], False)
             self.assertEqual(set(manifest["packages"]), {
-                "pins", "worker", "backup", "setup", "job", "layer"
+                "pins", "worker", "backup", "setup", "job", "layer",
+                "backup_publisher", "recovery_publisher"
             })
             self.assertEqual((target / "controller.zip").read_bytes(), controller)
             for name, info in manifest["packages"].items():
@@ -47,6 +48,23 @@ class SourcePins(unittest.TestCase):
                 self.assertEqual(sha256(data).hexdigest(), info["sha256"])
             with self.assertRaises(FileExistsError):
                 release_bundle(ROOT, target, checkpoint, controller)
+
+    def test_independent_publisher_packages(self):
+        from fixtures import ROOT
+        from provider.package import PACKAGES, build
+
+        for name in ("backup_publisher", "recovery_publisher"):
+            files = PACKAGES[name]
+            self.assertFalse(set(files) & {"job.py", "receiver.py", "source_pins.py"})
+            with TemporaryDirectory() as folder:
+                path = Path(folder, name + ".zip")
+                path.write_bytes(build(ROOT, files)[0])
+                subprocess.run(
+                    [sys.executable, "-IBS", "-c",
+                     "import sys; sys.path.insert(0, sys.argv[1]); "
+                     "assert callable(__import__(sys.argv[2]).handler)", str(path), name],
+                    check=True, cwd=folder, env={},
+                )
 
     def test_isolated_pin_reader_contains_no_controller_or_worker(self):
         from fixtures import ROOT
