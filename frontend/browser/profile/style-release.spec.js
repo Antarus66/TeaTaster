@@ -148,6 +148,9 @@ async function inspectInkGroup(page, editable) {
     const other = dialog.getByRole('button', { name: 'Bergamot' });
     await other.click();
     await expect(other).toHaveAttribute('aria-pressed', 'true');
+    await expect(dialog.getByRole('slider')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(other).toBeFocused();
   } else {
     await expect(dialog.getByRole('button')).toHaveCount(1);
     await expect(dialog.locator('[data-picked=true]')).toContainText('Intensity 4 of 5');
@@ -280,7 +283,7 @@ test('Ink currents keeps strengths on their own infusion across compact and deta
 
     await expect(page.locator('[data-ink-bands=detail]')).toBeVisible();
     await expect(picker).toHaveCount(premiumEnabled ? 1 : 0);
-    const detailedRose = page.locator('[data-ring=outer][aria-label=Rose]');
+    const detailedRose = page.getByRole('tabpanel').locator('[data-ring=outer][aria-label=Rose]');
     await detailedRose.press('Enter');
     const slider = page.getByRole('slider');
     await expect(slider).toBeFocused();
@@ -299,7 +302,7 @@ test('Ink currents keeps strengths on their own infusion across compact and deta
     await expect(detailedRose).toBeVisible();
     await page.getByLabel('Track infusions').click();
     await expect(page.getByLabel('Track infusions')).toBeChecked();
-    await page.locator('[data-ring=outer][aria-label=Rose]').press('3');
+    await detailedRose.press('3');
     await expect(page.locator('.tray [data-intensity]')).toHaveText('3');
     const number = page.getByLabel('Infusion number');
     await number.fill('2');
