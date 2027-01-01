@@ -75,3 +75,47 @@ class MembershipPolicyTests(TestCase):
         self.lover.benefits = ["unknown"]
         with self.assertRaises(ValidationError):
             self.lover.full_clean()
+
+    def test_plan_write_paths_validate_and_protect_free(self):
+        free = SubscriptionPlan.objects.get(key="free")
+        with self.assertRaises(ValidationError):
+            free.delete()
+        with self.assertRaises(ValidationError):
+            SubscriptionPlan.objects.filter(pk=free.pk).delete()
+        with self.assertRaises(ValidationError):
+            SubscriptionPlan.objects.filter(pk=free.pk).update(is_active=False)
+        with self.assertRaises(ValidationError):
+            SubscriptionPlan.objects.filter(pk=free.pk).update(benefits=["unknown"])
+        self.lover.benefits = ["premium_wheels", "premium_wheels"]
+        with self.assertRaises(ValidationError):
+            self.lover.save()
+
+    def test_replacement_retry_and_rollback(self):
+        from tea.features.memberships.services import replace_membership
+
+        grant = self.grant(self.lover, self.now)
+        operation = uuid4()
+        args = dict(
+            grant=grant,
+            actor=self.actor,
+            expected_version=1,
+            plan=self.master,
+            starts_at=self.now,
+            ends_at=None,
+            operation_id=operation,
+        )
+        first = replace_membership(**args)
+        again = replace_membership(**args)
+        self.assertEqual(first[1].pk, again[1].pk)
+        with self.assertRaises(OperationConflictError):
+            replace_membership(**(args | {"reason": "different"}))
+        self.assertEqual(
+            MembershipGrant.objects.filter(identity=self.identity).count(), 2
+        )
+        other = self.grant(self.lover, self.now)
+        self.master.is_active = False
+        self.master.save()
+        with self.assertRaises(ValidationError):
+            replace_membership(**(args | {"grant": other, "operation_id": uuid4()}))
+        other.refresh_from_db()
+        self.assertIsNone(other.revoked_at)

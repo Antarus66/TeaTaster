@@ -17,12 +17,36 @@ def validate_benefits(value):
         raise ValidationError("Choose supported benefits once each.")
 
 
+class PlanQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        if "key" in kwargs:
+            raise ValidationError("A plan key cannot change.")
+        if "benefits" in kwargs:
+            validate_benefits(kwargs["benefits"])
+        if kwargs.get("is_active") is False and self.filter(key="free").exists():
+            raise ValidationError("The free plan must remain active.")
+        return super().update(**kwargs)
+
+    def delete(self):
+        if self.filter(key="free").exists():
+            raise ValidationError("The free plan cannot be deleted.")
+        return super().delete()
+
+    def bulk_create(self, objs, **kwargs):
+        if kwargs.get("update_conflicts"):
+            raise ValidationError("Plan upserts are not supported.")
+        for obj in objs:
+            obj.full_clean()
+        return super().bulk_create(objs, **kwargs)
+
+
 class SubscriptionPlan(models.Model):
     key = models.SlugField(unique=True)
     name = models.CharField(max_length=100)
     priority = models.PositiveIntegerField(unique=True)
     benefits = models.JSONField(default=list, validators=[validate_benefits])
     is_active = models.BooleanField(default=True)
+    objects = PlanQuerySet.as_manager()
 
     class Meta:
         constraints = [
@@ -34,6 +58,10 @@ class SubscriptionPlan(models.Model):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
         if self.key == "free":
