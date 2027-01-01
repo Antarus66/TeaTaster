@@ -107,6 +107,67 @@ export const AromaIntensity: Story = {
   },
 };
 
+const intensityOnPickDraft = {
+  ...liveDraft,
+  picks: { jasmine: [2], 'light-honey': [2] },
+  intensities: { 2: { jasmine: 3 as const } },
+};
+
+async function exerciseIntensity(canvasElement: HTMLElement, keyboard: typeof userEvent) {
+  const page = within(canvasElement.ownerDocument.body);
+  const lemon = await waitFor(() => {
+    const target = canvasElement.querySelector<SVGElement>('[data-ring=outer][data-id=lemon]');
+    expect(target).toBeInTheDocument();
+    return target!;
+  });
+
+  lemon.focus();
+  await keyboard.keyboard('{Enter}');
+  let slider = await page.findByRole('slider');
+  await expect(slider).toHaveValue('4');
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await keyboard.keyboard('{Escape}');
+  await expect(page.queryByRole('slider')).not.toBeInTheDocument();
+  await expect(lemon).toHaveFocus();
+  await expect(canvasElement.querySelector('[data-intensity="4"]')).not.toBeInTheDocument();
+
+  await keyboard.keyboard('{Enter}');
+  slider = await page.findByRole('slider');
+  await keyboard.keyboard('{Enter}');
+  await expect(page.queryByRole('slider')).not.toBeInTheDocument();
+  await expect(canvasElement.querySelector('[data-intensity="4"]')).toBeInTheDocument();
+
+  lemon.focus();
+  await keyboard.keyboard('{Enter}');
+  slider = await page.findByRole('slider');
+  await expect(slider).toHaveValue('4');
+  await keyboard.keyboard('0');
+  await expect(canvasElement.querySelector('[data-intensity="4"]')).not.toBeInTheDocument();
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await keyboard.click(page.getByRole('button', { name: /^(Remove Lemon|Прибрати Лимон)/ }));
+  await expect(lemon).toHaveAttribute('aria-pressed', 'false');
+
+  lemon.focus();
+  await keyboard.keyboard('{Enter}');
+  await expect(await page.findByRole('slider')).toHaveValue('4');
+}
+
+export const IntensityOnPick: Story = {
+  name: 'Intensity on every pick',
+  args: { draft: intensityOnPickDraft },
+  globals: { viewport: { value: 'desktop' }, locale: 'en' },
+  play: async ({ canvasElement, userEvent: keyboard }) =>
+    exerciseIntensity(canvasElement, keyboard),
+};
+
+export const IntensityOnPickPhone: Story = {
+  name: 'Intensity on every pick · Ukrainian phone',
+  args: { draft: intensityOnPickDraft },
+  globals: { ...phone, locale: 'ua' },
+  play: async ({ canvasElement, userEvent: keyboard }) =>
+    exerciseIntensity(canvasElement, keyboard),
+};
+
 export const English: Story = { globals: { ...phone, locale: 'en' } };
 export const Ukrainian: Story = { globals: { ...phone, locale: 'ua' } };
 export const Expanded: Story = { globals: phone, args: { draft: measured, expanded: true } };
