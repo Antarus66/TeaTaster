@@ -70,6 +70,26 @@ Bind each environment to its own role ARN and numbered controller ARN.
 Verify the exact controller and relay versions and effective permissions
 before setting `TEA_RELEASE_ENABLED` to `true`.
 
+### Inactive job inventory
+
+Use `provider/stage_jobs.py` for the one-time setup inventory only.
+Package it as `__main__.py` with `provider/tea_host/operations.py` as
+`operations.py` and an independently verified protected-main `job.zip`
+at the ZIP root. Verify the complete ZIP digest after transfer. Run it
+with Python 3, the reviewed Boto3 runtime, `--account`, the numbered
+`--sdk` layer ARN and the reviewed job ZIP `--sha256`. The default
+operation reads the expected account, per-function parameter bindings,
+controller SDK layer and current functions. It does not evaluate all
+effective IAM permissions.
+
+Only `--create-missing` creates functions. It never updates an existing
+function or publishes a version. On uncertain submission, repeat the
+read-only inventory first. Check for configuration drift, invocation
+policies, aliases and triggers independently. Do not bind a controller
+to an unnumbered function. Installing the reviewed code, immutable
+settings, numbered versions and scoped caller policies is a separate
+commissioning step. Never use job execution as an installation test.
+
 ## Controller and evidence
 
 Verify the installed layer and ZIP independently of the caller. The only

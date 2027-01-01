@@ -32,6 +32,38 @@ at inventory. The release and recovery switches were inactive. This inventory
 does not prove an application revision, effective IAM, a verified journal
 head, restore, monitor delivery or safe migration. Recheck before activation.
 
+## Follow-up inventory and inactive installation
+
+The [protected main run](https://github.com/Antarus66/TeaTaster/actions/runs/53148383655)
+passed all seven checks for `4c9e708d`. The AWS account, region,
+single service, CloudFront gate and release store were checked separately.
+The controller roles exist, as do the protected GitHub environment
+bindings. The release reader could read main protection, Actions metadata,
+collaborators and environment metadata. GitHub denied repository Variables
+read access. The owner settings page showed no `TEA_RELEASE_ENABLED` and
+`TEA_RECOVERY_ENABLED` was false. A repository profile digest is present.
+It cannot replace the missing versioned controller configuration.
+
+The read-only database check found the same database fingerprint as the
+backup, PostgreSQL 17 and migration 0032. No journal position row or removal
+event was present in that snapshot. The removal prefix contained one object
+outside the canonical event names. No independent fenced head or restore
+receipt was available. No database or recovery objects were modified.
+The hourly rule was disabled and the freshness alarm reported ALARM.
+
+The 29 operation functions were initially absent. The creation-only
+installer checked the account, SDK layer and all 29 per-function parameter
+grants on the four existing job roles. It installed only the job archive
+from protected main, without changing role policies or publishing a
+version. SHA-256 of that archive was
+`d9187bdbe4f96ec9881979cb45abad707d49cc9156b4ed047f20fa9f20f89fe9`.
+The separate readback found one common digest, only unnumbered functions,
+no configured environment variables and zero event source mappings.
+The deployment remained version 8 with the matching open gate. The ledger
+remained closed with no candidate. Do not publish these artifacts as
+release targets. Build and independently verify the full matching bundle
+after review. No worker was started or release dispatched.
+
 ## Offline verification
 
 The controller tests cover successful in-place replacement with a recorded
@@ -50,8 +82,28 @@ during a read. No installer permissions were used.
 Setup tests exercise the migration plan guard with a locked synthetic
 session. The independent anonymous probe returned a healthy homepage at
 both samples before any traffic change. This does not measure a release.
-PostgreSQL writer exclusion, edge propagation and actual downtime remain
-unverified.
+The disposable PostgreSQL 17 rehearsal verified TLS, runtime and reader
+isolation, lock contention, login exclusion, additive migration and retry.
+The lock alone allowed a competing writer. A separate drain is required.
+The 7.2-second run included a 1.8-second isolated restore that left a
+newer source write intact. A separate restore and two removal replay
+passes also succeeded on synthetic records.
+
+The [traffic rehearsal](../../../deployment/TRAFFIC-REHEARSAL.md) covers
+replacement, an out-of-date edge observation, session forwarding, expiry
+during admission and compatible reversal. Its clock is synthetic. The
+[worker checks](../../../deployment/WORKER-LIFECYCLE.md) use distinct
+supervisor and watchdog identities and reject changed locks, missing
+watchdogs, duplicate claims and uncertain cleanup. The separate
+[publishers](../../../deployment/PUBLISHERS.md) pass offline checks
+through the existing proof readers. Real isolated launches, source
+delivery, independent inspection, actual downtime, effective permissions
+and cost remain unverified.
+
+The combined deployment suite passed 417 tests. The workflow policy,
+actionlint, Ruff on the integrated Python changes, source and dependency
+audits and strict OpenSpec validation passed. A post-install public probe
+returned two healthy samples. These checks do not authorize a release.
 
 ## Ownership
 

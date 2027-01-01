@@ -6,7 +6,7 @@ The coordinator owns shared contracts, canonical task updates, lifecycle actions
 
 Packet 1.1–1.3: coordinator; no implementation writes; context `deployment/HOSTING.md`, `DELIVERY.md`, `EDGE.md`, `PROVIDER-BINDINGS.md`, `DRILL.md` and the active deployment changes. Record private readbacks separately.
 
-- [ ] 1.1 Recheck protected main, CI, provider identities, deployed revision, release switches, controller versions, gate, ledger, database and recovery; verify each finding against live readbacks and record discrepancies.
+- [x] 1.1 Recheck protected main, CI, provider identities, deployed revision, release switches, controller versions, gate, ledger, database and recovery; verify each finding against live readbacks and record discrepancies.
 - [ ] 1.2 Establish the current installation's backup, removal journal, restore and monitor status; reconcile first-install requirements and gate/ledger divergence from independent evidence, with no fabricated state or production mutation.
 - [x] 1.3 Verify the existing single Small node, compare the cost with the hosting limit and document the selected topology. Retain the full budget check for commissioning.
 
