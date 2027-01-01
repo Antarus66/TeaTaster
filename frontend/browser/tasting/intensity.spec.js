@@ -66,7 +66,9 @@ test('a pick opens intensity, preserves an unset value and can be rated or remov
 
 test('changing infusion closes an open editor and retains the original pick', async ({ page }) => {
   await page.goto('/new-degustation');
-  await page.getByLabel('Track infusions').check();
+  const tracking = page.getByLabel('Track infusions');
+  await tracking.click();
+  await expect(tracking).toBeChecked();
   await leaf(page).press('Enter');
   const slider = page.getByRole('slider');
   await expect(slider).toBeVisible();
