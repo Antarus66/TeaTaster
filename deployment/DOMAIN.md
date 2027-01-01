@@ -95,6 +95,22 @@ MX 3600. The parked apex failed TLS on both families. Direct www returned
 200 on both. Both inbox counters showed zero at the last nightly measurement.
 Recheck folders live before skipping an import. These observations expire.
 
+On 1 January 2027 the two human MX records were changed to Migadu on
+Český hosting and mirrored in the staged Route 53 zone. Both Migadu inboxes
+received separate external test messages; both also sent test messages to a
+controlled mailbox. Migadu reported the domain active with MX proxying off.
+The old mailboxes remain active: repeat the copy and reconcile late mail
+after the previous MX TTL and sender retry window before retiring them or
+advancing the migration. Keep the two DNS zones aligned during that period.
+
+The isolated apex CloudFront distribution is deployed with a temporary 302.
+Its attached ACM certificate is issued and eligible for managed renewal;
+its validation records are retained on both DNS providers. Candidate HTTPS
+GET and HEAD, an HTTP GET, an authentication callback and a write request
+were tested. The expiry alarm has a confirmed email subscription. Actual
+renewal and alarm delivery still require observation. The public apex and
+nameserver delegation have not yet moved.
+
 1. Confirm account, recovery, cost, terms, controlled test recipients and
    change authority. Review [mail](domain-migration/mail/README.md) and
    [DNS inventories](domain-migration/dns/README.md). Stage the two inboxes
