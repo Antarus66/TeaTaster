@@ -13,7 +13,8 @@ Each enabled sign-in provider SHALL use its approved application identity and HT
 
 #### Scenario: Disabled provider
 - **WHEN** a provider is off
-- **THEN** the service requires no credentials for it and denies a direct login POST and callback GET without exchanging a code
+- **THEN** the service denies a direct login POST and callback GET without exchanging a code
+- **AND** the release requires no credentials for a provider disabled in its profile
 - **AND** no pending registration or renewed proof can authorize a new action through it
 - **AND** an existing account keeps its records and access to the privacy contact
 - **AND** the candidate requires evidence of the disabled state in place of a successful login for that provider
@@ -22,6 +23,12 @@ Each enabled sign-in provider SHALL use its approved application identity and HT
 - **WHEN** the operator enables a provider in a later release
 - **THEN** that release requires approved credentials and current live evidence for it
 - **AND** a denial record from an earlier release cannot satisfy the enabled checks
+
+#### Scenario: Managed Facebook rollout
+- **WHEN** a production release permits Facebook sign-in
+- **THEN** the service also requires a true `auth_facebook` server-side flag for discovery, login, callback, pending registration and renewed proof
+- **AND** a missing decision defaults to false
+- **AND** a true flag cannot enable Facebook in a release that excludes it
 
 #### Scenario: Production callback
 - **WHEN** Google, Facebook or GitHub completes an authorized production login

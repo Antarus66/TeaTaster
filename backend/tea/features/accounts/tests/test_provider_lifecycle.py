@@ -129,6 +129,25 @@ class ProviderLifecycleTests(TestCase):
                 self.assertEqual(result.status_code, 404)
                 self.assertEqual(account(client)["_actions"], {})
 
+    @override_settings(FACEBOOK_LAUNCHDARKLY=True, FEATURE_FLAG_SDK_KEY="sample")
+    @patch("config.feature_flags._worker_client")
+    def test_managed_gate_blocks_existing_facebook_verification(self, worker):
+        client = self.members["facebook"]
+        get_flag = worker.return_value.get_boolean_value
+        get_flag.return_value = True
+        state = begin_callback(client, "facebook", "/account", "delete")
+        get_flag.return_value = False
+        with patch.object(OAuth2Client, "get_access_token") as exchange:
+            result = client.get(
+                "/accounts/facebook/login/callback/", {"state": state, "code": "x"}
+            )
+        self.assertEqual(result.status_code, 404)
+        exchange.assert_not_called()
+        self.assertEqual(account(client)["_actions"], {})
+        self.assertIsNotNone(discovery(client)["data"]["user"])
+        context = get_flag.call_args.args[2]
+        self.assertEqual(context.targeting_key, "guest")
+
     def test_disable_blocks_proof_and_preserves_member_data(self):
         for provider in ORDER:
             client = self.members[provider]
