@@ -118,8 +118,10 @@ def check_pull_request(document):
     ):
         raise ValueError("Missing smoke test")
     for job in jobs.values():
-        if {"permissions", "environment", "secrets", "uses"} & job.keys():
+        if {"permissions", "environment", "secrets", "uses", "continue-on-error"} & job.keys():
             raise ValueError("Unsafe pull request job")
+        if job is smoke and "if" in job:
+            raise ValueError("Smoke job cannot be conditional")
         for step in job["steps"]:
             pin(step)
 
