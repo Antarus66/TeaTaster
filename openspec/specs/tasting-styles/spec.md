@@ -21,7 +21,7 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 - **WHEN** a taster opens the gallery
 - **THEN** the enabled standard Glazed Cup, Lotus folio, Ink currents, Ripple pools and Mountain fan editions and any other enabled premium wheels appear once per wheel in the configured Premium wheels order
 - **AND** applying any premium wheel requires the current account grant and an affirmative `premium_wheels` release decision
-- **AND** a locked edition opens its existing static preview without changing the draft, with the established Spring Mist sample views for Ink currents, Ripple pools and Mountain fan
+- **AND** a locked edition opens its existing static preview without changing the draft, using Yunnan Dian Hong for current TeaWheel editions and the original example for historical editions
 - **WHEN** a new tasting uses a premium publication
 - **THEN** the server checks both conditions before saving the selected wheel and its composition
 - **AND** earlier free publications, existing results and exact save retries remain usable
@@ -55,10 +55,15 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 - **WHEN** a taster sees the unmodified stock Ripple pools wheel in any position in a picker, sample or wheel label
 - **THEN** its localized name is Ripple pools alone and its Full wheel has an engraved lake inside a printed aroma rim
 - **AND** all versioned measurements, labels, hierarchy, selections and wheel controls remain available
-- **AND** the locked sample shows matching Spring Mist images for the wheel, profile and 3D view, with the same stone treatment and water colors in both projections
+- **AND** the locked wheel, profile and 3D images agree on Yunnan Dian Hong for current TeaWheel editions or the original example for historical editions, with the same stone treatment and water colors in both projections
 
 ### Requirement: Static previews
-Every locked style sample SHALL open an image viewer explicitly identifying the Spring Mist example. The viewer MUST use only fixed sample images. It MUST remain independent of current, pending, saved, shared and previously viewed tastings.
+Every locked style sample SHALL open an image viewer explicitly identifying its fixed example. The viewer MUST use only fixed sample images. It MUST remain independent of current, pending, saved, shared and previously viewed tastings.
+
+#### Scenario: Identify the example
+- **WHEN** a viewer opens a current TeaWheel sample in English, Ukrainian or Czech
+- **THEN** the localized caption identifies Yunnan Dian Hong and eight sample infusions in each view
+- **AND** any separately supported earlier sample retains its own matching caption and artwork
 
 #### Scenario: Inspect a locked style
 - **WHEN** a free viewer chooses a locked style sample
@@ -87,7 +92,7 @@ The gallery SHALL support English, Ukrainian and Czech, phone and desktop layout
 - **THEN** the visitor can exit and continue with the same data and no personal tasting appears as a sample
 
 ### Requirement: Hover previews
-The gallery SHALL animate only the hovered wheel illustration on wide screens using a fixed example. Clicking a locked premium entry SHALL still open the static sample viewer.
+The gallery SHALL animate only the hovered wheel illustration on wide screens using the standard Yunnan Dian Hong example for current TeaWheel editions and the original fixed example for other compositions. Clicking a locked premium entry SHALL still open the static sample viewer.
 
 #### Scenario: Preview a wheel
 - **WHEN** a pointing device hovers over any wide-screen wheel with motion allowed
@@ -223,3 +228,70 @@ The picker SHALL distinguish eligible named wheels by stable identity and exact 
 - **THEN** each current preview uses the matching composition and supported artwork, including the correct rings and available identities
 - **AND** a locked visitor sees only the corresponding fixed sample with the same existing restrictions on interaction
 - **AND** a visitor without the release decision or required account grant cannot apply the premium design under either name
+
+### Requirement: Sea of mist gallery preview
+The Cloudy Mountains gallery illustration SHALL use the same Sea of mist profile and volumetric evolution as the tasting views during an eligible hover preview. The preview MUST use only its fixed example and preserve the existing stationary wheel, motion, access and selection rules.
+
+#### Scenario: Preview a different tea
+- **GIVEN** a taster has an editable draft with different picks from the fixed example
+- **WHEN** the pointer hovers over the Cloudy Mountains illustration on a wide screen with motion enabled
+- **THEN** the painted wheel transitions to the example’s scalloped mist, lifts into its rounded cloud banks and returns to the wheel
+- **AND** changing the draft’s observations leaves the preview unchanged and previewing neither loads personal data nor selects a wheel
+
+#### Scenario: Stop or suppress the preview
+- **WHEN** the pointer leaves, the gallery closes, reduced motion becomes active or preview drawing fails
+- **THEN** the moving clouds stop, the stationary mountain wheel is restored wherever the card remains visible and the draft stays intact
+- **AND** reopening the gallery shows no leftover animation
+- **WHEN** the viewer uses a phone, taps the card or navigates by keyboard
+- **THEN** the still illustration and existing selection controls remain usable without starting the hover journey
+
+### Requirement: Ink rim in the moving Cloudy Mountains preview
+
+The Cloudy Mountains gallery preview SHALL preserve the sharp ink contour and top-only illustration of Taste evolution 3D throughout its animated tower phase.
+
+#### Scenario: Preview and leave
+- **WHEN** an eligible viewer hovers over the Cloudy Mountains illustration
+- **THEN** the existing sample rises into rounded clouds with sharp outlines and illustration confined to the tops throughout motion
+- **AND** leaving or losing the drawing restores the still wheel without changing the viewer's tasting or selection
+
+#### Scenario: Suppress preview motion
+- **WHEN** the viewer uses reduced motion or a touch-only phone
+- **THEN** the still illustration and selection controls remain usable without starting the animation
+
+### Requirement: Standard Yunnan Dian Hong showcase
+Current TeaWheel demonstrations SHALL use one illustrative tasting of Yunnan Dian Hong, Honey and malt, revision 1. The same six aromas, 38 explicit intensities and eight numbered infusions MUST determine every showcase profile, gallery hover journey and corresponding sample image. Actual tastings and dedicated historical examples MUST retain their own observations.
+
+#### Scenario: Follow the same leaves
+- **WHEN** a viewer inspects the sample brewing record
+- **THEN** the eight pours use the same 5 g of leaf, 100 ml per infusion and 90 °C water
+- **AND** pours 1 through 8 last 10, 12, 15, 20, 25, 35, 50 and 75 seconds respectively
+- **AND** no rinse occupies a numbered level and no producer, harvest year or rating is claimed
+
+#### Scenario: Compare a wheel, its profile and its evolution
+- **WHEN** a viewer compares the current showcase across views, supported TeaWheel drawings or languages
+- **THEN** the following scores apply in infusion order, where a dash means the aroma is absent
+- **AND** repeated observations retain their own number and intensity even when their markers coincide in 2D
+- **AND** no extra aromas, default scores or intermediate infusions are introduced
+
+| Aroma | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Osmanthus | 2 | 3 | 2 | 1 | – | – | – | – |
+| Dried apricot | 1 | 3 | 4 | 3 | 2 | 1 | – | – |
+| Dark honey | 3 | 4 | 5 | 4 | 3 | 3 | 2 | 1 |
+| Bread crust | – | 1 | 2 | 3 | 2 | 1 | – | – |
+| Malt | 2 | 3 | 4 | 5 | 4 | 3 | 3 | 2 |
+| Cocoa powder | 1 | 2 | 2 | 3 | 4 | 3 | 2 | – |
+
+#### Scenario: Compare the three landing examples
+- **WHEN** a guest scrolls through the Ripple pools, Citrus and Cloudy Mountains examples on the landing page
+- **THEN** all three use the standard Yunnan Dian Hong record in the full wheel, profile and evolution views
+- **AND** all eight infusions and 38 observations appear by default
+- **AND** changing an aroma on any flat wheel edits all three examples and leaves the other aromas and their scores intact. Dark honey, malt and cocoa powder remain available as shortcuts in all three views
+- **AND** an aroma absent from the sample appears in the first infusion when selected
+- **AND** the demonstration leaves the user's own tea and draft data unchanged
+
+#### Scenario: Return to personal work
+- **WHEN** a guest or member previews a design and returns to a new or existing tasting
+- **THEN** the example creates no tea, draft, history entry, share or saved tasting
+- **AND** no sample selections, notes or brewing values enter the person's record
+
