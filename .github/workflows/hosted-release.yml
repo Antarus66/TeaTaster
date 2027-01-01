@@ -1,0 +1,74 @@
+name: Protected image update
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        required: true
+permissions: {}
+jobs:
+  run:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      github.repository == 'Antarus66/TeaTaster' && github.repository_id == '451509933' &&
+      github.repository_owner_id == '7629380' && github.ref == 'refs/heads/main' &&
+      github.ref_protected && github.actor_id == '7629380' &&
+      github.actor == 'Antarus66' && github.actor == github.triggering_actor &&
+      github.workflow_ref == 'Antarus66/TeaTaster/.github/workflows/deploy.yml@refs/heads/main' &&
+      github.event.inputs.operation == 'release' && github.event.inputs.revision == '' &&
+      github.event.inputs.candidate == '' &&
+      (inputs.stage == 'register' || inputs.stage == 'close' ||
+      inputs.stage == 'replace' || inputs.stage == 'publish')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: ${{ (inputs.stage == 'register' || inputs.stage == 'replace') && 'tea-prepare' || 'tea-admission' }}
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require reviewed deployment code and protected settings
+        env:
+          PIN: ${{ vars.TEA_RELEASE_CODE_SHA256 }}
+          REGION: ${{ vars.TEA_REGION }}
+          ENABLED: ${{ vars.TEA_RELEASE_ENABLED }}
+        run: |
+          set -euo pipefail
+          [[ "$ENABLED" == true && "$REGION" == eu-central-1 && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          [[ "$PIN" =~ ^[a-f0-9]{64}$ ]]
+          actual=$(git ls-tree -r HEAD -- .github/workflows deployment backend/config backend/__init__.py | sha256sum)
+          [[ "${actual%% *}" == "$PIN" ]]
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: 'python3 -Im pip install --only-binary=:all: --require-hashes -r deployment/hosted.lock'
+      - name: Install verified Lightsail image tooling on the disposable runner
+        if: inputs.stage == 'register'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir tea-tools
+          curl -fsSL --proto '=https' --proto-redir '=https' https://github.com/aws/lightsailctl/releases/download/v1.0.8/lightsailctl_1.0.8_linux_amd64.tar.gz -o plugin.tgz
+          echo '73108f256907306ddd7fc90ff9209b8e9b256a14586c31d63222b4f58281d146  plugin.tgz' | sha256sum -c -
+          tar -xzf plugin.tgz -C tea-tools lightsailctl
+          echo "$RUNNER_TEMP/tea-tools" >> "$GITHUB_PATH"
+          docker image prune --all --force
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: ${{ vars.TEA_ROLE_ARN }}
+          aws-region: ${{ vars.TEA_REGION }}
+          allowed-account-ids: ${{ vars.TEA_AWS_ACCOUNT }}
+          role-duration-seconds: 1800
+          mask-aws-account-id: true
+      - name: Run the verified release stage
+        env:
+          TEA_STAGE: ${{ inputs.stage }}
+          TEA_AWS_ACCOUNT: ${{ vars.TEA_AWS_ACCOUNT }}
+          TEA_HOSTED_PROFILE: ${{ vars.TEA_HOSTED_PROFILE }}
+          TEA_CODE_PIN: ${{ vars.TEA_RELEASE_CODE_SHA256 }}
+        run: python3 -IB deployment/hosted.py

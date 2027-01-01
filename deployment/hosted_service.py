@@ -104,6 +104,7 @@ def _read(lightsail, service):
     require(
         endpoint
         and gateway["LIGHTSAIL_ORIGIN"] == endpoint[1]
+        and gateway["CSP_MODE"] == "enforce"
         and gateway["PUBLIC_HOST"] == HOST
         and re.fullmatch(HEX, deployment)
         and re.fullmatch(HEX, gateway["TEA_EDGE_KEY"])

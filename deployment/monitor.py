@@ -32,13 +32,15 @@ def checksum(data):
     return base64.b64encode(hashlib.sha256(data).digest()).decode()
 
 
-def latest(s3, bucket, prefix):
+def latest(s3, bucket, prefix, *, before=None):
     items = s3.list_objects_v2(Bucket=bucket, Prefix=prefix + "/")
     if items.get("IsTruncated"):
         raise ValueError("Check retention")
     obj = max(items["Contents"], key=lambda row: row["LastModified"])
     data = s3.get_object(Bucket=bucket, Key=obj["Key"], ChecksumMode="ENABLED")
     with data["Body"] as stream:
+        if before is not None and not data["LastModified"] < before:
+            raise ValueError("Monitor must check the latest recovery receipts")
         body = stream.read()
     if (
         not data.get("VersionId")
@@ -88,8 +90,8 @@ def inventory_matches(items, pattern):
     )
 
 
-def fresh(s3, bucket, database, now, details=None):
-    copy = latest(s3, bucket, "receipts")
+def receipts(s3, bucket, database, now, details=None, *, before=None):
+    copy = latest(s3, bucket, "receipts", before=before)
     created = datetime.fromisoformat(copy["created"])
     age = now - created
     if (
@@ -99,7 +101,7 @@ def fresh(s3, bucket, database, now, details=None):
         and age >= timedelta()
     ):
         details.update(minutes=int(age.total_seconds() // 60), run=copy["run"])
-    drill = latest(s3, bucket, "drills")
+    drill = latest(s3, bucket, "drills", before=before)
     if not (
         timedelta(0) <= age < timedelta(hours=26)
         and verified_drill(drill, database, now)
@@ -118,6 +120,14 @@ def fresh(s3, bucket, database, now, details=None):
         and copy["bytes"] > 0
     ):
         return False
+    return copy
+
+
+def fresh(s3, bucket, database, now, details=None):
+    copy = receipts(s3, bucket, database, now, details)
+    if not copy:
+        return False
+    created = datetime.fromisoformat(copy["created"])
     info = s3.head_object(
         Bucket=bucket,
         Key=copy["key"],

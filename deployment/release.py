@@ -229,7 +229,7 @@ def _matches(pattern, value):
     return isinstance(value, str) and re.fullmatch(pattern, value) is not None
 
 
-def _valid_identity(identity):
+def _valid_identity(identity, *, image_update=False):
     if not isinstance(identity, dict) or not isinstance(identity.get("host"), str):
         return False
     try:
@@ -238,6 +238,12 @@ def _valid_identity(identity):
         return False
     images = identity.get("images")
     expected = {"api", "web", "gateway", "provision", "migrate"}
+    if image_update:
+        # An image-only update never runs provisioning or migration.
+        if (not isinstance(images, dict) or set(images) != {"api", "web", "gateway"}
+                or not _matches(HEX, identity.get("deployment"))):
+            return False
+        expected = set(images)
     return (
         _matches(r"[a-f0-9]{40}", identity.get("revision"))
         and all(_matches(HEX, identity.get(key)) for key in (
@@ -249,7 +255,7 @@ def _valid_identity(identity):
         and identity.get("csp_mode") in ("report-only", "enforce")
         and isinstance(images, dict)
         and expected <= images.keys() <= expected | {"db"}
-        and images["api"] == images["provision"] == images["migrate"]
+        and (image_update or images["api"] == images["provision"] == images["migrate"])
         and all(_matches("sha256:" + HEX, image) for image in images.values())
     )
 
@@ -325,9 +331,9 @@ def _checked(name, row, expected, fingerprint, now):
     return _verified_time(row, expected, fingerprint, result, now)
 
 
-def decision(identity, record, *, verified=None, now=None):
+def decision(identity, record, *, verified=None, now=None, image_update=False):
     """Require independent reviewer receipts and a separate owner decision."""
-    if not _valid_identity(identity) or not isinstance(record, dict):
+    if not _valid_identity(identity, image_update=image_update) or not isinstance(record, dict):
         return "Blocked by incomplete launch identity"
     if identity["csp_mode"] != "enforce":
         return "Blocked by staging-browser-policy"

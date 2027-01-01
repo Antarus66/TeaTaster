@@ -84,36 +84,39 @@ jobs:
               *) echo "CI did not pass for the dispatched revision." >&2; exit 1 ;;
             esac
           done
-  prepare-release:
+  register-release:
     needs: eligible
-    uses: ./.github/workflows/protected-release.yml
+    uses: ./.github/workflows/hosted-release.yml
     permissions:
       contents: read
       actions: read
       id-token: write
     with:
-      revision: ${{ github.sha }}
-      maintenance: true
-      action: prepare
-  observe-release:
-    needs: prepare-release
-    uses: ./.github/workflows/protected-release.yml
+      stage: register
+  close-release:
+    needs: register-release
+    uses: ./.github/workflows/hosted-release.yml
     permissions:
       contents: read
       actions: read
       id-token: write
     with:
-      revision: ${{ github.sha }}
-      candidate: ${{ needs.prepare-release.outputs.candidate }}
-      action: observe
+      stage: close
+  replace-release:
+    needs: close-release
+    uses: ./.github/workflows/hosted-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      stage: replace
   publish-release:
-    needs: [prepare-release, observe-release]
-    uses: ./.github/workflows/protected-release.yml
+    needs: replace-release
+    uses: ./.github/workflows/hosted-release.yml
     permissions:
       contents: read
       actions: read
       id-token: write
     with:
-      revision: ${{ github.sha }}
-      candidate: ${{ needs.prepare-release.outputs.candidate }}
-      action: publish
+      stage: publish

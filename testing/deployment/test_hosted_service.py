@@ -107,6 +107,7 @@ class Replacement(unittest.TestCase):
                         PUBLIC_HOST=service.HOST,
                         LIGHTSAIL_ORIGIN=host,
                         TEA_DEPLOYMENT="1" * 64,
+                        CSP_MODE="enforce",
                         TEA_EDGE_KEY="2" * 64,
                     ),
                 ),
@@ -185,6 +186,7 @@ class Replacement(unittest.TestCase):
 
     def test_preflight_drift_blocks_submission(self):
         for obj, key, value in (
+            (self.live["containers"]["gateway"]["environment"], "CSP_MODE", "report-only"),
             (self.row, "scale", 2),
             (self.row, "state", "DEPLOYING"),
             (self.live, "version", 10),
