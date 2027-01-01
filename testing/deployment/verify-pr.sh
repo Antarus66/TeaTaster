@@ -38,16 +38,18 @@ python3 testing/backend/verify.py --strict
 python3 testing/backend/upgrade.py
 
 echo "Frontend architecture"
-# Keep Linux packages in a disposable volume. Preserve the host dependencies.
+# Run the catalog natively. Only the pixel comparisons need the Linux browser.
+(cd frontend && npm test && npm run build-storybook && TEA_PARALLEL_CATALOG=1 npm run test:storybook)
 browser=$(docker build --quiet --platform linux/amd64 -f testing/deployment/browser.Dockerfile frontend)
 docker run --rm --platform linux/amd64 --shm-size=1g -v "$PWD:/repo" \
-  -v /repo/frontend/node_modules -w /repo/frontend -e TEA_PARALLEL_CATALOG=1 \
+  -v /repo/frontend/node_modules -w /repo/frontend \
   -e NEXT_PUBLIC_API_VALIDATION -e NEXT_TELEMETRY_DISABLED "$browser" sh -ec '
     (cd verification/references/linux-x64 && sha256sum -c SHA256SUMS)
     cp -a /app/node_modules/. node_modules/
     node --test verification/visual/reference-host.test.mjs
-    npm run verify:output
+    TEA_CANDIDATES=0 npm run test:boards
   '
+(cd frontend && npm run build && node verification/architecture/continuity/check.mjs)
 
 echo "Browser"
 node --test testing/deployment/free-wheel.test.cjs

@@ -24,6 +24,10 @@ python3 -m pip install -r testing/backend/requirements-dev.txt PyYAML==6.0.3 pip
 bash testing/deployment/verify-pr.sh
 ```
 
+The host runs the Storybook tests. The pinned Linux browser compares the visual
+boards with the reviewed Linux references. Do not change reference images to
+make the checks pass.
+
 The [script](../testing/deployment/verify-pr.sh) stops at the first failure.
 It checks the commit and the worktree before and after the run.
 
