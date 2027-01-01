@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import builds
 from dispatch import DISPATCH_WINDOW
 from image_worker import ImageWorker
+from hosted_service import _images
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,12 +56,28 @@ def register(github, lightsail, revision, service):
     now = datetime.now(timezone.utc)
     proof, _ = builds.selected(github, revision, now, through=now + DISPATCH_WINDOW)
     with TemporaryDirectory() as folder:
+        print("Download and verify the image archives and API receipt.", flush=True)
         ids, images = builds.stage_archives(
             github, revision, proof, Path(folder), expected, now
         )
+        print("Confirm protected main and build identity.", flush=True)
         main = github.main()
         if main["protected"] is not True or main["sha"] != revision:
             raise ValueError("Expected protected main at the selected revision")
         builds.selected(github, revision, datetime.now(timezone.utc), hint=proof)
+        print("Load verified images and register them with Lightsail.", flush=True)
         names, digests = builds.register(worker, lightsail, service, ids, images)
     return dict(ci=proof, registered=names, images=digests)
+
+
+def retry_registration(github, lightsail, revision, service, registration):
+    """Reuse the immutable plan after rollback of the exact same build."""
+    now = datetime.now(timezone.utc)
+    builds.selected(
+        github, revision, now, hint=registration["ci"], through=now + DISPATCH_WINDOW
+    )
+    registry = lightsail.get_container_images(serviceName=service)["containerImages"]
+    if _images(registry, service, registration["registered"]) != registration["images"]:
+        raise ValueError("Previous registration no longer matches Lightsail")
+    print("Verified the same CI artifacts and Lightsail image digests.", flush=True)
+    return registration

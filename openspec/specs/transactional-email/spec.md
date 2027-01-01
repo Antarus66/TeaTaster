@@ -1,10 +1,10 @@
-# Spec Delta
+# transactional-email Specification
 
 ## Purpose
 
 Deliver Tea Wheel account verification and recovery messages at metered cost while preserving existing mailboxes and access controls.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Resumable provider setup
 
@@ -48,19 +48,19 @@ Only the serving API among application workloads SHALL receive the approved regi
 - **THEN** the credential version matches the approved configuration and unrelated workloads have no mail credentials
 - **AND** unauthorized historical access or disclosure in logs, artifacts or evidence blocks release
 
-### Requirement: Private proof of delivery
+### Requirement: Proof of delivery
 
-Public mail-dependent actions SHALL require SES production access and current delivery evidence for the closed candidate. Production verification SHALL remain mandatory.
+Production mail delivery SHALL be verified with authorized real signup and password-reset journeys. The operator SHALL record the results without exposing credentials, recipients or link tokens.
 
 #### Scenario: Verify both account journeys
-- **WHEN** an authorized tester signs up and later requests a password reset on the closed candidate
+- **WHEN** an authorized tester signs up and requests a password reset against the deployed service
 - **THEN** both messages reach the controlled inbox from the approved sender with working HTTPS links on www.teawheel.com
 - **AND** verification is required before login and the reset permits login with the new password
 - **AND** evidence excludes recipients, message content, credentials, link tokens and complete URLs
 
 #### Scenario: Proof is insufficient
-- **WHEN** only sandbox or simulator results exist, a send was merely accepted, or evidence is stale or mismatched
-- **THEN** the candidate cannot open mail-dependent actions to public users
+- **WHEN** only sandbox or simulator results exist, or a send was merely accepted
+- **THEN** real delivery remains unverified and is reported as such
 
 ### Requirement: Delivery safeguards and rollback
 

@@ -105,6 +105,33 @@ class HostedGate(unittest.TestCase):
             self.gate.verify("closed", DEPLOYMENT, "v1")
         self.kvs.put_key.assert_not_called()
 
+    def test_wait_for_previous_metadata_without_replaying_writes(self):
+        seen = set()
+
+        def metadata(**kwargs):
+            tag = self.tag
+            if len(self.rows) > 1 and tag not in seen:
+                seen.add(tag)
+                tag = f"v{len(self.rows) - 1}"
+            return dict(KvsARN=ARN, Status="READY", ItemCount=1, ETag=tag)
+
+        self.kvs.describe_key_value_store.side_effect = metadata
+        self.assertEqual(self.admit(), "v5")
+        self.assertEqual(self.wait.call_count, 4)
+        self.assertEqual(self.kvs.put_key.call_count, 4)
+
+    def test_stale_metadata_is_bounded_and_unknown_versions_fail_immediately(self):
+        for tag, retries in (("v1", 7), ("v3", 0)):
+            self.wait.reset_mock()
+            self.kvs.describe_key_value_store.side_effect = None
+            self.kvs.describe_key_value_store.return_value = dict(
+                KvsARN=ARN, Status="READY", ItemCount=1, ETag=tag
+            )
+            with self.assertRaises(ValueError):
+                self.gate.wait_for_version("v1", "v2")
+            self.assertEqual(self.wait.call_count, retries)
+            self.kvs.put_key.assert_not_called()
+
     def test_wait_for_edge_denial_and_session_propagation(self):
         self.replies[7:7] = [response(), page()]
         self.replies[:0] = [page() for _ in range(15)]
