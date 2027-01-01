@@ -12,7 +12,7 @@ from pathlib import Path
 from fixtures import ROOT
 
 sys.path.insert(0, str(ROOT / "deployment"))
-from provider import relay, setup_worker
+from provider import activity_probe, relay, setup_worker
 from recovery import POSTGRES, checked, physical_restore, remove_container
 from snapshot import capture, inventory
 
@@ -83,6 +83,7 @@ def worker(image, socket, marker, phase):
             "__name__ = 'fixture'",
             source("role_fixture.py").read_text(),
             setup_worker.SHIM,
+            f"ACTIVITY = {activity_probe.ACTIVITY!r}",
             source("rehearsal_fixture.py").read_text(),
         ]
     )

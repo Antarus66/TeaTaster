@@ -270,6 +270,21 @@ journey. The same journey passed five consecutive times through a
 fresh local gateway with the test identity provider. A fresh GitHub
 run is still required.
 
+## Worker identity and independent observation
+
+The previous worker certificate expired on 31 December. The new
+preparation settings bind one public leaf to the numbered controller.
+The isolated issuer and TLS tests covered a fresh private address,
+all three image transfers, a mismatched pin, expiry before the deadline,
+an invalid ticket, a second certificate and an uncertain credential
+write. No worker identity was generated for production.
+
+The PostgreSQL 17 rehearsal passed in 7.3 seconds including a separate
+1.8-second restore. The metadata-only activity query detected an idle
+backup connection, an unexpected table grant and re-enabled login.
+The production observer, runtime login control and restricted issuance
+authority still need independent installation and verification.
+
 ## Ownership
 
 This change owns the single-run path and its preflight. The active

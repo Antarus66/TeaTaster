@@ -406,7 +406,9 @@ alone does not provision the observer, reviewer or installer.
    the `numbered.runtime` digest of the approved runtime, ordered immutable
    layers and network configuration. Check the actual layer bytes first.
    Supply the readback of each encrypted profile's version, controller ARN
-   and complete job map. Never trust a profile from the candidate.
+   and complete job map. Include the two public identity fields described
+   under [registration](#registration-and-local-rollback) only in the
+   prepare installer settings. Never trust a profile from the candidate.
 3. Use [numbered.install](provider/numbered.py) with those settings, an
    authenticated callback to the CI reader and the regional Lambda client
    with alternate endpoints and SDK retries disabled. Preview first. Use
@@ -525,6 +527,29 @@ teardown with the edge closed. Offline tests cannot substitute for these
 checks.
 
 ## Registration and local rollback
+
+Run [registration_identity.issue](provider/registration_identity.py)
+in a separate, restricted setup process with a trusted OpenSSL 3 binary,
+no tracing or debug logging and the serialized setup slot. Supply clients
+from one reviewed Frankfurt session with endpoint overrides and retries
+disabled, the approved account, private IPv4 address and release deadline
+less than 23 hours away. Restrict creation to the two exact encrypted
+parameters under `/teawheel/worker/`. Verify the key and ticket names
+are free and that no previous worker or controller can read the new
+values. An ambiguous response or existing value requires reconciliation.
+Never overwrite the previous attempt or rerun the issuer blindly.
+
+The worker alone reads `registration-tls`. Only the worker and preparation
+controller read `ticket`. Independently verify the key pair, endpoint,
+expiry and parameter versions. Supply the returned public certificate
+as base64 DER in `settings.profiles["tea-prepare"].certificate_der`
+and its `certificate_sha256` alongside it. Pin the same digest in the
+encrypted worker profile. Only the numbered prepare function receives
+`TEA_WORKER_CERTIFICATE`. The client checks the certificate, hostname
+and validity through the release deadline before reading the ticket.
+Do not install an extra trust layer or change global TLS defaults.
+Revoke access and remove only the reconciled disposable credentials
+after teardown. Test denial for the expired worker before reusing names.
 
 The prepare layer streams three files to a single disposable worker over
 TLS. Pin the private host and certificate_sha256 and give this worker

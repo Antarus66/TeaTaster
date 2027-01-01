@@ -3,14 +3,26 @@
 from base64 import b64encode
 from copy import deepcopy
 from datetime import datetime, timezone
-from functools import partial
+from functools import cache, partial
+from hashlib import sha256
+from pathlib import Path
+import ssl
+from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 import unittest
 
 import test_controller
 import test_source_pins
+from fixtures import inputs
 from test_private_jobs import ACCOUNT, NOW, REGION, REVISION
 from provider import numbered, review_gate, source_pins
+
+
+@cache
+def worker_certificate():
+    with TemporaryDirectory() as temp:
+        inputs(Path(temp))
+        return ssl.PEM_cert_to_DER_cert((Path(temp) / "TLS_CERT").read_text())
 
 
 class Installation(unittest.TestCase):
@@ -68,6 +80,11 @@ class Installation(unittest.TestCase):
             self.settings["profiles"][side] = dict(
                 controller=self.prefix + side + ":1", jobs={}, version=1
             )
+        der = worker_certificate()
+        self.settings["profiles"]["tea-prepare"].update(
+            certificate_der=b64encode(der).decode(),
+            certificate_sha256=sha256(der).hexdigest(),
+        )
         for side, op, name, role, _ in numbered.targets():
             self.stage(name, role, "job")
             self.settings["profiles"][side]["jobs"][op] = self.prefix + name + ":1"
@@ -271,6 +288,29 @@ class Installation(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             self.install()
+
+    def test_worker_trust_bound_only_to_numbered_preparation(self):
+        self.install()
+        for name in self.state:
+            variables = self.get(name, "1")["Environment"]["Variables"]
+            self.assertNotIn("SSL_CERT_DIR", variables)
+            self.assertEqual(
+                "TEA_WORKER_CERTIFICATE" in variables, name == "tea-prepare"
+            )
+
+    def test_reject_substituted_or_concatenated_cert_before_install(self):
+        profile = self.settings["profiles"]["tea-prepare"]
+        profile["certificate_sha256"] = "0" * 64
+        with self.assertRaises(ValueError):
+            self.install()
+        combined = worker_certificate() * 2
+        profile.update(
+            certificate_der=b64encode(combined).decode(),
+            certificate_sha256=sha256(combined).hexdigest(),
+        )
+        with self.assertRaises(ValueError):
+            self.install()
+        self.lam.update_function_configuration.assert_not_called()
 
     def test_deny_source_substitution_and_injected_settings(self):
         for change in (

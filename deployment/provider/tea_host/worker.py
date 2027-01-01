@@ -1,7 +1,9 @@
 """One private TLS session per disposable image registration worker."""
 
+from base64 import b64decode
 import hashlib
 import json
+import os
 import re
 import socket
 import ssl
@@ -34,7 +36,10 @@ class Worker:
     def connect(self):
         host = self.profile["host"]
         require(re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,252}", host) is not None)
-        context = ssl.create_default_context()
+        der = b64decode(os.environ["TEA_WORKER_CERTIFICATE"], validate=True)
+        require(hashlib.sha256(der).hexdigest() == self.profile["certificate_sha256"])
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.load_verify_locations(cadata=der)
         raw = socket.create_connection((host, 443), timeout=self.remaining())
         try:
             raw.settimeout(self.remaining())
@@ -42,11 +47,9 @@ class Worker:
         except BaseException:
             raw.close()
             raise
-        certificate = self.session.getpeercert(binary_form=True)
-        require(
-            hashlib.sha256(certificate).hexdigest()
-            == self.profile["certificate_sha256"]
-        )
+        require(self.session.getpeercert(binary_form=True) == der)
+        expiry = ssl.cert_time_to_seconds(self.session.getpeercert()["notAfter"])
+        require(time.time() < int(os.environ["TEA_BINDING_EXPIRES"]) < expiry)
         ticket = self.read(self.profile["ticket"])
         require(re.fullmatch("[a-f0-9]{64}", ticket) is not None)
         self.send(ticket.encode())

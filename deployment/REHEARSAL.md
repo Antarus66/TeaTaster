@@ -20,7 +20,10 @@ containers and socket volumes of this run.
 2. Prove a runtime writer can still insert under that lock. The fixture
    disables new runtime logins. A new connection must fail and the existing
    transaction must block an exclusive table lock until it commits.
-3. Check database sessions and the login restriction before and after the
+3. Use the activity reader's actual query with a separate metadata-only
+   role. Confirm that it detects an extra idle session, an unexpected
+   table grant and restored runtime login. Check database sessions and
+   the login restriction before and after the
    backup. Use the restricted backup role and one exported snapshot.
 4. Apply a temporary nullable column through Django and check a repeat
    finds no pending work. Reject a destructive migration before execution.

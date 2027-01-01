@@ -12,7 +12,7 @@ from django.conf import settings
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 
-from __main__ import checked_plan, connect, guard, guard_plan, provision
+from __main__ import ACTIVITY, checked_plan, connect, guard, guard_plan, provision
 
 marker, phase = json.load(sys.stdin)
 django.setup()
@@ -27,8 +27,19 @@ def check_plan(existing):
         return plan
 
 
+def observe(*, fenced, idle, restricted=True):
+    with connect("fixture_reader") as observer:
+        observer.execute("SET search_path=pg_catalog")
+        status = observer.execute(ACTIVITY, ("fixture_reader",)).fetchone()
+        assert status == (restricted, fenced, idle, True, True), status
+
+
 def prepare():
     provision("first")
+    with connect("tea_owner") as owner:
+        owner.execute("CREATE ROLE fixture_reader LOGIN")
+        owner.execute("ALTER ROLE fixture_reader SET default_transaction_read_only = on")
+        owner.execute("GRANT CONNECT ON DATABASE tea TO fixture_reader")
     assert check_plan(False)
     migrate()
     assert not check_plan(True)
@@ -68,6 +79,16 @@ def prepare():
             else:
                 raise AssertionError("In-flight transaction failed to block DDL")
         rival.execute("LOCK TABLE django_session IN ACCESS EXCLUSIVE MODE")
+
+    observe(fenced=True, idle=True)
+    with connect("tea_backup"):
+        observe(fenced=True, idle=False)
+    with connect("tea_migrate") as admin:
+        admin.execute("GRANT SELECT ON django_session TO fixture_reader")
+    observe(fenced=True, idle=True, restricted=False)
+    with connect("tea_migrate") as admin:
+        admin.execute("REVOKE SELECT ON django_session FROM fixture_reader")
+    observe(fenced=True, idle=True)
 
 
 def upgrade():
@@ -116,6 +137,7 @@ class Migration(migrations.Migration):
 
     with connect("tea_owner") as owner:
         owner.execute("ALTER ROLE tea_runtime LOGIN")
+    observe(fenced=False, idle=True)
     with connect("tea_runtime") as writer:
         row = writer.execute("""
             UPDATE django_session SET session_data='newer'

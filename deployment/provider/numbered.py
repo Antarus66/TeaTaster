@@ -1,9 +1,10 @@
 """Install reviewed settings on pre-staged code. No IAM, profile or trigger writes."""
 
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from hashlib import sha256
 import json
 import re
+import ssl
 import time
 
 if __package__:
@@ -122,7 +123,18 @@ def plan(settings, pins):
             TEA_BINDING_EXPIRES=str(pins["through"]),
         )
         if side == "tea-prepare":
-            env["SSL_CERT_DIR"] = "/opt/worker-trust"
+            # Only the public leaf travels with this numbered controller.
+            # The worker's key and ticket never enter the installer.
+            encoded = profile["certificate_der"]
+            certificate = b64decode(encoded, validate=True)
+            require(b64encode(certificate).decode() == encoded)
+            require(sha256(certificate).hexdigest() == profile["certificate_sha256"])
+            require(certificate[:2] == b"\x30\x82")
+            require(int.from_bytes(certificate[2:4], "big") == len(certificate) - 4)
+            ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(
+                cadata=certificate
+            )
+            env["TEA_WORKER_CERTIFICATE"] = encoded
         add(side, side + "-execution", env, "controller")
     return result
 
