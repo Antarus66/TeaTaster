@@ -300,7 +300,7 @@ test('Ripple pools retains a repeated aroma in live, saved and shared 3D views',
   await page.reload();
   await picker.click();
   await page.locator('[data-choose=ripple-pools]').click();
-  await expect(page.locator('[data-artwork=ripple]')).toBeVisible();
+  await expect(page.getByLabel('Full wheel').locator('[data-artwork=ripple]')).toBeVisible();
   await page.getByLabel('Track infusions').click();
   await expect(page.getByText('Infusion 1 · current', { exact: true })).toBeVisible();
   const lemon = page.locator('[data-ring=outer][aria-label=Lemon]');
