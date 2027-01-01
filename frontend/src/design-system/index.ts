@@ -81,3 +81,10 @@ export { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/Flowing
 export { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBrowser';
 export { ShinoShelf } from '@/design-system/wheels/designs/Shino/wheel/Shino/browser/ShinoShelf';
 export { ActivityCalendar } from '@/design-system/organisms/ActivityCalendar/ActivityCalendar';
+
+export {
+  Table,
+  type TableProps,
+  type TableColumn,
+  type TableRow,
+} from '@/design-system/molecules/records/Table/Table';

@@ -22,6 +22,15 @@ Live FlavorChip and FilterChip each render one non-submit button. The whole chip
 
 Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
 
+## Data table
+
+Use `Table` for compact records and matrices. Pass a localized `caption`, ordered
+`columns` and `rows` with a row heading and cells keyed by column key. The first
+column describes the row heading. Set `stickyFirstColumn` for a wide matrix.
+The labeled region supports keyboard scrolling. Filtering, persistence, status
+messages and checkbox labels belong to the caller. Keep interactive targets at
+least 44 × 44 CSS pixels. Use the same Table for grants and plan benefits.
+
 ## Aroma intensity
 
 Use `IntensitySlider` with a localized `label`, six `labels` indexed 0–5, optional
