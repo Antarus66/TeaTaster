@@ -116,6 +116,9 @@ export function useIntensity(
     onClick(event) {
       if (!(event.target instanceof Element) || popup.current?.contains(event.target)) return;
 
+      if (!outerLeaf(event.target, outer)) return;
+
+      event.stopPropagation();
       open(event.target, event.clientX, event.clientY);
     },
     onKeyDown(event) {
@@ -126,6 +129,7 @@ export function useIntensity(
       if (!choice) return;
 
       if ((event.key === 'Enter' || event.key === ' ') && choice.opener instanceof SVGElement) {
+        event.stopPropagation();
         open(event.target);
         return;
       }
@@ -142,6 +146,7 @@ export function useIntensity(
       }
 
       event.preventDefault();
+      event.stopPropagation();
       const value = Number(event.key);
       commit(choice.node, value ? (value as Intensity) : undefined);
     },
