@@ -9,7 +9,7 @@ It reads the [plan](domain-plan.json) and checks the application's actual
 gateway policy and provider paths offline. The example staff host remains
 a fixture. Never use the preview as a production config or provider approval.
 
-## Domain and mail
+## Existing services before migration
 
 1. Confirm control at the registrar, renewal cost, renewal method, account
    recovery and MFA. Check delegated nameservers and save a private copy
@@ -42,7 +42,7 @@ a fixture. Never use the preview as a production config or provider approval.
    Check the account privacy link during a pending terms update and signed
    out. Confirm someone monitors both addresses and handles deletion requests.
 
-## Website record change
+## Original www setup
 
 Keep the nameservers, DNSSEC, registration, mail and automatic DKIM
 rotation at Český hosting. On 29 December 2026 support confirmed that it
@@ -80,54 +80,103 @@ as a separate operation. Confirm certificate renewal and that www stays
 independent. Verify HTTPS and rule out loops before enabling a redirect.
 Do not pass login codes or private query strings through the bare address.
 
-## First DNS migration
+## Route 53 migration
 
-This section is deferred. It applies only if the owner later authorizes
-a change of nameservers. Do not use it to configure the www release.
-Recheck all targets and certificate names before any future migration.
+The original setup above describes the starting point. Use the sequence below
+for the migration. Keep www, the release controller, login callbacks and the
+separate Frankfurt SES sender unchanged. Assign one operator for DNS writes.
+Record approvals, provider identifiers, costs, snapshots, pending operations
+and observed checks in the private checkpoint. Refresh before every write.
 
-**Hold delegation until key rotation is coordinated.** On 28 December
-2026 support confirmed that mail can continue with external DNS if the
-provider's records are copied. The [general DKIM guide](https://www.cesky-hosting.cz/napoveda/e-maily/dkim/)
-describes provider-managed DNS. Leave automatic key regeneration
-enabled pending a decision.
-Copying the current keys alone cannot protect future replies.
+### Cutover evidence on 1 January 2027
 
-On 29 December 2026 support confirmed that automatic replacement cannot
-continue with external DNS. The provider has no CNAME targets, delegation of
-`_domainkey` or option to receive replacement records in advance. The
-provider normally replaces keys every six months. Support can stop this
-on request and confirm completion in writing. The operator must approve
-that change separately. Do not request a new key during delegation.
+At 14:13 UTC the existing authority switched human MX to Migadu. Route 53
+mirrors the change. All three AWS changes reached INSYNC. Both new mailboxes
+received external messages and sent to a controlled address. Migadu reported
+active status with MX proxying off. Keep the original stores available.
+After the previous MX TTL elapsed, both incremental copies finished.
+The read-only comparison found every original folder and message, matching
+content and internal dates, with no extra copies of originals. Both
+encrypted backups passed a decryption check and both SMTP logins worked.
+Gmail reported SPF, DKIM and DMARC passes for both Migadu senders.
+Each mailbox also contained new messages. IMAP flags differed on all
+originals. Preserve the originals and destination state pending review.
+Check delayed deliveries again before retiring the old service.
 
-Before switching, agree on the handling of both SMTP and webmail. Verify
-the active public TXT values against the panel and every server in both
-zones. Repeat this immediately before delegation. Stop on any mismatch.
-Keep incoming mail and monitoring active.
+At 15:56 UTC three .com registry servers returned all four assigned
+Route 53 nameservers without a DS record. Registration remains with
+Český hosting. The previous parent NS TTL was 172800 seconds, child NS
+86400 and negative TTL 1800. Allow for old answers through 3 January
+at about 15:57 UTC. Verify actual convergence before changing web records.
 
-For a later planned or emergency replacement with external DNS, use the
-following procedure.
+All seven authoritative servers still agreed on 16 service record sets.
+Twelve sets had a 300-second TTL on AWS and 3600 on the old servers.
+Three independent resolvers still cached the old delegation but returned
+Migadu MX and all nine expected aliases, including both ACM validations
+and the three Frankfurt SES selectors. Direct www returned 200. A request
+without credentials to the GitHub callback returned 302 to www. Google
+and Facebook callback probes returned 404. These checks do not test sign-in.
 
-- Arrange access to the provider and DNS with the operator. Record the
-  affected selectors, cached TTLs, contact route and the next review.
-  Hold outgoing messages, including scheduled replies, from both addresses.
-  Confirm the hold before a planned replacement.
-- On an authorized request, support changes the keys first and then sends
-  the new public records. Update the TXT values in all serving zones.
-  Check the full values on every authoritative server and independent
-  resolvers. Support estimates up to an hour after the update. Verify
-  actual answers before resuming mail.
-- Support expects incoming mail to continue. Test it separately for each
-  address. Send only controlled test replies until SPF, DKIM and DMARC
-  pass on both routes. If verification fails, keep the hold and reconcile
-  the active signer and records with support. Restoring an old TXT record
-  cannot restore the signing key.
-- Rehearse this procedure without changing the keys. Record the owner,
-  verification and recovery steps privately. Keep delegation pending if
-  a safe outbound hold or a tested recovery route is unavailable.
+The public apex still points to the parked service with invalid TLS.
+The isolated CloudFront candidate passed 72 IPv4 checks on four addresses
+and direct www returned 200. AWS TestFunction passed GET, HEAD, POST,
+encoded callback and foreign host cases without execution logs. The
+deployed 302 source uses more compact formatting than the repository.
+Compare and test the exact bytes again before publishing any change.
+Both the local host and CloudShell lacked a working native IPv6 path.
+Earlier results from IPv4-mapped addresses do not verify IPv6. Run the
+probe from a dual-stack host and include every observed A and AAAA
+using repeated `--ipv4` and `--ipv6` arguments when needed.
 
-Do not reuse the previous apex cutover steps. Rehearse all mail,
-validation, website and rollback records for the selected host first.
+ACM reported an issued, attached, renewal-eligible certificate expiring
+14 July 2027. The 30-day expiry alarm had a real metric sample. The test
+alarm reached the independent inbox and CloudWatch returned to OK.
+Follow the [renewal checks](apex/cloudfront/README.md#check-managed-renewal-and-notification-delivery).
+Actual certificate replacement remains unobserved.
+
+### Remaining checks and rollback
+
+1. Confirm account, recovery, cost, terms, controlled test recipients and
+   change authority. Review [mail](domain-migration/mail/README.md) and
+   [DNS inventories](domain-migration/dns/README.md). Stage the two inboxes
+   and [dedicated edge](apex/cloudfront/README.md) independently. Verify
+   both validation names, the exact public zone and its four assigned servers.
+   Compare the full provider panel with every authority, including any new
+   SES records. Pause other writers and preserve all current signers.
+2. Switch mail on the existing authority. Český hosting confirmed on
+   29 December 2026 that automatic DKIM replacement requires its DNS.
+   Keep rotation active until all sending has moved. Verify SMTP and webmail
+   round trips, SPF, DKIM and DMARC for both inboxes, then reconcile late mail.
+   Restore the saved MX and working signer on failure.
+3. Mirror post-mail records including the parked web pair. Verify both
+   zones and refresh parent DS. Stop for a separate transition if signed.
+   Switch delegation only. Maintain both zones through prior cache expiry.
+   Check parent, all authorities, independent resolvers, www, callbacks and
+   mail. Revert to verified original servers if necessary. Keep both zones live.
+4. Before web changes run the [probe](apex/verify.py) with
+   `--candidate-domain "$DISTRIBUTION_HOST" --public-path "$ASSET_PATH"`.
+   Use a current www asset verified to return 200. Require issued, attached,
+   renewal-eligible ACM in us-east-1, retained validation records and tested
+   expiry alerts. Switch only apex A and AAAA aliases after DNS convergence.
+   Repeat without the candidate argument. After the old web TTL and passing
+   checks promote 302 to 301, add `--permanent` and retest www and mail.
+   Restore the prior function or web pair on failure. The original pair
+   restores the TLS fault. Monitor actual renewal by new serial and later
+   expiry over both families. Escalate renewal failure or less than 21 days.
+5. Keep registration and service retirement in the separate
+   `transfer-teawheel-registration-to-aws` change.
+   Recheck eligibility from 27 February 2027 in Prague. Obtain explicit
+   authorization and preserve serving NS. Keep old services until late mail,
+   recovery, approval, billing and remaining dependencies are reconciled.
+
+Run the offline checks from the repository root with Python 3.11+ and Node.
+
+```sh
+python3 -B deployment/domain_preview.py
+for suite in deployment/apex deployment/apex/cloudfront deployment/domain-migration/{dns,mail}; do
+  python3 -B -m unittest discover -s "$suite" || exit 1
+done
+```
 
 ## Website and sign-in
 
