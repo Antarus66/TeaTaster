@@ -16,7 +16,7 @@ ROOT = 'https://www.teawheel.com/'
 
 
 def request(family, scheme, method, path, address=None, host=None):
-    args = ['curl', f'-{family}', '--silent', '--show-error', '--max-time', '15',
+    args = ['curl', '--disable', '--globoff', f'-{family}', '--silent', '--show-error', '--max-time', '15',
             '--noproxy', '*', '--path-as-is', '--dump-header', '-', '--output', '/dev/null']
     args += ['--head'] if method == 'HEAD' else ['--request', method]
     if address:
@@ -30,6 +30,8 @@ def request(family, scheme, method, path, address=None, host=None):
     if result.returncode:
         raise RuntimeError(f'{scheme} IPv{family} {method}: curl failed ({result.returncode}): {result.stderr.strip()}')
     lines = result.stdout.splitlines()
+    if sum(line.startswith("HTTP/") for line in lines) != 1:
+        raise ValueError("ambiguous response headers")
     status = int(lines[0].split()[1])
     headers = {}
     for line in lines[1:]:
@@ -45,8 +47,12 @@ def main():
     parser.add_argument('--ipv6', help='candidate IPv6 address, retaining apex SNI')
     parser.add_argument('--candidate-domain', help='CloudFront distribution hostname for preflight')
     parser.add_argument('--permanent', action='store_true', help='expect 301 rather than temporary 302')
-    parser.add_argument('--public-path', default='/', help='known public path to check')
+    parser.add_argument('--public-path', required=True, help='known public path to check')
     opts = parser.parse_args()
+    if not re.fullmatch(r'/[a-zA-Z0-9_./-]+', opts.public_path) or '..' in opts.public_path or '//' in opts.public_path:
+        parser.error('expected a local public asset path without query or fragment')
+    if bool(opts.ipv4) != bool(opts.ipv6):
+        parser.error('supply both address families or neither')
     if opts.candidate_domain and not re.fullmatch(r'[a-z0-9-]+\.cloudfront\.net', opts.candidate_domain):
         parser.error('candidate domain must be a CloudFront distribution hostname')
     if opts.candidate_domain and (opts.ipv4 or opts.ipv6):
@@ -86,23 +92,19 @@ def main():
                     status, headers = request(family, scheme, method, path, address, host)
                     if reject:
                         if not 400 <= status < 500 or 'location' in headers:
-                            raise ValueError(f'expected 4xx without Location, received {status} and {headers.get("location")}')
+                            raise ValueError(f'expected 4xx without Location, received {status}')
                     else:
                         if status != expected or headers.get('location') != [ROOT]:
-                            raise ValueError(f'expected {expected} and fixed Location, received {status} and {headers.get("location")}')
+                            raise ValueError(f'expected {expected} and fixed Location, received {status}')
                         if headers.get('referrer-policy') != ['no-referrer']:
                             raise ValueError('missing Referrer-Policy no-referrer')
-                        cache = ','.join(headers.get('cache-control', [])).lower()
-                        if not opts.permanent:
-                            if 'no-store' not in cache:
-                                raise ValueError('missing Cache-Control no-store')
-                        else:
-                            if not any(part.strip() == 'max-age=300' for part in cache.split(',')):
-                                raise ValueError('missing Cache-Control max-age=300')
+                        cache = 'max-age=300' if opts.permanent else 'no-store'
+                        if headers.get('cache-control') != [cache]:
+                            raise ValueError(f'expected Cache-Control {cache}')
                     print(f'PASS IPv{family} {scheme} {method} {path.split("?")[0]}')
                 except (RuntimeError, AssertionError, ValueError, IndexError) as exc:
                     failures.append(f'IPv{family} {scheme} {method} {path.split("?")[0]}: {exc}')
-    result = subprocess.run(['curl', '--silent', '--show-error', '--max-time', '15',
+    result = subprocess.run(['curl', '--disable', '--globoff', '--silent', '--show-error', '--max-time', '15',
                              '--noproxy', '*', '--output', '/dev/null', '--write-out', '%{http_code}', ROOT],
                             capture_output=True, text=True, check=False)
     if result.returncode or result.stdout != '200':

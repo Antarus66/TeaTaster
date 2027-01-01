@@ -1,6 +1,6 @@
 # Human mailbox migration packet
 
-This packet is an offline preparation aid. It does not authorize or perform provider operations. The coordinator supplies a current, private `domain-plan.json`, the SES sender contract and redacted usage before a real plan can be qualified or a record delta issued. Do not copy mailbox contents, credentials or provider exports into Git.
+This packet is an offline preparation aid. It does not authorize or perform provider operations. The coordinator supplies the [public address plan](../../domain-plan.json), a private provider inventory, the SES sender contract and redacted usage before a real plan can be qualified or a record delta issued. Do not copy mailbox contents, credentials or provider exports into Git.
 
 ## Qualify the mailbox service
 
@@ -8,13 +8,13 @@ Compare the two separate human inboxes and their aliases, clients, access recove
 
 ## Prepare clients and data
 
-Inventory each inbox, aliases, folders, flags, filters, forwarding, clients and recovery access privately. Confirm secure independent recovery that does not depend on the migrating domain. Review processing terms before copying. Stage separate accounts with catch-all off and TLS for IMAP and SMTP. Record provider-provided server names, ports and authentication requirements in the private checkpoint. Configure each authorized client separately and test authenticated sending and reading without copying secrets to this repository.
+Inventory each inbox, aliases, folders, flags, filters, forwarding, clients and recovery access privately. Confirm secure independent recovery that does not depend on the migrating domain. Review processing terms before copying. Stage separate accounts with catch-all off and TLS for IMAP and SMTP. Record provider-provided server names, ports and authentication requirements in the private checkpoint. For Migadu verify [client settings](https://www.migadu.com/support/) in the mailbox console. Use the complete mailbox address with imap.migadu.com on 993 and smtp.migadu.com on 465, both with implicit TLS. Configure each authorized client separately and test authenticated sending and reading without copying secrets to this repository.
 
 For confirmed empty folders, record the observed zero count and recheck after the cutover. For populated folders, create and verify an encrypted recoverable backup, then use an approved restartable IMAP copy over TLS. Preserve folder names, flags, sent dates and attachments. Use a provider-supported or verified deduplication method that preserves intentionally repeated messages. Compare source and destination inventories by folder and stable identity, counts, dates, flags and attachment metadata privately. Resolve discrepancies before switching. On interruption inspect the last checkpoint and both stores before resuming. Never assume a partial import completed.
 
 ## Prepare DNS delta
 
-Build the delta from the current `domain-plan.json` and actual provider-issued values. For each changed RRset include the zone, fully qualified owner, type, routing identifier, TTL, normalized before and after values, purpose and writer. Preserve multipart TXT boundaries. Treat the full MX set as one replacement, without mixing old and new providers. Preserve unrelated records, the www route, application SES identity and its validation and signing records. Maintain one root SPF policy that covers all active senders within lookup limits. Keep old and new DKIM selectors valid in parallel while either provider sends. Do not stop old provider key rotation during overlap. Verify DMARC alignment against actual authenticated messages. The DNS coordinator checks collisions and exact before-state, submits changes and verifies authoritative answers.
+Build the delta from the private provider inventory and actual provider-issued values. For each changed RRset include the zone, fully qualified owner, type, routing identifier, TTL, normalized before and after values, purpose and writer. Preserve multipart TXT boundaries. Treat the full MX set as one replacement, without mixing old and new providers. Preserve unrelated records, the www route, application SES identity and its validation and signing records. Maintain one root SPF policy that covers all active senders within lookup limits. Keep old and new DKIM selectors valid in parallel while either provider sends. Do not stop old provider key rotation during overlap. Verify DMARC alignment against actual authenticated messages. The DNS coordinator checks collisions and exact before-state, submits changes and verifies authoritative answers.
 
 ## Cutover and rollback
 

@@ -20,7 +20,7 @@
       "writer": "mail",
       "purpose": "synthetic root SPF preserving unrelated TXT",
       "before": {"ttl": 300, "values": ["v=spf1 include:old.example.invalid -all", "synthetic-site-verification"]},
-      "after": {"ttl": 300, "values": ["v=spf1 include:old.example.invalid include:new.example.invalid include:ses.example.invalid -all", "synthetic-site-verification"]}
+      "after": {"ttl": 300, "values": ["v=spf1 include:old.example.invalid include:new.example.invalid -all", "synthetic-site-verification"]}
     },
     {
       "name": "new._domainkey.teawheel.com.",

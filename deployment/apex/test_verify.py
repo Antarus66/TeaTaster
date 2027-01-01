@@ -58,8 +58,15 @@ class VerifyTest(unittest.TestCase):
         self.assertTrue(all('--noproxy' in args for args in calls))
         self.assertTrue(any('teawheel.com:443:192.0.2.2' in args for args in calls))
 
+    def test_reject_ambiguous_headers(self):
+        with patch('verify.subprocess.run') as curl:
+            curl.return_value.returncode = 0
+            curl.return_value.stdout = 'HTTP/2 302\n\nHTTP/2 200\n'
+            with self.assertRaises(ValueError):
+                verify.request(4, 'https', 'HEAD', '/')
+
     def test_bad_candidate_is_rejected(self):
-        with patch.object(sys, 'argv', ['verify.py', '--candidate-domain', 'example.invalid']), contextlib.redirect_stderr(io.StringIO()):
+        with patch.object(sys, 'argv', ['verify.py', '--public-path', '/a.css', '--candidate-domain', 'example.invalid']), contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
                 verify.main()
 
