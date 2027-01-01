@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -352,11 +353,94 @@ class MigrationGuard(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     shim["guard"](cursor)
             else:
-                shim["guard"](cursor)
+                self.assertIs(shim["guard"](cursor), True)
             self.assertIn(
                 "0032_remove_obsolete_teawheel", str(cursor.execute.call_args)
             )
         empty = Mock()
         empty.fetchone.return_value = (False,)
-        shim["guard"](empty)
+        self.assertIs(shim["guard"](empty), False)
         empty.execute.assert_called_once()
+
+
+class MigrationPlan(unittest.TestCase):
+    def setUp(self):
+        self.shim = {"__name__": "test"}
+        exec(worker.SHIM, self.shim)
+        self.guard = self.shim["guard_plan"]
+        models = SimpleNamespace(
+            BooleanField=type("BooleanField", (), {}),
+            IntegerField=type("IntegerField", (), {}),
+            TextField=type("TextField", (), {}),
+            DateTimeField=type("DateTimeField", (), {}),
+            UUIDField=type("UUIDField", (), {}),
+        )
+        migrations = SimpleNamespace(AddField=type("AddField", (), {}))
+        db = SimpleNamespace(migrations=migrations, models=models)
+        self.enterContext(patch.dict(sys.modules, {"django.db": db}))
+        self.add = migrations.AddField()
+        self.add.field = models.TextField()
+        self.add.field.deconstruct = Mock(return_value=(None, "", [], {"null": True}))
+        self.step = SimpleNamespace(atomic=True, replaces=[], operations=[self.add])
+
+    def test_completed_and_nullable_addition(self):
+        self.guard([], True)
+        self.guard([(self.step, False)], True)
+
+    def test_unknown_applied_history_stops_planning(self):
+        connection, executor = Mock(), Mock()
+        loader = executor.loader
+        loader.applied_migrations = {("tea", "0033_newer"): object()}
+        loader.disk_migrations = {}
+        with self.assertRaises(RuntimeError):
+            self.shim["checked_plan"](connection, executor)
+        loader.check_consistent_history.assert_called_once_with(connection)
+        executor.migration_plan.assert_not_called()
+
+    def test_full_plan_rejects_removal_data_changes_and_unknown_operations(self):
+        for name in (
+            "RemoveField",
+            "DeleteModel",
+            "AlterField",
+            "RunPython",
+            "RunSQL",
+            "SeparateDatabaseAndState",
+            "AddField",
+            "Unknown",
+        ):
+            later = SimpleNamespace(
+                atomic=True, replaces=[], operations=[type(name, (), {})()]
+            )
+            plan = [(self.step, False), (later, False)]
+            with self.subTest(name=name), self.assertRaises(RuntimeError):
+                self.guard(plan, True)
+            self.guard(plan, False)
+
+    def test_no_reverse_replacement_or_nonatomic_upgrade(self):
+        for populated in (True, False):
+            with self.assertRaises(RuntimeError):
+                self.guard([(self.step, True)], populated)
+        self.step.replaces = [("tea", "0032_remove_obsolete_teawheel")]
+        with self.assertRaises(RuntimeError):
+            self.guard([(self.step, False)], True)
+        self.step.replaces = []
+        self.step.atomic = False
+        with self.assertRaises(RuntimeError):
+            self.guard([(self.step, False)], True)
+
+    def test_addition_cannot_change_existing_values_or_constrain_writes(self):
+        for options in (
+            {},
+            {"null": False},
+            {"null": True, "default": 1},
+            {"null": True, "db_default": 1},
+            {"null": True, "unique": True},
+            {"null": True, "db_index": True},
+            {"null": True, "primary_key": True},
+        ):
+            self.add.field.deconstruct.return_value = (None, "", [], options)
+            with self.subTest(options=options), self.assertRaises(RuntimeError):
+                self.guard([(self.step, False)], True)
+        self.add.field = type("TextField", (), {})()
+        with self.assertRaises(RuntimeError):
+            self.guard([(self.step, False)], True)
