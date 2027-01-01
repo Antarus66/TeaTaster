@@ -5,6 +5,15 @@ import secrets
 from copy import deepcopy
 
 from .deployment import DATABASE_USERS, SDK_KEY_FILE, credentials, production_host
+from .mail_settings import (
+    SES_PORT,
+    SMTP_FROM,
+    SMTP_HOST,
+    SMTP_PASSWORD,
+    SMTP_PORT,
+    SMTP_USER,
+    password_state,
+)
 from .managed import configure_database, serving_inputs
 from .social import PRODUCTION_PROVIDERS, check_providers
 
@@ -65,19 +74,18 @@ HEADLESS_CLIENTS = base.HEADLESS_CLIENTS
 HEADLESS_FRONTEND_URLS = {
     key: "https://" + host + link for key, link in base.HEADLESS_FRONTEND_URLS.items()
 }
-PASSWORD_AUTH = job == "api" and os.getenv("TEA_PASSWORD_AUTH") == "1"
+PASSWORD_AUTH, PASSWORD_AUTH_MAIL = (
+    password_state(os.environ) if job == "api" else (False, False)
+)
 # The production gateway replaces this header with its verified peer.
 ALLAUTH_TRUSTED_CLIENT_IP_HEADER = "X-Real-IP" if PASSWORD_AUTH else None
-PASSWORD_AUTH_MAIL = PASSWORD_AUTH and os.getenv("TEA_PASSWORD_AUTH_MAIL") == "1"
 if PASSWORD_AUTH_MAIL:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = os.environ["TEA_SMTP_HOST"]
-    EMAIL_PORT = int(os.getenv("TEA_SMTP_PORT", "587"))
-    EMAIL_HOST_USER = os.environ["TEA_SMTP_USER"]
-    EMAIL_HOST_PASSWORD = credentials(["SMTP_PASSWORD"])["SMTP_PASSWORD"]
-    DEFAULT_FROM_EMAIL = os.environ["TEA_SMTP_FROM"]
-    if not all((EMAIL_HOST, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL)):
-        raise ValueError("TEA_SMTP")
+    EMAIL_HOST = os.environ[SMTP_HOST]
+    EMAIL_PORT = int(os.getenv(SMTP_PORT, SES_PORT))
+    EMAIL_HOST_USER = os.environ[SMTP_USER]
+    EMAIL_HOST_PASSWORD = inputs[SMTP_PASSWORD]
+    DEFAULT_FROM_EMAIL = os.environ[SMTP_FROM]
     EMAIL_USE_TLS = True
     EMAIL_TIMEOUT = 10
 LOGIN_REDIRECT_URL = base.LOGIN_REDIRECT_URL
