@@ -77,7 +77,8 @@ for (const story of entries) {
     // The assignment stories open a dialog from their play function.
     if (
       story.id.startsWith('pages-live-tasting-assign-infusions--') ||
-      story.id === 'pages-live-tasting--czech-assignment'
+      story.id === 'pages-live-tasting--czech-assignment' ||
+      story.id === 'organisms-aroma-circle-ink-currents--garden-flowers'
     ) {
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();

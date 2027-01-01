@@ -6,7 +6,7 @@ Locked samples start with a 3D image. The second wheel picker reduces the space 
 
 ## What Changes
 
-- Use the selected [A · Top tabs, revision 2](http://127.0.0.1:6137/?path=/story/pages-prototypes-premium-preview--a) on desktop and phone.
+- Use the selected A · Top tabs, revision 2 on desktop and phone.
 - Open each preview on Full wheel. Keep Taste profile and Taste evolution 3D above the illustration.
 - Return to Choose a wheel through All wheels. Remove the second picker and reduce padding.
 - Render the current Ink currents wheel with its Brush wakes projections. Give Lotus folio the same three views as Ripple pools and Mountain fan.

@@ -21,8 +21,8 @@ The dialog worker owns SampleSheet.tsx, StyleGallery.module.css and isolated pan
 Read the selected story, design-system/Components.md and tokens/README.md.
 Agree on a scene with one sample and one View. Test the panel with a local substitute until integration.
 
-- [ ] 2.1 Render the matching locked wheel and review projections. Verify current Ink currents, Lotus and historical identities with deterministic stories.
-- [ ] 2.2 Verify rotation, zoom, reset, isolation, localized failure and disposal in the scene tests.
+- [x] 2.1 Render the matching locked wheel and review projections. Verify current Ink currents, Lotus and historical identities with deterministic stories.
+- [x] 2.2 Verify rotation, zoom, reset, isolation, localized failure and disposal in the scene tests.
 - [x] 2.3 Build the selected top tabs and responsive square with shared controls. Remove the second picker. Test initial state and keyboard operation.
 
 ## 3. Integrate and verify the chooser
@@ -31,17 +31,17 @@ The coordinator connects both parts after 2.1–2.3. Own StyleGallery.tsx, Sampl
 Use the existing gallery trigger, picker and focus contract. After 3.1, a browser worker can perform 3.3 alongside 3.2.
 
 - [x] 3.1 Connect locked offers to one preview. Verify All wheels, Close, Escape, focus, camera reset and granted selection.
-- [ ] 3.2 Update permanent Style gallery stories, .storybook/catalog.spec.mjs and src/design-system/Components.md. Check all views and failure states.
-- [ ] 3.3 Update browser/profile/{styles,style-release}.spec.js, browser/tasting/availability.spec.js and browser/tasting/editions/{order,flowing}.spec.js. Run affected gateway journeys. Record access, order, isolation and draft checks.
+- [x] 3.2 Update permanent Style gallery stories, .storybook/catalog.spec.mjs and src/design-system/Components.md. Check all views and failure states.
+- [x] 3.3 Update browser/profile/{styles,style-release}.spec.js, browser/tasting/availability.spec.js and browser/tasting/editions/{order,flowing}.spec.js. Run affected gateway journeys. Record access, order, isolation and draft checks.
 
 ## 4. Review the integrated result
 
 The coordinator runs final checks serially because builds share output directories. Follow verification/README.md and stories/README.md.
 
-- [ ] 4.1 Run npm run storybook. Compare the permanent dialog with A at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
-- [ ] 4.2 Record artwork, measured space, tab order, touch, keyboard, reduced motion and error recovery. Review typing and the four architecture decisions.
-- [ ] 4.3 Run npm run verify:design and npm run verify:frontend separately. Repeat affected gateway checks. Validate this change strictly and record results.
-- [ ] 4.4 After the replacement passes, remove only stories/PremiumPreviewPrototype and its exclusive references. Confirm the permanent stories still open. Recheck the catalog and record results.
+- [x] 4.1 Run npm run storybook. Compare the permanent dialog with A at 1440 × 900 and 390 × 844 in English, Ukrainian and Czech.
+- [x] 4.2 Record artwork, measured space, tab order, touch, keyboard, reduced motion and error recovery. Review typing and the four architecture decisions.
+- [x] 4.3 Run npm run verify:design and npm run verify:frontend separately. Repeat affected gateway checks. Validate this change strictly and record results.
+- [x] 4.4 After the replacement passes, remove only stories/PremiumPreviewPrototype and its exclusive references. Confirm the permanent stories still open. Recheck the catalog and record results.
 
 ## After Apply
 
@@ -49,3 +49,11 @@ Reconcile overlapping requirements before sync. Archive after verification. Keep
 Follow docs/local-pr-verification.md and the repository approval and merge rules.
 
 Revision 2 comparison on the integration worktree opened Ink currents in English, Ukrainian and Czech at 1440 × 900 and 390 × 844. Full wheel, named profile and keyboard 3D rotation passed. Focused gallery, sample and scene tests passed with 17 tests.
+
+The permanent gallery stories are organisms-style-gallery--locked-publications, --locked-profile and --locked-tower. Comparison with revision 2 covered English, Ukrainian and Czech at 1440 × 900 and 390 × 844. The illustration measured 720 × 720 CSS pixels on desktop and 360 × 360 on phone. The current Ink bands, named profile and 3D keyboard rotation passed. Renderer failure and retry passed in PreviewScene.test.tsx. The pre-cleanup design run passed 934 catalog tests and 19 visual boards. The temporary story, CSS and PreviewScene fixture were removed. The index now contains the three permanent stories and excludes the temporary story. The profile and tower stories reopened successfully. Post-cleanup verification remains in progress.
+
+The gateway shard passed 86 journeys and its 15 flag-enabled profile journeys. Provider checks passed. The preview also rotated with a simulated touch gesture on a phone with reduced motion enabled.
+
+Post-cleanup npm run verify:design passed 832 unit tests, 935 catalog checks and 19 visual boards. The current catalog excludes the retired prototype.
+
+The post-cleanup frontend verification passed source checks, 832 unit tests, 935 Storybook checks, 19 visual boards, the production build and continuity checks. The gateway shard and flag-enabled journeys passed.

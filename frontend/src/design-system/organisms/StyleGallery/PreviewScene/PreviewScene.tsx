@@ -10,17 +10,10 @@ import {
 } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { dianHong } from '@/design-system/profile/dianHong';
 import { AppearanceContext, useEditionAppearance } from '@/design-system/profile/styles/appearance';
-import type { PremiumStyle, PublishedWheel } from '@/design-system/profile/styles/catalog';
+import type { Sample } from '@/design-system/profile/styles/menu';
 import { useSquare } from '@/shared/hooks';
 import type { ProfileEvent, ProfileState, View } from '@/shared/types/profile';
 import s from '@/design-system/organisms/StyleGallery/PreviewScene/PreviewScene.module.css';
-
-type Sample = Readonly<{
-  key: string;
-  style: PremiumStyle | PublishedWheel['style'];
-  teaWheel: boolean;
-}> &
-  ({ kind: 'published'; edition: PublishedWheel } | { kind: 'temporary'; style: PremiumStyle });
 
 type Props = { sample: Sample; view: View };
 

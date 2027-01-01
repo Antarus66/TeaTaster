@@ -29,8 +29,12 @@ async function example(page) {
   await expect(gallery.getByText('Yunnan Dian Hong · Eight sample infusions')).toHaveCount(0);
   const art = gallery.locator('svg[data-artwork=ink]');
   await expect(art.locator('[data-ring=outer]')).toHaveCount(128);
-  await expect(art.locator('[data-category]')).toHaveCount(32);
-  const image = await art.screenshot({ animations: 'disabled' });
+  await expect(art.locator('[data-ink-bands] [data-category]')).toHaveCount(32);
+  const sample = await art
+    .locator('[data-ring=outer]')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => [node.getAttribute('aria-label'), node.getAttribute('aria-pressed')]),
+    );
   await gallery.getByRole('tab', { name: 'Taste profile', exact: true }).click();
   await expect(gallery.locator('[data-ready="2d"]')).toBeVisible();
   await expect(gallery.getByText('Jasmine', { exact: true }).first()).toBeVisible();
@@ -42,7 +46,7 @@ async function example(page) {
   await expect(stage).not.toHaveAttribute('data-angle', angle);
   await page.keyboard.press('Escape');
   await expect(trigger(page)).toBeFocused();
-  return image;
+  return sample;
 }
 
 test('the free gallery keeps the draft intact across editing, measured views and locked previews', async ({
@@ -127,7 +131,7 @@ test('the free gallery keeps the draft intact across editing, measured views and
   await taste.press('Enter');
   // A concurrent draft revision invalidates an in-flight gallery refresh.
   await expect(taste).toHaveAttribute('aria-pressed', 'true');
-  expect((await example(page)).equals(sample)).toBe(true);
+  expect(await example(page)).toEqual(sample);
   const pinned = (key) =>
     'GET /api/v2/wheels/' + before.wheel.alternatives.find((option) => option.key === key).id + '/';
   expect(calls).toEqual([

@@ -300,3 +300,22 @@ export const Named: Story = {
     await expect(await context.canvas.findByRole('button', { name: /Wheel: Dawn/ })).toBeVisible();
   },
 };
+
+export const LockedProfile: Story = {
+  args: { choices: current, previews: [] },
+  play: async (context) => {
+    await preview(context);
+    const dialog = within(await within(document.body).findByRole('dialog'));
+    await context.userEvent.click(dialog.getByRole('tab', { name: 'Taste profile' }));
+    await waitFor(() => expect(document.querySelector('[data-ready="2d"]')).toBeVisible());
+  },
+};
+export const LockedTower: Story = {
+  args: { choices: current, previews: [] },
+  play: async (context) => {
+    await preview(context);
+    const dialog = within(await within(document.body).findByRole('dialog'));
+    await context.userEvent.click(dialog.getByRole('tab', { name: 'Taste evolution 3D' }));
+    await waitFor(() => expect(document.querySelector('[data-ready="3d"]')).toBeVisible());
+  },
+};

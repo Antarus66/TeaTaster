@@ -2,11 +2,11 @@
 
 ## Context
 
-The user selected [A · Top tabs, revision 2](http://127.0.0.1:6137/?path=/story/pages-prototypes-premium-preview--a).
-Keep `frontend/stories/PremiumPreviewPrototype/PremiumPreviewPrototype.stories.tsx` and its CSS module until the replacement passes review.
+The user selected A · Top tabs, revision 2, story `pages-prototypes-premium-preview--a`.
+The temporary story and its exclusive helpers were removed after comparison.
 Capture source: branch `codex/premium-preview` at `c63ad991` with this prototype in `/private/tmp/tea-premium-preview`.
-Compare [desktop](evidence/desktop.png) and [phone](evidence/phone.png) with permanent Style gallery stories.
-The story, `PremiumPreviewPrototype.module.css` and `PreviewScene.tsx` require removal. Preserve shared catalog helpers.
+Compare the Full wheel captures for [desktop](evidence/desktop.png) and [phone](evidence/phone.png) with permanent Style gallery stories. Compare Taste profile on [desktop](evidence/profile-desktop.png) and [phone](evidence/profile-phone.png).
+The permanent stories are `organisms-style-gallery--locked-publications`, `organisms-style-gallery--locked-profile` and `organisms-style-gallery--locked-tower`. Shared catalog helpers remain.
 The prototype uses the real wheel and profile scenes. Its four buttons stand in for the existing chooser.
 This is a dialog study. It adds no wheel design or catalog destination.
 
@@ -33,7 +33,7 @@ Do not change the renderer artwork, public picker props, API or feature flags.
    Use the selected spacing tokens. Allow vertical overflow for large text and short viewports.
 3. **Cohesion.** A shared preview scene owns its local View and camera state.
    Use the fixed Dian Hong groups and matching TeaWheel tree for current stock examples. Preserve the separate Spring Mist path for older compositions.
-   Use the production appearance resolver, locked AromaCircle and review ProfileScene. Preserve the current Ink currents illustration and Brush wakes projections.
+   Use the production appearance resolver, AromaCircle without tasting callbacks and review ProfileScene. Allow read-only Ink group inspection to preserve its current labels. Preserve Brush wakes projections.
    Render only the selected scene. Dispose of listeners and rendering resources on exit.
 4. **Coupling.** Keep the sample resolver free of drafts, network lookups and entitlement mutation.
    Use typed local profile events. Expose no apply or save callbacks. Keep the existing granted path separate.
