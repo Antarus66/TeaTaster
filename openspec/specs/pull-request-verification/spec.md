@@ -18,10 +18,14 @@ Agents SHALL run all six groups of checks in the task worktree before creating a
 - **THEN** the agent repeats the affected checks and records the final commit and results before creating the pull request
 
 ### Requirement: GitHub checks critical operation
-Pull requests and merge groups SHALL pass a short GitHub check that starts the application and exercises a critical user journey.
+Pull requests and merge groups SHALL run the smoke test and both fast unit suites in parallel. The required status SHALL accept only success from all three jobs.
 
 #### Scenario: Critical journey fails
 - **WHEN** the application fails to start or the critical journey fails
+- **THEN** the required pull request status fails
+
+#### Scenario: A unit suite does not pass
+- **WHEN** a frontend or backend unit job fails, skips, or stops before completion
 - **THEN** the required pull request status fails
 
 ### Requirement: Protected release evidence remains valid

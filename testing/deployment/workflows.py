@@ -100,36 +100,44 @@ def check_pull_request(document):
     }:
         raise ValueError("Pull request check must run for every pull request")
     jobs = document["jobs"]
-    if set(jobs) != {"smoke", "required"}:
+    commands = {
+        "smoke": "bash testing/deployment/pr-smoke.sh",
+        "frontend-unit": "npm test",
+        "backend-unit": "PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests",
+    }
+    if jobs.keys() != commands.keys() | {"required"}:
         raise ValueError("Unexpected pull request jobs")
-    smoke, required = jobs["smoke"], jobs["required"]
-    if smoke["name"] != "Frontend architecture" or required["name"] != "Tea Taster CI":
+    required = jobs["required"]
+    if jobs["smoke"]["name"] != "Frontend architecture" or required["name"] != "Tea Taster CI":
         raise ValueError("Required status names changed")
-    if required["if"] != "always()" or required["needs"] != ["smoke"]:
-        raise ValueError("Smoke result must be required")
+    if required["if"] != "always()" or sorted(required["needs"]) != sorted(commands):
+        raise ValueError("Require the smoke and both unit results")
     gate = required["steps"]
     if (
         len(gate) != 1
-        or gate[0].get("env") != {"RESULT": "${{ needs.smoke.result }}"}
-        or gate[0].get("run") != 'test "$RESULT" = success'
+        or gate[0].get("env") != {"RESULTS": "${{ toJSON(needs) }}"}
+        or gate[0].get("run", "").strip()
+        != """echo "$RESULTS" | jq -e 'keys == ["backend-unit","frontend-unit","smoke"] and all(.[]; .result == "success")'"""
     ):
-        raise ValueError("Smoke failure must fail the required check")
-    if smoke["steps"][-1].get("run") != "bash testing/deployment/pr-smoke.sh":
-        raise ValueError("Missing smoke test")
+        raise ValueError("Any unsuccessful check must fail the required check")
+    for name, command in commands.items():
+        job = jobs[name]
+        if {"if", "needs"} & job.keys():
+            raise ValueError("Run all three checks in parallel")
+        if job["steps"][-1].get("run") != command:
+            raise ValueError(f"Missing test command in {name}")
     for job in jobs.values():
         if (
             {"permissions", "environment", "secrets", "uses", "continue-on-error"} & job.keys()
             or job["runs-on"] != "ubuntu-24.04"
         ):
             raise ValueError("Unsafe pull request job")
-        if job is smoke and "if" in job:
-            raise ValueError("Smoke job cannot be conditional")
         for step in job["steps"]:
             if {"if", "continue-on-error"} & step.keys():
                 raise ValueError("Every pull request step must pass")
             pin(step)
             if "uses" in step and step["uses"].split("@")[0] not in {
-                "actions/checkout", "actions/setup-node"
+                "actions/checkout", "actions/setup-node", "actions/setup-python"
             }:
                 raise ValueError("Unexpected pull request action")
 
@@ -594,7 +602,9 @@ if __name__ == "__main__":
     )
     check_pull_request(smoke)
     for mutate in (
-        lambda d: d["jobs"]["required"].update(needs=[]),
+        lambda d: d["jobs"]["required"]["needs"].remove("backend-unit"),
+        lambda d: d["jobs"]["frontend-unit"].update(needs=["smoke"]),
+        lambda d: d["jobs"]["backend-unit"]["steps"].pop(),
         lambda d: d["jobs"]["required"]["steps"][0].update(run="true"),
         lambda d: d["on"].update(pull_request_target={}),
         lambda d: d["jobs"]["smoke"].update(permissions={"contents": "write"}),
