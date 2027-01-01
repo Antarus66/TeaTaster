@@ -757,14 +757,14 @@
     "tests/tasting/assignmentControls.test.jsx | occupied ranges keep their names and selection is controlled by the parent"
   ],
   "browser": [
-    "browser/account/app.spec.js | desktop wheel | selected fill and outline extend together and the tip toggles the pick",
+    "browser/account/app.spec.js | desktop wheel | selected fill and outline extend together and the tip opens intensity",
     "browser/account/app.spec.js | failed identity lookup is not a guest",
     "browser/account/app.spec.js | fixed wheel, pick, translate and remove",
     "browser/account/app.spec.js | guest starts",
     "browser/account/app.spec.js | hover previews picks and selection stays stronger across rings after a family tap",
     "browser/account/app.spec.js | nested category and stable identity",
     "browser/account/app.spec.js | one chart through resizes",
-    "browser/account/app.spec.js | phone wheel | selected fill and outline extend together and the tip toggles the pick",
+    "browser/account/app.spec.js | phone wheel | selected fill and outline extend together and the tip opens intensity",
     "browser/account/app.spec.js | pointer, keyboard, duplicate, fixed emphasis and chip removal",
     "browser/account/app.spec.js | profile menu",
     "browser/account/auth.spec.js | a session retry restores provider choices and keeps the local draft",
