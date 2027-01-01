@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { Fragment } from 'react';
 import { useWheelTouch } from '@/design-system/wheels/interaction/useWheelTouch';
 import { rimLines } from '@/shared/models/wheel';
 import { band } from '@/design-system/organisms/AromaCircle/geometry';
@@ -8,6 +8,7 @@ import { Target } from '@/design-system/wheels/designs/Shino/wheel/Shino/marks/T
 import { Word } from '@/design-system/wheels/designs/Shino/wheel/Shino/marks/Word';
 import { Arc } from '@/design-system/wheels/designs/Shino/wheel/Shino/marks/Arc';
 import { cycle, families, groups, useLabels } from '@stories/MobileWheelPrototype/sample';
+import { useTurn } from '@stories/MobileWheelPrototype/useTurn';
 import s from '@stories/MobileWheelPrototype/mobile.module.css';
 
 type Props = {
@@ -87,12 +88,7 @@ export function FamilyCircle({ current, selected, choose }: Props) {
   );
 }
 
-function bearing(e: PointerEvent<SVGSVGElement>) {
-  const box = e.currentTarget.getBoundingClientRect();
-  return (Math.atan2(e.clientX - box.left, box.bottom - e.clientY) * 180) / Math.PI;
-}
-
-function Locator({ start }: { start: number }) {
+function Locator({ start, span }: { start: number; span: number }) {
   const rings = families.map(({ family }, index) => (
     <path
       key={family.id}
@@ -105,7 +101,7 @@ function Locator({ start }: { start: number }) {
       <g transform="rotate(-56.25)">
         {rings}
         <path
-          d={band(start * step, start * step + 90, 18, 41)}
+          d={band(start * step, start * step + span, 18, 41)}
           fill="none"
           stroke={green}
           strokeWidth={3}
@@ -115,68 +111,18 @@ function Locator({ start }: { start: number }) {
   );
 }
 
-type Gesture = { id: number; angle: number; moved: boolean };
-
-export function Quarter({ current, selected, choose }: Props) {
+export function Quarter({ current, selected, choose, expanded }: Props & { expanded?: boolean }) {
   const { lang, text } = useLabels();
-  const touch = useWheelTouch();
-  const [offset, setOffset] = useState(0);
-  const gesture = useRef<Gesture | null>(null);
-  const skipClick = useRef(false);
-  const start = Math.floor(current / 2) - 1;
-
-  function begin(e: PointerEvent<SVGSVGElement>) {
-    if (!e.isPrimary || e.button !== 0) return;
-
-    touch.rememberTouch(e);
-    skipClick.current = false;
-    gesture.current = { id: e.pointerId, angle: bearing(e), moved: false };
-  }
-
-  function turn(e: PointerEvent<SVGSVGElement>) {
-    const drag = gesture.current;
-
-    if (!drag || drag.id !== e.pointerId) return;
-
-    const delta = bearing(e) - drag.angle;
-
-    if (!drag.moved && Math.abs(delta) < 3) return;
-
-    drag.moved = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setOffset(delta);
-  }
-
-  function finish(e: PointerEvent<SVGSVGElement>) {
-    const drag = gesture.current;
-
-    if (!drag || drag.id !== e.pointerId) return;
-
-    gesture.current = null;
-    skipClick.current = drag.moved || e.type === 'pointercancel';
-
-    if (skipClick.current) touch.clearTouch();
-
-    setOffset(0);
-
-    if (drag.moved && e.type === 'pointerup') {
-      choose(cycle(current - 2 * Math.round((bearing(e) - drag.angle) / step)));
-    }
-  }
-
-  function handleClick(e: MouseEvent<SVGSVGElement>) {
-    if (skipClick.current && e.detail) e.stopPropagation();
-    else touch.redirectClick(e);
-
-    skipClick.current = false;
-  }
+  const rotate = (count: number) => choose(cycle(current - 2 * count));
+  const { offset, handlers } = useTurn(step, rotate);
+  const start = Math.floor(current / 2) - (expanded ? 2 : 1);
 
   // Draw only the visible quarter and its two moving edges. Keep text upright after a turn.
   const petals = families.map(({ family, groups: parts }, index) => {
     const angle = (((index - start + families.length) % families.length) + 0.5) * step + offset;
     const center = angle > 180 ? angle - 360 : angle;
 
-    if (center <= -step / 2 || center >= 90 + step / 2) return null;
+    if (center <= (expanded ? step / 2 : -step / 2) || center >= 90 + step / 2) return null;
 
     const active = groups[current].family === family;
     const label = family.label(lang);
@@ -250,25 +196,23 @@ export function Quarter({ current, selected, choose }: Props) {
   return (
     <div className={s.quarter}>
       <svg
-        viewBox="0 -500 500 500"
+        viewBox={expanded ? '68 -490 422 490' : '0 -500 500 500'}
         className={s.wheel}
         role="group"
         aria-label={text.drag}
-        onPointerDown={begin}
-        onPointerMove={turn}
-        onPointerUp={finish}
-        onPointerCancel={finish}
-        onClickCapture={handleClick}
+        {...handlers}
       >
         <Clay radius={1} />
-        <g transform="translate(65 -65) scale(0.13)">
+        <g
+          transform={expanded ? 'translate(115 -43) scale(0.083)' : 'translate(65 -65) scale(0.13)'}
+        >
           <Clay radius={438} />
           <circle r={484} stroke={ink} strokeOpacity={0.45} strokeWidth={8} fill="none" />
         </g>
         {petals}
         <Rim />
       </svg>
-      <Locator start={start - offset / step} />
+      <Locator start={start + (expanded ? 1 : 0) - offset / step} span={expanded ? step * 3 : 90} />
     </div>
   );
 }
