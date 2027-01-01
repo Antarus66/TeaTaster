@@ -7,9 +7,10 @@ from django.test import SimpleTestCase, override_settings
 
 from tea.features.memberships.mail import (
     InvitationMail,
-    InvitationMailUnavailable,
+    InvitationMailUnavailableError,
     render_invitation,
     send_invitation,
+    send_invitation_proof,
 )
 
 
@@ -63,7 +64,7 @@ class InvitationMailTests(SimpleTestCase):
 
     @override_settings(PASSWORD_AUTH_MAIL=False)
     def test_disabled_delivery_fails_before_sending(self):
-        with self.assertRaises(InvitationMailUnavailable):
+        with self.assertRaises(InvitationMailUnavailableError):
             send_invitation(self.invitation)
 
     @override_settings(PASSWORD_AUTH_MAIL=True)
@@ -72,6 +73,23 @@ class InvitationMailTests(SimpleTestCase):
             "tea.features.memberships.mail.EmailMultiAlternatives.send",
             side_effect=SMTPException("recipient and token"),
         ):
-            with self.assertRaises(InvitationMailUnavailable) as error:
+            with self.assertRaises(InvitationMailUnavailableError) as error:
                 send_invitation(self.invitation)
         self.assertNotIn("recipient and token", str(error.exception))
+
+    @override_settings(
+        PASSWORD_AUTH_MAIL=True,
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
+    def test_proof_mail_uses_same_transport(self):
+        for locale in ("en", "ua", "cs"):
+            send_invitation_proof(self.invitation.recipient, "123456", locale=locale)
+        self.assertEqual(len(mail.outbox), 3)
+        for message in mail.outbox:
+            self.assertEqual(message.to, [self.invitation.recipient])
+            self.assertIn("123456", message.body)
+
+    @override_settings(PASSWORD_AUTH_MAIL=False)
+    def test_proof_mail_respects_delivery_switch(self):
+        with self.assertRaises(InvitationMailUnavailableError):
+            send_invitation_proof(self.invitation.recipient, "123456")

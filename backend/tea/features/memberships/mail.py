@@ -1,4 +1,4 @@
-"""Render and deliver membership invitations through the account mail transport."""
+"""Render and deliver membership invitations."""
 
 from dataclasses import dataclass
 from email.mime.image import MIMEImage
@@ -11,7 +11,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 
 
-class InvitationMailUnavailable(Exception):
+class InvitationMailUnavailableError(Exception):
     """Mail is disabled or the transport failed."""
 
 
@@ -99,9 +99,9 @@ def render_invitation(invitation):
 
 
 def send_invitation(invitation):
-    """Send one invitation; return only transport acceptance, not delivery."""
+    """Send an invitation and report transport acceptance only."""
     if not settings.PASSWORD_AUTH_MAIL:
-        raise InvitationMailUnavailable("Mail delivery is disabled")
+        raise InvitationMailUnavailableError("Mail delivery is disabled")
     subject, body, html = render_invitation(invitation)
     message = EmailMultiAlternatives(subject, body, None, [invitation.recipient])
     message.attach_alternative(html, "text/html")
@@ -112,7 +112,37 @@ def send_invitation(invitation):
     message.attach(image)
     try:
         sent = message.send()
-    except (OSError, SMTPException) as error:
-        raise InvitationMailUnavailable("Mail delivery failed") from error
+    except (OSError, SMTPException):
+        raise InvitationMailUnavailableError("Mail delivery failed") from None
     if sent != 1:
-        raise InvitationMailUnavailable("Mail delivery failed")
+        raise InvitationMailUnavailableError("Mail delivery failed")
+
+
+_PROOF_COPY = {
+    "en": (
+        "Your Tea Wheel verification code",
+        "Your invitation verification code is {code}. It expires in 10 minutes.",
+    ),
+    "ua": (
+        "Ваш код підтвердження Tea Wheel",
+        "Ваш код для запрошення: {code}. Він дійсний 10 хвилин.",
+    ),
+    "cs": (
+        "Váš ověřovací kód Tea Wheel",
+        "Váš kód k pozvánce: {code}. Je platný 10 minut.",
+    ),
+}
+
+
+def send_invitation_proof(recipient, code, *, locale="en"):
+    """Send invitation-bound proof using the existing mail transport."""
+    if not settings.PASSWORD_AUTH_MAIL:
+        raise InvitationMailUnavailableError("Mail delivery is disabled")
+    subject, body = _PROOF_COPY.get(locale, _PROOF_COPY["en"])
+    message = EmailMultiAlternatives(subject, body.format(code=code), None, [recipient])
+    try:
+        sent = message.send()
+    except (OSError, SMTPException):
+        raise InvitationMailUnavailableError("Mail delivery failed") from None
+    if sent != 1:
+        raise InvitationMailUnavailableError("Mail delivery failed")
