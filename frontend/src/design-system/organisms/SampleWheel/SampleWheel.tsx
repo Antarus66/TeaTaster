@@ -2,11 +2,11 @@ import { dianHong } from '@/design-system/profile/dianHong';
 import { useKiln } from '@/design-system/wheels/designs/Shino/profile/useKiln';
 import { ShinoSections } from '@/design-system/wheels/designs/Shino/profile/sections';
 import { usePaintedPetals } from '@/design-system/wheels/designs/Shino/profile/painted';
-import { memo, useCallback, useMemo, useRef, useLayoutEffect, useState } from 'react';
+import { useCallback, useMemo, useRef, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSampleCamera } from '@/design-system/organisms/SampleWheel/useSampleCamera';
-import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
+import { ProfileDisk } from '@/design-system/wheels/rendering/ProfileDisk';
 import { flowingTree as tree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import { paint } from '@/design-system/profile/projection/paint';
@@ -47,7 +47,7 @@ export function sampleProjectionTime(position: number) {
   return plan * stops.profile + lift * (stops.tower - stops.profile);
 }
 
-const view: ProfileState = {
+const overview: ProfileState = {
   view: 'profile',
   panel: 'table',
   selection: { kind: 'all' },
@@ -62,42 +62,19 @@ type Props = {
   onPick?: (id: string) => void;
 };
 
-// Keep the original illustrated face still while the shared gallery camera moves.
-const Face = memo(function Face({
-  wheel,
-  selected,
-  projected,
-  onPick,
-}: Pick<Props, 'wheel' | 'selected' | 'onPick'> & { projected: boolean }) {
-  function choose(note: Aroma) {
-    onPick?.(note.id);
-  }
-
-  return (
-    <AppearanceContext.Provider value={{ style: wheel }}>
-      <AromaCircle
-        width={1060}
-        aromaTree={tree}
-        locked={!onPick}
-        pickProjected={!!onPick}
-        onPick={onPick ? choose : undefined}
-        selected={[...selected]}
-        projection={projected}
-        face={wheel === 'citrus' || wheel === 'cloudy-mountains' ? wheel : undefined}
-      />
-    </AppearanceContext.Provider>
-  );
-});
-
 export function SampleWheel({ wheel, selected, time, onPick }: Props) {
   const pick = time === 0 ? onPick : undefined;
   const { ref, size } = useSquare();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const disk = useRef<HTMLDivElement>(null);
   const { i18n, t } = useTranslation();
   const [unavailable, setUnavailable] = useState(false);
   const face = wheel === 'citrus' || wheel === 'cloudy-mountains' ? wheel : undefined;
-  const groups = useMemo(() => sampleGroups(selected), [selected]);
+  const appearance = useMemo(() => ({ style: wheel, face }), [wheel, face]);
+  const data = useMemo(
+    () => ({ tree, groups: sampleGroups(selected), tracking: dianHong.tracking }),
+    [selected],
+  );
+  const selectedAromas = useMemo(() => [...selected], [selected]);
   const interactive = time === stops.tower;
   const { camera, handlers } = useSampleCamera(sceneCamera(wheel, face), interactive);
   const model = useMemo(
@@ -105,9 +82,9 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
       sceneGeometry({
         style: wheel,
         face,
-        data: { tree, groups, tracking: dianHong.tracking },
+        data,
       }),
-    [wheel, face, groups],
+    [wheel, face, data],
   );
   const observations = model.planes.flatMap((plane) => plane.points).length;
   const labels = useMemo(
@@ -126,40 +103,35 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
   );
   useLayoutEffect(() => relief?.dispose, [relief]);
 
-  useLayoutEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    const paper = disk.current;
+  const names = time <= stops.profile;
+  const state = useMemo(() => ({ ...overview, names }), [names]);
+  const lastHeight = model.planes.at(-1)?.height ?? 0;
+  const frame = useMemo(() => {
+    const bounds = { width: size, height: size, top: 0, left: 0 };
+    return projection(bounds, bounds, camera, time, state, lastHeight, 0, wheel);
+  }, [size, camera, time, state, lastHeight, wheel]);
 
-    if (!size || !paper) return;
+  const choose = useCallback((note: Aroma) => pick?.(note.id), [pick]);
+
+  const ceramic = frame.lift > 0 ? kiln : undefined;
+  const surface = ceramic ? 'kiln-freckles' : petals.ready ? 'painted-petals' : undefined;
+
+  useLayoutEffect(() => {
+    if (!size || unavailable) return;
+
+    const ctx = canvas.current?.getContext('2d');
 
     if (!ctx) {
       setUnavailable(true);
       return;
     }
 
-    const bounds = { width: size, height: size, top: 0, left: 0 };
-    const frame = projection(
-      bounds,
-      bounds,
-      camera,
-      time,
-      view,
-      model.planes.at(-1)?.height ?? 0,
-      0,
-      wheel,
-    );
-    paper.style.transform = 'matrix(' + frame.matrix.join(',') + ')';
-    paper.style.setProperty('--lift', String(frame.lift));
-    paper.style.setProperty('--unfold', String(frame.unfold));
-    paper.style.setProperty('--inner-opacity', String(Math.max(0, 1 - frame.unfold * 2)));
     ctx.setTransform(2, 0, 0, 2, 0, 0);
+
     try {
-      const ceramic =
-        frame.lift > 0 ? kiln?.artwork(view, i18n.language, sections.current) : undefined;
-      paper.style.visibility = ceramic ? 'hidden' : '';
-      paint(ctx, frame, model, view, labels, [], undefined, {
+      paint(ctx, frame, model, state, labels, [], undefined, {
         style: wheel,
-        surface: ceramic ?? petals.surface,
+        surface: ceramic?.artwork(state, i18n.language, sections.current) ?? petals.surface,
         preview: true,
         relief,
       });
@@ -170,18 +142,19 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
     }
   }, [
     size,
-    wheel,
-    camera,
-    time,
+    unavailable,
+    frame,
+    ceramic,
+    state,
+    i18n.language,
+    sections,
+    petals.surface,
     model,
     labels,
+    wheel,
     relief,
-    failed,
-    kiln,
-    petals.surface,
-    sections,
-    i18n.language,
     shino,
+    failed,
   ]);
 
   return (
@@ -189,28 +162,24 @@ export function SampleWheel({ wheel, selected, time, onPick }: Props) {
       ref={ref}
       className={s.art + ' ' + scene.stage}
       data-ready={time === stops.profile ? '2d' : undefined}
+      data-surface={surface}
       data-wheel={wheel}
     >
       {unavailable && <p role="status">{t('ui.wheelMissing')}</p>}
       {!unavailable && size > 0 && (
         <>
-          <div
-            ref={disk}
-            className={scene.disk}
-            data-names={time < stops.profile}
-            data-sample-picks={pick ? '' : undefined}
-            aria-hidden={pick ? undefined : true}
-            inert={!pick}
-          >
+          <AppearanceContext.Provider value={appearance}>
             <ShinoSections.Provider value={sections}>
-              <Face
-                wheel={wheel}
-                selected={selected}
-                onPick={pick}
+              <ProfileDisk
+                data={data}
+                frame={frame}
+                names={names}
+                selected={selectedAromas}
                 projected={wheel === 'cloudy-mountains' || time > 0}
+                onPick={pick ? choose : undefined}
               />
             </ShinoSections.Provider>
-          </div>
+          </AppearanceContext.Provider>
           <canvas
             {...handlers}
             tabIndex={interactive ? 0 : undefined}
