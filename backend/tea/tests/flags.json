@@ -1,5 +1,6 @@
 {
   "flagValues": {
+    "auth_facebook": true,
     "tea_taster_probe": true,
     "tasting_styles": true,
     "premium_wheels": true,

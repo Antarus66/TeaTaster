@@ -8,6 +8,8 @@ from django.conf import settings
 from django.http import Http404
 from django.urls import include, path
 
+from config.feature_flags import sign_in_enabled
+
 from . import views
 from .adapters import local_github_adapter
 
@@ -22,7 +24,7 @@ def provider_callback(provider):
 
     @wraps(callback)
     def dispatch(request, *args, **kwargs):
-        if provider not in settings.PROVIDERS:
+        if not sign_in_enabled(provider):
             raise Http404
         return callback(request, *args, **kwargs)
 

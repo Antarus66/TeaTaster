@@ -19,6 +19,10 @@ async function checkDiscovery(request) {
   assert.equal(data.user, null);
   assert.deepEqual(Object.keys(actions).sort(), enabled.map((key) => 'sign-in-' + key).sort());
 
+  const standard = await request.get('/api/v2/session/');
+  assert.equal(standard.status(), 200);
+  assert.deepEqual((await standard.json()).feature_flags, data.feature_flags);
+
   for (const name of providers) {
     const key = name.toLowerCase();
     const available = enabled.includes(key);
