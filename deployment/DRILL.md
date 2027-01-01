@@ -404,13 +404,22 @@ site for a release. Later drills require a fresh independent head.
 
 The independent verifier calls `attest.publish` with a read-only UTC source
 cursor, a protected source fence reader, the last backup time and the previous
-head ETag (absent only on first initialization). Keep the source fenced for
+head ETag and version (absent only on first initialization). Keep the source fenced for
 the full comparison. Verify that the cursor is bound to the intended direct
 endpoint before supplying it. The verifier checks each event byte, prohibits
 a decreasing position and re-reads the written version. Give this role no
 event-write or release authority. On a race or any uncertainty, keep the gate
-closed and repeat verification before a drill. The recurring publisher
-and its access to the actual fenced source remain to be configured.
+closed and repeat verification before a drill.
+
+For renewal, bind `PREVIOUS_VERSION` and `PREVIOUS_ETAG` in the
+independently reviewed function settings. Never take either from the
+event. Pin them to the last verified S3 head and permit only an If-Match
+write for that head. The reader uses the old record to check the previously
+verified part of the stream, even if new events have arrived. It still
+requires every current event to match the fenced database. Use the same
+preview, negative control, confirmation and cleanup as for the first
+head. Only a fresh verified result can be used for a drill. Recurring
+delivery of the pins and source lock still needs commissioning.
 
 A failed or cancelled recovery job alerts the restricted topic. The hourly
 monitor checks copy freshness, the latest drill and every archive version,

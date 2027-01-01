@@ -285,6 +285,14 @@ backup connection, an unexpected table grant and re-enabled login.
 The production observer, runtime login control and restricted issuance
 authority still need independent installation and verification.
 
+## Subsequent drills
+
+The verifier now supports renewal against the previous S3 version and
+ETag. Synthetic tests checked a longer event stream, a changed historical
+digest, incorrect and partial bindings, a read-only preview and a lost
+response. No second production head was written. Automated delivery and
+an independent lock holder still need live verification.
+
 ## Ownership
 
 This change owns the single-run path and its preflight. The active

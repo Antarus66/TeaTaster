@@ -1,11 +1,11 @@
-"""Short-lived, independent first-head verifier. No restore or release authority."""
+"""Independently verify a first or renewed head. No restore or release authority."""
 
 from datetime import datetime, timedelta, timezone
 import os
 import re
 import ssl
 
-from attest import publish, verify_source
+from attest import predecessor, publish, verify_source
 from recovery import source, storage
 
 TABLES = ("auth_user", "tea_identity", "tea_recoveryposition", "tea_removalevent")
@@ -30,7 +30,7 @@ SELECT NOT EXISTS (
 
 def require(value):
     if not value:
-        raise ValueError("First journal verification blocked")
+        raise ValueError("Journal verification blocked")
 
 
 def bootstrap(cursor, s3, env, event, now):
@@ -45,20 +45,33 @@ def bootstrap(cursor, s3, env, event, now):
     require(now < datetime.fromisoformat(env["DEADLINE"]) <= now + timedelta(hours=1))
 
     def held(expected):
-        require(expected == database)
+        require(
+            expected == database
+            and datetime.now(timezone.utc) < datetime.fromisoformat(env["DEADLINE"])
+        )
         cursor.execute(LOCKS, (pid,))
         return cursor.fetchall() == [(table,) for table in TABLES]
 
     require(held(database))
     cursor.execute(IDENTITIES)
     require(cursor.fetchone() == (True,))
-    mark, _ = verify_source(cursor, s3, bucket)
-    # This first commissioning path only covers a source without removals.
-    require(mark == 0 and held(database))
+    renewal = "PREVIOUS_VERSION" in env or "PREVIOUS_ETAG" in env
+    previous = None
+    options = dict(previous_etag=None)
+    if renewal:
+        require(bool(env.get("PREVIOUS_ETAG")) and bool(env.get("PREVIOUS_VERSION")))
+        previous = predecessor(
+            s3, bucket, database, env["PREVIOUS_ETAG"], env["PREVIOUS_VERSION"]
+        )
+        options = dict(
+            previous_etag=env["PREVIOUS_ETAG"], previous_version=env["PREVIOUS_VERSION"]
+        )
+    mark, _ = verify_source(cursor, s3, bucket, previous=previous)
+    require((renewal or mark == 0) and held(database))
     if not event["publish"]:
         return {"ready": True}
-    result = publish(s3, bucket, database, cursor, held, backup, previous_etag=None)
-    require(result.watermark == 0)
+    result = publish(s3, bucket, database, cursor, held, backup, **options)
+    require(result.watermark == mark)
     return {"verified": result.verified_at, "watermark": result.watermark}
 
 
