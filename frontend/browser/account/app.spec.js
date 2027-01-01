@@ -257,6 +257,7 @@ test('hover previews picks and selection stays stronger across rings after a fam
     await page.mouse.move(1, 1);
     await expect(highlight).toHaveCSS('stroke-width', '3px');
     await expect(highlight).toBeVisible();
+
     if (name === 'Lemon') await page.getByRole('slider').press('Escape');
   }
 
