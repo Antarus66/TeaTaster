@@ -370,7 +370,7 @@ export function useStage({
       });
       const stage = el.parentElement!;
 
-      if (ceramic) stage.dataset.surface = 'kiln-freckles';
+      if (ceramic) stage.dataset.surface = ceramic.hasBody ? 'kiln-freckles' : 'shino-saucer';
       else if (paperTile) stage.dataset.surface = 'veined-paper';
       else if (!lifted && petals.ready) stage.dataset.surface = 'painted-petals';
       else delete stage.dataset.surface;

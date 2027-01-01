@@ -111,7 +111,7 @@
   visibility: hidden;
 }
 
-.stage[data-surface='kiln-freckles'] .disk {
+.stage:is([data-surface='kiln-freckles'], [data-surface='shino-saucer']) .disk {
   visibility: hidden;
 }
 

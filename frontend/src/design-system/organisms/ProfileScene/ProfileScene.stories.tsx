@@ -470,7 +470,23 @@ export const ShinoOneNote: Story = {
 export const ShinoTowerPhone: Story = { args: ceramic, globals: phone };
 export const ShinoSingle: Story = { args: { ...ceramic, shinoCase: 'single', mode: 'live' } };
 export const ShinoUntracked: Story = { args: { ...ceramic, shinoCase: 'session', mode: 'live' } };
-export const ShinoEmpty: Story = { args: { ...ceramic, shinoCase: 'empty' } };
+export const ShinoEmpty: Story = {
+  args: { ...ceramic, shinoCase: 'empty', mode: 'live' },
+  play: async ({ canvasElement, args }) => {
+    if (args.view !== 'tower') return;
+
+    await waitFor(
+      async () => {
+        const saucer = canvasElement.querySelector(
+          '[data-ready="3d"][data-surface="shino-saucer"]',
+        );
+        await expect(saucer).toHaveAttribute('data-points', '0');
+        await expect(saucer?.querySelector('svg[data-artwork="shino"]')).not.toBeVisible();
+      },
+      { timeout: 15000 },
+    );
+  },
+};
 export const ShinoUnavailable: Story = { args: { ...ceramic, shinoCase: 'missing' } };
 export const ShinoFocused: Story = {
   args: { ...ceramic, selection: { kind: 'group', number: 3 } },
