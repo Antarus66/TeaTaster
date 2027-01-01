@@ -13,7 +13,7 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Document scoped setup, explicit maintenance and reversal. Run the synthetic release and denial tests, workflow policy, deployment suites, audits, strict OpenSpec and GitHub checks.
+- [x] 3.1 Document scoped setup, explicit maintenance and reversal. Run the synthetic release and denial tests, workflow policy, deployment suites, audits, strict OpenSpec and GitHub checks.
 - [ ] 3.2 Verify the changed permissions, independent checks, isolated end-to-end rehearsal, costs, rollback and cleanup before activation. Keep the switch off until the protected revision and live prerequisites are verified.
 
 ## Follow-up

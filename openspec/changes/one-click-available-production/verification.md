@@ -42,3 +42,11 @@ This code change leaves the staged AWS resources untouched.
 Complete the [access and rehearsal checks](../../../deployment/HOSTED.md) before activation.
 Check independent readiness, drain, private tests, launch evidence and rollback on the complete path.
 The earlier Nano test did not cover those steps.
+
+## Pull request checks
+
+All seven [GitHub checks](https://github.com/Antarus66/TeaTaster/actions/runs/53172565988) passed for `c467738a`.
+The local run passed 403 deployment tests, 48 OpenSpec checks, workflow policy, actionlint, Ruff and the secret and dependency audits.
+The compatibility check accepted the change from `008d8cb2` to `c467738a`.
+The public guest test passed again. Both alternate hosts returned HTTP 403.
+These checks did not change production or exercise the new AWS permissions.
