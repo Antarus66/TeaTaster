@@ -41,7 +41,7 @@ against the live closed gate. The publisher checks the synchronous
 response, executed version, request digest, request version and timing.
 
 Also pin `TEA_ACTIVITY_VERSION_ARN` to an independent Frankfurt
-`tea-traffic-<side>-activity` version. This external reader is required.
+`tea-traffic-<side>-activity` version of [the activity reader](provider/activity_probe.py).
 After all probes pass it receives only the same `run` and `nonce`.
 It must reread the protected challenge, verify the writer fence, inspect
 the actual database and job supervisor and report exactly these fields.
@@ -57,6 +57,37 @@ Never infer empty lists from a failed read, an advisory lock, an accepted
 gate change or missing jobs. Keep identifiers, credentials and request
 bodies out of logs. Any uncertain observation must fail.
 
+## Activity reader
+
+Install `activity_probe.handler` separately. Add `activity_probe.py` and
+`authority.py` to the traffic package and supply reviewed Psycopg and
+Psycopg binary 3.3.10 builds for the Lambda platform. Pin its own
+`TEA_ACTIVITY_VERSION_ARN`, the same drain source and release bucket,
+the direct Frankfurt `TEA_NEON_HOST` and a restricted `TEA_ACTIVITY_DB_USER`.
+Use distinct encrypted parameters. Pin each current ARN and version in
+`TEA_ACTIVITY_DB_ARN`, `TEA_ACTIVITY_DB_VERSION`,
+`TEA_ACTIVITY_GITHUB_ARN` and `TEA_ACTIVITY_GITHUB_VERSION`.
+
+The database login needs only metadata visibility. Verify read-only
+transactions by default, denial of application data and role membership,
+and visibility of every connection. Do not repurpose the backup, migration,
+runtime or owner credentials. The probe verifies TLS and PostgreSQL 17,
+requires `tea_runtime` to have `NOLOGIN` and rejects other connections,
+prepared transactions or advisory locks. It cannot change a role. A
+separate authority must maintain the fence until a verified transition
+and restore access for the intended service. No such change occurs here.
+
+Grant read-only access to the three coordination records, Frankfurt EC2
+instance inventory and GitHub Actions for the fixed repository. Before
+and after the database check the reader verifies release ownership,
+free backup and drill slots, absence of nonterminated `TeaService`
+workers, and the recovery workflow state with no running or queued runs.
+Verify that all worker paths enforce the tags and coordination rules.
+The hourly monitor is read-only. The [operator retention schedule](../docs/privacy/recovery.md#run-daily)
+has no managed job inventory interface here. Verify timer suspension and
+all other job sources separately. Keep activation blocked if the observed
+inventory is incomplete or a writer can bypass the runtime fence.
+
 ## Delivery and verification
 
 Complete observations after the request second and within the original
@@ -66,7 +97,8 @@ A timeout can follow a committed write. Reconcile the original request
 through the relay. Never overwrite evidence or extend the deadline.
 Use a fresh challenge for a later closure.
 
-Run `python3 -B -m unittest discover -s testing/deployment -p test_traffic_publisher.py`.
+Run `python3 -B -m unittest discover -s testing/deployment -p test_traffic_publisher.py`
+and repeat with `test_activity_probe.py`.
 The tests use the real relay and edge response validator with synthetic
 AWS clients, HTTPS responses and activity reports. They do not establish
 live propagation, writer exclusion or delivery times.
