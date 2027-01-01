@@ -88,28 +88,43 @@ separate Frankfurt SES sender unchanged. Assign one operator for DNS writes.
 Record approvals, provider identifiers, costs, snapshots, pending operations
 and observed checks in the private checkpoint. Refresh before every write.
 
-On 1 January 2027 all three existing servers agreed on ten service record
-sets including two ACM validation names. Delegation was unsigned. The parent
-NS TTL was 172800 seconds, child NS 86400, negative caching 1800 and web and
-MX 3600. The parked apex failed TLS on both families. Direct www returned
-200 on both. Both inbox counters showed zero at the last nightly measurement.
-Recheck folders live before skipping an import. These observations expire.
+### Cutover evidence on 1 January 2027
 
-On 1 January 2027 the two human MX records were changed to Migadu on
-Český hosting and mirrored in the staged Route 53 zone. Both Migadu inboxes
-received separate external test messages; both also sent test messages to a
-controlled mailbox. Migadu reported the domain active with MX proxying off.
-The old mailboxes remain active: repeat the copy and reconcile late mail
-after the previous MX TTL and sender retry window before retiring them or
-advancing the migration. Keep the two DNS zones aligned during that period.
+At 14:13 UTC the existing authority switched human MX to Migadu. Route 53
+mirrors the change. All three AWS changes reached INSYNC. Both new mailboxes
+received external messages and sent to a controlled address. Migadu reported
+active status with MX proxying off. Keep the original stores available.
+Repeat both copies after 15:13 UTC, check every folder including Sent,
+account for destination-only deliveries and recheck delayed deliveries
+before retirement. Record independent backup, recovery and client checks
+privately. Do not rely on the old nightly mailbox counters.
 
-The isolated apex CloudFront distribution is deployed with a temporary 302.
-Its attached ACM certificate is issued and eligible for managed renewal;
-its validation records are retained on both DNS providers. Candidate HTTPS
-GET and HEAD, an HTTP GET, an authentication callback and a write request
-were tested. The expiry alarm has a confirmed email subscription. Actual
-renewal and alarm delivery still require observation. The public apex and
-nameserver delegation have not yet moved.
+At 14:24 UTC all three existing and four staged servers agreed on the
+values of 16 service record sets. These include both ACM validation names
+and all three SES selectors. Frankfurt SES reported successful DKIM.
+Twelve sets had a 300-second TTL on AWS and 3600 on the old servers.
+The parent still delegated to Český hosting with a 172800-second TTL
+and no DS. The old child NS TTL was 86400 and negative TTL 1800.
+Refresh the provider inventories and confirm writer handoff before delegation.
+
+The public apex still points to the parked service with invalid TLS.
+The isolated CloudFront candidate passed 72 IPv4 checks on four addresses
+and direct www returned 200. AWS TestFunction passed GET, HEAD, POST,
+encoded callback and foreign host cases without execution logs. The
+deployed 302 source uses more compact formatting than the repository.
+Compare and test the exact bytes again before publishing any change.
+Both the local host and CloudShell lacked a working native IPv6 path.
+Earlier results from IPv4-mapped addresses do not verify IPv6. Run the
+probe from a dual-stack host and include every observed A and AAAA
+using repeated `--ipv4` and `--ipv6` arguments when needed.
+
+ACM reported an issued, attached, renewal-eligible certificate expiring
+14 July 2027. The 30-day expiry alarm had a real metric sample. The test
+alarm reached the independent inbox and CloudWatch returned to OK.
+Follow the [renewal checks](apex/cloudfront/README.md#check-managed-renewal-and-notification-delivery).
+Actual certificate replacement remains unobserved.
+
+### Remaining checks and rollback
 
 1. Confirm account, recovery, cost, terms, controlled test recipients and
    change authority. Review [mail](domain-migration/mail/README.md) and

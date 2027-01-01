@@ -10,6 +10,7 @@ case "$shard" in
 esac
 export MOCK_OAUTH=1 PORT=0 TEST_ADMIN_PASSWORD
 export TEA_AUTH_GITHUB=1 TEA_AUTH_GOOGLE=1 TEA_AUTH_FACEBOOK=1
+export TEA_AUTH_FACEBOOK_LAUNCHDARKLY=0
 export LAUNCHDARKLY_SDK_KEY='' FEATURE_FLAGS_FILE='' TEA_TEST_FLAGS=off
 TEST_ADMIN_PASSWORD="$(openssl rand -hex 24)"
 project="tea-ci-${GITHUB_RUN_ID:-$$}-${GITHUB_RUN_ATTEMPT:-1}-${shard%/*}"
@@ -65,3 +66,10 @@ verify_providers 1 0 0 github
 verify_providers 1 0 1 github facebook
 verify_providers 0 1 0 google
 verify_providers 0 0 0
+
+# Exercise the managed gate with Facebook registered in the candidate.
+export TEA_AUTH_FACEBOOK_LAUNCHDARKLY=1 FEATURE_FLAGS_FILE=''
+verify_providers 1 0 1 github
+export FEATURE_FLAGS_FILE=tea/tests/flags.json
+verify_providers 1 0 1 github facebook
+verify_providers 1 0 0 github

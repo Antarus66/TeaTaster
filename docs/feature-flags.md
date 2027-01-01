@@ -7,8 +7,12 @@ Flags managed by OpenFeature default to off. The
 ## Sign-in providers
 
 Sign-in uses three release flags. The operator reviews these with the OAuth
-credentials and callback routes. They work without a LaunchDarkly connection.
-Changing a targeting rule cannot activate an unverified provider.
+credentials and callback routes. GitHub and Google use the release decision.
+Facebook in production also requires an affirmative server-side
+[LaunchDarkly decision](https://app.launchdarkly.com/projects/default/flags/auth_facebook/targeting?env=production&selected-env=production).
+The app evaluates the flag for the shared guest context, so one setting
+governs sign-in and reauthentication. A missing decision defaults to off.
+The dashboard switch requires a release that already permits Facebook.
 
 | Session key | Local environment switch | Local default | First production release |
 | --- | --- | --- | --- |
@@ -20,7 +24,10 @@ Use `0` or `1` in the local environment. For example, set
 `TEA_AUTH_GOOGLE=0` and `TEA_AUTH_FACEBOOK=0`. Recreate the API and restart
 the gateway to exercise the
 first production combination. Restore `1` for full local integration tests.
-The isolated gateway suite checks each flag in both states.
+To test the managed Facebook gate, set `TEA_AUTH_FACEBOOK_LAUNCHDARKLY=1`
+in the development API and configure the local flag file or the Test SDK key.
+The isolated gateway suite checks Facebook with both managed decisions and
+verifies that enabling the dashboard flag alone cannot bypass the release gate.
 
 The production profile is `PRODUCTION_AUTH_FLAGS` in
 [flag_keys.py](../backend/config/flag_keys.py). Django exports the effective
@@ -36,8 +43,9 @@ verify domain ownership, branding, public notices,
 permissions and the registered callback. Review updated notices in all three
 languages. Change the production flag in a reviewed release. Add its ID and
 secret references to the protected API inputs and matching Compose mounts.
-Regenerate the release package and verify its digest. Repeat the provider
-tests on the new private candidate. Do not copy any secret into Git.
+Regenerate the release package and verify its digest. Verify both flag states
+and sign-in with a Facebook user outside the app roles on the new private
+candidate before rolling out. Do not copy any secret into Git.
 [Production checks](../testing/deployment/LAUNCH.md#provider-evidence) apply to
 every change, including rollback.
 
