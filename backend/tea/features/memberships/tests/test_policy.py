@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from tea.features.accounts.models import Identity
 from tea.features.memberships.models import MembershipGrant, SubscriptionPlan
-from tea.features.memberships.policy import get_membership
+from tea.features.memberships.queries import get_membership
 from tea.features.memberships.services import (
     OperationConflictError,
     StaleGrantError,
@@ -119,3 +119,33 @@ class MembershipPolicyTests(TestCase):
             replace_membership(**(args | {"grant": other, "operation_id": uuid4()}))
         other.refresh_from_db()
         self.assertIsNone(other.revoked_at)
+
+    def test_scheduled_gap_revocation_and_lifetime_extension(self):
+        day = timedelta(days=1)
+        earlier = self.grant(self.master, self.now - 2 * day, self.now)
+        later = self.grant(self.master, self.now + day)
+        self.assertEqual(get_membership(self.identity, at=self.now).plan.key, "free")
+        self.assertEqual(
+            get_membership(self.identity, at=self.now + day).plan, self.master
+        )
+        earlier.revoked_at = self.now - day
+        earlier.save(update_fields=["revoked_at"])
+        self.assertEqual(
+            get_membership(self.identity, at=self.now - day).plan.key, "free"
+        )
+        later.revoked_at = self.now
+        later.save(update_fields=["revoked_at"])
+        self.assertEqual(
+            get_membership(self.identity, at=self.now + day).plan.key, "free"
+        )
+        self.grant(self.master, self.now, self.now + day)
+        self.grant(self.master, self.now + day)
+        self.assertIsNone(get_membership(self.identity, at=self.now).ends_at)
+
+    def test_only_highest_plan_benefits_apply(self):
+        self.master.benefits = []
+        self.master.save()
+        self.grant(self.lover, self.now)
+        self.grant(self.master, self.now)
+        result = get_membership(self.identity, at=self.now)
+        self.assertFalse(result.has_benefit("premium_wheels"))

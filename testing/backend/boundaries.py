@@ -34,6 +34,7 @@ FEATURE_LAYERS = COMMON_LAYERS | {
 }
 API_LAYERS = {"serializers", "fields", "views", "urls"}
 INTERFACES = {
+    ("memberships", "accounts"): {"models.Identity"},
     ("accounts.data", "accounts"): {
         "models.Identity",
         "services.consume_recent_proof",
