@@ -40,7 +40,7 @@ class SourcePins(unittest.TestCase):
             self.assertIs(manifest["release_authorized"], False)
             self.assertEqual(set(manifest["packages"]), {
                 "pins", "worker", "backup", "setup", "job", "layer",
-                "backup_publisher", "recovery_publisher"
+                "backup_publisher", "recovery_publisher", "supervision"
             })
             self.assertEqual((target / "controller.zip").read_bytes(), controller)
             for name, info in manifest["packages"].items():
@@ -53,8 +53,8 @@ class SourcePins(unittest.TestCase):
         from fixtures import ROOT
         from provider.package import PACKAGES, build
 
-        for name in ("backup_publisher", "recovery_publisher"):
-            files = PACKAGES[name]
+        for name in ("backup_publisher", "recovery_publisher", "worker_runtime"):
+            files = PACKAGES["supervision" if name == "worker_runtime" else name]
             self.assertFalse(set(files) & {"job.py", "receiver.py", "source_pins.py"})
             with TemporaryDirectory() as folder:
                 path = Path(folder, name + ".zip")

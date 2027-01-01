@@ -35,11 +35,20 @@ JOB = RECORDS | {
     "authority_checks.py": "deployment/provider/tea_host/authority_checks.py",
     "job.py": "deployment/provider/job.py",
 }
-BACKUP_PUBLISHER = RECORDS | {
-    name: JOB[name] for name in ("monitor.py", "storage.py", "recovery_jobs.py", "relay.py")
-} | {"backup_publisher.py": "deployment/provider/backup_publisher.py"}
+BACKUP_PUBLISHER = (
+    RECORDS
+    | {
+        name: JOB[name]
+        for name in ("monitor.py", "storage.py", "recovery_jobs.py", "relay.py")
+    }
+    | {"backup_publisher.py": "deployment/provider/backup_publisher.py"}
+)
 RECOVERY_PUBLISHER = BACKUP_PUBLISHER | {
     "recovery_publisher.py": "deployment/provider/recovery_publisher.py"
+}
+SUPERVISION = RECORDS | {
+    f"{name}.py": f"deployment/provider/{name}.py"
+    for name in ("edge_jobs", "relay", "worker_runtime", "worker_lifecycle")
 }
 WORKER = {
     "receiver.py": "deployment/provider/receiver.py",
@@ -65,6 +74,7 @@ STAFF = {"handler.py": "deployment/staff/handler.py"}
 PACKAGES = dict(
     layer=LAYER,
     pins=PINS,
+    supervision=SUPERVISION,
     backup_publisher=BACKUP_PUBLISHER,
     recovery_publisher=RECOVERY_PUBLISHER,
     worker=WORKER,
@@ -106,8 +116,17 @@ def release_bundle(root, destination, checkpoint, controller):
         raise ValueError("Require a clean checkout and new external destination")
     destination.mkdir(mode=0o700)
     manifest = dict(checkpoint, packages={})
-    for name in ("layer", "job", "pins", "worker", "backup", "setup",
-                 "backup_publisher", "recovery_publisher"):
+    for name in (
+        "layer",
+        "job",
+        "pins",
+        "worker",
+        "backup",
+        "setup",
+        "backup_publisher",
+        "recovery_publisher",
+        "supervision",
+    ):
         data, proof = build(root, PACKAGES[name])
         manifest["packages"][name] = proof
         with (destination / f"{name}.zip").open("xb") as stream:

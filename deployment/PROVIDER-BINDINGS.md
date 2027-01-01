@@ -165,8 +165,10 @@ comparison has no unplanned changes. Never start an operational job to test setu
 
 From the clean review commit, run
 `python3 -B deployment/provider/package.py --release-bundle /new/private/path`
-with a new directory outside the checkout. The seven ZIPs separate the
-controller, provider layer, operation jobs, pin reader and three workers.
+with a new directory outside the checkout. The ten ZIPs separate the
+controller, provider layer, operation jobs, pin reader, three workers,
+[worker supervision](WORKER-LIFECYCLE.md) and two independent
+[evidence publishers](PUBLISHERS.md).
 Verify every hash against a separate build of that revision. Discard an
 incomplete directory. The manifest is written last and grants no release
 authority. Supply the reviewed SDK and isolated worker runtime separately.
