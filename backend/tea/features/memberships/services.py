@@ -1,0 +1,102 @@
+import hashlib
+import json
+
+from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.utils import timezone
+
+from tea.features.accounts.models import Identity
+
+from .models import MembershipGrant, SubscriptionPlan
+
+
+class OperationConflictError(Exception):
+    pass
+
+
+class StaleGrantError(Exception):
+    pass
+
+
+def _authorize(actor):
+    user = actor.user
+    if not (user.is_active and user.is_staff and user.is_superuser):
+        raise PermissionDenied
+
+
+def _digest(identity_id, plan_id, starts_at, ends_at, reason):
+    value = [
+        str(identity_id),
+        plan_id,
+        starts_at.isoformat(),
+        ends_at.isoformat() if ends_at else None,
+        reason,
+    ]
+    return hashlib.sha256(json.dumps(value, separators=(",", ":")).encode()).hexdigest()
+
+
+@transaction.atomic
+def grant_membership(
+    *, identity, plan, starts_at, ends_at, actor, operation_id, reason=""
+):
+    _authorize(actor)
+    if ends_at is not None and ends_at <= starts_at:
+        raise ValidationError("End must follow start.")
+    User.objects.select_for_update().get(pk=identity.user_id)
+    Identity.objects.select_for_update().get(pk=identity.pk)
+    plan = SubscriptionPlan.objects.select_for_update().get(pk=plan.pk)
+    digest = _digest(identity.pk, plan.pk, starts_at, ends_at, reason)
+    existing = MembershipGrant.objects.filter(operation_id=operation_id).first()
+    if existing:
+        if existing.request_hash != digest:
+            raise OperationConflictError
+        return existing, False
+    if not plan.is_active:
+        raise ValidationError("Plan unavailable.")
+    return MembershipGrant.objects.create(
+        identity=identity,
+        plan=plan,
+        starts_at=starts_at,
+        ends_at=ends_at,
+        granted_by=actor,
+        operation_id=operation_id,
+        request_hash=digest,
+        reason=reason,
+    ), True
+
+
+@transaction.atomic
+def revoke_membership(*, grant, actor, expected_version):
+    _authorize(actor)
+    User.objects.select_for_update().get(pk=grant.identity.user_id)
+    Identity.objects.select_for_update().get(pk=grant.identity_id)
+    grant = MembershipGrant.objects.select_for_update().get(pk=grant.pk)
+    if grant.revoked_at:
+        return grant
+    if grant.version != expected_version:
+        raise StaleGrantError
+    grant.revoked_at = timezone.now()
+    grant.revoked_by = actor
+    grant.version += 1
+    grant.save(update_fields=["revoked_at", "revoked_by", "version"])
+    return grant
+
+
+@transaction.atomic
+def replace_membership(
+    *, grant, actor, expected_version, plan, starts_at, ends_at, operation_id, reason=""
+):
+    revoked = revoke_membership(
+        grant=grant, actor=actor, expected_version=expected_version
+    )
+    replacement, _ = grant_membership(
+        identity=grant.identity,
+        plan=plan,
+        starts_at=starts_at,
+        ends_at=ends_at,
+        actor=actor,
+        operation_id=operation_id,
+        reason=reason,
+    )
+    return revoked, replacement
