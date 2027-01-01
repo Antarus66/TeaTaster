@@ -28,6 +28,8 @@ Packet 3.1–3.3: release infrastructure owner; exclusive implementation paths `
 
 ## 4. Compatible deployment and data transition
 
+For 4.1 the manual baseline packet owns the conditional importer, controller and lease checks and dedicated tests. The isolated provider rehearsal packet owns its separate test runner and fixtures. Both use the group 2 contracts. The coordinator handles live execution after review. For 3.3 verify the committed removal stream under an independent source lock, then confirm a real isolated restore and monitor reading. Preserve accounts even on the first transition.
+
 Packet 4.1–4.3: traffic and data owners work on separate paths after group 2; coordinator integrates shared contracts. Traffic owns edge/routing and tests; data owns deployment migration checks and tests. Backend code changes require `backend/AGENTS.md`, `openspec/architecture.md` and `python3 testing/backend/verify.py`.
 
 - [ ] 4.1 Verify private replacement on one service, origin isolation, propagation, interrupted admission, sessions and explicit reversal. Measure total time and observed downtime separately.

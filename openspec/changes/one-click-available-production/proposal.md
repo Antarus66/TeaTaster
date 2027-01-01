@@ -11,6 +11,7 @@ The one-click workflow exists, but its provider services and recovery evidence a
 - Reject unsafe inputs before maintenance. After closure, require verified admission or explicit recovery and report the duration of disruption.
 - Automate trustworthy, revision-specific evidence and configuration refresh so a later main revision does not require another workflow or per-release approval.
 - Retain the single node and check the existing budget. Reconcile the live gate and release ledger from independent evidence.
+- Support a one-time transition from a manually published installation. Verify the serving images and the original ledger separately. Preserve the existing accounts and recovery checks.
 
 ## Capabilities
 

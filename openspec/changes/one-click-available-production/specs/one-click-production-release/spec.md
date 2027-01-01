@@ -43,6 +43,12 @@ The system SHALL keep the current service available through preflight and image 
 - **AND** first admission SHALL require an independent backup, journal head, restore drill and monitor verification for that installation and an explicit candidate-specific decision
 - **AND** an open site with a closed ledger SHALL block preparation before maintenance
 
+#### Scenario: An existing public installation was deployed manually
+- **WHEN** an independent operator verifies the original untouched ledger, idle coordination, open edge, exact running service, database and archived image identities
+- **THEN** setup MAY record that manual baseline once with a conditional write preserving the original ledger version
+- **AND** only a fresh owner release preparation SHALL accept that baseline after matching live readbacks and recovery checks
+- **AND** the manual record SHALL NOT count as an admitted candidate, an empty installation, a rollback target or proof of recovery
+
 #### Scenario: Incompatible migration or uncertain state
 - **WHEN** compatibility, recovery, isolation, or safe traffic switching cannot be established
 - **THEN** the run SHALL stop before promotion and report the blocking evidence

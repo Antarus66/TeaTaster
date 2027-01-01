@@ -20,6 +20,12 @@ Close CloudFront conditionally using the checked version. Verify propagation and
 
 ### Database and background work
 
+The initial inventory found accounts even though no tastings were recorded. Preserve the source. A source verifier can briefly exclude writes to removal and identity tables under checked database locks while reading the committed history independently. This is only a journal check. It cannot replace the release drain, restore test or the admission checks.
+
+### Manual predecessor
+
+Only a protected setup operator may conditionally replace the original untouched, closed ledger with a distinct manual baseline after checking the live open gate, service version, archived images, database, free coordination records and complete release history. Preserve the original version. Never create an admission, candidate, or recovery receipt from this observation. Accept this state only for owner release preparation. Require fresh matching live observations, a healthy recovery monitor and a real backup. Once replaced, a manual record cannot be used for admission, rollback or any later adoption. Stop on any conflict or unknown outcome.
+
 Drain writers and jobs before database work. Reject incompatible migrations, verify the fresh backup and preserve independent removal journal, restore and monitor evidence. Rollback requires a reviewed compatible reversal. Never restore over newer writes.
 
 ### Release authority and fresh evidence
