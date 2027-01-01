@@ -1,15 +1,20 @@
 import json
+import runpy
+import secrets
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from fixtures import ROOT, inputs
 sys.path.insert(0, str(ROOT / "deployment"))
 from launch import Deployment, load, validate_services
-from config.deployment import BUDGETS, MOUNTS, credentials, production_host
+from config.deployment import (
+    API_KEYS, BUDGETS, MOUNTS, SDK_KEY_FILE, InvalidSetting, credentials, production_host,
+)
+from config.managed import managed_mail_environment, serving_inputs
 from config.probe import ready
 from config.social import PRODUCTION_PROVIDERS, PROVIDERS
 
@@ -201,3 +206,111 @@ class Configuration(unittest.TestCase):
             self.assertEqual("LOCAL_GITHUB_CALLBACK" in str(local["api"]), mode == "github")
             for service in ("web", "api"):
                 self.assertEqual(local[service]["build"]["context"], services[service]["build"]["context"])
+
+
+class MailConfiguration(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+        self.secret = secrets.token_urlsafe(48)
+        self.api = {key: secrets.token_urlsafe(48) for key in API_KEYS}
+        self.managed = {
+            "TEA_DATABASE": "neon",
+            "TEA_SECRET_SOURCE": "lightsail",
+            **{"TEA_INPUT_" + key: value for key, value in self.api.items()},
+        }
+        self.mail = managed_mail_environment({
+            "mode": "account-mail", "username": "SyntheticSmtpUser",
+        })
+
+    def test_managed_states_and_optional_secrets(self):
+        for profile in (None, {"mode": "disabled"}, {"mode": "login-only"}):
+            with self.subTest(profile=profile):
+                values = self.managed | managed_mail_environment(profile)
+                self.assertEqual(serving_inputs(values, self.folder), self.api)
+                with self.assertRaises(InvalidSetting):
+                    serving_inputs(
+                        values | {"TEA_INPUT_SMTP_PASSWORD": self.secret},
+                        self.folder,
+                    )
+        values = self.managed | self.mail | {"TEA_INPUT_SMTP_PASSWORD": self.secret}
+        self.assertEqual(
+            serving_inputs(values, self.folder), self.api | {"SMTP_PASSWORD": self.secret},
+        )
+        sdk = secrets.token_urlsafe(48)
+        self.assertEqual(
+            serving_inputs(values | {"TEA_INPUT_" + SDK_KEY_FILE: sdk}, self.folder),
+            self.api | {"SMTP_PASSWORD": self.secret, SDK_KEY_FILE: sdk},
+        )
+        with self.assertRaisesRegex(InvalidSetting, "^TEA_SECRET_SOURCE$"):
+            serving_inputs(self.managed | self.mail, self.folder)
+
+    def test_invalid_managed_mail_settings_name_only(self):
+        values = self.managed | self.mail | {"TEA_INPUT_SMTP_PASSWORD": self.secret}
+        for changes, reported in (
+            ({"TEA_PASSWORD_AUTH": "0"}, "TEA_PASSWORD_AUTH_MAIL"),
+            ({"TEA_PASSWORD_AUTH_MAIL": "yes"}, "TEA_PASSWORD_AUTH_MAIL"),
+            ({"TEA_SMTP_HOST": "smtp.example.net"}, "TEA_SMTP_HOST"),
+            ({"TEA_SMTP_PORT": "465"}, "TEA_SMTP_PORT"),
+            ({"TEA_SMTP_USER": " "}, "TEA_SMTP_USER"),
+            ({"TEA_SMTP_FROM": "other@notify.teawheel.com"}, "TEA_SMTP_FROM"),
+            ({"TEA_SMTP_PASSWORD": self.secret}, "TEA_SMTP"),
+            ({"TEA_INPUT_SMTP_PASSWORD": ""}, "SMTP_PASSWORD"),
+            ({"TEA_INPUT_SMTP_PASSWORD": None}, "SMTP_PASSWORD"),
+            ({"MIGRATE_PASSWORD": self.secret}, "TEA_SECRET_SOURCE"),
+        ):
+            with self.subTest(setting=reported), self.assertRaisesRegex(
+                InvalidSetting, "^" + reported + "$"
+            ):
+                serving_inputs(values | changes, self.folder)
+        for profile in (
+            {"mode": "login-only", "username": "extra"},
+            {"mode": "account-mail"},
+            {"mode": "unexpected"},
+        ):
+            with self.subTest(profile=profile), self.assertRaises(InvalidSetting):
+                managed_mail_environment(profile)
+
+    def test_file_channel_remains_available(self):
+        for key, value in self.api.items():
+            (self.folder / key).write_text(value)
+        smtp = self.folder / "SMTP_PASSWORD"
+        with self.assertRaisesRegex(InvalidSetting, "^SMTP_PASSWORD$"):
+            serving_inputs(self.mail, self.folder)
+        smtp.write_text(self.secret)
+        values = self.mail.copy()
+        del values["TEA_SMTP_PORT"]
+        self.assertEqual(
+            serving_inputs(values, self.folder), self.api | {"SMTP_PASSWORD": self.secret},
+        )
+        with self.assertRaises(InvalidSetting):
+            serving_inputs(values | {"TEA_INPUT_SMTP_PASSWORD": self.secret}, self.folder)
+        with self.assertRaises(InvalidSetting):
+            serving_inputs(self.managed | self.mail, self.folder)
+        with self.assertRaisesRegex(InvalidSetting, "^SMTP_PASSWORD$"):
+            serving_inputs({}, self.folder)
+
+    def test_production_uses_validated_smtp_with_starttls(self):
+        env = self.managed | self.mail | {
+            "TEA_INPUT_SMTP_PASSWORD": self.secret,
+            "TEA_JOB": "api",
+            "DJANGO_SETTINGS_MODULE": "config.production",
+            "PUBLIC_ORIGIN": "https://www.teawheel.com",
+            "TEA_NEON_HOST": "ep-live.eu-central-1.aws.neon.tech",
+            "TEA_REMOVAL_BUCKET": "synthetic",
+        }
+        with (
+            patch.dict("os.environ", env, clear=True),
+            patch.dict(sys.modules, {"config.journal_identity": Mock()}),
+        ):
+            settings = runpy.run_module("config.production")
+        self.assertEqual(settings["EMAIL_HOST_PASSWORD"], self.secret)
+        self.assertEqual(settings["EMAIL_HOST"], "email-smtp.eu-central-1.amazonaws.com")
+        self.assertEqual(settings["EMAIL_PORT"], 587)
+        self.assertEqual(settings["EMAIL_HOST_USER"], "SyntheticSmtpUser")
+        self.assertEqual(settings["DEFAULT_FROM_EMAIL"], "accounts@notify.teawheel.com")
+        self.assertEqual(settings["EMAIL_BACKEND"], "django.core.mail.backends.smtp.EmailBackend")
+        self.assertTrue(settings["EMAIL_USE_TLS"])
+        self.assertEqual(settings["EMAIL_TIMEOUT"], 10)
+        self.assertEqual(settings["ACCOUNT_EMAIL_VERIFICATION"], "mandatory")

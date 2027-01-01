@@ -206,6 +206,23 @@ class PasswordTests(TestCase):
             self.post("password-reset/", {"email": _EMAIL}).status_code, 503
         )
         self.assertEqual(EmailAddress.objects.count(), 0)
+        guest = self.client.get("/api/v2/session/").json()["_actions"]
+        self.assertIn("sign-in-email", guest)
+        self.assertNotIn("sign-up-email", guest)
+        self.assertNotIn("reset-password", guest)
+        user = get_user_model().objects.create_user(
+            "reader", email=_EMAIL, password=_PASSWORD
+        )
+        address = EmailAddress.objects.create(user=user, email=_EMAIL, primary=True)
+        unverified_client = Client(enforce_csrf_checks=True)
+        response = self.post("sign-in/", self.credentials, unverified_client)
+        self.assertEqual(response.status_code, 503)
+        self.assertIsNone(unverified_client.get("/api/v2/session/").json()["user"])
+        address.verified = True
+        address.save(update_fields=["verified"])
+        self.assertEqual(
+            self.post("sign-in/", self.credentials).json()["state"], "signed-in"
+        )
 
     def test_reset_acknowledgement_does_not_expose_social_only_credentials(self):
         user = get_user_model().objects.create_user("social", email=_EMAIL)
