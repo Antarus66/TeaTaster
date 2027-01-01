@@ -20,7 +20,7 @@ Tea Wheel needs a low-cost way to deliver account verification and password rese
 
 ### Modified Capabilities
 
-None. The change supplies the delivery service anticipated by [email signup](../add-email-password-signup/specs/account-access/spec.md). Account behavior and release authority stay unchanged.
+None. The change supplies the delivery service anticipated by [email signup](../archive/2027-01-01-add-email-password-signup/specs/account-access/spec.md). Account behavior and release authority stay unchanged.
 
 ## Impact
 

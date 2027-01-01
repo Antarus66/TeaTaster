@@ -2,7 +2,7 @@
 
 ## Context
 
-See the [proposal](proposal.md), [review rules](specs/sensory-vocabulary/spec.md) and [publication rules](specs/wheel-catalog/spec.md). This design consumes the [placement model](../normalize-collection-memberships/design.md) and [typed vocabulary](../separate-sensory-vocabulary/design.md). Current clients intersect exact published IDs when switching wheels. Tasting validation, replay, history and public reads depend on those IDs.
+See the [proposal](proposal.md), [review rules](specs/sensory-vocabulary/spec.md) and [publication rules](specs/wheel-catalog/spec.md). This design consumes the [placement model](../2027-01-01-normalize-collection-memberships/design.md) and [typed vocabulary](../2027-01-01-separate-sensory-vocabulary/design.md). Current clients intersect exact published IDs when switching wheels. Tasting validation, replay, history and public reads depend on those IDs.
 
 ## Goals / Non-Goals
 

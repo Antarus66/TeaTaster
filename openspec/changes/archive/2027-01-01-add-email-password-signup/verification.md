@@ -15,7 +15,7 @@ The password subfeature uses the Accounts session method and purpose-bound proof
 
 ## Contract cases
 
-The [independent fixtures](../../../frontend/verification/api/password/cases.mjs) name each published success and problem. The [live flow](../../../frontend/verification/api/live/password/flow.mjs) collects independent validator evidence against a disposable Django gateway. Both JSON and negotiated JSON successes reach the same operation. Problems use `application/problem+json`.
+The [independent fixtures](../../../../frontend/verification/api/password/cases.mjs) name each published success and problem. The [live flow](../../../../frontend/verification/api/live/password/flow.mjs) collects independent validator evidence against a disposable Django gateway. Both JSON and negotiated JSON successes reach the same operation. Problems use `application/problem+json`.
 
 | Operation | Live outcomes covered |
 | --- | --- |

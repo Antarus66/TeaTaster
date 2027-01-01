@@ -1,6 +1,6 @@
 # Frontend verification for the three vocabulary migrations
 
-The [vocabulary split](../separate-sensory-vocabulary/design.md), [placement model](../normalize-collection-memberships/design.md) and [descriptor reviews](../deduplicate-sensory-descriptors/design.md) preserve v2 wire identities. The same frontend consumes all three stages.
+The [vocabulary split](../2027-01-01-separate-sensory-vocabulary/design.md), [placement model](../2027-01-01-normalize-collection-memberships/design.md) and [descriptor reviews](design.md) preserve v2 wire identities. The same frontend consumes all three stages.
 
 ## Contract review
 

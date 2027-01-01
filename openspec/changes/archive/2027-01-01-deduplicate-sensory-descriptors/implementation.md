@@ -1,6 +1,6 @@
 # Descriptor identity and migration verification
 
-The three changes were applied in order. The [vocabulary split](../separate-sensory-vocabulary/implementation.md) introduced typed identities. The [membership upgrade](../normalize-collection-memberships/implementation.md) separated occurrences from identities. The final change added reviewed equivalence and preserved issued UUIDs. The [squashed migration](../../../backend/tea/migrations/0018_squashed_0031_wheel_catalog.py) followed the working historical upgrade.
+The three changes were applied in order. The [vocabulary split](../2027-01-01-separate-sensory-vocabulary/implementation.md) introduced typed identities. The [membership upgrade](../2027-01-01-normalize-collection-memberships/implementation.md) separated occurrences from identities. The final change added reviewed equivalence and preserved issued UUIDs. The [squashed migration](../../../../backend/tea/migrations/0018_squashed_0031_wheel_catalog.py) followed the working historical upgrade.
 
 ## Local result
 
@@ -17,7 +17,7 @@ Writers were stopped for a PostgreSQL backup and cutover from 0028. The original
 | Applied decisions and aliases | 0 |
 | Pairs awaiting review | 4 |
 
-The repeat audit was identical. It found Lime (fruit and mineral), Muscat and Nutmeg, Skin and Leather, and Raw ground and Damp soil. Sandal and Sandalwood are captions for one UUID. Only synthetic decisions ran in disposable databases. Follow the [review procedure](../../../backend/DESCRIPTOR_REVIEW.md) for a separate, approved batch.
+The repeat audit was identical. It found Lime (fruit and mineral), Muscat and Nutmeg, Skin and Leather, and Raw ground and Damp soil. Sandal and Sandalwood are captions for one UUID. Only synthetic decisions ran in disposable databases. Follow the [review procedure](../../../../backend/DESCRIPTOR_REVIEW.md) for a separate, approved batch.
 
 ## Design review
 
@@ -31,7 +31,7 @@ The repeat audit was identical. It found Lime (fruit and mineral), Muscat and Nu
 
 ## Installation and recovery
 
-The [upgrade check](../../../testing/backend/squash_probe.py) compared direct installation with partial and populated histories. The Django states matched. PostgreSQL definitions matched for 171 columns, 114 constraints, 96 indexes, 12 triggers with their functions and one catalog view. The empty path omitted the three obsolete tables. Independent interruption probes recovered on both fresh and populated installations. Destructive downgrade was refused. The populated upgrade exercised both pre-catalog branches, a restored read-only database, previous-client behavior, purges and receipt replay. See the [operator instructions](../../../testing/backend/README.md#install-or-upgrade-the-wheel-catalog).
+The [upgrade check](../../../../testing/backend/squash_probe.py) compared direct installation with partial and populated histories. The Django states matched. PostgreSQL definitions matched for 171 columns, 114 constraints, 96 indexes, 12 triggers with their functions and one catalog view. The empty path omitted the three obsolete tables. Independent interruption probes recovered on both fresh and populated installations. Destructive downgrade was refused. The populated upgrade exercised both pre-catalog branches, a restored read-only database, previous-client behavior, purges and receipt replay. See the [operator instructions](../../../../testing/backend/README.md#install-or-upgrade-the-wheel-catalog).
 
 Fresh seeding twice produced the same descriptor keys, types, localized labels, retirement state, ordered collection trees, design settings and projected wheels as the local upgrade after normalizing generated UUIDs by seed. The local picker retained Citrus, one hidden wheel and its custom order. Fresh installations retain the Shino default and stock availability.
 

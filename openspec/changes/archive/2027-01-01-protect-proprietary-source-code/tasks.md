@@ -19,12 +19,12 @@ After group 1 own root LICENSE, attribution notices and the licensing section of
 
 The owner confirmed © 2022–2026 Andrii Tarusin for his original work.
 The legal handoff excludes third-party material, user content and unverified
-assets. [LegalFooter](../../../frontend/src/design-system/templates/Legal/LegalFooter.tsx)
+assets. [LegalFooter](../../../../frontend/src/design-system/templates/Legal/LegalFooter.tsx)
 reads the rights holder from the public profile and limits the claim in
 English, Ukrainian and Czech. Local builds used the development profile.
 Real contact, operator and publication details remain with the legal owner.
 
-The [manual inventory](../../../THIRD_PARTY_NOTICES.md) records the package
+The [manual inventory](../../../../THIRD_PARTY_NOTICES.md) records the package
 versions, shipped locations and holds. These are isolated review copies of
 `90e8e703ded2f826257935c6010df5f65d173ea8` with the notice changes.
 On 29 December 2026 the owner confirmed authorship of the project designs
@@ -50,7 +50,7 @@ local Docker image IDs. No candidate archive or deployed image was approved.
   digests. The rebuilt runner preserved these chunks, nine stylesheets and
   21 media files. The API preserved all 172 existing collected files and
   added three notice files. Eleven requests through a private, isolated
-  [gateway](../../../gateway.conf) returned HTTP 200 and matched the image
+  [gateway](../../../../gateway.conf) returned HTTP 200 and matched the image
   bytes, including both web notices and all three new API notices.
 - The amd64 and arm64 web builds matched byte for byte for public files,
   chunks, stylesheets and media. The API builds matched on all 175 static
@@ -68,7 +68,7 @@ local Docker image IDs. No candidate archive or deployed image was approved.
 - `npm run verify:frontend` passed architecture checks, formatting, lint,
   types, 358 unit tests and 332 Storybook checks. It stopped at 18 of 19
   boards. The 1,454 differing pixels on board 3 were confined to the four
-  legal links already rendered by [Header](../../../frontend/src/features/shell/components/Header.tsx)
+  legal links already rendered by [Header](../../../../frontend/src/features/shell/components/Header.tsx)
   at the base revision. The separate `npm run build` passed. The continuity
   check reported the same failed board. The legal UI and integration owners
   must review the final drawer against the selected design. No baseline changed.

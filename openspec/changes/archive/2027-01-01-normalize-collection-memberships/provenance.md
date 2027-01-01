@@ -15,7 +15,7 @@ result with the backup. The disposition hash covers the source member IDs,
 descriptor and family identities, positions, local labels, styles, retirement
 flags and destinations in this database. UUIDs vary between installations.
 
-The [reconciliation code](../../../backend/tea/features/wheels/seeding/reconciliation.py)
+The [reconciliation code](../../../../backend/tea/features/wheels/seeding/reconciliation.py)
 uses the same plan under the migration's source locks. It resolves parents
 within their collection, checks collisions across categories and leaves,
 and reads back all placement and member fields before archiving anything.
@@ -59,7 +59,7 @@ staging until consolidation validates the editions.
 | Interrupted installation before Czech review | The preview accounted for 132 staged wheel groups, 142 TeaRoom links and 280 draft links. All 422 original link IDs and local labels matched the physical 0030 rows before consolidation. |
 | Conflicting reference position | The read-only plan rejected the link. |
 
-The [upgrade check](../../../testing/backend/upgrade.py) takes an independent
+The [upgrade check](../../../../testing/backend/upgrade.py) takes an independent
 snapshot of the original tables, verifies that preview leaves it unchanged,
 then compares the original links with physical placements and members.
 After consolidation it checks the retained source IDs, archived records and
@@ -68,6 +68,6 @@ On seven independent copies of the post-review result, the check rejected
 a missing dormant member, a duplicate ID and changes to a local label, ring,
 key, placement position or descriptor UUID. In each trial the published
 trees stayed unchanged and the archive digest was recomputed.
-The [focused tests](../../../backend/tea/features/wheels/tests/test_reconciliation.py)
+The [focused tests](../../../../backend/tea/features/wheels/tests/test_reconciliation.py)
 cover pruned and root choices, repeated use, ambiguous ownership, exact keys,
 changed order and aliases, and a lookalike with unrelated UUIDs.

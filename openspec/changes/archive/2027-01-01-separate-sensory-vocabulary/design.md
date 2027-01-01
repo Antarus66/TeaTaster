@@ -66,7 +66,7 @@ For a new custom entry the existing editor supplies context. Use aroma for stand
 
 ### Keep one writable owner
 
-Keep the reference source attributes (optional parent to Family, position, color, ring, standalone) temporarily on the respective rich rows, including root leaves and unplaced entries. Preserve Placement and the FamilyAroma join until the [membership change](../normalize-collection-memberships/design.md) proves parity. Return a read-only union projection of the two roles for the legacy node list and translation review. Use fixed role literals for the existing leaf/category wire shape. This avoids two synchronized writable catalogs.
+Keep the reference source attributes (optional parent to Family, position, color, ring, standalone) temporarily on the respective rich rows, including root leaves and unplaced entries. Preserve Placement and the FamilyAroma join until the [membership change](../2027-01-01-normalize-collection-memberships/design.md) proves parity. Return a read-only union projection of the two roles for the legacy node list and translation review. Use fixed role literals for the existing leaf/category wire shape. This avoids two synchronized writable catalogs.
 
 Preserve Django URL names, content type identities, existing permissions, history, autocomplete, form fields and search through an unmanaged read projection and legacy admin registrations. Route writes through the existing atomic publication service, never through the projection. Keep the read-only aroma adapter and the family inline. Check discovery in `tea/models.py` and registration in `tea/admin.py`. Preserve the existing separation between catalog permission checks and the superuser-only named-wheel page, including CSRF.
 

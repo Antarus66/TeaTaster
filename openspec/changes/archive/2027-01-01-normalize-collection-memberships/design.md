@@ -2,7 +2,7 @@
 
 ## Context
 
-See the [proposal](proposal.md) and [catalog requirements](specs/wheel-catalog/spec.md). Start from the [verified vocabulary](../separate-sensory-vocabulary/design.md). Placement currently has a one-to-one family link and a parent family ID. FamilyAroma attaches members to a family globally. The reference editor separately rebuilds visible rows from source fields. Its broad deletion in `_reference_rows` could remove another collection's members once families are reusable.
+See the [proposal](proposal.md) and [catalog requirements](specs/wheel-catalog/spec.md). Start from the [verified vocabulary](../2027-01-01-separate-sensory-vocabulary/design.md). Placement currently has a one-to-one family link and a parent family ID. FamilyAroma attaches members to a family globally. The reference editor separately rebuilds visible rows from source fields. Its broad deletion in `_reference_rows` could remove another collection's members once families are reusable.
 
 ## Goals / Non-Goals
 

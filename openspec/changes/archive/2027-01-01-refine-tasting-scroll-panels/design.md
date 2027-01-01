@@ -2,7 +2,7 @@
 
 ## Context
 
-The [proposal](proposal.md) changes a shared component. The [live layout](specs/aroma-tasting-layout/spec.md) needs Celadon silk on two scrolls. [Saved tasting workspace](../../specs/tasting-wheel/spec.md#requirement-saved-tasting-workspace) explicitly requires woven bands. The same component also frames the tracing controls in Taste profile and 3D. A global restyle would change all four contexts.
+The [proposal](proposal.md) changes a shared component. The [live layout](specs/aroma-tasting-layout/spec.md) needs Celadon silk on two scrolls. [Saved tasting workspace](../../../specs/tasting-wheel/spec.md#requirement-saved-tasting-workspace) explicitly requires woven bands. The same component also frames the tracing controls in Taste profile and 3D. A global restyle would change all four contexts.
 
 ### Selected design
 
@@ -69,7 +69,7 @@ Editing Notes, revealing tea fields or errors, switching infusions, setting inte
 
 - **A moving reference** → Both stories use the real workspace. Capture the selected study and the original production example before integration. Compare permanent renders to those frozen images, since two running stories could share the same regression.
 - **Clipping or inconsistent spacing** → Compare equal-content frames, focus rings, scroll extents and endpoint clearance at wide, intermediate and compact sizes. Exercise long translated text, overflowing groups, missing backgrounds and resize with unsaved edits.
-- **Unrelated visual changes** → Expect live board differences only on 1, 10, 16 and 18 within panel decoration and its former shadows. Review actual diffs on both supported hosts. Protect the wheel, controls, phone boards 12 and 13, reviews 4 and 8 and all other boards. The macOS paper alternates for 1 and 18 depend on whole frames. Reassess them and the Linux wheel checks under the [verification guide](../../../frontend/verification/README.md) with unchanged tolerances.
+- **Unrelated visual changes** → Expect live board differences only on 1, 10, 16 and 18 within panel decoration and its former shadows. Review actual diffs on both supported hosts. Protect the wheel, controls, phone boards 12 and 13, reviews 4 and 8 and all other boards. The macOS paper alternates for 1 and 18 depend on whole frames. Reassess them and the Linux wheel checks under the [verification guide](../../../../frontend/verification/README.md) with unchanged tolerances.
 
 ## Migration Plan
 
