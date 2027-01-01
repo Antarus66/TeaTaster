@@ -206,7 +206,9 @@ class PasswordTests(TestCase):
             self.post("password-reset/", {"email": _EMAIL}).status_code, 503
         )
         self.assertEqual(EmailAddress.objects.count(), 0)
-        guest = self.client.get("/api/v2/session/").json()["_actions"]
+        guest = self.client.get(
+            "/api/v2/session/", HTTP_ACCEPT="application/vnd.tea-taster+json"
+        ).json()["_actions"]
         self.assertIn("sign-in-email", guest)
         self.assertNotIn("sign-up-email", guest)
         self.assertNotIn("reset-password", guest)
