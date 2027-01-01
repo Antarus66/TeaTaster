@@ -21,7 +21,7 @@ Owner: coordinator. Paths: `AGENTS.md` and the local procedure. Start after task
 Owner: coordinator. Depends on groups 1 and 2. Own shared workflow and agent rule edits.
 
 - [ ] 3.1 Run the complete local procedure in an isolated worktree. Record check results and any unavailable dependencies.
-- [ ] 3.2 Verify the protected main release contract, workflow pin, and artifact paths. Verify concurrent worktree isolation.
+- [ ] 3.2 Verify the protected main release contract and artifact paths. Prepare the independently approved workflow pin update. Verify concurrent worktree isolation.
 - [ ] 3.3 Verify the fast GitHub check and branch protection migration in the repository. Record timings and rollback steps.
 - [ ] 3.4 Validate OpenSpec and all affected workflow checks. Review the final change against each requirement.
 
