@@ -17,7 +17,8 @@ from dispatch import check_repository, verified_tip
 from github_reader import GitHub, WORKFLOWS
 from hosted_gate import Gate
 from hosted_images import register
-from hosted_service import inspect_service, replace, compatible
+from hosted_mail import binding
+from hosted_service import inspect_service, replace, compatible, check_mail
 from journal import unique
 from provider.edge_jobs import HOST
 from provider.tea_host import parameter
@@ -155,7 +156,16 @@ class Update:
             "Check compatibility. Use the maintenance procedure for incompatible changes.",
             flush=True,
         )
-        compatible(old_sha, self.revision)
+        activation = self.profile.get("activate_mail")
+        compatible(old_sha, self.revision, activation is not None)
+        if activation is not None:
+            check_mail(
+                self.lightsail,
+                SERVICE,
+                previous,
+                activation,
+                binding(self.profile, self.client),
+            )
         tag = self.gate.verify("open", previous["deployment"])
         print("Check the CI build and register its images.", flush=True)
         registration = register(self.github, self.lightsail, self.revision, SERVICE)
@@ -182,7 +192,7 @@ class Update:
             and predecessor(self.store, state, previous, self.profile)
             == plan["previous_sha"]
         )
-        compatible(plan["previous_sha"], self.revision)
+        compatible(plan["previous_sha"], self.revision, "activate_mail" in self.profile)
         self.gate.verify("open", previous["deployment"], plan["gate"])
         self.verify(plan)
         authorize(self.github, self.run, self.revision, "close")
@@ -253,6 +263,11 @@ class Update:
             registered=registration["registered"],
             images=registration["images"],
         )
+        activation = self.profile.get("activate_mail")
+        if activation is not None:
+            candidate.update(
+                configuration=activation["target"], password_mode="account-mail"
+            )
         locked()
         source = previous["deployment"]
         etag = closed["gate"]
@@ -271,7 +286,14 @@ class Update:
         fenced()
         if stage == "replace":
             print("Replace the images on the existing service.", flush=True)
-            live = replace(self.lightsail, SERVICE, previous, registration, key, fenced)
+            mail = (
+                (activation, binding(self.profile, self.client), candidate)
+                if activation
+                else None
+            )
+            live = replace(
+                self.lightsail, SERVICE, previous, registration, key, fenced, mail=mail
+            )
             require(live == candidate)
             self.store.write(self.prefix + "private", dict(live=live))
             return
@@ -289,6 +311,7 @@ class Update:
                 previous,
                 previous["deployment"],
                 fenced,
+                mail=(activation, None, previous) if activation else None,
             )
             require(restored == dict(previous, version=candidate["version"] + 1))
             print("Restored the previous images. Public access remains closed.")
@@ -320,6 +343,7 @@ class Update:
             live["endpoint"],
             check,
             restoring=restoring,
+            password_mode=live.get("password_mode", "disabled"),
         )
         try:
             opened = now()
