@@ -230,6 +230,9 @@ test('Ripple pools follows edits and keeps its rim in both projections', async (
   expect(changed !== added).toBe(true);
   await wheel.click();
   await note.press('Enter');
+  await expect(page.getByRole('slider')).toBeVisible();
+  await page.getByRole('slider').press('Escape');
+  await page.getByRole('button', { name: /Remove Mown grass/i }).click();
   expect((await profile(4)) === before).toBe(true);
   await tab(page, 'Taste evolution 3D').click();
   const tower = page.locator('[data-ready="3d"]');
