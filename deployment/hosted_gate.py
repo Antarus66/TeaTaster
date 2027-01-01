@@ -23,9 +23,9 @@ def observe(probe, **kwargs):
             time.sleep(2)
 
 
-def private_journey(cookie, private_check):
+def private_journey(cookie, private_check, password_mode):
     try:
-        observe(edge.public_journey, cookie=cookie)
+        observe(edge.public_journey, cookie=cookie, password_mode=password_mode)
         edge.observe_denial()
         if private_check is not None:
             require(private_check(cookie) is not False)
@@ -68,7 +68,7 @@ class Gate:
 
     def admit(
         self, previous_deployment, new_deployment, closed_etag, endpoint, check,
-        *, private_check=None, restoring=False,
+        *, private_check=None, restoring=False, password_mode="disabled",
     ):
         """check() must raise on lost authority or drift. Retain the lock on errors."""
         require(domain(endpoint, "endpoint").endswith(".cs.amazonlightsail.com"))
@@ -96,9 +96,9 @@ class Gate:
                 )
                 require(before[1] == tag)
                 if mode == "test":
-                    private_journey(cookie, private_check)
+                    private_journey(cookie, private_check, password_mode)
                 else:
-                    observe(edge.public_journey)
+                    observe(edge.public_journey, password_mode=password_mode)
                 origin_denied(endpoint)
                 require(check() is not False)
                 after = edge.gate(

@@ -8,6 +8,7 @@ import time
 from provider.edge_jobs import HEX, HOST
 from recovery import source
 from release import ROOT, digest
+from config.mail_settings import password_state
 
 ROLES = {"api", "web", "gateway"}
 MAINTENANCE = (
@@ -130,6 +131,10 @@ def _read(lightsail, service):
         configuration=digest(settings),
         endpoint=endpoint[1],
     )
+    # Keep existing disabled release records byte-compatible.
+    login, mail = password_state(api)
+    if login:
+        identity["password_mode"] = "account-mail" if mail else "login-only"
     return identity, settings, registry
 
 
