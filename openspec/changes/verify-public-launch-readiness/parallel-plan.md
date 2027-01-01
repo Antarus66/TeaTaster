@@ -9,7 +9,7 @@ Start with the [154-item scope matrix](coverage.md). Use [dispatch.json](dispatc
 ID | Proposal | Work | Technical decisions | First dependencies
 --- | --- | --- | --- | ---
 1 | [Application identity](../archive/2026-12-27-centralize-application-identity/proposal.md) | [7 tasks](../archive/2026-12-27-centralize-application-identity/tasks.md) | [Design](../archive/2026-12-27-centralize-application-identity/design.md) | None
-2 | [Source ownership](../protect-proprietary-source-code/proposal.md) | [5 tasks](../protect-proprietary-source-code/tasks.md) | [Design](../protect-proprietary-source-code/design.md) | None
+2 | [Source ownership](../archive/2027-01-01-protect-proprietary-source-code/proposal.md) | [5 tasks](../archive/2027-01-01-protect-proprietary-source-code/tasks.md) | [Design](../archive/2027-01-01-protect-proprietary-source-code/design.md) | None
 3 | [Public legal information](../archive/2026-12-28-publish-legal-information/proposal.md) | [16 tasks](../archive/2026-12-28-publish-legal-information/tasks.md) | [Design](../archive/2026-12-28-publish-legal-information/design.md) | 1, 2, 6 policy, integrated Czech support
 4 | [Terms acceptance](../archive/2026-12-28-implement-legal-document-acceptance/proposal.md) | [16 tasks](../archive/2026-12-28-implement-legal-document-acceptance/tasks.md) | [Design](../archive/2026-12-28-implement-legal-document-acceptance/design.md) | 3 documents, 8 provider proof, 6 recovery
 5 | [One account page](../archive/2026-12-28-implement-account-data-management/proposal.md) | [23 tasks](../archive/2026-12-28-implement-account-data-management/tasks.md) | [Design](../archive/2026-12-28-implement-account-data-management/design.md) | 3 for layout. Add 4, 6 and 7 for live operations

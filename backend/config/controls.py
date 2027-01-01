@@ -72,6 +72,7 @@ def discovery(data, pending=False, password_review=False):
                 "sign-in", reverse("provider-login", args=[provider])
             )
             for provider in settings.PROVIDERS
+            if data["feature_flags"]["auth_" + provider]
         }
         if settings.PASSWORD_AUTH:
             actions["sign-in-email"] = form("sign-in-email", route("password-login"))

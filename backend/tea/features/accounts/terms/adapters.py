@@ -4,13 +4,14 @@ from allauth.account.adapter import get_adapter as get_account_adapter
 from allauth.socialaccount.adapter import get_adapter
 from allauth.socialaccount.internal.flows.signup import complete_social_signup
 from allauth.socialaccount.models import SocialAccount, SocialLogin
-from django.conf import settings
 from django.contrib.auth import SESSION_KEY
 from django.contrib.sessions.models import Session
 from django.core.exceptions import PermissionDenied
 from django.middleware.csrf import rotate_token
 from django.utils.crypto import salted_hmac
 from django.utils.timezone import now
+
+from config.feature_flags import sign_in_enabled
 
 _PENDING = "tea_registration"
 _SECONDS = 900
@@ -21,7 +22,7 @@ def _binding(session):
 
 
 def start_registration(request, sociallogin):
-    if sociallogin.account.provider not in settings.PROVIDERS:
+    if not sign_in_enabled(sociallogin.account.provider):
         raise PermissionDenied
     session = request.session
     session.cycle_key()
@@ -47,8 +48,9 @@ def _available_provider(verified):
     return (
         isinstance(provider, dict)
         and isinstance(account, dict)
-        and provider.get("id") in settings.PROVIDERS
-        and provider["id"] == account.get("provider")
+        and isinstance(key := provider.get("id"), str)
+        and key == account.get("provider")
+        and sign_in_enabled(key)
     )
 
 

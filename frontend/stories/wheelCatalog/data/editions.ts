@@ -178,6 +178,9 @@ const examples = {
     ),
     variants: {
       wheel: {
+        'Mobile · Turning quarter': 'tea-views-mobile-wheel--a',
+        'Mobile · Family circle': 'tea-views-mobile-wheel--b',
+        'Mobile · Aroma finder': 'tea-views-mobile-wheel--c',
         Original: `${live}shino`,
         'TeaWheel · Spring Mist': 'pages-review--current-shino',
         'Quiet wheel': 'pages-prototypes-quiet-wheel--j',

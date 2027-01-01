@@ -3,12 +3,13 @@
 ## MODIFIED Requirements
 
 ### Requirement: Guest home
-The guest home at `/` SHALL introduce tasting with three equally prominent sample wheels, numbered stages, a visible downward cue, Start tasting without an account and header sign-in. Only an established guest session SHALL see this introduction.
+The guest home at `/` SHALL introduce tasting with Shino as the largest of three sample wheels, numbered stages, a visible downward cue, Start tasting without an account and header sign-in. Only an established guest session SHALL see this introduction.
 
 #### Scenario: First visit
 - **WHEN** a guest opens home at 1440 × 900
 - **THEN** the header, Wheel, 2D profile and 3D evolution steps, “Name what you taste.” heading, sample instructions, aroma controls, three complete drawings with captions, Start tasting, no-account hint and next-step cue fit together in the first viewport
-- **AND** Citrus, Ripple pools and Cloudy Mountains appear left to right at the same diameter regardless of the live default, with no Tea Room drawing, wheel picker or upgrade action
+- **AND** Citrus, Shino and Ripple pools appear from left to right. Their complete square artworks occupy 27%, 46% and 27% of their combined width, excluding gaps, within pixel rounding
+- **AND** the same order and size relationship holds above 820 CSS pixels in Wheel, 2D profile and 3D evolution, including after resizing or moving between stages
 
 #### Scenario: Returning guest
 - **WHEN** a guest with an available draft opens home
@@ -17,7 +18,8 @@ The guest home at `/` SHALL introduce tasting with three equally prominent sampl
 
 #### Scenario: Narrow guest home
 - **WHEN** the guest visits at 320 × 568, 390 × 844 or 768 × 1024 in English, Ukrainian or Czech
-- **THEN** Citrus and Ripple pools share the first row and Cloudy Mountains is centered below at the same size
+- **THEN** at widths up to and including 820 CSS pixels Shino is centered across the first row, with Citrus below on the left and Ripple pools below on the right, each about 42% of Shino’s artwork width
+- **AND** all three stages preserve the arrangement, square artwork bounds and visible captions
 - **AND** the localized steps, actions, sample controls and scroll direction stay clear without hover, overlapping targets or horizontal scrolling
 - **AND** a short viewport allows vertical access to all content, including the legal footer
 
@@ -27,19 +29,15 @@ The guest home at `/` SHALL introduce tasting with three equally prominent sampl
 - **WHEN** an authenticated member opens home
 - **THEN** the member sees their history and existing actions without the guest introduction
 
-## ADDED Requirements
-
 ### Requirement: Shared guest sample
-The three designs SHALL depict the same eight-infusion Dian Hong example from Choose a wheel. Guests SHALL be able to toggle aromas directly on any of the three flat wheels and see the resulting selection across all three designs. Dark honey, Malt and Cocoa powder SHALL remain available as shortcuts in every pose. Sample edits SHALL stay on the guest page and remain independent of tasting drafts.
+The three designs SHALL depict the same fixed eight-infusion Yunnan Dian Hong example. Guests SHALL be able to change Dark honey, Malt and Cocoa together across all three designs without choosing a wheel or accessing private data.
 
 #### Scenario: Try removing and restoring notes
 - **WHEN** a guest first opens the sample
-- **THEN** the aromas from the original infusions are selected across the wheels, with accessible pressed states
+- **THEN** all three notes are selected, with accessible pressed states, text and corresponding aroma colors
 - **WHEN** a guest toggles a note by keyboard, touch or pointer
-- **THEN** all three designs remove or restore that note wherever it originally occurred, preserving the other points and infusion order
-- **AND** turning all three shortcuts off leaves the other sample aromas selected
-- **WHEN** a guest selects an aroma absent from the original sample
-- **THEN** it appears in the first infusion across all three designs
+- **THEN** the control visibly changes beyond color and all three views remove or restore that note wherever it originally occurred, preserving the other points and infusion order
+- **AND** turning all three off leaves the other sample data intact and each control available
 
 #### Scenario: Revisit the example
 - **WHEN** a guest changes stage, language, viewport or scroll direction
@@ -56,7 +54,7 @@ Ordinary vertical scrolling SHALL move the three drawings together from wheel to
 
 #### Scenario: Discover and follow the sequence
 - **WHEN** a visitor scrolls down from the wheels
-- **THEN** the drawings stay aligned, transition through the same forms as the wheel chooser and settle on eight layers with the earliest infusion at the bottom
+- **THEN** the drawings stay aligned, transition through the same forms as the wheel chooser and settle into their distinctive 3D forms with the earliest infusion at the bottom and all eight infusions represented
 - **AND** the current numbered step, heading, explanation and directional cue track the view, with a return cue in 3D
 
 #### Scenario: Rotate one sample

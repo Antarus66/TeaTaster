@@ -15,6 +15,12 @@ The service SHALL require explicit acceptance of the current terms before comple
 - **AND** creation stays unavailable until the person agrees
 - **AND** the service preserves guest work without an automatic save
 
+#### Scenario: First verified password sign-in
+- **WHEN** a person verifies their email, signs in with their password and has no acceptance receipt
+- **THEN** the existing first-registration review offers the current terms and an unchecked acceptance control
+- **AND** the service requires a valid acceptance before granting member privileges
+- **AND** an accepted decision records the same auditable receipt as social registration and preserves the local tasting without saving it automatically
+
 #### Scenario: Bypass or cancellation
 - **WHEN** a pending or unidentified visitor cancels, skips the step or sends an unchecked decision
 - **THEN** the visitor gains no new member privileges and no acceptance is recorded
