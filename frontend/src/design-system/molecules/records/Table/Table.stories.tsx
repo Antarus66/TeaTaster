@@ -34,41 +34,62 @@ const rows = [
   },
 ];
 export const Records: Story = { args: { caption: 'Membership grants', columns, rows } };
+function StateExample({ kind }: { kind: 'empty' | 'loading' | 'failure' | 'stale' }) {
+  const { i18n } = useTranslation();
+  const messages = {
+    en: [
+      'No grants found',
+      'Loading grants',
+      'Grants could not be loaded',
+      'Changes were not saved. Refresh and try again.',
+    ],
+    ua: [
+      'Доступ не знайдено',
+      'Завантаження доступу',
+      'Не вдалося завантажити доступ',
+      'Зміни не збережено. Оновіть сторінку та спробуйте ще раз.',
+    ],
+    cs: [
+      'Žádná oprávnění',
+      'Načítání oprávnění',
+      'Oprávnění se nepodařilo načíst',
+      'Změny nebyly uloženy. Obnovte stránku a zkuste to znovu.',
+    ],
+  };
+  const language = i18n.language === 'ua' ? 'ua' : i18n.language === 'cs' ? 'cs' : 'en';
+  const index = { empty: 0, loading: 1, failure: 2, stale: 3 }[kind];
+  return (
+    <>
+      <Table
+        caption={
+          language === 'ua'
+            ? 'Наданий доступ'
+            : language === 'cs'
+              ? 'Členská oprávnění'
+              : 'Membership grants'
+        }
+        columns={columns}
+        rows={kind === 'stale' ? rows : []}
+      />
+      <p role={index > 1 ? 'alert' : 'status'}>{messages[language][index]}</p>
+    </>
+  );
+}
 export const Empty: Story = {
   args: { caption: 'Membership grants', columns, rows: [] },
-  render: (args) => (
-    <>
-      <Table {...args} />
-      <p role="status">No grants found</p>
-    </>
-  ),
+  render: () => <StateExample kind="empty" />,
 };
 export const Loading: Story = {
   args: { caption: 'Membership grants', columns, rows: [] },
-  render: (args) => (
-    <>
-      <Table {...args} />
-      <p role="status">Loading grants</p>
-    </>
-  ),
+  render: () => <StateExample kind="loading" />,
 };
 export const Failure: Story = {
   args: { caption: 'Membership grants', columns, rows: [] },
-  render: (args) => (
-    <>
-      <Table {...args} />
-      <p role="alert">Grants could not be loaded</p>
-    </>
-  ),
+  render: () => <StateExample kind="failure" />,
 };
 export const StaleSave: Story = {
   args: { caption: 'Membership grants', columns, rows },
-  render: (args) => (
-    <>
-      <Table {...args} />
-      <p role="alert">Changes were not saved. Refresh and try again.</p>
-    </>
-  ),
+  render: () => <StateExample kind="stale" />,
 };
 
 function Matrix() {
