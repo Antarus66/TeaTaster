@@ -1,12 +1,16 @@
 ---
 name: openspec-parallel-apply
-description: Coordinate parallel implementation of multiple approved Tea Taster OpenSpec changes from one Codex conversation. Use for explicit parallel apply, batch implementation with subagents in Git worktrees, or a read-only preview of the batch schedule.
+description: Default coordinator for authorized Tea Taster OpenSpec Apply, including one change. Dispatch small independent task packets asynchronously to parallel agents in isolated worktrees. Also use for explicit parallel apply, batch implementation or a read-only schedule preview.
 ---
 
 # Parallel OpenSpec implementation
 
 Act as the coordinator. Own scheduling, integration, verification and archiving.
 Use real subagents for independent work. Keep the user in this conversation.
+Async means dispatching ready packets and handling completion events while other
+packets run in the active conversation; it does not promise unattended execution
+after the turn ends. Maximize useful parallel work within actual agent capacity,
+exclusive write ownership, dependencies and isolated resources.
 
 ## Interpret the request
 
@@ -19,9 +23,11 @@ Use real subagents for independent work. Keep the user in this conversation.
   worktrees, launch workers, run builds or archive in that mode.
 - **Leave open** skips both spec sync and archive. Otherwise aim to archive
   verified work. Respect user limits on concurrency, commits and integration.
-- Execution includes local branches, worktrees, scoped commits and merges into
-  a dedicated integration branch. Never push, deploy, publish, merge into the
-  original branch, or discard unrelated work. Do not run deployment hooks.
+- Execution uses a separate task branch/worktree and PR per change, with worker
+  branches/worktrees per packet. Follow repository AGENTS.md for checks, commits,
+  pushes, PRs and authorized merges. Never merge a PR containing a proposal until
+  that change is applied, verified and archived. A leave-open request keeps its
+  PR unmerged. Do not deploy, publish a release or discard unrelated work.
 
 ## Discover and schedule
 
@@ -44,8 +50,11 @@ Use real subagents for independent work. Keep the user in this conversation.
    implementation** note under Impact from [Propose](../openspec-propose/SKILL.md),
    the design contracts and task ordering. Recheck them against the current
    base and all active plans. Derive missing details for older plans and
-   report any changed assumptions. Independent task groups stay with their
-   change's worker. Separate required ordering from potential overlap.
+   report any changed assumptions. Split even one change into bounded task
+   packets where independent ownership permits. Each packet names task IDs,
+   prerequisites, exclusive paths, context inputs, acceptance checks and evidence.
+   Keep coupled tasks together and explain groups that must run serially.
+   Separate required ordering from potential overlap.
    Check shared APIs, schemas, migrations, UI components,
    routes, lockfiles, runtime resources and requirements. For Tea Taster inspect
    token and component consumers, shared page styles and browser fixtures.
@@ -55,13 +64,17 @@ Use real subagents for independent work. Keep the user in this conversation.
    state. Prioritize long dependency chains and changes that unblock others.
    Assign one owner to each shared contract or serialize conflicting edits.
    Allow concurrent consumers only against a stable agreed interface.
-   In execution mode continue immediately with eligible work.
+   Discovery stays read-only, including lifecycle handling. In execution mode
+   continue immediately with preparation for eligible work.
 
 ## Prepare a reproducible base
 
 - Choose a unique batch ID. Create a sibling directory outside the repository
-  for this batch. Use `git worktree add -b codex/parallel-integration-<id> <path> <original-sha>`
-  for a separate integration checkout. Leave the user's checkout and index intact.
+  for this batch. Use `git worktree add -b codex/<id>/<change>-integration <path> <original-sha>`
+  for a separate integration checkout per change and its PR. For dependent changes,
+  base the next branch on the verified prerequisite and keep its PR based on that
+  branch until the prerequisite lands; then retarget to main and verify scope.
+  Leave the user's checkout and index intact.
   Run all subsequent writes in batch worktrees. Never reuse an occupied path,
   force a checkout, stash user work or reset a user's branch.
 - Compare approved artifacts with the base. For uncommitted plans, copy only
@@ -72,9 +85,14 @@ Use real subagents for independent work. Keep the user in this conversation.
   secrets, local environments or unrelated edits. If required implementation
   lives elsewhere, locate its authorized commit or isolate the affected blocker.
 - Verify the selected plans and sibling skills are visible in integration.
-  Run baseline checks there. Record the last verified integration SHA.
-  For each dispatch create a fresh worker worktree with
-  `git worktree add -b codex/<id>/<change> <worker-path> <verified-sha>`.
+  Run baseline checks there. In that change's integration checkout, the
+  coordinator follows leaf Apply steps 1–5, reads all current `contextFiles`, and
+  handles `lifecycle.before` once per start/resume before implementation edits.
+  Workers never repeat these actions. Honor CLI blocked states and lifecycle
+  errors before dispatch; a summary never replaces required reads. Review and
+  commit any authorized lifecycle writes before recording the verified base.
+  Record the last verified integration SHA. For each dispatch create a fresh worker worktree with
+  `git worktree add -b codex/<id>/<change>-<packet> <worker-path> <verified-sha>`.
   Supply absolute paths. Git worktrees share refs and objects.
 - Allocate distinct Compose project names, ports, disposable databases,
   build outputs and browser sessions. Follow README.md test overrides, replacing
@@ -83,40 +101,47 @@ Use real subagents for independent work. Keep the user in this conversation.
 
 ## Dispatch and replenish
 
-Keep a coordinator ledger with change, state, prerequisites, owner, path,
-branch, base, result SHA, checks and blockers. Track pending, blocked, ready,
-implementing, reviewing, integrating, verifying, completed and archived work.
+Keep a compact coordinator ledger with change, packet/task IDs, state,
+prerequisites, owner, exclusive paths, worktree, branch, verified base, result SHA,
+checks and blockers. Track pending, blocked, ready, implementing, reviewing,
+integrating, verifying, completed and archived work. Store detailed evidence in
+files and reference it by path and SHA instead of retaining full logs in context.
 
-Use the actual available agent slots, up to ten concurrent workers by default.
-Count the coordinator and other live agents against runtime limits. Reuse idle
-agents with fresh assignments where supported. Never ask the user to open
-additional windows. If delegation is unavailable, state the limitation and
-execute eligible work serially in the isolated checkouts.
+Use all available slots for useful independent packets, discovery or review,
+counting the coordinator and other live agents against runtime limits. Do not
+assume ten workers or create agents without bounded work. Prefer fresh agents
+with self-contained narrow assignments and no inherited conversation where the
+runtime supports it. Reuse an idle agent only when its existing context is useful;
+otherwise retire it before replacing it within capacity. Do not change models
+without user authorization. If delegation is unavailable or execution is explicitly
+serial, report the reason and execute eligible packets serially in isolation.
 
 Send each worker this assignment with all placeholders filled in:
 
-> Implement only <change> in <absolute-path> on <branch> at <base-sha>.
-> Ownership boundaries and shared contracts are <constraints>. Use <resources>.
+> Implement only <change>, packet <id>, task IDs <ids>, in <absolute-path>
+> on <branch> at <verified-base-sha>. Prerequisites are <verified-results>.
+> Exclusive write paths are <paths>; shared contracts are <interfaces>.
+> Read applicable AGENTS.md, the leaf openspec-apply-change skill in packet mode,
+> and these authoritative context paths: <minimum-paths>. Acceptance criteria
+> and required checks are <criteria-and-commands>. Use <isolated-resources>.
 > Before editing verify Git root, branch, HEAD and OpenSpec root in that path.
-> Use explicit working directories for every command and absolute edit paths.
-> Read local instructions and follow the sibling openspec-apply-change skill
-> for this exact change, including lifecycle handling and task tracking.
-> Leave selected prototypes intact. Reserve their final comparison, cleanup
-> and cleanup checkbox for the coordinator. Report IDs, paths and gaps.
-> Respect the design and existing conventions. Implement other remaining tasks,
-> add tests, confirm checkboxes against actual results and review the diff.
-> Run affected tests, lint, type checks, builds and openspec validate <change>.
-> Escalate conflicts or missing decisions to the coordinator. Continue independent
-> tasks when safe. Do not change other plans, sync main specs, archive, merge,
-> push, spawn agents or edit outside your worktree. Stage only owned files.
-> Commit locally and report change, branch, SHA, progress, files, commands and
-> results, shared contract effects, risks and integration instructions.
+> Use explicit working directories and absolute edit paths. Check current Apply
+> state; stop on blocked state or lifecycle errors. Request missing context.
+> Do not redispatch, expand scope, change canonical task checkboxes or plans,
+> run lifecycle actions, remove selected prototypes, sync specs, archive, merge,
+> push or edit outside your owned paths/worktree. The coordinator owns those.
+> Commit only owned files. Return task IDs, branch, base/result SHAs, changed
+> paths, acceptance evidence, check commands/results, evidence paths, blockers,
+> shared contract effects and integration notes. Keep the report concise;
+> leave detailed logs in referenced files. Report incomplete tasks explicitly.
 
-While workers run, review returned work and prepare cross-feature checks.
-Wait for completion events when no useful work remains. Refill free slots as
-soon as eligible work exists. Release hard dependencies only after successful
-integration checks. If a worker stalls or fails, inspect its checkout and
-preserve progress before reassignment. Never assign two writers to one tree.
+Dispatch all ready nonconflicting packets immediately. While they run, review
+returned work, integrate finished packets and prepare cross-feature checks.
+Refill free slots as soon as eligible work exists; do not wait for a whole wave.
+Wait for completion events only when no useful coordinator work remains. Release
+hard dependencies only from a committed integration SHA with passing relevant
+checks. If a worker stalls or fails, inspect and preserve its checkout and commits
+before reassignment. Never assign two writers to one tree or overlapping paths.
 Continue independent work while resolving blockers. Report progress concisely.
 
 ## Integrate and verify
@@ -129,8 +154,15 @@ Continue independent work while resolving blockers. Report progress concisely.
    Merge the reviewed SHA with `git merge --no-ff --no-commit <sha>`, inspect
    the combined diff, resolve conflicts according to both plans and run affected
    checks before committing. Handle already-integrated work without empty commits.
-   On failure repair and retest or abort the pending batch merge, retaining
+   On failure repair and retest or abort the pending packet merge, retaining
    worker commits. Never dispatch from a failing or uncommitted merge.
+   Only the coordinator writes canonical task checkboxes: after reviewing and
+   integrating acceptance evidence, refresh Apply instructions, verify each
+   returned sourcePath/line and description, update only fully satisfied tasks,
+   then refresh instructions to confirm progress. Workers reporting success is
+   insufficient. Complete `lifecycle.completed` once using the initial leaf Apply
+   response only after the whole change meets its completion rules; never on
+   packet completion, blocked state or pause.
 3. After integration verify combined behavior, failure cases and regressions.
    Use current README.md and package scripts for frontend lint, typecheck,
    unit tests, production build, Django tests, migrations and browser journeys.
@@ -157,13 +189,23 @@ Surface unresolved choices together where possible. Never force an incomplete
 archive or overwrite another requirement. Verify and commit each scoped archive
 and spec update. Revalidate the final OpenSpec tree.
 
+For each change, push its scoped branch and open or update its separate PR.
+Proposal-only PRs remain open. After Apply, verification and archive, satisfy
+required PR checks and approvals and merge when authorized by repository policy.
+Immediately after GitHub confirms each merge, run `git pull --ff-only origin main`
+in the local main checkout before reporting completion or starting another task.
+Preserve edits and verify `git merge-base --is-ancestor <merge-sha> HEAD` there.
+If blocked, report the exact edited files or divergence and leave them intact.
+
 Stop only batch-owned services. Remove only clean worker worktrees created
 by this run whose tips are ancestors of integration, checking with
 `git merge-base --is-ancestor`. Preserve unresolved work, existing worktrees,
 the integration checkout and branch. Never force cleanup.
 
-Report results per change, integration path, branch and SHA, local commits,
-checks and failures, conflicts, remaining blockers, archives and cleanup.
+Report results per change and packet, integration path, branch and SHA, PR link,
+checks and failures, conflicts, remaining blockers, archives, cleanup and the
+verified local main status. Distinguish packet completion, integrated behavior,
+archive status and PR merge status.
 Give review commands comparing original SHA to integration. Flag any original
 untracked plans still present and explain how they affect later checkout or
 merge. Do not remove them from the user's checkout.

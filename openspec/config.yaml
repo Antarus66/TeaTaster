@@ -13,6 +13,11 @@ context: |
   For backend work, read backend/AGENTS.md and openspec/architecture.md#backend-architecture.
   Identify the owning feature, current callers and existing contracts during exploration.
   Apply both sets of rules to mixed changes.
+  Plan for asynchronous Apply by default using .agents/skills/openspec-parallel-apply/SKILL.md,
+  including one change. Prefer small independent task packets and narrow worker context,
+  filling available agent capacity within dependency, write ownership and resource limits.
+  Planning does not authorize implementation. Keep proposal PRs open until the change
+  is applied, verified and archived; then satisfy required checks and approvals before merge.
 
 rules:
   proposal:
@@ -24,6 +29,7 @@ rules:
     - For frontend work, follow frontend/ARCHITECTURE.md and justify boundaries using readability, predictability, cohesion and coupling. Describe TypeScript contracts and effects.
     - For backend work, describe dependencies, ownership, access, transactions and compatibility.
   tasks:
+    - Plan small asynchronous Apply packets with stable task IDs, prerequisites, exclusive write paths, shared contracts, minimum authoritative context, acceptance checks and result evidence. Name the coordinator for canonical task updates, lifecycle actions and integration; serialize coupled writes and explain serial groups.
     - For API contracts follow .agents/skills/tea-taster-api-types/SKILL.md and include a task for each affected feature after npm run api:generate to run npm run api:test and strict npm run api:verify against the updated endpoints before completion.
     - For frontend work, follow frontend/ARCHITECTURE.md and complete shared work first. Include architecture checks, stories, behavior verification and review evidence.
     - For backend work, identify prerequisites, exclusive paths, tests and integration checks.
@@ -31,6 +37,7 @@ rules:
 operations:
   apply:
     guidance:
+      - Use .agents/skills/openspec-parallel-apply/SKILL.md as the default coordinator for authorized Apply, even for one change. Dispatch small ready packets asynchronously within actual agent capacity, integrate and verify before releasing dependencies, and preserve the leaf Apply CLI state and lifecycle rules. Respect explicit serial requests and report unavailable delegation.
       - For API contracts follow .agents/skills/tea-taster-api-types/SKILL.md and after npm run api:generate run npm run api:test and strict npm run api:verify from frontend/ for each affected feature during implementation and again before completion. Block sign-off on missing or failing evidence.
       - For frontend work, follow frontend/ARCHITECTURE.md. Run npm run verify:frontend and affected browser journeys from frontend.
       - For frontend work, record paths, four quality decisions, TypeScript findings, exceptions, results and gaps.
