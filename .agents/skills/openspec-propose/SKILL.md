@@ -170,16 +170,22 @@ In both branches, never create the root as a side effect: do not run `openspec i
 After completing all artifacts, summarize:
 - Change name and location
 - List of artifacts created with brief descriptions, plus any conditional artifact you skipped and why
-- What can start independently, what must wait and which shared edits need coordination
+- What can start independently, what must wait, packet boundaries and which shared edits need coordination
 - Report artifact readiness separately from implementation blockers. When ready, invite the user to review the plan and ask for Apply.
 
 ## Plan for parallel implementation
 
-[Parallel Apply](../openspec-parallel-apply/SKILL.md) schedules one change per
-worker. Keep each change independently reviewable and testable. If a request
-contains independent outcomes, suggest separate changes before scaffolding.
-Keep tightly coupled work together. Do not create additional changes without
-user agreement or start workers, worktrees or implementation during Propose.
+Plan for [asynchronous Apply](../openspec-parallel-apply/SKILL.md) by default,
+including a single change. Keep each change independently reviewable and testable.
+Split its implementation into small packets with one bounded outcome each, using
+as many independent agents as available capacity and safe ownership allow. Keep
+coupled edits together; do not create extra changes just to increase agent count.
+If a request contains independent outcomes, suggest separate changes before
+scaffolding and obtain agreement. Use the planning task's own branch and worktree.
+Do not launch implementation workers or create their worktrees during Propose.
+Read-only discovery helpers may answer narrow questions with file references;
+they must not edit artifacts or code. Keep the proposal PR open until Apply,
+verification and archive are complete.
 
 1. **Check the boundaries.** Use the project check's `openspec list --json`
    inventory, relevant code, `openspec/architecture.md` and the ordering in
@@ -198,12 +204,18 @@ user agreement or start workers, worktrees or implementation during Propose.
    serialization. Shared files alone do not imply a functional dependency.
 3. **Make the order actionable.** In `design.md` when present, define shared
    interfaces and how to verify them before dependent work starts. In
-   `tasks.md`, use a plain sentence under each relevant numbered heading
-   to identify prerequisites, independent groups and their write boundaries.
-   Keep the usual `- [ ] X.Y` tasks in dependency order with their own tests
-   and docs. Finish with combined checks and any required prototype cleanup.
-   For a serial change, give the reason once. Use equivalent sections in
-   other schemas. Keep scheduling out of product requirements.
+   `tasks.md`, keep the usual `- [ ] X.Y` IDs and dependency order. Under each
+   runnable group identify its task IDs, prerequisites, exclusive write paths,
+   shared contracts, minimum authoritative context paths, acceptance checks and
+   expected result evidence. Name a coordinator for shared edits, canonical task
+   updates, lifecycle actions, integration and prototype cleanup. Keep packets
+   small enough to finish and review with narrow context; do not split a coupled
+   edit across writers. Finish implementation checkboxes with combined checks
+   and required prototype cleanup. Describe archive and PR delivery separately
+   as an untracked post-Apply handoff, never as implementation checkboxes that
+   would block Apply completion. For a serial group, give its dependency or
+   resource reason once. Use equivalent sections in other schemas. Keep scheduling out
+   of product requirements.
 
 Example Impact note for a hypothetical history filter change
 
