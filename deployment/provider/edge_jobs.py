@@ -16,6 +16,12 @@ HOST = "www.teawheel.com"
 MEDIA = "application/vnd.tea-taster+json"
 LIMIT = 2**20
 HEX = r"[a-f0-9]{64}"
+# The gateway forwards an empty sessionid for guests. Django can expire
+# that cookie. Only this empty, host-only deletion may accompany CSRF.
+SESSION_DELETION = (
+    'sessionid=""; expires=Thu, 01 Jan 1970 00:00:00 GMT; '
+    "Max-Age=0; Path=/; SameSite=Lax"
+)
 
 
 def require(condition):
@@ -183,6 +189,8 @@ def public_journey():
     directives = {item.strip().lower() for item in headers["cache-control"].split(",")}
     require("no-store" in directives and "public" not in directives)
     cookies = headers.get_all("set-cookie", [])
+    if SESSION_DELETION in cookies:
+        cookies.remove(SESSION_DELETION)
     require(len(cookies) == 1)
     token, *attributes = cookies[0].split(";")
     require(re.fullmatch(r"csrftoken=[a-zA-Z0-9]+", token))

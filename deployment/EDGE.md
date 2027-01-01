@@ -93,7 +93,11 @@ CSRF values or response bodies.
   Require the same unexpired `opening` state within the 120-second limit.
   Check the Next.js homepage and the v2 guest session with the vendor
   media type, secure CSRF cookie, no-store and GitHub as the only sign-in
-  action. Revisit this expectation before adding providers. The job starts
+  action. The gateway forwards an empty session ID for guests. Accept
+  one optional, exact Django deletion of that empty session cookie with
+  zero lifetime and the epoch expiry. Reject a session value, a second
+  deletion, a missing secure CSRF cookie or any other cookie.
+  Revisit this expectation before adding providers. The job starts
   no OAuth flow. Keep the controller's separate live image inspection,
   private browser journeys, owner authorization and conditional gate
   transition. A successful response alone cannot identify the serving images.

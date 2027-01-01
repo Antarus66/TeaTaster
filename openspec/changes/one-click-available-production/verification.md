@@ -171,6 +171,44 @@ installation still requires protected source writers, authenticated
 delivery between the independent readers, reviewed settings and effective
 permission checks. No CI or test result here represents release approval.
 
+## Timed local replacement and failure delivery
+
+The local rehearsal built the historical `008d8cb2` and current
+`4c9e708d` application sources for the same disposable Compose project.
+The first archive extraction inherited private directory modes and blocked
+the unprivileged Next.js process. Rebuilding with normal source read
+permissions inside the private scratch directory resolved it.
+
+| Local operation | Total | Observed interruption | HTTPS samples |
+| --- | ---: | ---: | ---: |
+| Upgrade with cached build | 19.031 s | 10.984 s | 54 |
+| Explicit reversal to old images | 16.847 s | 10.625 s | 48 |
+
+The observer made fresh loopback HTTPS requests 350 ms after each response.
+Both operations preserved the guest homepage and authenticated session
+through preparation. With the gateway stopped, the rehearsal checked
+runtime login denial, took a backup and verified the private API before
+restarting the gateway. Only the gateway exposed ports. The same account
+session worked after both changes. A newer write survived the reversal.
+The separate Docker tests passed interrupted restore, rotation, gateway
+denial, staff checks, privacy, throttling and worker failure recovery.
+These timings exclude Lightsail and CloudFront. Real propagation,
+interrupted admission and production downtime still need measurement.
+
+The live anonymous session check initially rejected the gateway's empty
+session cookie deletion. The test reproduced this with either header
+order. The corrected reader requires one secure CSRF cookie and allows
+only the exact host-only deletion. The public home and v2 guest journey
+then passed. Both noncanonical hostnames returned 403. No gate changed.
+
+The [isolated alert drill](../../../testing/deployment/isolated_alert.py)
+used the protected monitor source, synthetic archive and metric failures
+and a real temporary Frankfurt SNS topic and SQS receiver. Both sanitized
+messages matched the topic and message IDs. Delivery took 92 ms and 53 ms.
+Cleanup removed the subscription, queue and topic. The production alarm
+remained in ALARM with a confirmed email subscription and disabled timer.
+The test did not publish a production metric or contact a person.
+
 ## Ownership
 
 This change owns the single-run path and its preflight. The active
