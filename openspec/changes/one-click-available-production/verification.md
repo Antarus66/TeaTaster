@@ -148,6 +148,29 @@ actionlint, Ruff on the integrated Python changes, source and dependency
 audits and strict OpenSpec validation passed. A post-install public probe
 returned two healthy samples. These checks do not authorize a release.
 
+## Protected push and numbered installation
+
+The GitHub metadata reader accepted the seven completed jobs and both
+unexpired artifacts on the latest protected push for `4c9e708d` over a
+30-minute test window. The independent settings, review and permission
+checks remain separate. This read used no production deployment authority.
+
+The isolated CI reader checked both environments and the push before and
+after a pin refresh. The combined test passed the successful push completion
+time to the actual source reader and its result to the numbered installer.
+It rejected observations that predated CI. Tests cover a changed build,
+moved main, expired review, wrong actor, role or digest, permission failure,
+version substitution, lost update and publish responses, and a single
+owner run with a shared candidate and no second approval. The installer
+checked all 29 operation versions and both controller versions. The
+controller deadlines include the binding expiry.
+
+Two builds of the 15 ZIPs from `35b74ab6` matched byte for byte. The CI
+reader, pin reader and installer have separate packages. The AWS
+installation still requires protected source writers, authenticated
+delivery between the independent readers, reviewed settings and effective
+permission checks. No CI or test result here represents release approval.
+
 ## Ownership
 
 This change owns the single-run path and its preflight. The active

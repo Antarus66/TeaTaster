@@ -22,7 +22,7 @@ Packet 2.1–2.3 use the existing single-service interfaces. Offline changes can
 
 Packet 3.1–3.3: release infrastructure owner; exclusive implementation paths `deployment/provider/`, worker packages and corresponding deployment tests, excluding coordinator-owned contracts. Requires group 2 interfaces; context `PROVIDER-BINDINGS.md`, `DRILL.md` and contract fixtures.
 
-- [ ] 3.1 Implement and package the scoped controller and operation targets, independent source refresh and pinning; verify exact versions, role boundaries, freshness, retry behavior and denial cases in isolated tests.
+- [x] 3.1 Implement and package the scoped controller and operation targets, independent source refresh and pinning; verify exact versions, role boundaries, freshness, retry behavior and denial cases in isolated tests.
 - [x] 3.2 Implement isolated registration and maintenance worker launch, supervisor, watchdog and cleanup; exercise timeout, duplicate claim, lost response, teardown, locks and unauthorized caller scenarios.
 - [ ] 3.3 Implement and test independent traffic, inspection, readiness, backup, journal, restore and monitor evidence producers; verify actual delivery, source identity, expiry and failure reporting with synthetic data.
 
@@ -32,7 +32,7 @@ Packet 4.1–4.3: traffic and data owners work on separate paths after group 2; 
 
 - [ ] 4.1 Verify private replacement on one service, origin isolation, propagation, interrupted admission, sessions and explicit reversal. Measure total time and observed downtime separately.
 - [x] 4.2 Verify migration compatibility and fenced writer ownership with tests for drain, retries, destructive migration rejection and preservation of newer writes.
-- [ ] 4.3 Integrate fresh evidence, existing protected CI and the one-run workflow. Test exact SHA, stale checks, unauthorized actor, preflight failure with traffic preserved and no second approval.
+- [x] 4.3 Integrate fresh evidence, existing protected CI and the one-run workflow. Test exact SHA, stale checks, unauthorized actor, preflight failure with traffic preserved and no second approval.
 
 ## 5. Commission and verify
 

@@ -2,12 +2,15 @@
 
 from base64 import b64encode
 from copy import deepcopy
-from unittest.mock import Mock
+from datetime import datetime, timezone
+from functools import partial
+from unittest.mock import Mock, patch
 import unittest
 
+import test_controller
 import test_source_pins
-from test_private_jobs import ACCOUNT, REGION, REVISION
-from provider import numbered
+from test_private_jobs import ACCOUNT, NOW, REGION, REVISION
+from provider import numbered, review_gate, source_pins
 
 
 class Installation(unittest.TestCase):
@@ -15,9 +18,12 @@ class Installation(unittest.TestCase):
         reader = test_source_pins.SourcePins()
         self.addCleanup(reader.doCleanups)
         reader.setUp()
+        self.source = reader
         self.reader = Mock()
         self.reader.refresh.side_effect = lambda: reader.refresh() | dict(
-            workflows=self.settings["workflows"], revision=REVISION, ci_sha256="e"*64,
+            workflows=self.settings["workflows"],
+            revision=REVISION,
+            ci_sha256="e" * 64,
         )
         self.lam = Mock(
             spec=[
@@ -126,6 +132,71 @@ class Installation(unittest.TestCase):
         return numbered.install(
             self.lam, self.settings, reader or self.reader.refresh, apply=apply
         )
+
+    def test_install_from_the_actual_ci_and_source_reader_interfaces(self):
+        def stamp(seconds):
+            return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
+
+        github = Mock()
+        github.pins = self.settings["workflows"]
+        github.main.return_value = {"sha": REVISION, "protected": True}
+        github.trusted_workflows.return_value = True
+        github.latest_push.return_value = dict(
+            id=11,
+            repository=test_controller.REPO,
+            head_repository=test_controller.REPO,
+            run_attempt=1,
+            head_branch="main",
+            head_sha=REVISION,
+            event="push",
+            path=test_controller.builds.CI,
+            conclusion="success",
+            status="completed",
+        )
+        github.jobs.return_value = [
+            dict(
+                name=job,
+                run_id=11,
+                head_sha=REVISION,
+                run_attempt=1,
+                completed_at=stamp(NOW - 60),
+                status="completed",
+                conclusion="success",
+            )
+            for job in test_controller.builds.JOBS
+        ]
+        github.artifacts.return_value = [
+            dict(
+                name=f"{name}-{REVISION}-1",
+                id=i,
+                created_at=stamp(NOW - 70),
+                expires_at=stamp(NOW + 7200),
+                expired=False,
+                digest="sha256:" + str(i) * 64,
+            )
+            for i, name in enumerate(("tea", "contract"), 1)
+        ]
+        read_sources = partial(
+            source_pins.refresh,
+            self.source.ssm,
+            ACCOUNT,
+            service=self.settings["service"],
+            configuration=self.settings["configuration"],
+        )
+        reader = partial(review_gate.refresh, github, REVISION, NOW + 300, read_sources)
+        with patch.object(review_gate, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = datetime.fromtimestamp(NOW, timezone.utc)
+            self.install(reader=reader)
+            self.assertEqual(
+                self.get("tea-prepare", "1")["Environment"]["Variables"][
+                    "TEA_CI_SHA256"
+                ],
+                reader()["ci_sha256"],
+            )
+            github.jobs.return_value[0]["completed_at"] = stamp(NOW - 15)
+            with self.assertRaises(ValueError):
+                self.install(reader=reader)
+            self.assertEqual(self.lam.publish_version.call_count, 31)
 
     def test_preview_then_bind_jobs_before_controllers_and_recheck(self):
         self.assertEqual(len(self.install(False)["pending"]), 31)
