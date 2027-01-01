@@ -31,7 +31,7 @@ Packet 3.1–3.3: release infrastructure owner; exclusive implementation paths `
 Packet 4.1–4.3: traffic and data owners work on separate paths after group 2; coordinator integrates shared contracts. Traffic owns edge/routing and tests; data owns deployment migration checks and tests. Backend code changes require `backend/AGENTS.md`, `openspec/architecture.md` and `python3 testing/backend/verify.py`.
 
 - [ ] 4.1 Verify private replacement on one service, origin isolation, propagation, interrupted admission, sessions and explicit reversal. Measure total time and observed downtime separately.
-- [ ] 4.2 Verify migration compatibility and fenced writer ownership with tests for drain, retries, destructive migration rejection and preservation of newer writes.
+- [x] 4.2 Verify migration compatibility and fenced writer ownership with tests for drain, retries, destructive migration rejection and preservation of newer writes.
 - [ ] 4.3 Integrate fresh evidence, existing protected CI and the one-run workflow. Test exact SHA, stale checks, unauthorized actor, preflight failure with traffic preserved and no second approval.
 
 ## 5. Commission and verify

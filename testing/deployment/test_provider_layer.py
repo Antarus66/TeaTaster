@@ -33,7 +33,7 @@ def job_targets(environment):
         "tea-admission": "compatible authority smoke",
     }
     return {
-        name: FUNCTION + "tea-job-" + name.replace("_", "-") + ":5"
+        name: FUNCTION + "tea-job-" + environment[4] + "-" + name.replace("_", "-") + ":5"
         for name in (common + " " + specific[environment]).split()
     }
 
@@ -778,6 +778,8 @@ class SiteChecks(unittest.TestCase):
                 target.replace(REGION, "eu-west-1"),
                 target.replace(ACCOUNT, "012345678901"),
                 target.replace("tea-job-", "tea-"),
+                jobs["alert"],
+                job_targets("tea-prepare" if role == "tea-admission" else "tea-admission")["recovery"],
                 target.removesuffix(":5"),
                 target.replace(":5", ":$LATEST"),
                 target.replace(":5", ":0"),

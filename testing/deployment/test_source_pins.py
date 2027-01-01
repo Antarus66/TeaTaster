@@ -74,16 +74,16 @@ class SourcePins(unittest.TestCase):
         self.ssm.get_parameter.side_effect = self.read
         self.scope = dict(service="tea", revision=REVISION, configuration=digest(CONFIG))
         self.approval = dict(**self.scope, expires=NOW + 600, sources={})
-        for op in job.OPERATIONS:
+        for _, op, _, _, path in source_pins.targets():
             record = dict(
                 **self.scope, operation=op, observed=NOW - 30, expires=NOW + 600,
                 data=reviewed() if op == "reviewed" else {"private": "do-not-export"},
             )
-            self.save(op, record)
+            self.save(path, record)
 
     def save(self, op, record):
         value = json.dumps(record)
-        self.rows[PARAMETER + "tea/" + op] = value
+        self.rows[PARAMETER + op] = value
         self.approval["sources"][op] = dict(
             version=2, sha256=sha256(value.encode()).hexdigest()
         )
@@ -111,8 +111,20 @@ class SourcePins(unittest.TestCase):
             "backup", "empty", "verify_backup", "provision", "migrate", "private_start"
         })
         self.assertEqual(set(admission) - set(prepare), {"authority", "compatible", "smoke"})
-        for name, env in (prepare | admission).items():
-            self.assertEqual(job.approved_record(self.ssm, env)["operation"], name)
+        for side, ops in (("p", prepare), ("a", admission)):
+            for name, env in ops.items():
+                self.assertEqual(env["TEA_JOB_SOURCE_ARN"], PARAMETER + side + "/" + name)
+                self.assertEqual(job.approved_record(self.ssm, env)["operation"], name)
+
+    def test_conflicting_shared_sources_cannot_be_pinned(self):
+        for op in ("reviewed", "ready", "recovery"):
+            with self.subTest(op=op):
+                path = "a/" + op
+                original = json.loads(self.rows[PARAMETER + path])
+                self.save(path, original | {"observed": NOW - 29})
+                with self.assertRaises(ValueError):
+                    self.refresh()
+                self.save(path, original)
 
     def test_source_cannot_extend_or_substitute_the_review(self):
         for changes in (
@@ -125,7 +137,7 @@ class SourcePins(unittest.TestCase):
                     **self.scope, operation="backup", data={}, observed=NOW - 30,
                     expires=NOW + 600,
                 )
-                self.save("backup", row | changes)
+                self.save("p/backup", row | changes)
                 with self.assertRaises(ValueError):
                     self.refresh()
 
@@ -138,7 +150,7 @@ class SourcePins(unittest.TestCase):
             self.refresh()
 
     def test_no_role_or_target_supplied_by_source(self):
-        self.approval["sources"]["backup"]["controller"] = "tea-admission"
+        self.approval["sources"]["p/backup"]["controller"] = "tea-admission"
         with self.assertRaises(ValueError):
             self.refresh()
 
@@ -146,7 +158,7 @@ class SourcePins(unittest.TestCase):
         with patch.dict(self.approval, expires=NOW + 299):
             with self.assertRaises(ValueError):
                 self.refresh()
-        del self.approval["sources"]["ready"]
+        del self.approval["sources"]["a/ready"]
         with self.assertRaises(ValueError):
             self.refresh()
 

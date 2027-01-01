@@ -64,7 +64,8 @@ claims. The admission role continues to accept only `Deploy production`.
 For activation, install independently reviewed numbered prepare and admission
 controllers and the matching relay package. Pin the protected workflow files
 from the merged revision in the controller and independent authority job.
-The GitHub reader needs read access to the repository release switch and run jobs.
+The GitHub reader needs the repository Variables permission set to read-only
+to check the release switch. It also needs read access to run jobs.
 Bind each environment to its own role ARN and numbered controller ARN.
 Verify the exact controller and relay versions and effective permissions
 before setting `TEA_RELEASE_ENABLED` to `true`.
@@ -325,15 +326,19 @@ and test denials before installing a target.
 
 | Principal | Scope |
 | --- | --- |
-| Operation observer | Create or refresh only its own encrypted `/teawheel/jobs/<service>/<operation>` record after a fresh observation. No access to the review or installer. |
+| Operation observer | Create or refresh only its own encrypted `/teawheel/jobs/<side>/<operation>` record after a fresh observation. No access to the review or installer. |
 | Independent reviewer | Check the selected protected push, protected workflow files, configuration, approved prices and expiry. Compare each source with independent evidence. Write only the encrypted `/teawheel/reviews/<service>` approval. |
-| Pin reader | Read only the exact review and 19 job parameters with decryption. No writes, role changes, job execution, candidate or application credentials. |
+| Pin reader | Read only the exact review and 29 job parameters with decryption. No writes, role changes, job execution, candidate or application credentials. |
 | Installer | Apply the complete checked pin set to the corresponding reviewed job versions. Keep caller, execution role, package and workflow policy outside source control by the observers. No authority to create reviews or evidence. |
 | Dispatch and candidate | No write access to any review, source, pin, version or release policy. |
 
 The independent review contains only `service`, `revision`, `configuration`,
-`expires` and `sources`. Key sources by operation, each with a positive
+`expires` and `sources`. Key each source by `p/<operation>` for preparation or
+`a/<operation>` for admission, each with a positive
 integer `version` and the lowercase `sha256` of the exact parameter bytes.
+The 16 preparation and 13 admission sources implement 19 operations.
+For the ten shared operations, write identical bytes to both paths.
+Each side has its own version and IAM restriction.
 Use the reviewed manifest expiry for the review. All observations must
 cover that expiry. The independent reviewer must obtain the actual evidence
 before approving any digest. Never derive the approval from the caller.

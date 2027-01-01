@@ -10,10 +10,10 @@ from journal import unique
 
 if __package__:
     from . import source_records
-    from .tea_host.operations import COMMON_JOBS, CONTROLLER_JOBS
+    from .tea_host.operations import COMMON_JOBS, CONTROLLER_JOBS, targets
 else:
     import source_records
-    from operations import COMMON_JOBS, CONTROLLER_JOBS
+    from operations import COMMON_JOBS, CONTROLLER_JOBS, targets
 
 OPERATIONS = COMMON_JOBS.union(*CONTROLLER_JOBS.values())
 
@@ -44,13 +44,14 @@ def refresh(ssm, account, service, revision, configuration, after, through):
         require(data["service"] == service and data["revision"] == revision)
         require(data["configuration"] == configuration)
         require(type(data["expires"]) is int and data["expires"] >= through)
-        require(set(data["sources"]) == OPERATIONS)
+        require(set(data["sources"]) == {path for *_, path in targets()})
         return row["Version"], data
 
     version, approval = review()
-    pins = {}
-    for operation in sorted(OPERATIONS):
-        source = approval["sources"][operation]
+    pins = {role: {} for role in CONTROLLER_JOBS}
+    shared = {}
+    for controller, operation, _, _, path in targets():
+        source = approval["sources"][path]
         require(set(source) == {"version", "sha256"})
         require(type(source["version"]) is int and source["version"] > 0)
         require(re.fullmatch(source_records.HEX, source["sha256"]))
@@ -59,7 +60,7 @@ def refresh(ssm, account, service, revision, configuration, after, through):
             TEA_SERVICE=service,
             TEA_REVISION=revision,
             TEA_CONFIGURATION_SHA256=configuration,
-            TEA_JOB_SOURCE_ARN=f"{root}/jobs/{service}/{operation}",
+            TEA_JOB_SOURCE_ARN=f"{root}/jobs/{path}",
             TEA_JOB_SOURCE_VERSION=str(source["version"]),
             TEA_JOB_SOURCE_SHA256=source["sha256"],
         )
@@ -69,15 +70,13 @@ def refresh(ssm, account, service, revision, configuration, after, through):
             manifest = source_records.reviewed(record, [revision], None, account)
             require(manifest["operation"] == "publish")
             require(manifest["expires"] == approval["expires"])
-        pins[operation] = env
+        if operation in COMMON_JOBS:
+            require(shared.setdefault(operation, source["sha256"]) == source["sha256"])
+        pins[controller][operation] = env
 
     # Never carry forward a partial set or extend the independent review.
     require(review() == (version, approval) and time.time() < through)
-    targets = {
-        role: {op: pins[op] for op in sorted(COMMON_JOBS | operations)}
-        for role, operations in CONTROLLER_JOBS.items()
-    }
-    return dict(review_version=version, through=through, targets=targets)
+    return dict(review_version=version, through=through, targets=pins)
 
 
 def main():

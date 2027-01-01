@@ -15,7 +15,7 @@ from cloud import (
 from journal import unique
 from release import digest
 from .authority_checks import require
-from .operations import COMMON_JOBS, CONTROLLER_JOBS
+from .operations import COMMON_JOBS, CONTROLLER_JOBS, targets
 
 # The controller SDK client has one 3s connection and one 20s read.
 REQUEST_SECONDS = 23
@@ -34,11 +34,12 @@ def job_targets(jobs, account, controller):
         isinstance(jobs, dict)
         and jobs.keys() == COMMON_JOBS | CONTROLLER_JOBS[controller]
     )
-    target = re.compile(
-        f"arn:aws:lambda:eu-central-1:{account}:function:tea-job-[a-z-]+:[1-9][0-9]*"
-    )
-    for arn in jobs.values():
-        require(isinstance(arn, str) and target.fullmatch(arn) is not None)
+    for side, operation, name, _, _ in targets():
+        if side != controller:
+            continue
+        target = rf"arn:aws:lambda:eu-central-1:{account}:function:{name}:[1-9][0-9]*"
+        arn = jobs[operation]
+        require(isinstance(arn, str) and re.fullmatch(target, arn) is not None)
     return MappingProxyType(jobs.copy())
 
 
