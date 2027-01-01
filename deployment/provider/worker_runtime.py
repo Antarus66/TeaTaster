@@ -65,14 +65,30 @@ def readback(client, env, plan, digest):
         <= issued.timestamp() + 1500
     )
     state, lock = relay.load(s3, target, base + "state.json")
-    relay.require(
-        lock == plan["lock_version"] and state["previous"]["mode"] == "public"
-    )
-    key = state["previous"]["candidate"]
-    relay.require(re.fullmatch(relay.HEX, key))
-    previous, _ = relay.load(s3, target, base + "candidates/" + key + ".json")
-    identity = previous["identity"]
-    relay.require(relay.digest(identity) == key and identity["project"] == service)
+    relay.require(lock == plan["lock_version"])
+    prior = state["previous"]
+    manual = prior["mode"] == "manual"
+    if manual:
+        previous, version = relay.load(s3, target, base + "manual-baseline.json")
+        identity = previous["identity"]
+        relay.require(
+            prior["candidate"] == ""
+            and decision["authorization"] == "release"
+            and decision["candidate"] == ""
+            and version == prior["baseline_version"]
+            and relay.digest(previous) == prior["baseline"]
+            and identity["database"] == manifest["database"]
+            and previous["account"] == account
+            and previous["bucket"] == target["Bucket"]
+            and previous["edge"] == env["TEA_EDGE_ARN"]
+        )
+    else:
+        key = prior["candidate"]
+        relay.require(prior["mode"] == "public" and re.fullmatch(relay.HEX, key))
+        previous, _ = relay.load(s3, target, base + "candidates/" + key + ".json")
+        identity = previous["identity"]
+        relay.require(relay.digest(identity) == key)
+    relay.require(identity["project"] == service)
     relay.require(identity["host"] == manifest["host"] == edge_jobs.HOST)
     relay.require(
         identity["deployment"] != manifest["deployment"]
@@ -84,9 +100,11 @@ def readback(client, env, plan, digest):
             f"arn:aws:cloudfront::{account}:key-value-store/[a-zA-Z0-9-]+", edge
         )
     )
-    edge_jobs.gate(
+    _, etag = edge_jobs.gate(
         client("cloudfront-keyvaluestore"), edge, identity["deployment"], "open"
     )
+    if manual:
+        relay.require(previous["edge_etag"] == etag)
     return True
 
 
