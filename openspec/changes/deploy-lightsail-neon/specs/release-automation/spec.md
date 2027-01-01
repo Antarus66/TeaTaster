@@ -76,6 +76,11 @@ Only the designated owner SHALL be able to start production preparation, publica
 - **WHEN** the owner prepares a release after local and CI checks
 - **THEN** the system MUST use the single production deployment for private verification and subsequent public access without requiring a separate staging environment
 
+#### Scenario: Production release with advance preparation
+- **WHEN** the owner dispatches the default release operation on protected main
+- **THEN** the system SHALL register images and validate the replacement before closing traffic, then conditionally prepare and admit the same revision in one run after the required checks pass
+- **AND** an independently proven empty installation SHALL remain closed until the first-install recovery procedure and explicit publication decision succeed
+
 #### Scenario: Explicit maintenance decision
 - **WHEN** the owner selects a passing main revision and authorizes private preparation with the stated downtime
 - **THEN** only that revision's verified build can be deployed to production with public access closed and the owner receives its identity, checks, risk, backup status and rollback target
@@ -91,7 +96,7 @@ Only the designated owner SHALL be able to start production preparation, publica
 The release system SHALL require successful automated and live checks and the owner's authenticated authority for the same immutable candidate. It MUST preserve an audit trail and prevent overlapping or replayed releases.
 
 #### Scenario: Approved release
-- **WHEN** the owner manually publishes the exact privately tested candidate with complete current evidence
+- **WHEN** the owner's default release reaches admission for its own privately tested candidate or the owner explicitly publishes a separately prepared candidate, with complete current evidence
 - **THEN** the system records who approved it and when, confirms the deployed images and configuration, and admits public verification for at most 120 seconds without rebuilding or rerunning migrations
 - **AND** sustained access requires a successful public check on the same deployment and unchanged gate version. Failure closes access and an interrupted check expires closed
 - **AND** the release reports the live identity and the result of public verification

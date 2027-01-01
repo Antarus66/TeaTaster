@@ -1,5 +1,8 @@
 # Prepare Tea Wheel for managed hosting
 
+Use the [hosted release procedure](HOSTED.md) for routine image updates.
+The controller setup below applies to separate maintenance operations.
+
 See the [www.teawheel.com preparation checklist](DOMAIN.md) for the planned host,
 mail routing and sign-in callbacks. These values still need verification.
 

@@ -39,24 +39,12 @@ the review bundle and the results out of production evidence.
 
 ## Release the current main
 
-Sign in as the repository owner. Open **Actions → Deploy production → Run workflow**.
-Choose **main**, leave **release** selected and leave the revision and candidate
-fields blank. Starting the run authorizes the maintenance window and publication
-of this revision once its production checks pass.
+Use the [single-service procedure](HOSTED.md) for a compatible image update.
+The default operation uses one owner decision and four jobs in the same run.
+Keep the switch off until the hosted workflow passes its access and recovery tests.
 
-The workflow pins the dispatch revision, waits for its protected push CI and
-validates both release artifacts. It prepares the service privately, waits
-for the independent candidate evidence and passes the fingerprint to admission
-in the same run. The separate evidence writers still supply performance,
-host observations and the submitted and verified launch checklists.
-Admission revalidates the live candidate, current recovery, checklist and
-authority. Its public smoke test must pass within the existing opening window.
-The final summary must show **Verified publish** and `admission-verified`.
-
-A first installation that returns `private-recovery-pending` stops after
-private preparation. Complete the [first-install recovery procedure](DRILL.md#first-installation)
-before using the existing candidate-specific **publish** operation. An expired
-or interrupted attempt requires reconciliation before a fresh run.
+The controller instructions below apply only to separate maintenance operations.
+The hosted release cannot use the controller permissions.
 
 ## Manual preparation, admission and rollback
 
