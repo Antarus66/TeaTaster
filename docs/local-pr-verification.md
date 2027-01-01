@@ -70,7 +70,10 @@ docker run --rm --shm-size=1g -v "$PWD:/repo" -w /repo/frontend \
 
 ## Browser
 
+Restore native dependencies after the Linux container check.
+
 ```sh
+(cd frontend && rm -rf node_modules && npm ci)
 node --test testing/deployment/free-wheel.test.cjs
 bash testing/deployment/journeys.sh 2/2
 (cd frontend && node ../testing/deployment/free-journey.cjs)
