@@ -153,3 +153,26 @@ Facebook and Google evidence. Require the exact observations in
 the wrong combination of checks, and records from another candidate.
 The local three-provider journey still tests the full integration with
 simulated exchanges. Its results cannot replace production evidence.
+
+## Transactional email evidence
+
+A protected candidate identity contains `account_mail` only when the serving
+API's inspected environment enables email delivery. For such candidates,
+complete the `staging-transactional-email` row in both independently written
+checklists after the service reaches private readiness. Use the existing
+candidate fingerprint and evidence timestamps. The fingerprint includes the
+reviewed configuration, credential version, sender and SES region.
+
+Verify the effective à la carte plan, shared pool, signing identity, Frankfurt
+production access, alerts and suppression. Visit the closed production
+candidate to exercise verification and password reset with a controlled inbox.
+Check the canonical HTTPS origin, aligned DKIM and DMARC, required verification,
+login after the reset and continuity of human mail. Sandbox or simulator results
+can rehearse provider behavior. The inbox checks require actual receipt with
+production access. Store only opaque references and the template's pass states
+in the receipts. Keep full message bodies, URLs, credentials and recipient
+addresses out of deployment evidence.
+
+Publish only while both checklists agree and their evidence remains current.
+Reissue both after a candidate or credential change. A login-only deployment
+has no mail row.

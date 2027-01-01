@@ -221,6 +221,23 @@ STRICT_CASES = (
     "empty-204", "head", "methods", "retired", "purged-replay", "occurrence", "conditional-grant",
 ) + tuple(f"{method} {path}" for path, methods in OPERATIONS.items() for method in methods.split())
 CHECKS = tuple(dict.fromkeys((*CONTROLS, *STAGING, *LOCAL, *CONDITIONS.values())))
+MAIL_CHECK = "staging-transactional-email"
+MAIL_IDENTITY = {
+    "region": "eu-central-1",
+    "sender": "accounts@notify.teawheel.com",
+}
+MAIL_OBSERVATIONS = (
+    "effective-a-la-carte-pricing",
+    "verified-domain-and-shared-pool",
+    "regional-production-access",
+    "alerts-and-suppression",
+    "smtp-starttls",
+    "inbox-verification-and-login",
+    "inbox-password-reset-and-login",
+    "canonical-https-links",
+    "aligned-dkim-and-dmarc",
+    "human-mail-continuity",
+)
 HEX = r"[a-f0-9]{64}"
 LABEL = r"[A-Za-z0-9._-]{1,80}"
 
@@ -247,6 +264,7 @@ def _valid_identity(identity):
             "project", "policy", "credential_version"
         ))
         and identity.get("csp_mode") in ("report-only", "enforce")
+        and ("account_mail" not in identity or identity["account_mail"] == MAIL_IDENTITY)
         and isinstance(images, dict)
         and expected <= images.keys() <= expected | {"db"}
         and images["api"] == images["provision"] == images["migrate"]
@@ -266,7 +284,13 @@ def launch_identity(identity, *, host, documents, rollback, source, input_digest
     return result
 
 
+def _required_checks(identity):
+    return (*CHECKS, MAIL_CHECK) if "account_mail" in identity else CHECKS
+
+
 def _observations(name):
+    if name == MAIL_CHECK:
+        return MAIL_OBSERVATIONS
     return STRICT_CASES if name == "strict-api" else STAGING.get(name, ())
 
 
@@ -282,7 +306,7 @@ def template(identity):
     """A rehearsal can prepare a template, never a trusted receipt."""
     record = hardening_template(identity)
     record["approval"].update(scope="operator", expires="")
-    for name in CHECKS:
+    for name in _required_checks(identity):
         row = dict(record["approval"], scope=_scope(name))
         if _observations(name):
             row["observations"] = {key: "pending" for key in _observations(name)}
@@ -339,16 +363,17 @@ def decision(identity, record, *, verified=None, now=None):
     checks, trusted = record["checks"], verified.get("checks")
     if not isinstance(checks, dict) or not isinstance(trusted, dict) or checks is trusted:
         return "Blocked by incomplete checklist"
-    if (checks.keys() | trusted.keys()) - set(CHECKS):
+    required = _required_checks(identity)
+    if (checks.keys() | trusted.keys()) - set(required):
         return "Blocked by unknown controls"
     expected, fingerprint = template(identity), digest(identity)
     now = now or datetime.now(timezone.utc)
     times = {}
-    for name in CHECKS:
+    for name in required:
         row = checks.get(name)
         if row == trusted.get(name):
             times[name] = _checked(name, row, expected["checks"][name], fingerprint, now)
-    missing = [key for key in CHECKS if not times.get(key)]
+    missing = [key for key in required if not times.get(key)]
     if missing:
         detail = ""
         if "strict-api" in missing:
