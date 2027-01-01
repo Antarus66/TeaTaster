@@ -64,6 +64,43 @@ remained closed with no candidate. Do not publish these artifacts as
 release targets. Build and independently verify the full matching bundle
 after review. No worker was started or release dispatched.
 
+## Reconciliation of the manual installation
+
+The [historical push](https://github.com/Antarus66/TeaTaster/actions/runs/52993071476)
+and both downloaded archives matched the independently recorded checksums.
+The image archive matched the operator's image files. The three stored image
+archives and four setup files matched their versioned release inputs.
+CloudTrail recorded the corresponding three Lightsail registrations.
+Deployment 4 opened through the manual procedure. Deployments 5 through 8
+retained the three image identities and gateway deployment identifier.
+The additional API setting on deployment 8 matched the protected parameter.
+
+The manual procedure opened the gate without admitting a candidate through
+the release store. This explains the discrepancy. It does not create an
+admission receipt. Classify this as an existing, manually published
+installation. The empty-installation exception is inapplicable. Preserve
+the gate and ledger. A separately verified transition still needs the
+serving configuration, independent recovery proof and a safe predecessor
+record before automated replacement. No historical receipt was synthesized.
+
+## Identity and isolation checks
+
+The release reader now reads the release variable. The release, recovery
+and scheduled recovery switches are explicitly off. Protected main passed
+both [prepare](https://github.com/Antarus66/TeaTaster/actions/runs/53156000160)
+and [admission](https://github.com/Antarus66/TeaTaster/actions/runs/53156055994)
+identity checks with resource actions denied. CloudTrail matched each
+successful session and recorded three access denials in each window.
+The denied events omitted the target names. These checks cover federation
+only. Both release roles still have no invocation policy.
+
+Two numbered synthetic functions on one temporary role each read their
+own non-secret parameter and failed to read the other's. The two requests
+used 6,072 billed milliseconds at 128 MiB combined, or 0.759 GB-seconds.
+The disposable stack was removed. This verifies the source condition in
+isolation. Production permissions and the cost of a deployment require
+separate measurements.
+
 ## Offline verification
 
 The controller tests cover successful in-place replacement with a recorded
@@ -100,7 +137,13 @@ through the existing proof readers. Real isolated launches, source
 delivery, independent inspection, actual downtime, effective permissions
 and cost remain unverified.
 
-The combined deployment suite passed 417 tests. The workflow policy,
+The supervisor checks the single-use profile and policy before and after
+the claim. Policy denial or drift prevents instance creation. All 21
+isolated worker tests passed. The private inspector, regional traffic
+publishers and activity reader are packaged independently. The source
+and credential writers are still required for a live rehearsal.
+
+The initial combined deployment suite passed 417 tests. The workflow policy,
 actionlint, Ruff on the integrated Python changes, source and dependency
 audits and strict OpenSpec validation passed. A post-install public probe
 returned two healthy samples. These checks do not authorize a release.

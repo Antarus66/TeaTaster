@@ -7,7 +7,7 @@ The coordinator owns shared contracts, canonical task updates, lifecycle actions
 Packet 1.1–1.3: coordinator; no implementation writes; context `deployment/HOSTING.md`, `DELIVERY.md`, `EDGE.md`, `PROVIDER-BINDINGS.md`, `DRILL.md` and the active deployment changes. Record private readbacks separately.
 
 - [x] 1.1 Recheck protected main, CI, provider identities, deployed revision, release switches, controller versions, gate, ledger, database and recovery; verify each finding against live readbacks and record discrepancies.
-- [ ] 1.2 Establish the current installation's backup, removal journal, restore and monitor status; reconcile first-install requirements and gate/ledger divergence from independent evidence, with no fabricated state or production mutation.
+- [x] 1.2 Establish the current installation's backup, removal journal, restore and monitor status; reconcile first-install requirements and gate/ledger divergence from independent evidence, with no fabricated state or production mutation.
 - [x] 1.3 Verify the existing single Small node, compare the cost with the hosting limit and document the selected topology. Retain the full budget check for commissioning.
 
 ## 2. Interfaces and independent verification
@@ -23,7 +23,7 @@ Packet 2.1–2.3 use the existing single-service interfaces. Offline changes can
 Packet 3.1–3.3: release infrastructure owner; exclusive implementation paths `deployment/provider/`, worker packages and corresponding deployment tests, excluding coordinator-owned contracts. Requires group 2 interfaces; context `PROVIDER-BINDINGS.md`, `DRILL.md` and contract fixtures.
 
 - [ ] 3.1 Implement and package the scoped controller and operation targets, independent source refresh and pinning; verify exact versions, role boundaries, freshness, retry behavior and denial cases in isolated tests.
-- [ ] 3.2 Implement isolated registration and maintenance worker launch, supervisor, watchdog and cleanup; exercise timeout, duplicate claim, lost response, teardown, locks and unauthorized caller scenarios.
+- [x] 3.2 Implement isolated registration and maintenance worker launch, supervisor, watchdog and cleanup; exercise timeout, duplicate claim, lost response, teardown, locks and unauthorized caller scenarios.
 - [ ] 3.3 Implement and test independent traffic, inspection, readiness, backup, journal, restore and monitor evidence producers; verify actual delivery, source identity, expiry and failure reporting with synthetic data.
 
 ## 4. Compatible deployment and data transition
