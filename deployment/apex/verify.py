@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
-"""Verify the public apex redirect with synthetic requests and normal TLS validation."""
+"""Verify an apex redirect with synthetic requests and normal TLS validation.
+
+Candidate: python3 deployment/apex/verify.py --candidate-domain d123.cloudfront.net --public-path /known.css
+Public: python3 deployment/apex/verify.py --public-path /known.css [--permanent]
+Use a currently verified public asset path. Commands perform network requests.
+"""
 import argparse
+import ipaddress
+import re
 import subprocess
 import socket
 import sys
@@ -10,7 +17,7 @@ ROOT = 'https://www.teawheel.com/'
 
 def request(family, scheme, method, path, address=None, host=None):
     args = ['curl', f'-{family}', '--silent', '--show-error', '--max-time', '15',
-            '--path-as-is', '--dump-header', '-', '--output', '/dev/null']
+            '--noproxy', '*', '--path-as-is', '--dump-header', '-', '--output', '/dev/null']
     args += ['--head'] if method == 'HEAD' else ['--request', method]
     if address:
         port = 443 if scheme == 'https' else 80
@@ -36,9 +43,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ipv4', help='candidate IPv4 address, retaining apex SNI')
     parser.add_argument('--ipv6', help='candidate IPv6 address, retaining apex SNI')
+    parser.add_argument('--candidate-domain', help='CloudFront distribution hostname for preflight')
     parser.add_argument('--permanent', action='store_true', help='expect 301 rather than temporary 302')
     parser.add_argument('--public-path', default='/', help='known public path to check')
     opts = parser.parse_args()
+    if opts.candidate_domain and not re.fullmatch(r'[a-z0-9-]+\.cloudfront\.net', opts.candidate_domain):
+        parser.error('candidate domain must be a CloudFront distribution hostname')
+    if opts.candidate_domain and (opts.ipv4 or opts.ipv6):
+        parser.error('candidate domain cannot be combined with explicit addresses')
+    for value, version in ((opts.ipv4, 4), (opts.ipv6, 6)):
+        if value:
+            try:
+                if ipaddress.ip_address(value).version != version:
+                    raise ValueError()
+            except ValueError:
+                parser.error(f'invalid IPv{version} address')
     expected = 301 if opts.permanent else 302
     failures = []
     endpoints = []
@@ -48,7 +67,7 @@ def main():
         else:
             try:
                 af = socket.AF_INET if family == 4 else socket.AF_INET6
-                addresses = sorted({item[4][0] for item in socket.getaddrinfo('teawheel.com', None, af)})
+                addresses = sorted({item[4][0] for item in socket.getaddrinfo(opts.candidate_domain or 'teawheel.com', None, af)})
             except socket.gaierror as exc:
                 failures.append(f'IPv{family} DNS: {exc}')
                 addresses = []
@@ -84,7 +103,7 @@ def main():
                 except (RuntimeError, AssertionError, ValueError, IndexError) as exc:
                     failures.append(f'IPv{family} {scheme} {method} {path.split("?")[0]}: {exc}')
     result = subprocess.run(['curl', '--silent', '--show-error', '--max-time', '15',
-                             '--output', '/dev/null', '--write-out', '%{http_code}', ROOT],
+                             '--noproxy', '*', '--output', '/dev/null', '--write-out', '%{http_code}', ROOT],
                             capture_output=True, text=True, check=False)
     if result.returncode or result.stdout != '200':
         failures.append(f'www final response: curl={result.returncode} status={result.stdout}')
