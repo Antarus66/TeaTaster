@@ -108,9 +108,16 @@ class Hosted(unittest.TestCase):
         self.apply("replace")
         self.inspect_service.return_value = self.live
 
-    def admit(self, previous, deployment, etag, endpoint, check, restoring=False):
+    def admit(self, previous, deployment, etag, endpoint, check, restoring=False, *, password_mode):
+        self.assertEqual(password_mode, self.before.get("password_mode", "disabled"))
         check()
         return "published"
+
+    def test_publish_checks_inspected_password_mode(self):
+        self.before["password_mode"] = "account-mail"
+        self.prepare()
+        self.apply("publish")
+        self.gate.admit.assert_called_once()
 
     def test_one_run(self):
         self.prepare()
