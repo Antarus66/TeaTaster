@@ -81,26 +81,31 @@ Guest home, member history, the tasting workspace, My teas and their menus SHALL
 - **AND** the three tasting tabs move together to a separate row when needed, leaving all actions and the active panel reachable
 
 ### Requirement: Guest home
-The guest home at `/` SHALL introduce tasting with a start action, a sign-in path for keeping history, three numbered steps and an interactive preview of the current wheel.
+The guest home at `/` SHALL introduce tasting with Shino as the largest of three sample wheels, numbered stages, a visible downward cue, Start tasting without an account and header sign-in. Only an established guest session SHALL see this introduction.
 
 #### Scenario: First visit
 - **WHEN** a guest opens home at 1440 × 900
-- **THEN** the left column shows “Name what you taste.”, explains that choosing a flavor starts the clock without an account, and offers Start a degustation and Sign in to keep your history
-- **AND** the steps cover the three kinds of choices, following infusions and signing in to save
-- **AND** a complete circular wheel occupies the right side, with a localized hint naming the hovered or keyboard-focused flavor and explaining how to start
-- **AND** the 460 px introduction and 764 px square wheel are vertically centered below the header, with 72 px to the left of the introduction and 44 px to the right of the wheel
+- **THEN** the header, Wheel, 2D profile and 3D evolution steps, “Name what you taste.” heading, sample instructions, aroma controls, three complete drawings with captions, Start tasting, no-account hint and next-step cue fit together in the first viewport
+- **AND** Citrus, Shino and Ripple pools appear from left to right. Their complete square artworks occupy 27%, 46% and 27% of their combined width, excluding gaps, within pixel rounding
+- **AND** the same order and size relationship holds above 820 CSS pixels in Wheel, 2D profile and 3D evolution, including after resizing or moving between stages
 
 #### Scenario: Returning guest
-- **WHEN** a guest with a draft opens home
+- **WHEN** a guest with an available draft opens home
 - **THEN** Resume is available alongside Start and opens the unchanged draft
-- **AND** either sign-in action opens the existing provider chooser without starting a tasting
+- **AND** sign-in opens the existing provider chooser without starting a tasting
 
 #### Scenario: Narrow guest home
-- **WHEN** the guest visits at 320 × 568, 390 × 844 or 768 × 1024 in Ukrainian
-- **THEN** the introduction and actions stack above the wheel, with wrapping actions and a circular preview sized to the available width
-- **AND** the hint stays inside the viewport and leaves its flavor selectable
-- **AND** the actions, steps and full wheel fit a vertically scrollable page without horizontal page scrolling
-- **AND** touch users can choose a flavor without first hovering
+- **WHEN** the guest visits at 320 × 568, 390 × 844 or 768 × 1024 in English, Ukrainian or Czech
+- **THEN** at widths up to and including 820 CSS pixels Shino is centered across the first row, with Citrus below on the left and Ripple pools below on the right, each about 42% of Shino’s artwork width
+- **AND** all three stages preserve the arrangement, square artwork bounds and visible captions
+- **AND** the localized steps, actions, sample controls and scroll direction stay clear without hover, overlapping targets or horizontal scrolling
+- **AND** a short viewport allows vertical access to all content, including the legal footer
+
+#### Scenario: Resolve a session
+- **WHEN** the session is pending or unavailable
+- **THEN** existing loading or recovery stays visible without a guest preview
+- **WHEN** an authenticated member opens home
+- **THEN** the member sees their history and existing actions without the guest introduction
 
 ### Requirement: Shared navigation drawer
 Pages using the app header SHALL show a menu button and the configured home link on the left and language and account controls on the right. The menu SHALL open a full-height left drawer above a dimmed page.
@@ -341,3 +346,91 @@ The application SHALL expose Local drafts directly on a separate Settings page a
 - **WHEN** Settings is viewed in English, Ukrainian or Czech on desktop or a narrow phone
 - **THEN** the introduction and panel appear side by side where space allows and stack with the introduction first on phones
 - **AND** every action remains reachable by keyboard and touch with visible focus and no horizontal page scrolling
+
+### Requirement: Shared guest sample
+The three designs SHALL depict the same fixed eight-infusion Yunnan Dian Hong example. Guests SHALL be able to change Dark honey, Malt and Cocoa together across all three designs without choosing a wheel or accessing private data.
+
+#### Scenario: Try removing and restoring notes
+- **WHEN** a guest first opens the sample
+- **THEN** all three notes are selected, with accessible pressed states, text and corresponding aroma colors
+- **WHEN** a guest toggles a note by keyboard, touch or pointer
+- **THEN** the control visibly changes beyond color and all three views remove or restore that note wherever it originally occurred, preserving the other points and infusion order
+- **AND** turning all three off leaves the other sample data intact and each control available
+
+#### Scenario: Revisit the example
+- **WHEN** a guest changes stage, language, viewport or scroll direction
+- **THEN** the same sample choices remain in effect with localized labels
+- **WHEN** the guest loads the page afresh
+- **THEN** the original sample returns regardless of personal tasting history, default edition or premium access
+
+#### Scenario: Illustration unavailable
+- **WHEN** a drawing cannot load
+- **THEN** accessible localized feedback takes its place without substituting Tea Room or blocking navigation, Start, Resume or sign-in
+
+### Requirement: Guest scroll sequence
+Ordinary vertical scrolling SHALL move the three drawings together from wheel to overhead 2D profile to 3D evolution. Further scrolling SHALL reveal the footer without changing camera angles. Guests SHALL also have keyboard and touch access to each stage.
+
+#### Scenario: Discover and follow the sequence
+- **WHEN** a visitor scrolls down from the wheels
+- **THEN** the drawings stay aligned, transition through the same forms as the wheel chooser and settle into their distinctive 3D forms with the earliest infusion at the bottom and all eight infusions represented
+- **AND** the current numbered step, heading, explanation and directional cue track the view, with a return cue in 3D
+
+#### Scenario: Rotate one sample
+- **WHEN** a guest drags one fully lifted model or focuses it and uses the arrow keys
+- **THEN** only that model rotates, with the same sensitivity and tilt limits as tasting and review
+- **AND** release holds the angle, hover leaves it unchanged and Home restores that model’s initial viewpoint
+- **AND** scrolling upward retraces the profile and wheel stages
+
+#### Scenario: Navigate directly
+- **WHEN** a guest activates a numbered step or the directional cue
+- **THEN** the page reaches the requested stage or next stop, with a visible focus indication and an accessible current step
+- **AND** the last cue returns to the wheels with the sample choices preserved and native scrolling can continue to the footer
+
+#### Scenario: Reduce motion
+- **WHEN** a guest requests reduced motion before or during exploration
+- **THEN** scrolling and direct navigation show discrete wheel, 2D and 3D poses without tweening, smooth jumps or automatic rotation
+- **AND** the 3D cue offers a direct return to the wheels
+
+### Requirement: Website administration navigation
+The protected wheel administration page SHALL retain the website's normal header, navigation drawer, brand link, language chooser, administrator profile menu and a direct Back to tastings link. Navigation MUST work on direct visits and MUST NOT depend on browser history, a supplied return URL or a management form submission.
+
+#### Scenario: Return from the existing shortcut or a bookmark
+- **WHEN** an administrator follows Administration from Profile or directly opens the same wheel management URL
+- **THEN** the named wheel table is available with the normal website header and existing availability, ordering and default controls still reachable
+- **AND** choosing the brand, Tastings in the drawer or Back to tastings returns to the website at `/` without a catalog write, fresh tasting or change to a pending draft
+- **AND** a direct website return link remains usable while controls load or fail
+
+#### Scenario: Use the normal account controls
+- **WHEN** the administrator changes language, dismisses a menu or switches between the creation and management screens
+- **THEN** the header remains usable and a language change preserves the current row, selections and unsaved name
+- **WHEN** the session ends or the administrator loses access
+- **THEN** private management data and writes are unavailable, stale responses cannot restore them and normal sign-out behavior is preserved
+
+### Requirement: Create and edit by wheel name
+Administration SHALL list each wheel once by name, with its own design and collection selectors, a selected preview and an explicit save. The New wheel action SHALL open a separate creation form with the same choices, a name field and a large preview. Compatible choices MUST remain reusable.
+
+#### Scenario: Create from a selected example
+- **WHEN** the administrator chooses New wheel
+- **THEN** the creation form starts with the selected pairing and an empty wheel name, with the original wheel unchanged
+- **AND** changing either selector updates the sample, collection details and applicable access, with an explanation if the assignment cannot be saved
+- **WHEN** a valid creation is confirmed by the server
+- **THEN** the table selects the new named wheel and shows the updated count
+- **AND** cancelling before submission returns to the table without creating a wheel
+
+#### Scenario: Work on more than one row
+- **WHEN** an administrator changes a selector in one row and then edits a second row
+- **THEN** each pending change stays with its own wheel, changed rows are identifiable and the preview and name field follow the active row
+- **WHEN** the administrator saves or cancels
+- **THEN** only the selected wheel is affected and other pending edits remain available
+- **AND** the same design and collection remain selectable for other names even after saving
+
+#### Scenario: Recover without claiming success
+- **WHEN** a name is rejected, a selection is incompatible, a record is stale or a save is unconfirmed
+- **THEN** the page identifies the affected wheel and problem, preserves safe edits for review and offers a way to recover the current values
+- **AND** it prevents a second submission while a write is pending and never reports success based on a local preview
+
+#### Scenario: Operate the editor at either size
+- **WHEN** an administrator works in English, Ukrainian or Czech on desktop or phone
+- **THEN** the desktop table has name, design and collection columns with a neighboring preview, and the phone layout places the preview above a scrollable list with the selectors grouped under each name
+- **AND** creation places the large preview beside the fields on desktop and above them on a phone
+- **AND** keyboard, pointer and touch users can reach every row and action with visible focus, wheel-specific accessible labels, announced errors and no horizontal page overflow

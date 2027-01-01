@@ -40,5 +40,9 @@ After group 3, the profile owner updates workspace, live, review and shared stor
 
 After groups 1–4 pass, one owner runs the combined checks and handles only the temporary files listed in the [design](design.md#selected-storybook-reference).
 
-- [x] 5.1 Run `npm run verify:design`, `npm run verify:frontend` and `npm run verify:journeys` from `frontend/` with the disposable gateway configured for journeys. Review differences per the verification guide, record the TypeScript and architecture review and resolve regressions before cleanup.
+- [ ] 5.1 Run `npm run verify:design`, `npm run verify:frontend` and `npm run verify:journeys` from `frontend/` with the disposable gateway configured for journeys. Review differences per the verification guide, record the TypeScript and architecture review and resolve regressions before cleanup.
 - [x] 5.2 Once production parity is verified, check references and local edits, then remove only the five exclusive files in `frontend/stories/AromaLinksPrototype/`. Keep the captures and shared fixtures. Rebuild and inspect Storybook, verify the temporary ID is absent and permanent stories still work, rerun the frontend and design checks and affected journeys, and record the results and any remaining gaps.
+
+## Archive review follow-up
+
+The [verification record](verification.md#gateway-and-integration) reports that the full design, frontend and gateway runs did not each pass in one invocation: a static contrast check, formatting and interrupted or timed-out journeys remained. The targeted trace journeys and prototype retirement were verified. Repeat the required combined checks on the current integrated revision and record their results before archiving; retain the completed prototype cleanup in task 5.2.
