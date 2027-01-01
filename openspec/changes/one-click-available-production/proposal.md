@@ -7,10 +7,10 @@ The one-click workflow exists, but its provider services and recovery evidence a
 ## What Changes
 
 - Complete and verify the missing provider bindings, isolated workers, independent evidence, recovery and release automation.
-- Keep the last verified release serving during candidate preparation and verification for compatible changes; switch traffic only after required checks pass and verify the resulting revision.
-- Require a safe, verified response to incompatible migrations, failed checks, uncertain traffic state and recovery gaps; do not silently substitute downtime for availability.
+- Keep the existing Lightsail Small service online during preflight and image registration. Use a single maintenance window for drain, backup, migration, replacement and private checks.
+- Reject unsafe inputs before maintenance. After closure, require verified admission or explicit recovery and report the duration of disruption.
 - Automate trustworthy, revision-specific evidence and configuration refresh so a later main revision does not require another workflow or per-release approval.
-- Compare viable infrastructure and costs against the existing budget before selecting capacity. Reconcile the live gate and release ledger from independent evidence.
+- Retain the single node and check the existing budget. Reconcile the live gate and release ledger from independent evidence.
 
 ## Capabilities
 
@@ -20,7 +20,7 @@ None.
 
 ### Modified Capabilities
 
-- `one-click-production-release`: Preserve the serving release during private preparation, define safe promotion and failed-release behavior, and make the process repeatable across revisions.
+- `one-click-production-release`: Prepare before downtime, fence writes during replacement and verify the serving revision on each release.
 
 ## Impact
 

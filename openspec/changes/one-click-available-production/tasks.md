@@ -8,13 +8,13 @@ Packet 1.1–1.3: coordinator; no implementation writes; context `deployment/HOS
 
 - [ ] 1.1 Recheck protected main, CI, provider identities, deployed revision, release switches, controller versions, gate, ledger, database and recovery; verify each finding against live readbacks and record discrepancies.
 - [ ] 1.2 Establish the current installation's backup, removal journal, restore and monitor status; reconcile first-install requirements and gate/ledger divergence from independent evidence, with no fabricated state or production mutation.
-- [ ] 1.3 Compare at least current Lightsail, separately addressable candidate capacity and a supported managed alternative for cost, traffic, rollback, migration, privacy and operational complexity; verify Frankfurt pricing and budget, select a feasible topology and document the decision or stop on an unresolved authorization or budget gap.
+- [ ] 1.3 Verify the existing single Small node, compare the cost with the hosting limit and document the selected topology. Retain the full budget check for commissioning.
 
 ## 2. Interfaces and independent verification
 
-Packet 2.1–2.3: coordinator owns release contracts and shared workflow/edge files; prerequisites 1.1–1.3. Context `deployment/`, `testing/deployment/`, the delta and the active release changes. Stable interfaces must be reviewed before packets 3 and 4 consume them.
+Packet 2.1–2.3 use the existing single-service interfaces. Offline changes can proceed alongside inventory. Live commissioning requires all of group 1. The coordinator owns controller, workflow and shared contracts. Read deployment/DELIVERY.md, EDGE.md, PROVIDER-BINDINGS.md and the delta.
 
-- [ ] 2.1 Define the serving/candidate identities, private ingress, traffic selector, promotion, failback, lock and independent observer contracts; verify access denials, conditional writes and multi-location propagation using synthetic fixtures.
+- [ ] 2.1 Validate prepared configuration, ledger and edge identity before maintenance. Test denied or stale reads, conditional closure and preservation of traffic on preflight failure.
 - [ ] 2.2 Define fresh revision-bound review, evidence, refresh and pinning authority with separate roles; test forged evidence, cross-revision records, stale sources, role escalation and failed refresh.
 - [ ] 2.3 Reconcile the existing maintenance, first-install and rollback specs and runbooks with the accepted design; validate compatible behavior and update overlapping change ownership without claiming unfinished tasks complete.
 
@@ -30,9 +30,9 @@ Packet 3.1–3.3: release infrastructure owner; exclusive implementation paths `
 
 Packet 4.1–4.3: traffic and data owners work on separate paths after group 2; coordinator integrates shared contracts. Traffic owns edge/routing and tests; data owns deployment migration checks and tests. Backend code changes require `backend/AGENTS.md`, `openspec/architecture.md` and `python3 testing/backend/verify.py`.
 
-- [ ] 4.1 Build the selected isolated candidate and conditional promotion/failback path; test origin bypass denial, propagation, simultaneous requests, cookies, sessions, failure and interrupted switches.
-- [ ] 4.2 Implement migration compatibility gates and fenced background worker ownership; test overlapping old/new versions, retries, destructive migration rejection, rollback and preservation of newer writes.
-- [ ] 4.3 Integrate fresh evidence, existing protected CI and the one-run workflow; test exact SHA binding, missing and stale checks, unauthorized actor, failure with old service available and no second approval.
+- [ ] 4.1 Verify private replacement on one service, origin isolation, propagation, interrupted admission, sessions and explicit reversal. Measure total time and observed downtime separately.
+- [ ] 4.2 Verify migration compatibility and fenced writer ownership with tests for drain, retries, destructive migration rejection and preservation of newer writes.
+- [ ] 4.3 Integrate fresh evidence, existing protected CI and the one-run workflow. Test exact SHA, stale checks, unauthorized actor, preflight failure with traffic preserved and no second approval.
 
 ## 5. Commission and verify
 

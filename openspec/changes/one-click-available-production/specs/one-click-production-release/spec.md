@@ -14,7 +14,7 @@ A fresh manual `Deploy production` run from the repository owner on protected ma
 #### Scenario: A check is missing or fails
 - **WHEN** required evidence is absent, stale, failed, or for another candidate
 - **THEN** the run SHALL stop or wait within a bounded window without admitting the candidate to ordinary public access
-- **AND** the last verified release SHALL remain available when its continued operation is safe
+- **AND** failure before maintenance SHALL preserve the existing traffic state
 
 #### Scenario: Run or candidate is untrusted
 - **WHEN** a caller uses a rerun, a different revision or candidate, or an unauthorized actor or branch
@@ -27,20 +27,20 @@ A fresh manual `Deploy production` run from the repository owner on protected ma
 
 ## ADDED Requirements
 
-### Requirement: Compatible releases preserve service availability
+### Requirement: Prepare before single-service maintenance
 
-The system SHALL keep the verified production release serving during preparation and private verification of a compatible candidate and SHALL promote only the verified candidate after required checks pass.
+The system SHALL keep the current service available through preflight and image registration. It SHALL replace the deployment on the same service under a closed gate and report workflow duration and observed downtime separately.
 
 #### Scenario: Candidate preparation and promotion
 - **WHEN** a compatible release is prepared and its checks succeed
-- **THEN** users SHALL continue to reach the existing release during preparation
-- **AND** promotion SHALL preserve in-flight requests and sessions within tested provider limits
+- **THEN** users SHALL reach the current release until maintenance starts
+- **AND** the system SHALL verify closure, drain, a current backup or proven empty installation, migration and private readiness before opening for smoke checks
 - **AND** the run SHALL verify the serving revision after promotion
 
 #### Scenario: Incompatible migration or uncertain state
 - **WHEN** compatibility, recovery, isolation, or safe traffic switching cannot be established
 - **THEN** the run SHALL stop before promotion and report the blocking evidence
-- **AND** it SHALL preserve the verified release where safe without automatically scheduling downtime
+- **AND** preflight failure SHALL leave traffic unchanged while failure after closure SHALL keep access restricted until verified recovery or admission
 
 #### Scenario: Candidate fails after traffic changes
 - **WHEN** a candidate fails the post-promotion checks or its state becomes uncertain

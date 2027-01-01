@@ -14,13 +14,13 @@
 
 ### Serving and candidate isolation
 
-Keep a verified serving target and a separately addressable private candidate, with a controlled promotion and independently verified readback. A second Lightsail service and controlled edge routing is a candidate design, not an already proven capability: compare it with a managed deployment platform and any simpler supported alternative using current Frankfurt prices, propagation, health, sessions, in-flight requests and least privilege. One Lightsail service's existing single active deployment and the current edge pin cannot be assumed to provide two independently verifiable targets. Prefer the least complex option that passes all checks within the approved budget; if none does, stop before provisioning and report the concrete decision required.
+Use one existing Small service, one node and one public endpoint. A second persistent service would exceed the hosting limit. The owner selected in-place replacement with advance preparation. Keep the current release serving through CI, review, archive checks, registration, configuration rendering and comparison of the ledger with the live gate. Recheck authority and remaining time before attempting closure. Preflight errors must never trigger emergency closure.
 
-Protect candidate ingress and secrets, pin artifact and serving identity, prevent access through provider endpoints and preserve www as canonical. Do not equate an HTTP response with proof of the serving image. Promotion must be conditional, serialized and observed from independent locations. Document and test mixed routing, propagation delay, interrupted promotion, health failures and failback. A security incident or unsafe state may require closure; availability cannot override data safety.
+Close CloudFront conditionally using the checked version. Verify propagation and drain before the fresh backup, setup, migration and private start. Check the exact images and deployment through private ingress, then verify the public journey within the opening window. Measure total runtime and the observed interruption separately. Report unresolved downtime if reopening fails.
 
 ### Database and background work
 
-Both versions share the production database only when schema and behavior are compatible in both directions for the overlap and rollback period. Gate migrations with expand, migrate and contract checks; reject a destructive or unverified change before traffic moves. Preserve independent backup, removal journal and restore evidence, current database isolation and least privilege. Do not restore an old snapshot over newer writes. Ensure scheduled jobs and writers have a single fenced owner and that active requests, retries and sessions work across transition. Backend data changes require backend instructions, architecture and verification; this proposal makes no API contract change.
+Drain writers and jobs before database work. Reject incompatible migrations, verify the fresh backup and preserve independent removal journal, restore and monitor evidence. Rollback requires a reviewed compatible reversal. Never restore over newer writes.
 
 ### Release authority and fresh evidence
 
@@ -28,22 +28,22 @@ Keep GitHub as a narrow owner dispatch with scoped OIDC; controllers and indepen
 
 ### Lifecycle and failure handling
 
-Provision reviewed, versioned controllers, isolated registration and maintenance execution, a supervisor/watchdog and independent observers as required by the selected architecture. Verify actual effective permissions, scoped network paths, timeout handling, idempotency, durable locks, cleanup and alert delivery. Failure before promotion leaves the old target serving where safe; failure after promotion uses tested compatible failback or stops for reconciliation. Never clear a lock merely due to elapsed time. The CI and production release switch stay required.
+Use numbered controllers, isolated workers, independent observers and a watchdog. Leave the existing service serving on preflight failure. After closure keep access restricted until admission. Reconcile uncertain locks and writes independently before retrying.
 
 ## Risks / Trade-offs
 
-- Additional simultaneous capacity or managed routing may exceed the current budget → measure recurring and per-release costs, including taxes and rollback retention, before provisioning; stop when no authorized option fits.
-- Provider routing, cached state or long requests can produce mixed versions → validate observed propagation, compatible overlap and in-flight behavior with multi-location tests.
+- Worker and transfer costs may breach the budget → check all charges before maintenance.
+- Slow replacement or failed checks may extend downtime → rehearse recovery and measure from independent locations.
 - A rollback may encounter newer writes → use compatible schema and explicit recovery; never overwrite newer data.
 - Automated refresh could collapse separation of duties → independent writer, narrow immutable pins, negative access tests and real audit evidence are activation prerequisites.
 
 ## Migration Plan
 
 1. Inventory live state and budget; classify existing installation versus first-install recovery, reconcile gate and ledger without fabricating records.
-2. Select a verified topology and define interfaces, proof writers and migration compatibility. Implement and rehearse in isolated resources with synthetic data; prepare provider policies and reversions.
+2. Verify the one-service configuration and test contracts offline while live prerequisites are checked.
 3. Configure and verify real recovery, scoped roles, workers, evidence and pinned controllers with release disabled. Reconcile shared active changes and pass CI, security, latency, cost and failure checks.
-4. Commission private candidate and serving-route transition without changing public traffic until readbacks agree. Enable the switch only after prerequisites pass, run one owner dispatch, and verify exact main and user journeys from independent locations. Retain the verified fallback per the selected and budgeted policy.
+4. Once merged, enable the switch only after verified provider readbacks and recovery. Confirm the exact main revision and journeys from independent locations.
 
 ## Open Questions
 
-None deferred: the topology and cost evaluation is an implementation decision gate; no paid resources are authorized by this proposal.
+The duration of maintenance and recovery must be measured during rehearsal.
