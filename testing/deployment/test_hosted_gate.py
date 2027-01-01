@@ -105,9 +105,23 @@ class HostedGate(unittest.TestCase):
             self.gate.verify("closed", DEPLOYMENT, "v1")
         self.kvs.put_key.assert_not_called()
 
+    def test_wait_for_edge_denial_and_session_propagation(self):
+        self.replies[7:7] = [response(), page()]
+        self.replies[:0] = [page() for _ in range(15)]
+        self.assertEqual(self.admit(), "v5")
+        self.assertEqual(self.wait.call_count, 16)
+        self.assertEqual(self.kvs.put_key.call_count, 4)
+
+    def test_do_not_retry_an_application_failure(self):
+        self.replies[7:] = [response(body=b"unavailable"), response()]
+        with self.assertRaises(ValueError):
+            self.admit()
+        self.wait.assert_not_called()
+        self.assertEqual(self.rows[-1]["mode"], "closed")
+
     def test_no_replacement_without_observed_denial(self):
         self.rows[0] = CLOSED | dict(mode="open")
-        self.replies = [page() for _ in range(10)]
+        self.replies = [page() for _ in range(40)]
         with self.assertRaises(ValueError):
             self.gate.close(DEPLOYMENT, "v1")
         self.kvs.put_key.assert_called_once()

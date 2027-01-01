@@ -13,12 +13,13 @@ from provider.edge_jobs import HOST, require
 
 
 def observe(probe, **kwargs):
-    """Wait only for homepage propagation. Never retry a write or failed journey."""
-    for attempt in range(10):
+    """Allow edge propagation within the 120 second grant. Never retry writes."""
+    deadline = time.monotonic() + 85
+    for attempt in range(40):
         try:
             return probe(**kwargs)
         except edge.PendingPropagation:
-            if attempt == 9:
+            if attempt == 39 or time.monotonic() + 2 >= deadline:
                 raise
             time.sleep(2)
 
