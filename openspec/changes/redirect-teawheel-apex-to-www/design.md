@@ -37,6 +37,8 @@ Use [packet IDs and exclusive paths](tasks.md). Each worker returns its base and
 
 Contract between packets is a versioned inventory keyed by zone, fully qualified owner, record type and routing identifier. Include TTL, normalized record sets or alias target, purpose, writer and expected before/after state. Preserve multipart TXT semantics. Mail supplies verification, MX, SPF, signing and policy deltas. Edge supplies certificate validation and alias targets. Registration consumes the verified delegation set. DNS rejects conflicting ownership or unknown differences. Reserve one writer across providers and neighboring releases. Re-read before each write, compare expected state, submit once and verify actual answers. If interrupted, inspect pending operations and current state before retrying. Replan affected deltas on drift. Continue unaffected packets during external waits.
 
+The [version 1 inventory](../../../deployment/domain-migration/dns/README.md) defines the shared snapshot and plan formats. Keep a separate full pair per authority and phase.
+
 ### Move human mail before delegation
 
 1. Inventory access, recovery, usage, folders, aliases, filters, forwarding, clients, retention and monitoring privately. Verify both old inboxes, including Sent, Archive and custom folders. For a confirmed empty mailbox record zero counts and skip its copy. Otherwise save a recoverable encrypted backup. Keep access independent of the migrating domain for registrar and administrator recovery. Review data processing, location, privacy obligations and supplier inventory before copying correspondence.
