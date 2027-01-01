@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provide a trusted entry point at teawheel.com and preserve human and application mail while moving DNS and registration to AWS.
+Provide a trusted entry point at teawheel.com and preserve human and application mail while moving DNS to Route 53 with the existing registration intact.
 
 ## ADDED Requirements
 
@@ -90,28 +90,12 @@ The apex SHALL send ordinary HTTP and HTTPS GET and HEAD requests directly to ht
 - **WHEN** TLS, routing, renewal eligibility, direct www or mail checks fail during temporary rollout
 - **THEN** permanent caching stays disabled and the operator restores the affected web settings without changing unrelated services
 
-### Requirement: Deferred registrar transfer
-
-Registration SHALL move to AWS Route 53 Domains only after 26 February 2027 in Europe/Prague and after live eligibility, authority, stable delegation, redirect and mailbox checks pass. The transfer SHALL preserve the serving zone, nameservers, DNSSEC state and registrant ownership.
-
-#### Scenario: Early, locked or pending
-
-- **WHEN** the date is too early, another transfer restriction applies, authorization is missing or a request is pending
-- **THEN** no new transfer is submitted and the operator preserves registration, renewal coverage, DNS and mail
-- **AND** any pending operation is tracked to a definitive result before retry
-
-#### Scenario: Completion and retirement
-
-- **WHEN** AWS confirms the transfer
-- **THEN** the operator verifies registrar control, expiry, auto-renewal, privacy, lock, recovery, delegation and repeat web and mail checks
-- **AND** only approved obsolete services with no remaining dependencies are retired after final data reconciliation
-
 ### Requirement: Resumable authorized migration
 
-The operator SHALL retain a private record of approvals, changes, observations, pending operations and recovery steps. The operator SHALL avoid duplicate purchases, DNS updates and transfer requests, and keep sensitive records out of repository evidence.
+The operator SHALL retain a private record of approvals, changes, observations, pending operations and recovery steps. The operator SHALL avoid duplicate purchases and DNS updates, and keep sensitive records out of repository evidence.
 
 #### Scenario: Resume after interruption
 
-- **WHEN** work resumes during propagation, a provider review or the transfer wait
+- **WHEN** work resumes during propagation or a provider review
 - **THEN** the operator rechecks effective state against the last verified checkpoint, reuses valid authorization and performs only outstanding authorized work
 - **AND** changed costs, scope or conflicting state block the affected action while independent preparation continues

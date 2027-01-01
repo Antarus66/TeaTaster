@@ -163,7 +163,8 @@ Actual certificate replacement remains unobserved.
    Restore the prior function or web pair on failure. The original pair
    restores the TLS fault. Monitor actual renewal by new serial and later
    expiry over both families. Escalate renewal failure or less than 21 days.
-5. Keep [registration](domain-migration/registration/README.md) separate.
+5. Keep registration and service retirement in the separate
+   `transfer-teawheel-registration-to-aws` change.
    Recheck eligibility from 27 February 2027 in Prague. Obtain explicit
    authorization and preserve serving NS. Keep old services until late mail,
    recovery, approval, billing and remaining dependencies are reconciled.
@@ -172,7 +173,7 @@ Run the offline checks from the repository root with Python 3.11+ and Node.
 
 ```sh
 python3 -B deployment/domain_preview.py
-for suite in deployment/apex deployment/apex/cloudfront deployment/domain-migration/{dns,mail,registration}; do
+for suite in deployment/apex deployment/apex/cloudfront deployment/domain-migration/{dns,mail}; do
   python3 -B -m unittest discover -s "$suite" || exit 1
 done
 ```
