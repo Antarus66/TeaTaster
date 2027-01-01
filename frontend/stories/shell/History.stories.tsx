@@ -350,6 +350,54 @@ export const GuestPhone: Story = {
 export const GuestProfile: Story = {
   parameters: { guest: true },
   render: () => <Home initialPose="profile" />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const honey = /^(Dark honey|Темний мед|Tmavý med)$/;
+    const profiles = Array.from(canvasElement.querySelectorAll<HTMLElement>('[data-wheel]'));
+    await expect(profiles).toHaveLength(3);
+
+    await waitFor(() => {
+      for (const profile of profiles) {
+        expect(profile).toHaveAttribute('data-ready', '2d');
+        expect(within(profile).getByText(honey, { selector: 'svg text' })).toBeVisible();
+      }
+
+      expect(canvasElement.querySelector('[data-wheel="shino"]')).toHaveAttribute(
+        'data-surface',
+        'painted-petals',
+      );
+    });
+
+    const layers = profiles.flatMap((profile) => Array.from(profile.querySelectorAll('canvas')));
+    await expect(layers).toHaveLength(3);
+
+    for (const layer of layers) {
+      const pixels = layer.getContext('2d')!.getImageData(0, 0, layer.width, layer.height).data;
+      await expect(pixels.some((value, index) => index % 4 === 3 && value > 0)).toBe(true);
+    }
+
+    const initial = layers.map((layer) => layer.toDataURL());
+    await userEvent.click(canvas.getByRole('button', { name: honey, pressed: true }));
+
+    await waitFor(() => {
+      layers.forEach((layer, index) => {
+        expect(layer).toHaveAttribute('data-points', '30');
+        expect(layer.toDataURL()).not.toBe(initial[index]);
+      });
+    });
+
+    await userEvent.click(canvas.getByRole('button', { name: honey, pressed: false }));
+
+    await waitFor(() => {
+      for (const layer of layers) {
+        expect(layer).toHaveAttribute('data-points', '38');
+      }
+    });
+  },
+};
+
+export const GuestProfilePhone: Story = {
+  ...GuestProfile,
+  globals: { viewport: { value: 'phone' }, locale: 'ua' },
 };
 
 export const GuestEvolution: Story = {

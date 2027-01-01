@@ -1,6 +1,7 @@
 import { memo, type CSSProperties } from 'react';
 import { useAppearance } from '@/design-system/profile/styles/appearance';
-import type { SceneProps, ProfileGroup } from '@/shared/types/profile';
+import type { Aroma } from '@/shared/models/wheel';
+import type { ProfileData, ProfileGroup } from '@/shared/types/profile';
 import type { Projection } from '@/design-system/profile/projection/projection';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import s from '@/design-system/organisms/ProfileScene/ProfileScene.module.css';
@@ -27,26 +28,40 @@ export function ProfileDisk({
   names,
   selected,
   infusion,
+  projected = true,
+  onPick,
 }: {
   frame: Projection;
-  data: SceneProps['data'];
+  data: ProfileData;
   names: boolean;
   selected: string[];
   infusion?: ProfileGroup;
+  projected?: boolean;
+  onPick?: (note: Aroma) => void;
 }) {
   const { face } = useAppearance();
 
   if (!data.tree) return null;
 
   return (
-    <div className={s.disk} data-names={names} aria-hidden="true" inert style={diskStyle(frame)}>
+    <div
+      className={s.disk}
+      data-names={names}
+      data-editable={onPick ? '' : undefined}
+      aria-hidden={onPick ? undefined : true}
+      inert={!onPick}
+      style={diskStyle(frame)}
+    >
       <Disk
         width={1060}
         aromaTree={data.tree}
         selected={selected}
         face={face}
         fanOpening={frame.fanOpening}
-        projection
+        projection={projected}
+        locked={!projected && !onPick}
+        pickProjected={!!onPick}
+        onPick={onPick}
         infusion={infusion}
       />
     </div>
