@@ -23,3 +23,19 @@ offline work eligible. A provider challenge pauses only that provider
 operation. Ambiguous credentials or sends require IAM, secret-version
 or delivery evidence before any repeat. Live setup and inbox verification
 require authorized access and the reviewed independent inspection writer.
+
+## Integrated implementation
+
+The combined deployment suite passed 363 tests, including private startup
+before inbox proof, evidence rejection at admission, password-mode rollback,
+credential rotation and isolation, mail input validation, and controller package
+contents. A synthetic profile for each of the three states went through the
+Lightsail builder into production Django settings. Only account-mail loaded
+the password and enabled STARTTLS. All states retained mandatory verification.
+Strict OpenSpec and Git whitespace checks passed.
+
+The backend configuration validates runtime inputs, the deployment provider
+owns versioned references and isolation, and the controller and release
+checklist enforce publication evidence. Django and allauth own SMTP, account
+proofs and authentication. The implementation uses the existing account
+transactions, API contracts and data model.
