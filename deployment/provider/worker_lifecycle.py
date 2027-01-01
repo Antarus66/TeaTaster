@@ -41,6 +41,7 @@ def read_plan(s3, bucket, key, version, digest):
     _require(re.fullmatch(r"lt-[0-9a-f]{17}", plan["template"]))
     _require(re.fullmatch(r"[1-9][0-9]*", plan["version"]))
     _require(type(plan["issued"]) is int and type(plan["expires"]) is int and plan["issued"] < plan["expires"])
+    _require(plan["expires"] - plan["issued"] <= (600 if plan["operation"] == "registration" else 180))
     return plan
 
 
@@ -100,6 +101,7 @@ def launch(*, s3, ec2, sts, account, role, plan_pin, bucket, ready_key, claim_pr
 
 
 def _instance(ec2, plan, instance_id):
+    _require(re.fullmatch(r"i-[0-9a-f]{17}", instance_id))
     response = ec2.describe_instances(InstanceIds=[instance_id])
     _require(not response.get("NextToken") and len(response["Reservations"]) == 1)
     reservation = response["Reservations"][0]
@@ -109,6 +111,8 @@ def _instance(ec2, plan, instance_id):
     _require(row.get("LaunchTemplate") == {"LaunchTemplateId": plan["template"], "Version": plan["version"]} or (row.get("LaunchTemplate", {}).get("LaunchTemplateId") == plan["template"] and row["LaunchTemplate"].get("Version") == plan["version"]))
     tags = {item["Key"]: item["Value"] for item in row.get("Tags", [])}
     _require(all(tags.get(key) == value for key, value in (("TeaService", plan["service"]), ("TeaRun", plan["run"]), ("TeaOperation", plan["operation"]))))
+    _require(not row.get("PublicIpAddress") and not row.get("PublicDnsName"))
+    _require(row.get("MetadataOptions", {}).get("HttpTokens") == "required")
     return row
 
 
@@ -143,8 +147,21 @@ def watchdog(*, s3, ec2, sts, account, role, plan_pin, bucket, ready_key, clock,
         deadline = clock() + 120
         while clock() < deadline and remaining() > 5000:
             if _instance(ec2, plan, instance_id)["State"]["Name"] == "terminated":
-                return instance_id
+                return {"instance": instance_id, "plan": digest, "state": "terminated"}
             wait(2)
         raise ValueError("Termination not confirmed")
     except Exception:
         raise Unconfirmed("Worker teardown unconfirmed; retain lock and reconcile") from None
+
+
+def confirm_cleanup(*, receipt, plan, digest, ec2, check_resources):
+    """Independently verify termination and associated resource cleanup."""
+    try:
+        _client(ec2, "ec2")
+        _require(type(receipt) is dict and set(receipt) == {"instance", "plan", "state"})
+        _require(receipt["plan"] == digest and receipt["state"] == "terminated")
+        _require(_instance(ec2, plan, receipt["instance"])["State"]["Name"] == "terminated")
+        _require(check_resources(plan, receipt["instance"]) is True)
+        return True
+    except Exception:
+        raise Unconfirmed("Worker cleanup unconfirmed; retain lock and reconcile") from None

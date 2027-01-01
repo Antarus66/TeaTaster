@@ -47,6 +47,11 @@ class STS:
 
 
 class WorkerLifecycleTests(unittest.TestCase):
+    def fixture(self):
+        plan = dict(account="123456789012", service="tea", run="123", operation="backup", token="a" * 32, template="lt-" + "a" * 17, version="1", issued=1, expires=10)
+        digest = hashlib.sha256(json.dumps(plan).encode()).hexdigest()
+        return plan, digest
+
     def test_lost_launch_response_consumes_claim(self):
         plan = dict(account="123456789012", service="tea", run="123", operation="backup", token="a" * 32, template="lt-" + "a" * 17, version="1", issued=1, expires=100)
         digest = hashlib.sha256(json.dumps(plan).encode()).hexdigest()
@@ -64,6 +69,35 @@ class WorkerLifecycleTests(unittest.TestCase):
         store = Store({}, plan)
         with self.assertRaises(worker.Unconfirmed):
             worker.launch(s3=store, ec2=EC2(), sts=STS(), account=plan["account"], role="supervisor", plan_pin=("plan", "v1", digest), bucket="bucket", ready_key="ready", claim_prefix="claims", clock=lambda: 2, readback=lambda *_: False)
+        self.assertFalse(store.claimed)
+
+    def test_watchdog_terminates_and_verifies(self):
+        plan, digest = self.fixture()
+        store = Store({}, plan)
+        now = [2]
+        class WatchEC2:
+            meta = meta("ec2")
+            def __init__(self):
+                self.terminated = False
+            def describe_instances(self, **kwargs):
+                if "Filters" in kwargs and now[0] < 10:
+                    return {"Reservations": []}
+                instance = {"InstanceId": "i-" + "1" * 17, "ClientToken": plan["token"], "LaunchTemplate": {"LaunchTemplateId": plan["template"], "Version": "1"}, "Tags": [{"Key": "TeaService", "Value": "tea"}, {"Key": "TeaRun", "Value": "123"}, {"Key": "TeaOperation", "Value": "backup"}], "MetadataOptions": {"HttpTokens": "required"}, "State": {"Name": "terminated" if self.terminated else "running"}}
+                return {"Reservations": [{"OwnerId": plan["account"], "Instances": [instance]}]}
+            def terminate_instances(self, **kwargs):
+                self.terminated = True
+        ec2 = WatchEC2()
+        receipt = worker.watchdog(s3=store, ec2=ec2, sts=STS(), account=plan["account"], role="supervisor", plan_pin=("plan", "v1", digest), bucket="bucket", ready_key="ready", clock=lambda: now[0], remaining=lambda: 200000, wait=lambda seconds: now.__setitem__(0, now[0] + seconds), readback=lambda *_: True)
+        self.assertEqual(receipt["state"], "terminated")
+        self.assertTrue(worker.confirm_cleanup(receipt=receipt, plan=plan, digest=digest, ec2=ec2, check_resources=lambda *_: True))
+        with self.assertRaises(worker.Unconfirmed):
+            worker.confirm_cleanup(receipt=receipt, plan=plan, digest=digest, ec2=ec2, check_resources=lambda *_: False)
+
+    def test_wrong_role_is_denied_before_ready(self):
+        plan, digest = self.fixture()
+        store = Store({}, plan)
+        with self.assertRaises(worker.Unconfirmed):
+            worker.watchdog(s3=store, ec2=EC2(), sts=STS(), account=plan["account"], role="wrong", plan_pin=("plan", "v1", digest), bucket="bucket", ready_key="ready", clock=lambda: 2, remaining=lambda: 200000, wait=lambda _: None, readback=lambda *_: True)
         self.assertFalse(store.claimed)
 
 
