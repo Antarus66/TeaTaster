@@ -132,6 +132,17 @@ def get(path, status, media, limit, *, cookie=None, host=HOST):
             if path == "/" and {status, reply.status} == {200, 503}:
                 raise PendingPropagation("Unexpected homepage access")
             headers = reply.headers
+            if (
+                path == "/api/v2/session/"
+                and status == 200 and reply.status == 503
+                and headers.get_all("cache-control") == ["private, no-store"]
+                and headers.get_all("referrer-policy") == ["no-referrer"]
+                and headers.get_all("x-robots-tag") == ["noindex"]
+                and headers.get_all("content-type") == ["application/json"]
+                and not any(k in headers for k in ("set-cookie", "location", "refresh"))
+                and not reply.read(1)
+            ):
+                raise PendingPropagation("Session still closed at the edge")
             require(
                 reply.status == status
                 and "location" not in headers

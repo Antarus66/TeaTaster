@@ -11,11 +11,11 @@ vi.mock('@/design-system/wheels/designs/Shino/profile/kiln/surface', () => ({
   createKiln: vi.fn(),
 }));
 
-it('loads only with observations, reuses the active scene and releases it on leave', async () => {
+it('loads on request, reuses the active scene and releases it on leave', async () => {
   const model = sceneGeometry({ style: 'shino', data: shinoData });
   const failed = vi.fn();
   const dispose = vi.fn();
-  const renderer = { dispose, artwork: vi.fn(), visible: vi.fn() };
+  const renderer = { dispose, artwork: vi.fn(), visible: vi.fn(), hasBody: true };
   vi.mocked(createKiln).mockReturnValue(renderer);
   const { result, rerender, unmount } = renderHook(
     (active: boolean) => useKiln(active ? model : undefined, failed),

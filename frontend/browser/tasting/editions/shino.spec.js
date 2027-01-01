@@ -25,6 +25,22 @@ async function inspect(page, count, touch = false) {
   return cells;
 }
 
+test('empty Shino shows the 3D saucer after switching from Taste profile', async ({ page }) => {
+  await wheelDefault(page, 'shino');
+  await page.goto('/new-degustation');
+  await page.getByRole('tab', { name: 'Taste profile' }).click();
+  await expect(page.locator('[data-ready="2d"]').getByText('No aromas selected')).toBeVisible();
+  await page.getByRole('tab', { name: 'Taste evolution 3D' }).click();
+  const saucer = page.locator('[data-ready="3d"][data-surface="shino-saucer"]');
+  await expect(saucer.getByText('No aromas selected')).toBeVisible();
+  await expect(saucer).toHaveAttribute('data-points', '0');
+  await expect(saucer.locator('svg[data-artwork="shino"]')).toBeHidden();
+  await page.getByRole('tab', { name: 'Full wheel' }).click();
+  await page.locator('[data-ring=outer][aria-label=Almond]').press('Enter');
+  await page.getByRole('tab', { name: 'Taste evolution 3D' }).click();
+  await expect(page.locator('[data-surface="kiln-freckles"]')).toHaveAttribute('data-points', '1');
+});
+
 test('Shino fires measured runs after live edits, draft reload, save and shared inspection', async ({
   page,
   newPage,

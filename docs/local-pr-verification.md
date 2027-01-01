@@ -60,5 +60,6 @@ Never use a global Docker cleanup command.
 5. Include the commit, commands, environment and results in the pull request.
 
 Local run identifiers support the contract check. Never use local receipts or
-images as production evidence. GitHub checks startup and a guest tasting on
-pull requests. The protected push to `main` supplies the release evidence.
+images as production evidence. GitHub runs the smoke test and both fast unit
+suites in parallel on pull requests. The protected push to `main` runs the full
+suite and supplies the release evidence.

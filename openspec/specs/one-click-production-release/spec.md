@@ -80,6 +80,8 @@ A compatible update SHALL check the protected CI build, exclusive release access
 
 The default release SHALL deploy reviewed compatible images on the existing service using protected hosted jobs without requiring per-operation functions, an EC2 worker fleet, a database owner credential or a second dispatch.
 
+First SES activation MAY add only the seven API mail settings. Preparation SHALL verify the pinned baseline, protected files and reversible settings before downtime and use temporary access to SMTP password version 1.
+
 #### Scenario: An ordinary application update
 - **WHEN** the current configuration, previous release, database compatibility and exclusive release access are verified
 - **THEN** the workflow SHALL reuse the same service and credentials, change only image references and deployment identity, and verify the resulting revision
