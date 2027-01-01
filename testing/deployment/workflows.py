@@ -1,6 +1,7 @@
 """Keep untrusted code out of privileged Actions jobs."""
 
 import re
+from hashlib import sha256
 import json
 import subprocess
 from copy import deepcopy
@@ -372,14 +373,9 @@ def pinned_release(jobs):
 def one_click(flow, permissions):
     jobs = flow["jobs"]
     inputs = flow["on"]["workflow_dispatch"]["inputs"]
-    outputs = {"candidate": "${{ needs.prepare-release.outputs.candidate }}"}
-    stage_inputs = (
-        ("prepare", "eligible", {"maintenance": "true"}),
-        ("observe", "prepare-release", outputs),
-        ("publish", ["prepare-release", "observe-release"], outputs),
-    )
+    stages = ("register", "close", "replace", "publish","restore","reopen")
     if (
-        set(jobs) != {"admit", "eligible", "prepare-release", "observe-release", "publish-release"}
+        set(jobs) != {"admit", "eligible", *(name + "-release" for name in stages)}
         or inputs["operation"].get("default") != "release"
         or any(inputs[field].get("required") != "false" for field in ("revision", "candidate"))
         or jobs["admit"].get("if") != "inputs.operation != 'release'"
@@ -388,14 +384,34 @@ def one_click(flow, permissions):
         or "head_sha=$GITHUB_SHA" not in jobs["eligible"]["steps"][-1]["run"]
     ):
         raise ValueError("Invalid one-click release selection")
-    for action, needs, arguments in stage_inputs:
-        if jobs[action + "-release"] != {
-            "needs": needs,
-            "uses": "./.github/workflows/protected-release.yml",
+    previous = "eligible"
+    for stage in stages:
+        name = stage + "-release"
+        extra = {}
+        if stage == "restore":
+            previous = ["close-release", "replace-release", "publish-release"]
+            extra["if"] = ("always() && !cancelled() && needs.close-release.result == 'success' && "
+                           "(needs.replace-release.result == 'failure' || needs.publish-release.result == 'failure')")
+        elif stage == "reopen":
+            extra["if"] = "always() && !cancelled() && needs.restore-release.result == 'success'"
+        if jobs[name] != {
+            **extra,
+            "needs": previous,
+            "uses": "./.github/workflows/hosted-release.yml",
             "permissions": permissions,
-            "with": {"revision": "${{ github.sha }}", "action": action} | arguments,
+            "with": {"stage": stage},
         }:
             raise ValueError("Invalid one-click release stage")
+        previous = name
+
+
+def hosted(flow):
+    # Review the owner predicate, runner, checkout, code pin and credential
+    # boundary together. Reject added steps and overrides anywhere in the job.
+    reviewed = "708628bde9141661c116ccdfe1ceb435130229c5140fceec19dd0074033d2363"
+    if sha256(json.dumps(flow, sort_keys=True).encode()).hexdigest() != reviewed:
+        raise ValueError("Unreviewed privileged release workflow")
+
 
 def privileged(flows, source):
     identity(flows, source)
@@ -421,6 +437,7 @@ def privileged(flows, source):
     if "concurrency" in flows["protected-release"]:
         raise ValueError("Nested release stages would contend with their caller")
     one_click(flows["deploy"], release_permissions)
+    hosted(flows["hosted-release"])
     dispatch = flows["protected-release"]["jobs"]["dispatch"]
     pinned_release(flows["protected-release"]["jobs"])
     if (
@@ -634,6 +651,7 @@ if __name__ == "__main__":
         "prepare": {"workflow_dispatch"},
         "deploy": {"workflow_dispatch"},
         "protected-release": {"workflow_call"},
+        "hosted-release": {"workflow_call"},
         "recovery": {"schedule", "workflow_dispatch"},
         "protected-recovery": {"workflow_call"},
     }.items():
@@ -653,6 +671,13 @@ if __name__ == "__main__":
         lambda d: d["prepare"]["jobs"]["prepare"]["with"].update(action="prepare"),
         lambda d: d["deploy"]["jobs"]["admit"]["with"].update(action="publish"),
         lambda d: d["deploy"].update({"run-name": "tea publish"}),
+        lambda d: d["hosted-release"]["jobs"]["run"].update({"if": "true"}),
+        lambda d: d["hosted-release"]["jobs"]["run"].update(environment="tea-prepare"),
+        lambda d: d["hosted-release"]["jobs"]["run"]["steps"].pop(1),
+        lambda d: d["hosted-release"]["jobs"]["run"]["steps"][0]["with"].update(
+            {"persist-credentials": "true"}
+        ),
+        lambda d: d["deploy"]["jobs"]["replace-release"]["with"].update(stage="publish"),
         lambda d: d["deploy"]["jobs"]["publish-release"].update(needs="prepare-release"),
         lambda d: d["deploy"]["jobs"]["publish-release"]["with"].update(
             candidate="${{ inputs.candidate }}"

@@ -23,7 +23,7 @@ from recovery import (
     source,
     verified_copy,
 )
-from monitor import fresh, latest, verified_drill
+from monitor import fresh, latest, receipts, verified_drill
 from journal import Head
 from snapshot import Capture, capture
 
@@ -154,6 +154,18 @@ class Copies(unittest.TestCase):
                 run=copy["run"],
             )
         ).encode()
+
+    @patch("recovery.inspect", return_value=sorted(REQUIRED))
+    def test_release_reader_needs_a_later_monitor_sample_without_archive_access(self, inspect):
+        copy = backup(self.s3, "bucket", DATABASE, sample(b"copy"), NOW)
+        self.record_drill(copy, 1)
+        self.s3.head_object.reset_mock()
+        with self.assertRaises(ValueError):
+            receipts(self.s3, "bucket", DATABASE, NOW, before=NOW)
+        later = NOW + timedelta(minutes=2)
+        proof = receipts(self.s3, "bucket", DATABASE, later, before=later)
+        self.assertEqual(proof["run"], copy["run"])
+        self.s3.head_object.assert_not_called()
 
     @patch("recovery.inspect", return_value=sorted(REQUIRED))
     def test_monitor_uses_independent_time(self, inspect):
