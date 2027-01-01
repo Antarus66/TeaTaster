@@ -132,6 +132,17 @@ def get(path, status, media, limit, *, cookie=None, host=HOST):
             if path == "/" and {status, reply.status} == {200, 503}:
                 raise PendingPropagation("Unexpected homepage access")
             headers = reply.headers
+            if (
+                path == "/api/v2/session/"
+                and status == 200 and reply.status == 503
+                and headers.get_all("cache-control") == ["private, no-store"]
+                and headers.get_all("referrer-policy") == ["no-referrer"]
+                and headers.get_all("x-robots-tag") == ["noindex"]
+                and headers.get_all("content-type") == ["application/json"]
+                and not any(k in headers for k in ("set-cookie", "location", "refresh"))
+                and not reply.read(1)
+            ):
+                raise PendingPropagation("Session still closed at the edge")
             require(
                 reply.status == status
                 and "location" not in headers
@@ -191,7 +202,36 @@ class Homepage(HTMLParser):
             self.reading = False
 
 
-def public_journey(*, cookie=None):
+def guest_actions(password_mode):
+    require(password_mode in ("disabled", "login-only", "account-mail"))
+    actions = {
+        "sign-in-github": dict(
+            href="/accounts/github/login/",
+            method="POST",
+            input="sign-in",
+            type="application/x-www-form-urlencoded",
+            requires=["csrf"],
+            values={},
+        )
+    }
+    paths = {}
+    if password_mode != "disabled":
+        paths["sign-in-email"] = "sign-in"
+    if password_mode == "account-mail":
+        paths.update({"sign-up-email": "signup", "reset-password": "password-reset"})
+    for name, path in paths.items():
+        actions[name] = dict(
+            href=f"/api/v2/account/auth/{path}/",
+            method="POST",
+            input=name,
+            type="application/json",
+            requires=["csrf"],
+            values={},
+        )
+    return actions
+
+
+def public_journey(*, cookie=None, password_mode="disabled"):
     _, html = get("/", 200, "text/html", LIMIT, cookie=cookie)
     page = Homepage()
     page.feed(html.decode())
@@ -221,19 +261,7 @@ def public_journey(*, cookie=None):
         and flags["auth_google"] is False
         and flags["auth_facebook"] is False
     )
-    require(
-        session["_actions"]
-        == {
-            "sign-in-github": dict(
-                href="/accounts/github/login/",
-                method="POST",
-                input="sign-in",
-                type="application/x-www-form-urlencoded",
-                requires=["csrf"],
-                values={},
-            )
-        }
-    )
+    require(session["_actions"] == guest_actions(password_mode))
 
 
 def smoke(record, args, client, account):

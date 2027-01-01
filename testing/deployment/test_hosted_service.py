@@ -12,6 +12,8 @@ from fixtures import ROOT
 
 sys.path.insert(0, str(ROOT / "deployment"))
 import hosted_service as service
+from hosted_mail import fields
+from config.deployment import API_KEYS
 
 
 class Compatibility(unittest.TestCase):
@@ -47,7 +49,10 @@ class Compatibility(unittest.TestCase):
         old = change("backend/tea/views.py")
         current = change("frontend/app.js")
         self.assertTrue(service.compatible(old, current))
+        with self.assertRaises(ValueError):
+            service.compatible(old, current, activation=True)
         for path in (
+            "backend/config/managed.py",
             "backend/tea/migrations/0033.py",
             "backend/tea/seed/en.json",
             "backend/tea/features/wheels/seeding/labels.py",
@@ -134,6 +139,47 @@ class Replacement(unittest.TestCase):
         self.create = self.api.create_container_service_deployment
         self.create.side_effect = self.stage
         self.sleep.side_effect = self.activate
+
+    def test_mail_activation_and_exact_rollback(self):
+        api = self.live["containers"]["api"]["environment"]
+        del api["TEA_INPUT_SECRET"]
+        api["TEA_SECRET_SOURCE"] = "lightsail"
+        api.update({"TEA_INPUT_" + key: service.digest(key) for key in API_KEYS})
+        previous, settings, _ = service._read(self.api, "tea")
+        activation = dict(username="smtp-user", target="0" * 64)
+        values = fields(activation, service.digest("smtp"))
+        settings["containers"]["api"]["environment"].update(values)
+        with self.assertRaises(ValueError):
+            service.check_mail(self.api, "tea", previous, activation, values)
+        self.create.assert_not_called()
+        activation["target"] = service.digest(settings)
+        service.check_mail(self.api, "tea", previous, activation, values)
+        target = dict(configuration=activation["target"])
+        current = service.replace(
+            self.api, "tea", previous, self.registration, "3" * 64, self.check,
+            mail=(activation, values, target),
+        )
+        self.assertEqual(current["password_mode"], "account-mail")
+        self.assertNotIn(values["TEA_INPUT_SMTP_PASSWORD"], str(current))
+        self.create.side_effect = lambda serviceName, **spec: self.row.update(
+            state="DEPLOYING", nextDeployment=dict(spec, version=10, state="ACTIVATING")
+        )
+        restored = service.replace(
+            self.api, "tea", current, previous, previous["deployment"], self.check,
+            mail=(activation, None, previous),
+        )
+        self.assertEqual(restored, dict(previous, version=10))
+
+    def test_password_mode_comes_from_the_inspected_api(self):
+        api = self.live["containers"]["api"]["environment"]
+        self.assertNotIn("password_mode", self.previous)
+        api["TEA_PASSWORD_AUTH"] = "1"
+        self.assertEqual(service.inspect_service(self.api, "tea")["password_mode"], "login-only")
+        api["TEA_PASSWORD_AUTH_MAIL"] = "1"
+        self.assertEqual(service.inspect_service(self.api, "tea")["password_mode"], "account-mail")
+        api["TEA_PASSWORD_AUTH"] = "0"
+        with self.assertRaises(ValueError):
+            service.inspect_service(self.api, "tea")
 
     def stage(self, serviceName, **spec):
         self.row.update(

@@ -5,6 +5,7 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 
+from test_auth_probe import GUEST
 from test_edge_jobs import ARN, CLOSED, DEPLOYMENT, HOST, NOW, page, response, session
 from hosted_gate import Gate
 from provider import edge_jobs
@@ -56,6 +57,33 @@ class HostedGate(unittest.TestCase):
             DEPLOYMENT, NEW, "v1", ORIGIN, self.check, private_check=self.private
         )
 
+    def test_mail_actions_required_during_private_and_public_checks(self):
+        actions = dict(GUEST["_actions"])
+        for name, path in (
+            ("sign-in-email", "sign-in"),
+            ("sign-up-email", "signup"),
+            ("reset-password", "password-reset"),
+        ):
+            actions[name] = {
+                "href": f"/api/v2/account/auth/{path}/", "input": name, "method": "POST",
+                "requires": ["csrf"], "type": "application/json", "values": {},
+            }
+        self.replies[3] = session(GUEST | {"_actions": actions})
+        self.replies[7] = session(GUEST | {"_actions": actions})
+        self.assertEqual(
+            self.gate.admit(DEPLOYMENT, NEW, "v1", ORIGIN, self.check, password_mode="account-mail"),
+            "v5",
+        )
+        self.assertEqual(
+            set(edge_jobs.guest_actions("login-only")), {"sign-in-email", "sign-in-github"}
+        )
+
+    def test_mail_release_closes_if_actions_missing(self):
+        self.replies[5:] = [response()]
+        with self.assertRaisesRegex(ValueError, "Private readiness failed"):
+            self.gate.admit(DEPLOYMENT, NEW, "v1", ORIGIN, self.check, password_mode="account-mail")
+        self.assertEqual(self.rows[-1]["mode"], "closed")
+
     def test_close_only_from_exact_open_and_wait_for_observed_denial(self):
         self.rows[0] = CLOSED | dict(mode="open")
         for deployment, etag in ((NEW, "v1"), (DEPLOYMENT, "stale"), (DEPLOYMENT, None)):
@@ -77,9 +105,23 @@ class HostedGate(unittest.TestCase):
             self.gate.verify("closed", DEPLOYMENT, "v1")
         self.kvs.put_key.assert_not_called()
 
+    def test_wait_for_edge_denial_and_session_propagation(self):
+        self.replies[7:7] = [response(), page()]
+        self.replies[:0] = [page() for _ in range(15)]
+        self.assertEqual(self.admit(), "v5")
+        self.assertEqual(self.wait.call_count, 16)
+        self.assertEqual(self.kvs.put_key.call_count, 4)
+
+    def test_do_not_retry_an_application_failure(self):
+        self.replies[7:] = [response(body=b"unavailable"), response()]
+        with self.assertRaises(ValueError):
+            self.admit()
+        self.wait.assert_not_called()
+        self.assertEqual(self.rows[-1]["mode"], "closed")
+
     def test_no_replacement_without_observed_denial(self):
         self.rows[0] = CLOSED | dict(mode="open")
-        self.replies = [page() for _ in range(10)]
+        self.replies = [page() for _ in range(40)]
         with self.assertRaises(ValueError):
             self.gate.close(DEPLOYMENT, "v1")
         self.kvs.put_key.assert_called_once()

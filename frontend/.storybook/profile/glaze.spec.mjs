@@ -105,6 +105,44 @@ test('Shino keeps the selected ridge and table through context loss and retry', 
   await expect(names).not.toBeChecked();
 });
 
+test('empty Shino lifts from the plan onto its 3D saucer on desktop and phone', async ({
+  page,
+}) => {
+  const layouts = [
+    { width: 1100, height: 740, locale: 'en', empty: 'No aromas selected' },
+    { width: 390, height: 844, locale: 'ua', empty: 'Ароматів не вибрано' },
+  ];
+
+  for (const { width, height, locale, empty } of layouts) {
+    await page.setViewportSize({ width, height });
+    await page.goto(
+      'http://catalog.local/iframe.html?viewMode=story&id=organisms-profile-scene--shino-empty' +
+        '&args=view:profile&globals=locale:' +
+        locale,
+    );
+    const plan = page.locator('[data-ready="2d"]');
+    const tabs = page.getByRole('tab');
+    await expect(plan.getByText(empty, { exact: true })).toBeVisible();
+    await expect(plan.locator('svg[data-artwork="shino"]')).toBeVisible();
+    await tabs.last().click();
+
+    const saucer = page.locator('[data-ready="3d"][data-surface="shino-saucer"]');
+    const canvas = saucer.getByRole('img');
+    await expect(saucer.getByText(empty, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(saucer).toHaveAttribute('data-points', '0');
+    await expect(saucer.locator('[data-level]')).toHaveCount(0);
+    await expect(saucer.locator('svg[data-artwork="shino"]')).toBeHidden();
+    const centerAlpha = await canvas.evaluate(
+      (el) => el.getContext('2d').getImageData(el.width / 2, el.height / 2, 1, 1).data[3],
+    );
+    expect(centerAlpha).toBe(255);
+    await canvas.press('ArrowRight');
+    await expect(saucer).toHaveAttribute('data-angle', '-0.45');
+    await tabs.nth(1).click();
+    await expect(plan.locator('svg[data-artwork="shino"]')).toBeVisible();
+  }
+});
+
 test('the directional Shino cup keeps its measured levels during orbit and zoom', async ({
   page,
 }) => {
