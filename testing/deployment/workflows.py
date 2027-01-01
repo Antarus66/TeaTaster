@@ -335,7 +335,7 @@ def pinned_release(jobs):
 def one_click(flow, permissions):
     jobs = flow["jobs"]
     inputs = flow["on"]["workflow_dispatch"]["inputs"]
-    stages = ("register", "close", "replace", "publish")
+    stages = ("register", "close", "replace", "publish","restore","reopen")
     if (
         set(jobs) != {"admit", "eligible", *(name + "-release" for name in stages)}
         or inputs["operation"].get("default") != "release"
@@ -349,7 +349,15 @@ def one_click(flow, permissions):
     previous = "eligible"
     for stage in stages:
         name = stage + "-release"
+        extra = {}
+        if stage == "restore":
+            previous = ["close-release", "replace-release", "publish-release"]
+            extra["if"] = ("always() && !cancelled() && needs.close-release.result == 'success' && "
+                           "(needs.replace-release.result == 'failure' || needs.publish-release.result == 'failure')")
+        elif stage == "reopen":
+            extra["if"] = "always() && !cancelled() && needs.restore-release.result == 'success'"
         if jobs[name] != {
+            **extra,
             "needs": previous,
             "uses": "./.github/workflows/hosted-release.yml",
             "permissions": permissions,
@@ -362,7 +370,7 @@ def one_click(flow, permissions):
 def hosted(flow):
     # Review the owner predicate, runner, checkout, code pin and credential
     # boundary together. Reject added steps and overrides anywhere in the job.
-    reviewed = "02f842dbaca42cdb4671d84f9cd7db3b30adeb2b8a264e654ddc285c0d56c60f"
+    reviewed = "708628bde9141661c116ccdfe1ceb435130229c5140fceec19dd0074033d2363"
     if sha256(json.dumps(flow, sort_keys=True).encode()).hexdigest() != reviewed:
         raise ValueError("Unreviewed privileged release workflow")
 

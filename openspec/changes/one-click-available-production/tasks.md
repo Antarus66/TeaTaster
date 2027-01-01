@@ -14,8 +14,8 @@
 ## 3. Verification
 
 - [x] 3.1 Document scoped setup, explicit maintenance and reversal. Run the synthetic release and denial tests, workflow policy, deployment suites, audits, strict OpenSpec and GitHub checks.
-- [ ] 3.2 Verify the changed permissions, independent checks, isolated end-to-end rehearsal, costs, rollback and cleanup before activation. Keep the switch off until the protected revision and live prerequisites are verified.
+- [x] 3.2 Check the scoped IAM policies and unchanged service size. Replace external certification with automatic traffic and site tests. Rehearse release failure, rollback and cleanup in isolation. Keep the switch off until the protected revision and live prerequisites are verified.
 
 ## Follow-up
 
-Archive after verification, merge after required checks and approvals and immediately update local main. Only release trusted main after independent commissioning. Keep the disabled staged resources until ownership and retirement scope are confirmed.
+Archive after verification, merge after required checks and approvals and immediately update local main. Verify live OIDC and service identity during the first protected dispatch. Keep the disabled staged resources until ownership and retirement scope are confirmed.

@@ -18,10 +18,11 @@ jobs:
       github.event.inputs.operation == 'release' && github.event.inputs.revision == '' &&
       github.event.inputs.candidate == '' &&
       (inputs.stage == 'register' || inputs.stage == 'close' ||
-      inputs.stage == 'replace' || inputs.stage == 'publish')
+      inputs.stage == 'replace' || inputs.stage == 'publish' ||
+      inputs.stage == 'restore' || inputs.stage == 'reopen')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    environment: ${{ (inputs.stage == 'register' || inputs.stage == 'replace') && 'tea-prepare' || 'tea-admission' }}
+    environment: ${{ (inputs.stage == 'register' || inputs.stage == 'replace' || inputs.stage == 'restore') && 'tea-prepare' || 'tea-admission' }}
     permissions:
       contents: read
       actions: read

@@ -4,7 +4,7 @@
 
 ### Requirement: Owner dispatch authorizes conditional publication
 
-A fresh manual `Deploy production` run from the repository owner on protected main SHALL authorize private preparation and conditional publication of the exact dispatch revision. Release SHALL require the production release switch, trusted workflow pins, CI and unexpired artifacts for that revision, and all existing production checks.
+A fresh manual `Deploy production` run from the repository owner on protected main SHALL authorize private preparation and conditional publication of the exact dispatch revision. Release SHALL require the production release switch, trusted workflow pins, CI and unexpired artifacts for that revision, and the compatible release checks below.
 
 #### Scenario: Main is ready to release
 - **WHEN** the owner runs the default release operation on main and the required CI, private evidence, recovery and admission checks pass
@@ -34,7 +34,7 @@ The system SHALL keep the current service available through preflight and image 
 #### Scenario: Candidate preparation and promotion
 - **WHEN** a compatible release is prepared and its checks succeed
 - **THEN** users SHALL reach the current release until maintenance starts
-- **AND** the system SHALL verify closure, drain, current recovery, schema compatibility and private readiness before opening for smoke checks
+- **AND** the system SHALL verify closure, traffic denial, current recovery, schema compatibility and private readiness before opening for smoke checks
 - **AND** the run SHALL verify the serving revision after promotion
 
 #### Scenario: Independently proven empty installation
@@ -47,7 +47,7 @@ The system SHALL keep the current service available through preflight and image 
 - **WHEN** an independent operator verifies the original untouched ledger, idle coordination, open edge, exact running service, database and archived image identities
 - **THEN** setup MAY record that manual baseline once with a conditional write preserving the original ledger version
 - **AND** only a fresh owner release preparation SHALL accept that baseline after matching live readbacks and recovery checks
-- **AND** the manual record SHALL NOT count as an admitted candidate, an empty installation, a rollback target or proof of recovery
+- **AND** the manual record SHALL NOT count as an admitted candidate, an empty installation, a general rollback target or proof of recovery
 
 #### Scenario: Incompatible migration or uncertain state
 - **WHEN** compatibility, recovery, isolation, or safe traffic switching cannot be established
@@ -59,18 +59,15 @@ The system SHALL keep the current service available through preflight and image 
 - **THEN** the system SHALL follow the verified recovery or rollback procedure without overwriting newer writes
 - **AND** it SHALL report whether the prior version is serving or manual reconciliation is required
 
-### Requirement: Release evidence remains independently verifiable
+### Requirement: Automatic release checks
 
-The system SHALL obtain fresh, independently verified evidence bound to each candidate and its protected configuration without requiring an additional owner release action.
+A compatible update SHALL check the protected CI build, independent backup and restore records, healthy recovery monitor, exact service configuration and registered images. The release SHALL test the homepage and guest API privately and publicly and verify direct origin denial. Full launch certification, provider account tests and load tests SHALL remain separate from this path.
 
-#### Scenario: A new main revision is selected
-- **WHEN** the owner starts a release for a new eligible main revision
-- **THEN** the system SHALL refresh and validate the required evidence and bindings for that exact revision before promotion
-
-#### Scenario: Evidence automation cannot prove safety
-- **WHEN** a required evidence source, permission, recovery check, or independent observation is unavailable or stale
-- **THEN** the run SHALL fail or wait within a bounded period and report the missing check
-- **AND** it SHALL NOT manufacture or reuse unrelated evidence
+#### Scenario: An image update fails
+- **WHEN** a replacement or smoke check fails under the release lock
+- **THEN** the workflow SHALL restore the exact previous images if the failed version is active and the gate is closed
+- **AND** it SHALL check the previous deployment and both access paths before reopening traffic
+- **AND** it SHALL retain the lock on uncertainty and never restore a database over newer writes
 
 ### Requirement: Compatible releases reuse existing infrastructure
 

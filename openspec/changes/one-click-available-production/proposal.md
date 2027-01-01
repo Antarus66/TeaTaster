@@ -7,8 +7,8 @@ One owner needs to ship the current protected main revision to one Lightsail ser
 ## What Changes
 
 - Give the default owner dispatch a short path for compatible image-only releases. Reuse the successful CI build, the existing service configuration and the verified manual predecessor.
-- Use GitHub-hosted runners and two scoped OIDC environments for registration, replacement and conditional admission. Remove per-operation installation from this change. Preserve independent protection, recovery, readiness, smoke and rollback checks.
-- Refuse database maintenance, configuration drift and missing evidence before closing the gate. Retain the separate maintenance and recovery procedures. Keep activation separate from merging code.
+- Use GitHub-hosted runners and two scoped OIDC environments for registration, replacement and conditional admission. Remove per-operation installation from this change. Check CI, backup, compatibility, the active images and private and public access. Restore the exact previous images after a failed test.
+- Refuse database maintenance, configuration drift and missing evidence before closing the gate. Retain the separate maintenance and recovery procedures. Keep comprehensive launch review and performance certification separate from a compatible image update.
 
 ## Capabilities
 

@@ -120,3 +120,23 @@ jobs:
       id-token: write
     with:
       stage: publish
+  restore-release:
+    needs: [close-release, replace-release, publish-release]
+    if: always() && !cancelled() && needs.close-release.result == 'success' && (needs.replace-release.result == 'failure' || needs.publish-release.result == 'failure')
+    uses: ./.github/workflows/hosted-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      stage: restore
+  reopen-release:
+    needs: restore-release
+    if: always() && !cancelled() && needs.restore-release.result == 'success'
+    uses: ./.github/workflows/hosted-release.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    with:
+      stage: reopen

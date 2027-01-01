@@ -68,18 +68,18 @@ class Gate:
 
     def admit(
         self, previous_deployment, new_deployment, closed_etag, endpoint, check,
-        *, private_check=None,
+        *, private_check=None, restoring=False,
     ):
         """check() must raise on lost authority or drift. Retain the lock on errors."""
         require(domain(endpoint, "endpoint").endswith(".cs.amazonlightsail.com"))
         require(
-            new_deployment != previous_deployment
+            (restoring or new_deployment != previous_deployment)
             and re.fullmatch(edge.HEX, new_deployment)
             and closed_etag
         )
         self.verify("closed", previous_deployment, closed_etag)
         require(check() is not False)
-        tag = self._close(new_deployment, closed_etag)
+        tag = closed_etag if previous_deployment == new_deployment else self._close(new_deployment, closed_etag)
         require(check() is not False)
         state = dict(version=1, host=HOST, deployment=new_deployment, mode="closed")
         grant = stage_tester(

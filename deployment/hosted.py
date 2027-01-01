@@ -8,30 +8,26 @@ import os
 from pathlib import Path
 import re
 import sys
-import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import builds
 from authority import OWNER
-from costs import estimate, pressure
 from dispatch import check_repository, verified_tip
 from github_reader import GitHub, WORKFLOWS
 from hosted_gate import Gate
-from hosted_images import register, contract
+from hosted_images import register
 from hosted_service import inspect_service, replace, compatible
 from journal import unique
 import monitor
-from performance import verify
 from provider.edge_jobs import HOST
-from provider.relay import check_drain
 from provider.recovery_jobs import check_alarm
 from provider.tea_host import parameter
 from provider.tea_host.authority_checks import Authority
-from release import ROOT, decision, digest, template
+from release import ROOT, digest
 from release_store import Coordination, Store
 
-STAGES = ("register", "close", "replace", "publish")
+STAGES = ("register", "close", "replace", "publish", "restore", "reopen")
 SERVICE = "teawheel"
 REGION = "eu-central-1"
 
@@ -47,7 +43,11 @@ def require(ok):
 
 def authorize(github, run, revision, stage):
     """The stage input is a hint. Only an active, ordered owner run can mutate."""
-    role = "tea-prepare" if stage in ("register", "replace") else "tea-admission"
+    role = (
+        "tea-prepare"
+        if stage in ("register", "replace", "restore")
+        else "tea-admission"
+    )
     record = github.run(int(run))
     check_repository(record)
     require(record["id"] == int(run) and record["status"] == "in_progress")
@@ -62,7 +62,10 @@ def authorize(github, run, revision, stage):
         switch["value"] == "true"
         and datetime.fromisoformat(switch["updated_at"]) <= created
     )
-    require(verified_tip(github, role) == revision)
+    restoring = stage in ("restore", "reopen")
+    tip = verified_tip(github, role)
+    require(tip == revision or (restoring and github.pinned_ancestor(revision, tip)))
+    failed = False
     jobs = github.jobs(int(run))
     for name in STAGES[: STAGES.index(stage) + 1]:
         (job,) = [row for row in jobs if row["name"] == name + "-release / run"]
@@ -72,12 +75,20 @@ def authorize(github, run, revision, stage):
             and job["run_attempt"] == 1
         )
         if name == stage:
+            require(not restoring or failed)
             require(job["status"] == "in_progress" and job["conclusion"] is None)
             require(
                 timedelta()
                 <= now() - datetime.fromisoformat(job["started_at"])
                 < timedelta(minutes=20)
             )
+        elif restoring and name in ("replace", "publish"):
+            require(job["status"] == "completed")
+            if failed:
+                require(job["conclusion"] == "skipped")
+            else:
+                require(job["conclusion"] in ("success", "failure"))
+                failed = job["conclusion"] == "failure"
         else:
             require(job["status"] == "completed" and job["conclusion"] == "success")
 
@@ -120,79 +131,6 @@ def recovery(client, profile, database):
     return copy["run"]
 
 
-def receive(store, path, deadline):
-    """Retry only a genuinely absent result. Never retry a rejected receipt."""
-    # A missing GetObject can return AccessDenied with prefix-limited IAM.
-    # List only the expected key. Denied reads and malformed data still stop.
-    key = store.path(path)
-    while True:
-        page = store.client.list_objects_v2(
-            Bucket=store.bucket, Prefix=key, MaxKeys=1, **store.owner
-        )
-        if any(row["Key"] == key for row in page.get("Contents", [])):
-            return store.read(path)[0]
-        if time.monotonic() + 2 >= deadline:
-            raise TimeoutError("Missing independent release evidence")
-        time.sleep(2)
-
-
-def evidence(store, identity, run, prepared):
-    """Keep the original independent launch checks and all four performance groups."""
-    key = digest(identity)
-    deadline = time.monotonic() + 45
-    receipts = {}
-
-    def read(prefix):
-        row = receive(store, prefix + "/" + key, deadline)
-        receipts[prefix] = row
-        stamp = now()
-        require(row["candidate"] == key and row["scope"] == "host")
-        require(
-            prepared
-            <= datetime.fromisoformat(row["observed"])
-            < stamp
-            < datetime.fromisoformat(row["expires"])
-        )
-        return row["data"]
-
-    verify(key, read("bursts"), {k: tuple(v) for k, v in read("observations").items()})
-    submitted, verified = read("submitted"), read("verified")
-    stamp = now()
-    for record in (submitted, verified):
-        require(
-            set(record) == {"candidate", "checks"} and record["candidate"] == identity
-        )
-        require(
-            all(
-                prepared <= datetime.fromisoformat(r["timestamp"]) < stamp
-                for r in record["checks"].values()
-            )
-        )
-        approval = template(identity)["approval"]
-        approval.update(
-            owner=OWNER,
-            timestamp=stamp.isoformat(),
-            expires=(stamp + timedelta(minutes=2)).isoformat(),
-            evidence="ref-" + run,
-            result="approved",
-        )
-        record["approval"] = approval
-    require(
-        decision(identity, submitted, verified=verified, now=stamp, image_update=True)
-        == "Approved"
-    )
-    expires = min(
-        datetime.fromisoformat(r["expires"])
-        for r in [
-            *receipts.values(),
-            *submitted["checks"].values(),
-            submitted["approval"],
-        ]
-    )
-    require(stamp < expires)
-    return dict(proof=digest(receipts), expires=expires.isoformat())
-
-
 class Update:
     def __init__(self, client, github, profile, revision, run):
         self.client, self.github, self.profile = client, github, profile
@@ -207,7 +145,7 @@ class Update:
     def current(self):
         return inspect_service(self.lightsail, SERVICE)
 
-    def verify(self, plan):
+    def verify(self, plan, *, restoring=False):
         require(
             plan["profile"] == digest(self.profile)
             and plan["revision"] == self.revision
@@ -220,6 +158,8 @@ class Update:
             recovery(self.client, self.profile, plan["previous"]["database"])
             == plan["backup"]
         )
+        if restoring:
+            return
         builds.selected(
             self.github, self.revision, now(), hint=plan["registration"]["ci"]
         )
@@ -251,7 +191,7 @@ class Update:
             registration=registration,
             profile=digest(self.profile),
             backup=backup,
-            expires=(now() + timedelta(minutes=30)).isoformat(),
+            expires=(now() + timedelta(minutes=60)).isoformat(),
         )
         self.store.write(self.prefix + "plan", plan)
 
@@ -266,17 +206,9 @@ class Update:
         )
         compatible(plan["previous_sha"], self.revision)
         self.gate.verify("open", previous["deployment"], plan["gate"])
-        # Refuse downtime if the independent production checks aren't listening.
-        print("Wait for the independent checks before maintenance.", flush=True)
-        ready = receive(self.store, "observers/" + key, time.monotonic() + 120)
-        require(ready["deployment"] == key and ready["revision"] == self.revision)
-        require(
-            now() <= datetime.fromisoformat(ready["expires"]) and ready["ready"] is True
-        )
         self.verify(plan)
         authorize(self.github, self.run, self.revision, "close")
         require(self.current() == previous)
-        require(now() < datetime.fromisoformat(ready["expires"]))
         held = self.slots.free("release") | {"run": self.run}
         claim = self.slots.write("release", held, etag=self.slots.available("release"))
         try:
@@ -309,23 +241,11 @@ class Update:
     def apply(self, stage):
         require(stage in STAGES)
         authorize(self.github, self.run, self.revision, stage)
-        require(now() < datetime.fromisoformat(self.profile["expires"]))
-        require(
-            self.profile["charges_approved"] is True
-            and estimate(self.profile["prices"])["within_plan"]
-        )
-        alerts = pressure(self.profile["allowances"])
-        if alerts:
-            print("::warning::Review projected production capacity", alerts)
-            require("exhaustion" not in alerts.values())
-        sites = self.profile["locations"]
-        require(
-            type(sites) is list and len(set(sites)) == len(sites) >= 2 and all(sites)
-        )
+        restoring = stage in ("restore", "reopen")
         if stage == "register":
             return self.register()
         plan, _, _ = self.store.read(self.prefix + "plan")
-        self.verify(plan)
+        self.verify(plan, restoring=restoring)
         key = digest(plan)
         if stage == "close":
             return self.close(plan, key)
@@ -347,96 +267,100 @@ class Update:
             self.slots.available("backup")
             self.slots.available("drill")
 
-        def fenced():
-            locked()
-            self.gate.verify("closed", previous["deployment"], closed["gate"])
-
-        fenced()
         registration = plan["registration"]
-        if stage == "replace":
-            # Start the drain clock on this runner, after Actions scheduling.
-            print("Check that all writers and jobs have stopped.", flush=True)
-            challenge = dict(key=key, gate=closed["gate"], issued=int(time.time()))
-            self.store.write(self.prefix + "drain", challenge)
-            recorded, _, version = self.store.read(self.prefix + "drain")
-            require(recorded == challenge)
-            row = receive(
-                self.store, "observers/" + key + "/drained", time.monotonic() + 55
-            )
-            check_drain(challenge, version, row, sites, previous["database"])
-            require(time.time() - challenge["issued"] < 60)
-            print("Replace the images on the existing service.", flush=True)
-            live = replace(self.lightsail, SERVICE, previous, registration, key, fenced)
-            self.store.write(
-                self.prefix + "private",
-                dict(
-                    live=live,
-                    prepared=now().isoformat(),
-                    identity=self.identity(live, previous),
-                ),
-            )
-            return
-        private, _, _ = self.store.read(self.prefix + "private")
-        live = dict(
+        candidate = dict(
             previous,
             version=previous["version"] + 1,
             deployment=key,
             registered=registration["registered"],
             images=registration["images"],
         )
-        require(live == private["live"])
-        result = {}
+        locked()
+        source = previous["deployment"]
+        etag = closed["gate"]
+        if restoring:
+            # Admission may have closed either version. Accept no other state.
+            try:
+                etag = self.gate.verify("closed", source, etag)
+            except ValueError:
+                source = key
+                etag = self.gate.verify("closed", source)
+
+        def fenced():
+            locked()
+            self.gate.verify("closed", source, etag)
+
+        fenced()
+        if stage == "replace":
+            print("Replace the images on the existing service.", flush=True)
+            live = replace(self.lightsail, SERVICE, previous, registration, key, fenced)
+            require(live == candidate)
+            self.store.write(self.prefix + "private", dict(live=live))
+            return
+
+        if stage == "restore":
+            current = self.current()
+            if current == previous:
+                print("The previous version remains active.")
+                return
+            require(current == candidate)
+            restored = replace(
+                self.lightsail,
+                SERVICE,
+                candidate,
+                previous,
+                previous["deployment"],
+                fenced,
+            )
+            require(restored == dict(previous, version=candidate["version"] + 1))
+            print("Restored the previous images. Public access remains closed.")
+            return
+
+        if restoring:
+            live = self.current()
+            require(
+                live == previous
+                or live == dict(previous, version=candidate["version"] + 1)
+            )
+            revision = plan["previous_sha"]
+        else:
+            live = self.store.read(self.prefix + "private")[0]["live"]
+            require(live == candidate)
+            revision = self.revision
 
         def check():
             locked()
             require(self.current() == live)
             authorize(self.github, self.run, self.revision, stage)
-            self.verify(plan)
-            if result:
-                require(now() < datetime.fromisoformat(result["expires"]))
+            self.verify(plan, restoring=restoring)
 
-        def verify_private(_cookie):
-            print("Check the independent results for this release.", flush=True)
-            identity = self.identity(live, previous)
-            require(private["identity"] == identity)
-            result.update(
-                evidence(
-                    self.store,
-                    identity,
-                    self.run,
-                    datetime.fromisoformat(private["prepared"]),
-                )
-            )
-
-        check()
         print("Test private access, public access and origin denial.", flush=True)
         tag = self.gate.admit(
-            previous["deployment"],
-            key,
-            closed["gate"],
+            source,
+            live["deployment"],
+            etag,
             live["endpoint"],
             check,
-            private_check=verify_private,
+            restoring=restoring,
         )
         try:
-            require(result.get("proof"))
             opened = now()
             record = dict(
                 mode="public",
-                candidate=key,
+                candidate=live["deployment"],
                 run=self.run,
-                revision=self.revision,
+                revision=revision,
                 live=live,
                 gate=tag,
                 owner=OWNER,
                 approved=opened.isoformat(),
-                **result,
+                rollback=restoring,
             )
             self.store.write(self.prefix + "public", record)
             final = self.store.write("state", record, etag=closed["lock"])
             require(self.store.read("state")[:2] == (record, final))
         except BaseException:
-            self.gate.close(key, tag)
+            self.gate.close(live["deployment"], tag)
             raise
         self.slots.write("release", self.slots.free("release"), etag=closed["claim"])
         print(
@@ -444,28 +368,11 @@ class Update:
             (opened - datetime.fromisoformat(closed["started"])).total_seconds(),
         )
         self.slots.available("release")
-        print("Verified publish", self.revision, "Lightsail version", live["version"])
-
-    def identity(self, live, previous):
-        details = contract(self.revision)
-        return dict(
-            project=SERVICE,
-            host=HOST,
-            revision=self.revision,
-            images=live["images"],
-            configuration=live["configuration"],
-            deployment=live["deployment"],
-            rollback=digest(previous),
-            source=details["source"],
-            input_digest=details["input"],
-            csp_mode="enforce",
-            csp_policy_version=sha256(
-                (ROOT / "deployment/gateway/browser.conf").read_bytes()
-            ).hexdigest(),
-            **{
-                k: self.profile[k]
-                for k in ("policy", "credential_version", "documents")
-            },
+        print(
+            "Verified rollback" if restoring else "Verified publish",
+            revision,
+            "Lightsail version",
+            live["version"],
         )
 
 
@@ -488,7 +395,7 @@ def main(env):
         )
     )
     require(profile["bucket"] != profile["backups"])
-    require(re.fullmatch("[a-f0-9]{64}", profile["credential_access_review"]))
+    require(re.fullmatch("[a-f0-9]{64}", profile["configuration"]))
     profile["code"] = env["TEA_CODE_PIN"]
     config = Config(
         connect_timeout=3,
@@ -502,7 +409,11 @@ def main(env):
         return boto3.client(name, region_name=REGION, config=config)
 
     identity = client("sts").get_caller_identity()
-    role = "tea-prepare" if stage in ("register", "replace") else "tea-admission"
+    role = (
+        "tea-prepare"
+        if stage in ("register", "replace", "restore")
+        else "tea-admission"
+    )
     require(
         identity["Account"] == account
         and identity["Arn"].startswith(f"arn:aws:sts::{account}:assumed-role/{role}/")

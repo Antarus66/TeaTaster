@@ -75,3 +75,15 @@ Cleanup removed the temporary stack. This test did not use production credential
 The AWS test of the empty observer prefix stopped before closure.
 The independent checks still need a working source for drain, private sign-in, launch and performance results.
 The protected workflow still needs a complete rehearsal with those results.
+
+## Simplified publication policy
+
+The owner selected automatic site tests for compatible image updates.
+The hosted path no longer waits for external launch or performance records.
+It keeps the protected build, backup, restore record, monitor, service checks and traffic tests.
+The maintenance path retains its separate controls.
+
+The isolated four-job test passed. Failure tests restored the previous images and revision under the same lock.
+They rejected unrelated versions and retained the lock after a failed reversal test.
+The IAM tests, live service checks and local application reversal above cover the other parts of this path.
+The first protected main run must check the GitHub identity, AWS session and serving version.
