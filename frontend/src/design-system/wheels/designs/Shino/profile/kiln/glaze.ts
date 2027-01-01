@@ -14,6 +14,7 @@ export function glaze(map: Texture, print?: Texture, pairCapacity = 0) {
       span: { value: glazeSpan },
       printMap: { value: print ?? map },
       dish: { value: Boolean(print) },
+      cupShadow: { value: true },
     },
     vertexShader: `
       attribute float toRidge;
@@ -37,7 +38,7 @@ export function glaze(map: Texture, print?: Texture, pairCapacity = 0) {
       uniform int ironCount;
       uniform vec2 aromaBearing;
       uniform sampler2D kiln, printMap;
-      uniform bool dish, dim, hasGlaze;
+      uniform bool dish, dim, hasGlaze, cupShadow;
       uniform float focusHeight, span;
       varying float gap;
       varying vec4 taste;
@@ -103,7 +104,7 @@ export function glaze(map: Texture, print?: Texture, pairCapacity = 0) {
           vec4 pigment=texture(printMap,vec2(clay.x,-clay.z)/620.+.5);
           float wash = smoothstep(161.,170.,radial)*(1.-smoothstep(307.,311.,radial));
           base=mix(base,pigment.rgb*(1.+.2*grit),pigment.a*wash);
-          base*=.26+.74*smoothstep(112.,194.,radial);
+          if(cupShadow) base*=.26+.74*smoothstep(112.,194.,radial);
         }
         // Slopes in the glaze break up both the softbox and the grazing reflection.
         float relief = dent + .12*grit;

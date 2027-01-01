@@ -24,14 +24,45 @@ jobs:
           package-manager-cache: false
       - run: cd frontend && npm ci && npx playwright install --with-deps chromium --only-shell
       - run: bash testing/deployment/pr-smoke.sh
+  frontend-unit:
+    name: Frontend unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.17.0'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+  backend-unit:
+    name: Backend harness unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install -r testing/backend/requirements-dev.txt
+      - run: PYTHONPATH=testing/backend python3 -m unittest discover -s testing/backend/tests
   required:
     name: Tea Taster CI
     if: always()
-    needs: [smoke]
+    needs: [smoke, frontend-unit, backend-unit]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require the smoke check to pass
+      - name: Require all three checks to pass
         env:
-          RESULT: ${{ needs.smoke.result }}
-        run: test "$RESULT" = success
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -e 'keys == ["backend-unit","frontend-unit","smoke"] and all(.[]; .result == "success")'
