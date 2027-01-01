@@ -53,7 +53,7 @@ When the user asks for work, find the row that matches, then use that skill and 
 | write the next artifact of a change | `openspec-continue-change` |
 | write every remaining artifact of a change at once | `openspec-ff-change` |
 | revise the plan of an existing change | `openspec-update-change` |
-| implement the tasks of a change | `openspec-apply-change` |
+| implement the tasks of one or more changes | `openspec-parallel-apply` (default async coordinator) |
 | check the code against a change before archiving it | `openspec-verify-change` |
 | update the main specs from a change and keep the change open | `openspec-sync-specs` |
 | finish a change and archive it | `openspec-archive-change` |
@@ -62,6 +62,16 @@ When the user asks for work, find the row that matches, then use that skill and 
 
 - If the request could mean more than one row, ask which, naming the choices.
 - If the required skill is unavailable, stop at that step and tell the user which skill to add using `openspec config profile`, then `openspec update`. Do not substitute another workflow unless the user explicitly requests an alternative.
+
+**Default Apply strategy**
+
+Once implementation is authorized, use [Parallel Apply](../openspec-parallel-apply/SKILL.md)
+for one change or several. Dispatch small independent task packets asynchronously,
+using available agent capacity and narrow context. The leaf
+[Apply skill](../openspec-apply-change/SKILL.md) retains CLI state, lifecycle and
+completion rules; it also supports explicit serial execution. Planning does not
+start implementation. Keep a proposal PR open until its change is applied,
+verified and archived; then satisfy required checks and approvals before merging.
 
 **Several steps at once**
 

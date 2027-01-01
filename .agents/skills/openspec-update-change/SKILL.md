@@ -71,6 +71,12 @@ Revise existing artifacts. If an artifact is missing, identify it and show the n
 4. **Read and reconcile**
    - Read the artifact(s) the request touches and the change's other existing artifacts.
    - Identify the requested edit and the affected requirements before writing. Work out exactly what it changes; step 5 owns every write. Then check every other existing artifact against the drafted edit - in ANY direction: an edit to a later artifact may require revising an earlier one, not only the other way around. Build order is a useful reading order, not a constraint on which artifacts may be revised.
+   - Reconcile the default asynchronous Apply schedule with the revision:
+     task packet IDs, prerequisites, exclusive write paths, stable shared
+     contracts, minimum context inputs, acceptance checks and integration owner.
+     Preserve completed evidence only when still valid. Identify affected active
+     packets for the coordinator to stop and reassign against the revised plan;
+     do not allow stale assignments to continue. Keep coupled writes serialized.
    - Note everything that is now inconsistent, missing, or contradictory.
    - Propose revisions to files that already exist (`existingOutputPaths`). If an artifact has no existing output files and status `ready` or `blocked`, note it and show how to create the next ready artifact with `openspec instructions "<artifact-id>" --change "<name>" --json`. Leave `skipped` artifacts untouched; do not treat them as missing or defer them to the continue workflow.
    - A glob artifact (e.g. `specs/**/*.md`) is marked `done` after at least one file matches, and the continue workflow only handles `ready` artifacts. When reconciliation identifies a missing file for a glob artifact whose `existingOutputPaths` is non-empty:
@@ -101,7 +107,9 @@ After each invocation, show:
 - Which artifacts were revised and why
 - Any file created under a glob artifact that was already partially populated
 - Missing artifacts deferred to a separate step (ready or blocked, excluding skipped artifacts)
-- Where the change stands and the recommended next skill
+- Where the change stands and the recommended next skill; authorized Apply
+  defaults to the asynchronous coordinator, with refreshed packet assignments
+- Keep a proposal PR open until implementation, verification and archive finish
 
 **Guardrails**
 - Planning artifacts only - NEVER edit implementation code. Handle any requested code changes separately from this planning step.
