@@ -5,8 +5,12 @@
 1. Give each task its own Git branch and separate worktree before making any
    changes. Do task work in its worktree and preserve other tasks' branches
    and worktrees.
-2. Run the applicable checks, commit the task's changes, and push the branch.
-   Open a separate pull request against `main` for each task. Keep a pull
+2. Complete [local pull request verification](docs/local-pr-verification.md) in
+   the task worktree before creating a pull request. Commit the task changes
+   before the final checks. Record the commit and check results. Fix failures
+   and rerun affected checks. Missing checks block pull request creation.
+   Push the branch after the checks pass. Open a separate pull request against
+   `main` for each task. Keep a pull
    request containing an OpenSpec proposal open until its change is applied,
    verified and archived. Then merge it once required checks and approvals are
    satisfied and conflicts are resolved.
@@ -77,6 +81,12 @@ for wheel, 2D taste profile and 3D evolution explorations. Follow the
    `frontend/`, run `npm run build-storybook` then `npm run test:storybook -- wheels/`.
    Check the alphabetical list, search and direct links on desktop and phone.
    Report the catalog link, wheel names, modes checked and any gaps.
+
+## OpenSpec writing
+
+Read and apply [ASD-STE100](.agents/skills/asd-ste100/SKILL.md) when starting
+OpenSpec Propose. Apply it throughout Apply, Parallel Apply, verification,
+sync, and archive. Use it for agent instructions and OpenSpec artifacts.
 
 ## Choose UI designs before OpenSpec Propose
 
