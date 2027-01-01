@@ -187,6 +187,8 @@ def minimum_length(key, value, neon):
 def validate_inputs(values, *, neon=False):
     result = {}
     for key, value in values.items():
+        if not isinstance(value, str):
+            raise InvalidSetting(key)
         minimum = minimum_length(key, value, neon)
         if (
             len(value) < minimum

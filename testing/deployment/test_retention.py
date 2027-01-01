@@ -91,6 +91,7 @@ class SchedulerTests(unittest.TestCase):
             PUBLIC_ORIGIN="https://tea.example.test",
             TEA_BACKEND_IMAGE=image,
             TEA_TARGET="tt9ret",
+            TEA_INPUT_SMTP_PASSWORD="synthetic-mail-marker",
         )
         model = json.loads(
             subprocess.check_output(

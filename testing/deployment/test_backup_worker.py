@@ -191,6 +191,7 @@ class BackupWorker(unittest.TestCase):
             self.rejected(operation, mode, args)
         self.rejected(mode="initial", bucket=BUCKET)
         self.rejected(empty=True)
+        self.rejected(SMTP_PASSWORD="synthetic-mail-marker")
         self.rejected(bucket="../tea")
         self.rejected(host="ep-other.eu-central-1.aws.neon.tech")
         for host in (

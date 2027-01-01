@@ -251,6 +251,7 @@ class Jobs(unittest.TestCase):
             self.rejected("recovery", args)
         for changes in (
             dict(empty=True),
+            dict(SMTP_PASSWORD="synthetic-mail-marker"),
             dict(decision="23"),
             dict(bytes=4.0),
             dict(key="../"),
