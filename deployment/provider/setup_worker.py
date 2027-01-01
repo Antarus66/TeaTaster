@@ -44,10 +44,44 @@ def guard(cursor):
     cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_class "
                    "WHERE relnamespace='public'::regnamespace "
                    "AND relkind IN ('r','p','v','m','S','f'))")
-    if cursor.fetchone()[0]:
+    populated, = cursor.fetchone()
+    check(type(populated) is bool)
+    if populated:
         cursor.execute("SELECT count(*) FROM public.django_migrations "
                        "WHERE app='tea' AND name='0032_remove_obsolete_teawheel'")
         check(cursor.fetchone() == (1,))
+    return populated
+
+
+def checked_plan(connection, executor):
+    loader = executor.loader
+    loader.check_consistent_history(connection)
+    # Django's consistency check ignores applied migrations absent
+    # from the candidate. Never downgrade an installation implicitly.
+    check(loader.applied_migrations.keys() <= loader.disk_migrations.keys())
+    return executor.migration_plan(loader.graph.leaf_nodes())
+
+
+def guard_plan(plan, populated):
+    from django.db import migrations, models
+
+    for migration, backwards in plan:
+        check(backwards is False)
+        if not populated:
+            continue
+        check(migration.atomic is True and not migration.replaces)
+        for operation in migration.operations:
+            check(type(operation) is migrations.AddField)
+            field = operation.field
+            check(type(field) in (
+                models.BooleanField, models.IntegerField, models.TextField,
+                models.DateTimeField, models.UUIDField,
+            ))
+            # Only nullable columns without defaults, indexes,
+            # constraints, generated values or custom options.
+            _, _, args, options = field.deconstruct()
+            check(not args and options.get("null") is True)
+            check(options.keys() <= {"null", "blank"})
 
 
 def run():
@@ -90,16 +124,15 @@ def run():
     with connection.cursor() as cursor:
         session = connection.connection
         lock(db, session, cursor, "tea_migrate", host, deadline)
-        guard(cursor)
-        MigrationExecutor(connection).loader.check_consistent_history(connection)
+        populated = guard(cursor)
+        guard_plan(checked_plan(connection, MigrationExecutor(connection)), populated)
     # The backend reacquires its session lock and closes on completion.
     check(connection.connection is session and time.time() < deadline)
     db.migrate()
     with connection.cursor() as cursor:
         lock(db, connection.connection, cursor, "tea_migrate", host, deadline)
-        guard(cursor)
-        executor = MigrationExecutor(connection)
-        check(not executor.migration_plan(executor.loader.graph.leaf_nodes()))
+        check(guard(cursor))
+        check(not checked_plan(connection, MigrationExecutor(connection)))
     connection.close()
 
 
