@@ -161,14 +161,24 @@ A taster SHALL be able to change the wheel before save even after picking flavor
 ### Requirement: Explicit start from guest home
 Guests SHALL start a tasting from home only through a Start action. Sample interactions MUST remain independent of draft storage, timing, access, wheel selection and replacement.
 
+#### Scenario: Start after exploring
+- **WHEN** a guest without a draft activates Start after changing the sample
+- **THEN** the app opens `/new-degustation` with one empty local draft, tracking off, timed from Start, on the validated current published default even if it changed after home loaded
+
+#### Scenario: Initialization or persistence fails
+- **WHEN** the current wheel cannot be loaded or validated, or a local write fails
+- **THEN** the guest sees recovery actions without silently losing stored work, substituting sample data or starting a second tasting
+
+### Requirement: Start from a guest wheel choice
+A guest's first wheel choice SHALL belong to the live tasting opened by Start. A sample wheel choice SHALL never create, prefill or replace a draft.
+
 #### Scenario: Exploring before a start
 - **WHEN** a guest with or without a draft changes the sample, scrolls, uses the step controls or touches the artwork
 - **THEN** no tasting starts, no replacement prompt appears and no draft is read for sample content, created or changed by the interaction
 
-#### Scenario: Start after exploring
-- **WHEN** a guest without a draft activates Start after changing the sample
-- **THEN** the app opens `/new-degustation` with one empty local draft, tracking off, timed from Start, on the validated current published default even if it changed after home loaded
-- **AND** the first real choice in the workspace is recorded once and survives refresh with the pinned wheel and original start time without a server tasting
+#### Scenario: Direct first pick
+- **WHEN** a guest selects the first aroma in the workspace after Start
+- **THEN** the app records it once and restores it on refresh with the pinned wheel and original start time without creating a server tasting
 
 #### Scenario: Existing work
 - **WHEN** a guest starts with an active draft and dismisses the prompt or chooses Resume
@@ -176,7 +186,11 @@ Guests SHALL start a tasting from home only through a Start action. Sample inter
 - **WHEN** they confirm Discard and start new
 - **THEN** successful initialization replaces it with an empty draft timed from confirmation
 
-#### Scenario: Initialization or persistence fails
-- **WHEN** the current wheel cannot be loaded or validated, or a local write fails
-- **THEN** the guest sees recovery actions without silently losing stored work, substituting sample data or starting a second tasting
+#### Scenario: Preview becomes stale
+- **WHEN** the default wheel changes while the guest explores a sample
+- **THEN** Start validates the current published default and opens an empty draft on that wheel
+- **AND** if validation fails, the guest can retry and any existing draft stays intact
 
+#### Scenario: Local persistence fails
+- **WHEN** the browser cannot save the first pick in the live tasting
+- **THEN** the app reports the failure and offers recovery without silently overwriting stored work or starting a second tasting
