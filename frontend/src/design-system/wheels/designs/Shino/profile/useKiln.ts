@@ -13,7 +13,7 @@ export function useKiln(model: Geometry | undefined, failed: () => void) {
   if (loaded && loaded.model !== model) setLoaded(undefined);
 
   useEffect(() => {
-    if (!model?.planes.some((p) => p.points.length)) return;
+    if (!model) return;
 
     let active = true;
     let kiln: Kiln;
