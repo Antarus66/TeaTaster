@@ -47,3 +47,19 @@ links. The existing strict live gateway suite passed 530 observations and
 failure, rate limits and the existing authentication routes. Combined tests
 used disposable PostgreSQL and SMTP substitutes or console mail. Real inbox
 delivery and provider readiness remain unchecked.
+
+## Frankfurt SES and feedback delivery
+
+The Frankfurt SES account has production access and uses à la carte pricing.
+SES verified the application sender domain, and authoritative DNS resolved all
+three Easy DKIM records. Account-level bounce and complaint suppression is
+enabled. SES points both feedback types to a dedicated SNS topic. Its policy
+allows the specific Frankfurt sender identity to publish. The support mailbox
+subscription was confirmed. A bounce simulator send and a complaint simulator
+send each produced the expected notification in the support mailbox.
+
+The strict gateway verification was rerun on an isolated stack and passed the
+signup, email verification, password reset and login with the new password
+journeys. These used disposable mail. Real delivery through the production
+Lightsail gateway still requires the SMTP credential, protected controller
+bindings and a reviewed release candidate.
