@@ -7,6 +7,20 @@
       "source": "danyuchn/asd-ste100-skill",
       "sourceType": "github"
     },
+    "caveman": {
+      "commit": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
+      "skillPath": "skills/caveman/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "owasp-security-check": {
       "commit": "40e21b46189d5c7de6610b68a25280af863f8775",
       "computedHash": "a1439994acc9dfc5e0af601ef66c86dc7f763803c51c97c7d763a2d7fb28f37c",
@@ -34,6 +48,13 @@
       "installMode": "copy",
       "skillPath": "skills/shader-dev/SKILL.md",
       "source": "minimax-ai/skills",
+      "sourceType": "github"
+    },
+    "streamline": {
+      "commit": "4d30aa40aea1db05797ed3041cc6cd3b03dfe3ca",
+      "computedHash": "aa1e1119c4f55e23cc37db723d7d216fa34afa4f33cde84506e16eaf40b410d4",
+      "skillPath": "skills/streamline/SKILL.md",
+      "source": "standardagents/skills",
       "sourceType": "github"
     },
     "threejs-animation": {
@@ -187,6 +208,13 @@
       "installMode": "copy",
       "skillPath": "skills/threejs-webxr/SKILL.md",
       "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     }
   },

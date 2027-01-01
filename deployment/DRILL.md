@@ -49,9 +49,12 @@ application schema to back up before the first migration.
    attestation, drill and published evidence must precede the decision.
    Recheck them before opening. If any check fails, keep access closed.
 
-An existing installation requires verified pre-change backup and recovery
-during preparation and current recovery at admission. Rollback never uses
-the empty exception.
+A recorded installation must pass the recovery alarm and metric checks
+before public access stops. The [hosted workflow](HOSTED.md) checks both
+recovery receipts. It requires a successful monitor sample after both writes.
+Only the independent monitor needs access to the archive for this check.
+Require a verified pre-change backup and recovery during preparation and
+current recovery at admission. Rollback never uses the empty exception.
 
 ### Interrupted preparation
 
@@ -378,15 +381,44 @@ readiness, and roll back a sequence-backed insert. Destroy the temporary
 cluster, including any advanced sequence. Never run this probe against
 the source. No successful receipt is written if cleanup or verification fails.
 
+For the first head of an existing source without any removals, the
+[bootstrap verifier](provider/journal_verifier.py) checks the source
+counter, events, identity mapping and locks. Run under a separate numbered
+function and a short-lived source-bound role. Permit reading the pinned
+backup reader parameter, bucket protection, event bytes and that database's
+head. Permit only conditional creation of that head. Exclude permission
+to write events or operate the release.
+
+Use the direct source from the serving configuration and compare its
+fingerprint with the current backup. Hold a separate migration session
+with a short idle timeout. Acquire a PostgreSQL SHARE ROW EXCLUSIVE lock
+with NOWAIT on the four tables in `TABLES`. Pass the backend PID, check
+the negative case without locks, then preview and verify under the locks.
+End the session immediately after verification. A fresh object can carry
+the next second's timestamp. The writer waits once under the same fence
+and rechecks the exact version. Never repeat an ambiguous write. Compare
+the stored version and the source again under a fresh lock before use.
+Remove the temporary role and function. This procedure never drains the
+site for a release. Later drills require a fresh independent head.
+
 The independent verifier calls `attest.publish` with a read-only UTC source
 cursor, a protected source fence reader, the last backup time and the previous
-head ETag (absent only on first initialization). Keep the source fenced for
+head ETag and version (absent only on first initialization). Keep the source fenced for
 the full comparison. Verify that the cursor is bound to the intended direct
 endpoint before supplying it. The verifier checks each event byte, prohibits
 a decreasing position and re-reads the written version. Give this role no
 event-write or release authority. On a race or any uncertainty, keep the gate
-closed and repeat verification before a drill. The independent publisher
-and its access to the actual fenced source remain to be configured.
+closed and repeat verification before a drill.
+
+For renewal, bind `PREVIOUS_VERSION` and `PREVIOUS_ETAG` in the
+independently reviewed function settings. Never take either from the
+event. Pin them to the last verified S3 head and permit only an If-Match
+write for that head. The reader uses the old record to check the previously
+verified part of the stream, even if new events have arrived. It still
+requires every current event to match the fenced database. Use the same
+preview, negative control, confirmation and cleanup as for the first
+head. Only a fresh verified result can be used for a drill. Recurring
+delivery of the pins and source lock still needs commissioning.
 
 A failed or cancelled recovery job alerts the restricted topic. The hourly
 monitor checks copy freshness, the latest drill and every archive version,

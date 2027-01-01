@@ -7,6 +7,8 @@ import hashlib
 import json
 import secrets
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 from zipfile import ZipFile
@@ -1075,6 +1077,17 @@ class Controller(unittest.TestCase):
             self.invoke(run=13)
         self.site.worker.close.assert_called_once_with()
         self.site.close_and_drain.assert_not_called()
+
+    def test_checks_combined_disk_demand_before_extracting_any_entry(self):
+        body = packed({"a.tar": b"123", "b.tar": b"456"})
+        with TemporaryDirectory() as root, patch("builds.shutil.disk_usage") as usage:
+            directory = Path(root)
+            path = directory / "artifact.zip"
+            path.write_bytes(body)
+            usage.return_value.free = 5
+            with self.assertRaisesRegex(ValueError, "temporary storage"):
+                builds.unpack(path, {"a.tar", "b.tar"}, "sha256:" + sha(body), directory)
+            self.assertEqual(list(directory.iterdir()), [path])
 
     def test_stale_preview_and_extra_artifact_files(self):
         self.manifest["preview"] = True

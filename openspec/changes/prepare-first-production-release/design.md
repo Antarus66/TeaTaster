@@ -45,4 +45,4 @@ Domain control and working mail can be verified before the www CNAME changes. Bu
 
 ## Migration Plan
 
-There is no application migration in this change. Preserve both migration histories. Keep the previous notice versions, DNS records and verified rollback reference. On first installation keep the edge closed if no compatible previous candidate exists. Revert test changes independently of production data. Prepare release and Deploy production are separate owner operations under deployment tasks 7.2–7.5. Stop on any failed gate.
+There is no application migration in this change. Preserve both migration histories. Keep the previous notice versions, DNS records and verified rollback reference. On first installation keep the edge closed if no compatible previous candidate exists. Revert test changes independently of production data. This change retains the separate first-install recovery and publication procedure under deployment tasks 7.2–7.5. The single-service change owns the default one-run release for established installations. Stop on any failed gate.

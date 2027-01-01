@@ -16,8 +16,12 @@ Use `v2_session` and `v2_delete_session` with the offered sign-out action. Keep 
 
 The release owns three boolean settings in `backend/config/flag_keys.py`.
 The first production profile enables GitHub and disables Facebook and Google.
-One reviewed profile controls credential delivery, Django routes, session
-decisions and the checks for each provider. Local switches exercise each
+The reviewed profile controls credential delivery and route registration.
+After the release permits Facebook, its server-side `auth_facebook`
+LaunchDarkly decision also controls session discovery, authorization,
+callbacks, pending registration and account verification. The service uses
+one decision for guests and members and defaults to off when it has no
+boolean result. Local switches exercise each
 combination without credentials or network calls to a flag vendor.
 A remote rollout must never enable an unconfigured identity provider.
 
@@ -32,8 +36,9 @@ message. A browser decision cannot grant access or prove identity.
 Keep all three evidence rows for every release. Require a live authorization,
 callback, exchange, cancellation, retry, invalid state rejection, repeat
 login, safe return and logout for each enabled provider. For each disabled
-provider require no button, no credentials, no token exchange and denial of
-both direct login and callback. Recheck the approved notices and both
+provider disabled in the release require no credentials. With either gate
+off, require no button, no token exchange and denial of both direct login
+and callback. Recheck the approved notices and both
 evidence sets whenever the profile changes.
 
 ### Provider boundary

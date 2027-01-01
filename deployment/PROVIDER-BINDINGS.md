@@ -1,5 +1,8 @@
 # Verify private deployment bindings
 
+Use the [hosted release procedure](HOSTED.md) for routine image updates.
+The controller setup below applies to separate maintenance operations.
+
 Use [delivery](DELIVERY.md) for controller duties and [recovery](DRILL.md)
 for restoration. Local rehearsal never grants production authority. Keep
 the account manifest, raw observations and secrets outside
