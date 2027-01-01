@@ -13,7 +13,13 @@ export type Editor = {
   change: (id: string, value?: Intensity) => void;
 };
 
-type Anchor = { node: Aroma; opener: SVGElement | HTMLElement; x: number; y: number };
+type Anchor = {
+  node: Aroma;
+  opener: SVGElement | HTMLElement;
+  wheel: SVGSVGElement | null;
+  x: number;
+  y: number;
+};
 const strengthTarget = '[data-ring="outer"], [data-strength-id]';
 
 function outerLeaf(target: Element, outer: Aroma[]) {
@@ -34,7 +40,8 @@ export function useIntensity(
   const [message, announce] = useState('');
   const popup = useRef<HTMLDivElement>(null);
   const slider = useRef<IntensityHandle>(null);
-  const [previousSize, setPreviousSize] = useState(size);
+  const sliderFocused = useRef(false);
+  const previousSize = useRef(size);
 
   const close = useCallback((restoreFocus = false) => {
     show((current) => {
@@ -44,11 +51,30 @@ export function useIntensity(
     });
   }, []);
 
-  if (previousSize !== size) {
-    setPreviousSize(size);
+  useLayoutEffect(() => {
+    if (previousSize.current === size) return;
 
-    if (anchor) show(undefined);
-  }
+    previousSize.current = size;
+
+    if (!anchor) return;
+
+    if (sliderFocused.current) {
+      if (anchor.opener.isConnected) anchor.opener.focus({ preventScroll: true });
+
+      if (document.activeElement !== anchor.opener && anchor.wheel?.isConnected) {
+        const choices = anchor.wheel.querySelectorAll<SVGElement>('[role=button]');
+        const replacement = Array.from(choices).find(
+          (choice) =>
+            choice.dataset.id === anchor.node.id ||
+            choice.dataset.category === anchor.node.parent.id,
+        );
+        (replacement ?? anchor.wheel).focus({ preventScroll: true });
+      }
+    }
+
+    sliderFocused.current = false;
+    close();
+  }, [size, anchor, close]);
 
   useLayoutEffect(() => {
     const panel = popup.current;
@@ -61,13 +87,17 @@ export function useIntensity(
     const y = anchor.y >= height + 22 ? anchor.y - height - 14 : anchor.y + 14;
     panel.style.top = clamp(y, window.innerHeight - height) + 'px';
     slider.current?.focus();
+    sliderFocused.current = !!popup.current?.contains(document.activeElement);
   }, [anchor]);
 
   useEffect(() => {
     if (!anchor) return;
 
     function outside(event: PointerEvent) {
-      if (event.target instanceof Node && !popup.current?.contains(event.target)) close();
+      if (event.target instanceof Node && !popup.current?.contains(event.target)) {
+        sliderFocused.current = false;
+        close();
+      }
     }
     function key(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -76,15 +106,21 @@ export function useIntensity(
         close(true);
       }
     }
-    const resize = () => close();
+    function focus(event: FocusEvent) {
+      sliderFocused.current =
+        event.target instanceof Node && !!popup.current?.contains(event.target);
+    }
+    const resize = () => close(sliderFocused.current);
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', key, true);
+    document.addEventListener('focusin', focus, true);
     window.addEventListener('resize', resize);
     window.visualViewport?.addEventListener('resize', resize);
     window.addEventListener('blur', resize);
     return () => {
       document.removeEventListener('pointerdown', outside, true);
       document.removeEventListener('keydown', key, true);
+      document.removeEventListener('focusin', focus, true);
       window.removeEventListener('resize', resize);
       window.visualViewport?.removeEventListener('resize', resize);
       window.removeEventListener('blur', resize);
@@ -107,6 +143,7 @@ export function useIntensity(
     const bounds = choice.opener.getBoundingClientRect();
     show({
       ...choice,
+      wheel: choice.opener instanceof SVGElement ? choice.opener.ownerSVGElement : null,
       x: x || bounds.left + bounds.width / 2,
       y: y || bounds.top + bounds.height / 2,
     });
