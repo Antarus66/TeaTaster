@@ -421,3 +421,5 @@ Use the edition capture script to refresh the affected offline images when a
 branch changes a wheel's design. Verify the current gallery displays the
 corresponding localized images and sample caption. See the [capture
 command](../src/design-system/Components.md#tasting-wheels) for the per-wheel filter.
+
+The Linux guest board also accepts the complete Shino glaze raster observed in [main run 53042705410](https://github.com/Antarus66/TeaTaster/actions/runs/53042705410). The decoded frame digests bind this exception to the reviewed reference and actual image. Other differences still fail.
