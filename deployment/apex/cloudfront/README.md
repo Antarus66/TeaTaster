@@ -37,3 +37,25 @@ installed. [redirect.py](redirect.py) builds SDK inputs offline. Keep the
    saved apex web records on failure. Keep the candidate through cache expiry.
    Confirm actual certificate replacement separately by new served serial,
    later expiry and trusted chains on both address families.
+
+## Check managed renewal and notification delivery
+
+In us-east-1, match the distribution's viewer certificate ARN to the
+certificate dimension of the enabled DaysToExpiry alarm. Check for an
+actual daily data point, a threshold of 30 days or less, and the intended
+confirmed SNS email subscription. Investigate missing data before relying
+on the alarm. Check the ACM validation CNAME on each serving nameserver.
+
+For an authorized delivery drill, start with a healthy metric and an OK
+alarm. Inspect all actions and subscribers first. Proceed only for the
+owner's email notification with no other automation. Use CloudWatch
+SetAlarmState with an explicit test reason, then return the alarm to OK
+if still healthy. Verify the action in alarm history, delivery in the
+independent inbox, and normal metric evaluation afterwards. Do not edit
+the threshold, disable actions or clear a real incident.
+
+The deployment owner checks ACM renewal status and validation at the
+30-day warning. On failure check DNS, CAA and distribution attachment
+immediately. Confirm replacement with a new serial and later expiry on
+each serving address, then confirm the metric reflects the new expiry.
+A delivery drill and renewal eligibility alone cannot prove replacement.
