@@ -11,7 +11,7 @@ from cloud import deployment, edge_transition, inspect_service, inspected_identi
 from costs import estimate, pressure
 from dispatch import DISPATCH_WINDOW
 from performance import verify
-from release import decision, digest, launch_identity, template
+from release import MAIL_IDENTITY, decision, digest, launch_identity, template
 from release_store import Lease
 from recovery import source
 
@@ -294,6 +294,15 @@ class Controls:
             input_digest=manifest["input"],
             build=self.proof,
         )
+        # inspect_service compared the full API environment with this request.
+        api = desired["containers"]["api"]["environment"]
+        if api.get("TEA_PASSWORD_AUTH_MAIL") == "1":
+            require(
+                api.get("TEA_PASSWORD_AUTH") == "1"
+                and api.get("TEA_SMTP_FROM") == MAIL_IDENTITY["sender"]
+                and api.get("AWS_DEFAULT_REGION") == MAIL_IDENTITY["region"]
+            )
+            identity["account_mail"] = dict(MAIL_IDENTITY)
         if self.event["action"] == "prepare":
             self.lease.verify()
             full = identity | {

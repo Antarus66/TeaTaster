@@ -34,7 +34,7 @@ MODULES = (
 )
 FILES = {f"deployment/{name}.py" for name in MODULES} | {
     f"backend/config/{name}.py"
-    for name in ("__init__", "deployment", "flag_keys", "managed", "social")
+    for name in ("__init__", "deployment", "flag_keys", "mail_settings", "managed", "social")
 }
 
 

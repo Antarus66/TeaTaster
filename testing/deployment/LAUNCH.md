@@ -153,3 +153,63 @@ Facebook and Google evidence. Require the exact observations in
 the wrong combination of checks, and records from another candidate.
 The local three-provider journey still tests the full integration with
 simulated exchanges. Its results cannot replace production evidence.
+
+## Transactional email evidence
+
+Update the independent inspection supervisor before deploying the first
+mail-enabled candidate. Follow the [independent writer contract](../../deployment/PROVIDER-BINDINGS.md#waiting-for-independent-writers).
+Reconstruct the serving identity from the reviewed manifest and the active
+private service. Compare the actual API environment with the reviewed
+configuration. When both password flags are `1`, confirm
+`AWS_DEFAULT_REGION=eu-central-1` and
+`TEA_SMTP_FROM=accounts@notify.teawheel.com`, then add this exact field to
+the serving identity:
+
+```json
+{"account_mail":{"region":"eu-central-1","sender":"accounts@notify.teawheel.com"}}
+```
+
+For disabled or login-only deployments, omit `account_mail` entirely to
+use the legacy identity shape. Reject a mismatch with the reviewed state.
+The serving identity uses the three running image digests. The candidate
+identity includes the same fields and adds the `provision` and `migrate`
+image digests to `images`. Use the canonical JSON SHA-256 from
+`release.digest` for both. Compare both digests with the controller's
+inspection request after reconstructing the identities. The request supplies
+correlation only. The supervisor must observe the service and setup results
+independently. Key the provision and migrate setup receipts by the serving
+digest and readiness, recovery and compatibility evidence by the candidate
+digest. A rehearsal on the closed service must prove that both readers
+resolve the new identity and that the previous shape still works for
+mail-off deployments.
+
+Once the candidate is private, derive the two checklists from
+`release.template` using the independently verified candidate identity.
+Include `staging-transactional-email` only for email delivery. Write each
+checklist through its designated principal to
+`releases/<service>/submitted/<candidate>.json` or
+`releases/<service>/verified/<candidate>.json`. Use the existing versioned
+S3 store with SSE-S3, its SHA-256 checksum and conditional writes. The
+envelope has `scope` set to `host`, the candidate digest in `candidate`,
+zoned ISO 8601 `observed` and `expires`, and `data` containing the
+candidate identity and checks. The controller adds approval from the
+existing owner dispatch. Each mail row contains `scope` set to `staging`,
+the candidate digest, `owner`, `timestamp`, `expires`, an opaque
+`ref-…` evidence reference, `result` and the template's exact observation
+keys. Keep both checklists current, matching and collected during the
+private verification window. Preserve independent review and record the
+actual observations before assigning `pass`.
+
+Verify the effective à la carte plan, shared pool, signing identity, Frankfurt
+production access, alerts and suppression. Visit the closed production
+candidate to exercise verification and password reset with a controlled inbox.
+Check the canonical HTTPS origin, aligned DKIM and DMARC, required verification,
+login after the reset and continuity of human mail. Sandbox or simulator results
+can rehearse provider behavior. The inbox checks require actual receipt with
+production access. Store only opaque references and the template's pass states
+in the receipts. Keep full message bodies, URLs, credentials and recipient
+addresses out of deployment evidence.
+
+Publish only while both checklists agree and their evidence remains current.
+Reissue both after a candidate or credential change. A login-only deployment
+has no mail row.

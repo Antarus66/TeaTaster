@@ -19,9 +19,9 @@ from journal_fixture import journal_inputs
 sys.path.insert(0, str(ROOT / "deployment"))
 import builds
 from costs import LINES, METERS
-from cloud import API_KEYS, BUDGETS, fingerprint
+from cloud import API_KEYS, BUDGETS, deployment, fingerprint
 from controller import launch
-from release import template, CONDITIONS
+from release import CONDITIONS, MAIL_CHECK, MAIL_IDENTITY, decision, template
 from release_store import Coordination, Lease, Store
 from monitor import checksum
 from recovery import source
@@ -571,6 +571,97 @@ class Controller(unittest.TestCase):
         self.assertEqual(self.site.setup.call_count, 2)
         for value in self.site.secrets.return_value["api"].values():
             self.assertNotIn(value, str(self.client.rows))
+
+    def mail_profile(self, *, enabled=True):
+        """Supply the builder's mail environment without needing live SES or secrets."""
+        smtp_marker = secrets.token_hex(32)
+        user_marker = secrets.token_hex(12)
+        self.mail_markers = smtp_marker, user_marker
+
+        def build(*args):
+            desired = deployment(*args)
+            api = desired["containers"]["api"]["environment"]
+            api.update(TEA_PASSWORD_AUTH="1", TEA_PASSWORD_AUTH_MAIL=str(int(enabled)))
+            if enabled:
+                api.update(
+                    TEA_SMTP_FROM=MAIL_IDENTITY["sender"],
+                    TEA_SMTP_USER=user_marker,
+                    TEA_INPUT_SMTP_PASSWORD=smtp_marker,
+                )
+            return desired
+
+        override = patch("controller.deployment", side_effect=build)
+        override.start()
+        self.addCleanup(override.stop)
+
+    def test_mail_candidate_prepares_without_evidence_then_publishes(self):
+        self.mail_profile()
+        self.start_release()
+        self.private(one_click=True)
+        record = self.inputs["submitted"]
+        self.assertEqual(record["candidate"]["account_mail"], MAIL_IDENTITY)
+        self.assertEqual(record["checks"][MAIL_CHECK]["candidate"], self.key)
+        self.assertEqual(self.release_stage("observe")["status"], "ready")
+        self.assertEqual(self.release_stage("publish")["state"], "public")
+        for marker in self.mail_markers:
+            self.assertNotIn(marker, str(self.client.rows))
+
+    def test_login_only_does_not_require_mail_proof(self):
+        self.mail_profile(enabled=False)
+        self.private()
+        self.assertNotIn("account_mail", self.inputs["verified"]["candidate"])
+        self.assertNotIn(MAIL_CHECK, self.inputs["verified"]["checks"])
+        self.assertEqual(self.invoke("publish", 13)["state"], "public")
+
+    def test_mail_proof_missing_expired_mismatched_or_incomplete_blocks_publish(self):
+        self.mail_profile()
+        self.private()
+        for i, change in enumerate(("missing", "expired", "rotated", "sandbox"), 13):
+            with self.subTest(change=change):
+                for kind in ("submitted", "verified"):
+                    record = deepcopy(self.inputs[kind])
+                    checks = record["checks"]
+                    row = checks[MAIL_CHECK]
+                    if change == "missing":
+                        del checks[MAIL_CHECK]
+                    elif change == "expired":
+                        row["expires"] = self.clock.isoformat()
+                    elif change == "rotated":
+                        row["candidate"] = fingerprint(
+                            record["candidate"] | {"credential_version": "v1"}
+                        )
+                    else:
+                        row["observations"]["regional-production-access"] = "pending"
+                    self.evidence(kind, record)
+                with self.assertRaisesRegex(ValueError, "Incomplete launch checklist"):
+                    self.invoke("publish", i)
+        self.site.edge.put_key.assert_not_called()
+
+    def test_expired_mail_proof_is_rechecked_before_open(self):
+        self.mail_profile()
+        self.private()
+        for kind in ("submitted", "verified"):
+            record = self.inputs[kind]
+            record["checks"][MAIL_CHECK]["expires"] = (
+                self.clock + timedelta(seconds=1)
+            ).isoformat()
+            self.evidence(kind, record)
+
+        def expire(*args):
+            self.clock += timedelta(seconds=2)
+            return True
+
+        def decide(*args, **kwargs):
+            return decision(*args, **kwargs, now=self.clock)
+
+        self.site.authority_current.side_effect = expire
+        with (
+            patch("cloud.decision", side_effect=decide),
+            patch("controller.decision", side_effect=decide),
+            self.assertRaisesRegex(ValueError, "Checks changed"),
+        ):
+            self.invoke("publish", 13)
+        self.site.edge.put_key.assert_not_called()
 
     def test_budget_and_capacity_checked_before_maintenance(self):
         self.manifest["charges_approved"] = False

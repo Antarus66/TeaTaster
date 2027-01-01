@@ -8,14 +8,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from config.deployment import (
-    API_KEYS,
+    API_KEYS as API_KEYS,
     BUDGETS,
     JOURNAL_KEYS,
-    SDK_KEY_FILE,
+    InvalidSetting,
     domain,
     validate_journal_identity,
 )
-from config.managed import connection_options, serving_inputs
+from config.managed import (
+    connection_options,
+    managed_mail_environment,
+    serving_inputs,
+    validate_api_secret_names,
+)
 from dispatch import authorize
 from performance import verify
 from release import decision, digest as fingerprint
@@ -35,12 +40,16 @@ def setup_action(*, authenticated, approved, existing, wanted, owner_verified):
     return "create" if approved else "await-approval"
 
 
-def validate_secret_names(secrets):
+def validate_secret_names(secrets, mail_environment):
     """Check both references and resolved credentials before use."""
-    if set(secrets["api"]) - {SDK_KEY_FILE} != set(API_KEYS) or set(
+    if set(secrets) != {"origin", "api", "journal"} or set(
         secrets["journal"]
     ) != set(JOURNAL_KEYS):
         raise ValueError("Invalid secret recipients")
+    try:
+        validate_api_secret_names(mail_environment, secrets["api"])
+    except InvalidSetting:
+        raise ValueError("Invalid secret recipients") from None
 
 
 def validate_credential_access_review(config):
@@ -99,8 +108,10 @@ def deployment(config, images, secrets):
         TEA_REMOVAL_BUCKET=config["journal"],
         AWS_DEFAULT_REGION=config["region"],
     )
+    mail_environment = managed_mail_environment(config.get("password_auth"))
+    validate_secret_names(secrets, mail_environment)
+    api.update(mail_environment)
     connection_options(api)
-    validate_secret_names(secrets)
     api.update({"TEA_INPUT_" + k: v for k, v in secrets["api"].items()})
     api.update(secrets["journal"])
     if not all(isinstance(v, str) and v for v in api.values()):

@@ -44,6 +44,9 @@ Do not enable paid overages. Roll back only changes recorded in the protected
 checkpoint. Close admission before restoring an earlier configuration and
 preserve every database and recovery object.
 
+Use the [transactional email runbook](TRANSACTIONAL-EMAIL.md) for SES, sender
+verification and private delivery evidence.
+
 ### Restarting a setup session
 
 Read the GitHub repository, branch and environment settings in the browser,
