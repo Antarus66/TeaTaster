@@ -7,6 +7,7 @@ function createNamespace() {
 
 async function isolateContext(context, baseURL, namespace) {
   const origin = new URL(baseURL);
+
   if (
     origin.protocol !== 'http:' ||
     origin.hostname !== '127.0.0.1' ||
@@ -15,11 +16,14 @@ async function isolateContext(context, baseURL, namespace) {
   ) {
     throw Error('Expected a loopback gateway and an isolated fixture namespace');
   }
+
   await context.route('**/accounts/*/login/callback/**', async (route) => {
     const url = new URL(route.request().url());
+
     if (url.origin !== origin.origin || url.searchParams.get('code') !== 'fixture') {
       return route.fallback();
     }
+
     url.searchParams.set('code', 'fixture-' + namespace);
     await route.continue({ url: url.toString() });
   });
