@@ -49,7 +49,26 @@ function checkShard(shard, results) {
   console.log('COVERAGE', shard, results.length, 'passed of', all.length);
 }
 
-if (process.argv.includes('--browser')) {
+const styles = process.argv.indexOf('--style-report');
+
+if (styles !== -1) {
+  const report = process.argv[styles + 1];
+  const files = process.argv.slice(styles + 2);
+
+  if (!report || !files.length) throw Error('Expected the style report and its test files');
+
+  const expected = browserIds(...files);
+  const actual = journeys(read(report), 'browser');
+
+  if (!expected.length) throw Error('No flag-on style cases discovered');
+
+  compare(expected, actual);
+  compare(
+    actual.map((test) => test.id),
+    expected,
+  );
+  console.log('COVERAGE flag-on styles', actual.length);
+} else if (process.argv.includes('--browser')) {
   const results = journeys(read('test-results/browser.json'), 'browser');
   const shard = process.argv.find((arg) => arg.startsWith('--shard='));
 

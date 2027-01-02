@@ -112,6 +112,14 @@ checkouts for concurrent runs. Each shard compares the two lists with full
 test discovery and checks every assigned result, including new cases and
 repeated names. The second shard also runs the flag-on style checks.
 
+The local pull request runner assigns capacity to reviewed browser files.
+It discovers each original shard first and preserves its order. It splits
+consecutive files into batches with separate reports. Each eligible test
+gets its own mock OAuth identity and browser context. Other files retain
+serial access, including cases with global catalog mutations. The runner
+checks every reported identity against discovery. Provider transitions and
+flag-on style checks retain exclusive access to their test gateway.
+
 CI runs `npm run verify:source` and `npm run verify:output` independently.
 Run `TEA_PARALLEL_CATALOG=1 npm run verify:frontend` from `frontend/` to run
 both in sequence with two offline Storybook workers. The catalog and

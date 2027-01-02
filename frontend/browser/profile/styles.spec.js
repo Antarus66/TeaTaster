@@ -272,6 +272,7 @@ test.describe('phone gallery', () => {
 });
 
 test('only the hovered illustration animates and leaving restores the wheel', async ({ page }) => {
+  test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await enableStyles(page);
   await page.goto('/new-degustation');
@@ -294,7 +295,7 @@ test('only the hovered illustration animates and leaving restores the wheel', as
   await expect(mist).toHaveAttribute('data-points', '38');
 
   for (const view of ['profile', 'tower', 'wheel']) {
-    await expect(mist).toHaveAttribute('data-view', view);
+    await expect(mist).toHaveAttribute('data-view', view, { timeout: 10_000 });
   }
 
   expect(await snapshot(page)).toEqual(before);
@@ -306,7 +307,7 @@ test('only the hovered illustration animates and leaving restores the wheel', as
   await expect(canvas).toHaveCount(1);
 
   for (const view of ['profile', 'tower', 'wheel']) {
-    await expect(preview.locator('canvas')).toHaveAttribute('data-view', view);
+    await expect(preview.locator('canvas')).toHaveAttribute('data-view', view, { timeout: 10_000 });
   }
 
   await gallery.locator('[data-preview=shino]').hover();

@@ -189,7 +189,7 @@ for (const drawing of ['shino', 'cloudy-mountains']) {
       await page.reload();
       await expect(page.locator('[data-ring][role=button]')).toHaveCount(0);
       await page.getByText('Retry save').click();
-      await expect(page).toHaveURL(/saved=/);
+      await expect(page).toHaveURL(/saved=/, { timeout: 15_000 });
       expect(bodies[2]).toEqual(bodies[1]);
       const key = bodies[1].groups[0].picks[0];
       expect(bodies[1].groups.map((g) => g.intensities)).toEqual([{ [key]: 4 }, { [key]: 2 }]);
