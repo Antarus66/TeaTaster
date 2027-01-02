@@ -182,6 +182,7 @@ const examples = {
         'Turning quarter · A1 · Wide corner': 'tea-views-turning-quarter--a-1',
         'Turning quarter · A2 · Aroma rim': 'tea-views-turning-quarter--a-2',
         'Turning quarter · A3 · Nested wheels': 'tea-views-turning-quarter--a-3',
+        'Opening wheel · Unfold the selected category': 'tea-views-opening-wheel--unfold',
         'Mobile · Family circle': 'tea-views-mobile-wheel--b',
         'Mobile · Aroma finder': 'tea-views-mobile-wheel--c',
         Original: `${live}shino`,
