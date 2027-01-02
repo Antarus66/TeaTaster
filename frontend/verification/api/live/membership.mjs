@@ -4,6 +4,7 @@ import { vendor } from '#verification/api/live/negotiated/cases.mjs';
 
 // Explicit live cases: operation, response, and media are reviewed separately.
 const definitions = [
+  ['memberSearch', 'GET', 'admin/memberships/members/', [200, 400, 403, 406]],
   ['plansGet', 'GET', 'admin/memberships/plans/', [200, 403, 406]],
   ['plansCreate', 'POST', 'admin/memberships/plans/', [201, 400, 403, 409]],
   ['planGet', 'GET', 'admin/memberships/plans/{key}/', [200, 403, 404]],
@@ -24,8 +25,11 @@ const definitionsCases = Object.fromEntries(
   definitions.flatMap(([name, method, path, codes]) =>
     codes.flatMap((code) => {
       const desc = method + ' /api/v2/' + path + ' ' + code;
+
       if (code === 204) return [[name + code, desc]];
+
       if (code >= 400) return [[name + code, desc + ' application/problem+json']];
+
       return [
         [name + code, desc],
         ['vendor-' + name + code, desc + ' ' + vendor],
@@ -35,9 +39,14 @@ const definitionsCases = Object.fromEntries(
 );
 export const adminCases = {
   ...definitionsCases,
+  memberSearchMatch: 'GET /api/v2/admin/memberships/members/ 200',
   planGetFree: 'GET /api/v2/admin/memberships/plans/{key}/ 200',
   planGetLover: 'GET /api/v2/admin/memberships/plans/{key}/ 200',
   planGetFresh: 'GET /api/v2/admin/memberships/plans/{key}/ 200',
+  planGetCleanup: 'GET /api/v2/admin/memberships/plans/{key}/ 200',
+  planDeleteCleanup: 'DELETE /api/v2/admin/memberships/plans/{key}/ 204',
+  'vendor-planForPatch': 'GET /api/v2/admin/memberships/plans/{key}/ 200 ' + vendor,
+  'vendor-grantForDelete': 'GET /api/v2/admin/memberships/grants/{grant_id}/ 200 ' + vendor,
   grantGetReplacement: 'GET /api/v2/admin/memberships/grants/{grant_id}/ 200',
 };
 const bad = '"expired"';
@@ -45,7 +54,7 @@ const missingId = '00000000-0000-4000-8000-000000000001';
 const when = '2027-01-01T00:00:00Z';
 const headers = { accept: vendor };
 
-export async function membershipAdmin(call, userId) {
+export async function membershipAdmin(call, userId, displayName) {
   const planInput = (key, priority) => ({
     key,
     name: 'Reviewed plan',
@@ -68,6 +77,16 @@ export async function membershipAdmin(call, userId) {
   const missing = { key: 'missing-' + randomUUID().slice(0, 8), grant_id: missingId };
   const valid = grantInput(randomUUID());
   const other = grantInput(randomUUID());
+  await call('memberSearch403', { anonymous: true, query: '?search=member' });
+  await call('memberSearch406', { accept: 'text/html', query: '?search=member' });
+  await call('memberSearch400', { query: '?search=x' });
+  await call('memberSearch200', { query: '?search=not-a-member-12345' });
+  await call('vendor-memberSearch200', { ...headers, query: '?search=not-a-member-12345' });
+  const term = displayName.trim().split(/\s+/)[0].slice(0, 3);
+  assert.ok(term.length >= 2);
+  const matches = await call('memberSearchMatch', { query: '?search=' + encodeURIComponent(term) });
+  assert.ok(matches.results.some((item) => item.id === userId));
+
   // Denials apply to every protected endpoint independently.
   for (const prefix of [
     'plansGet',
@@ -87,6 +106,7 @@ export async function membershipAdmin(call, userId) {
       body: prefix.includes('Create') ? {} : undefined,
     });
   }
+
   await call('plansGet406', { accept: 'text/html' });
   await call('plansGet200');
   await call('vendor-plansGet200', headers);
@@ -101,17 +121,22 @@ export async function membershipAdmin(call, userId) {
   await call('planPatch428', { ...idOptions, body: { name: 'Renamed' } });
   await call('planPatch412', { ...idOptions, body: { name: 'Renamed' }, ifMatch: bad });
   await call('planPatch400', { ...idOptions, body: { priority: -1 }, ifMatch: found.etag });
-  const updated = await call('planPatch200', {
+  await call('planPatch200', {
     ...idOptions,
     body: { name: 'Renamed' },
     ifMatch: found.etag,
+    capture: true,
+  });
+  const vendorPlanRead = await call('vendor-planForPatch', {
+    ...idOptions,
+    ...headers,
     capture: true,
   });
   await call('vendor-planPatch200', {
     ...idOptions,
     ...headers,
     body: { name: 'Reviewed plan' },
-    ifMatch: updated.etag,
+    ifMatch: vendorPlanRead.etag,
   });
   await call('planDelete404', { ...missing, ifMatch: bad });
   await call('planDelete428', idOptions);
@@ -175,17 +200,24 @@ export async function membershipAdmin(call, userId) {
     grant_id: replacementId,
     capture: true,
   });
-  const revoked = await call('grantDelete200', {
+  await call('grantDelete200', {
     grant_id: replacementId,
     ifMatch: beforeDelete.etag,
+    capture: true,
+  });
+  const vendorGrantRead = await call('vendor-grantForDelete', {
+    grant_id: replacementId,
+    ...headers,
     capture: true,
   });
   await call('vendor-grantDelete200', {
     grant_id: replacementId,
     ...headers,
-    ifMatch: revoked.etag,
+    ifMatch: vendorGrantRead.etag,
   });
   const fresh = await call('planGetFresh', { ...idOptions, capture: true });
   await call('planDelete204', { ...idOptions, ifMatch: fresh.etag });
+  const cleanup = await call('planGetCleanup', { key: otherPlan, capture: true });
+  await call('planDeleteCleanup', { key: otherPlan, ifMatch: cleanup.etag });
   assert.ok(created.data.key);
 }

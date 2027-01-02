@@ -242,7 +242,7 @@ test('disposable Django gateway satisfies the published contract and product beh
         current = 'retired routes';
         retired = await inspectRetired(session, ids, () => databaseSnapshot(project));
       },
-      membershipAdmin: (id) => membershipAdmin(call, id),
+      membershipAdmin: (id, name) => membershipAdmin(call, id, name),
       changeAccess: (action, id) =>
         compose(project, [
           'exec',
