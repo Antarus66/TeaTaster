@@ -53,6 +53,7 @@ function discovery(user, flags) {
       ...versions,
       terms: link(entry + 'account/terms/'),
       account: link(entry + 'account/'),
+      membership: link(entry + 'membership/'),
       'tea-types': link(entry + 'tea-types/'),
       teas: link(teas + '{?archived}'),
       timeline: link(timeline + '{?aroma,end,name,page,producer,rating,start,type,zone}'),
@@ -174,6 +175,8 @@ export function offered({ path, method }, data) {
             }
           : {},
       );
+    case entry + 'membership/':
+    case entry + 'admin/memberships/matrix/':
     case entry + 'account/export/':
       return controls();
     case entry + 'account/terms/':
