@@ -1,3 +1,4 @@
+import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
@@ -19,6 +20,15 @@ from tea.features.accounts.data.serializers import ExportBuffer
 from tea.features.accounts.data.services import erase_account, export_snapshot
 from tea.features.accounts.terms.models import TermsReceipt
 from tea.features.collection.models import Tea
+from tea.features.accounts.models import Identity
+from tea.features.memberships.models import (
+    InvitationProof,
+    MembershipGrant,
+    MembershipInvitation,
+    SubscriptionPlan,
+)
+from tea.features.memberships.services import grant_membership
+from tea.features.memberships.services.invitations import accept_invitation
 from tea.features.retention.models import RemovalEvent
 from tea.features.retention.services import deliver_through
 from tea.features.sharing.models import ShareLink
@@ -154,6 +164,52 @@ class DataTests(TestCase):
         ):
             self.assertEqual(self.client.get(EXPORT).status_code, 403)
 
+    def test_membership_export_requires_proof_and_excludes_private_data(self):
+        plan = SubscriptionPlan.objects.create(key="gift", name="Gift", priority=99)
+        other = accepted_member("membership-other")
+        other_identity = Identity.objects.create(user=other)
+        moment = now()
+        for starts, ends, revoked in (
+            (moment - timedelta(days=1), None, None),
+            (moment - timedelta(days=5), moment - timedelta(days=2), None),
+            (moment - timedelta(days=3), None, moment - timedelta(days=1)),
+        ):
+            MembershipGrant.objects.create(
+                identity=self.owner.identity, plan=plan, starts_at=starts,
+                ends_at=ends, revoked_at=revoked, reason="private-admin-note",
+            )
+        MembershipGrant.objects.create(
+            identity=other_identity, plan=plan, starts_at=moment,
+            reason="other-recipient-private-note",
+        )
+        invitation = MembershipInvitation.objects.create(
+            email="recipient-private@example.test", plan=plan,
+            token_hash="secret-token-hash", expires_at=moment + timedelta(days=1),
+        )
+        InvitationProof.objects.create(
+            invitation=invitation, identity=self.owner.identity,
+            session_hash="secret-session-hash", code_hash="secret-proof-hash",
+            expires_at=moment + timedelta(minutes=10),
+            sent_at=moment,
+            sent_window=moment,
+        )
+        self.assertEqual(self.client.get(EXPORT).status_code, 403)
+        self.authorize("export")
+        response = self.client.get(EXPORT)
+        raw = b"".join(response.streaming_content)
+        for value in (
+            "private-admin-note", "other-recipient-private-note",
+            "recipient-private@example.test", "secret-token-hash",
+            "secret-session-hash", "secret-proof-hash",
+        ):
+            self.assertNotIn(value.encode(), raw)
+        exported = json.loads(raw)
+        self.assertEqual(len(exported["memberships"]), 3)
+        self.assertTrue(all(item["plan"] == "gift" for item in exported["memberships"]))
+        self.assertTrue(any(item["revoked_at"] for item in exported["memberships"]))
+        self.assertTrue(any(item["ends_at"] for item in exported["memberships"]))
+        self.assertIn("grants", exported)
+
     def test_confirmation_csrf_identity_staff_and_replay(self):
         body = self.authorize("delete")
         self.assertEqual(
@@ -221,6 +277,14 @@ class DataTests(TestCase):
 
     def test_older_restore_excludes_the_erased_account(self):
         self.populate()
+        plan = SubscriptionPlan.objects.create(key="gift", name="Gift", priority=99)
+        membership = MembershipGrant.objects.create(
+            identity=self.owner.identity, plan=plan, starts_at=now()
+        )
+        invitation = MembershipInvitation.objects.create(
+            email="owner@example.test", plan=plan, grant=membership,
+            token_hash="accepted-invitation-hash", expires_at=now() + timedelta(days=1),
+        )
         body = self.authorize("delete")
         with TemporaryDirectory() as root:
             original = transaction.savepoint()
@@ -231,6 +295,11 @@ class DataTests(TestCase):
             recover(Path(root), 1, isolated=True)
             self.assertFalse(Session.objects.exists())
             self.assertFalse(ShareLink.objects.exists())
+            self.assertFalse(MembershipGrant.objects.exists())
+            self.assertFalse(
+                MembershipInvitation.objects.filter(pk=invitation.pk).exists()
+            )
+            self.assertTrue(SubscriptionPlan.objects.filter(pk=plan.pk).exists())
             self.assertEqual(User.objects.get().username, "other")
             self.assertEqual(Tea.objects.get().owner.username, "other")
 
@@ -279,3 +348,73 @@ class AccountRaceTests(TransactionTestCase):
         self.assertFalse(User.objects.exists())
         self.assertFalse(Tasting.objects.exists())
         self.assertFalse(Tea.objects.exists())
+
+    def test_erasure_races_membership_writes(self):
+        identity = self.owner.identity
+        other = accepted_member("other-race")
+        other_identity = Identity.objects.create(user=other)
+        actor = Identity.objects.create(
+            user=User.objects.create_superuser("admin-race")
+        )
+        plan = SubscriptionPlan.objects.create(key="gift", name="Gift", priority=99)
+        other_grant = MembershipGrant.objects.create(
+            identity=other_identity, plan=plan, starts_at=now()
+        )
+        EmailAddress.objects.create(
+            user=self.owner, email="race@example.test", verified=True
+        )
+        token = "race-invitation-token"
+        invitation = MembershipInvitation.objects.create(
+            email="race@example.test", plan=plan,
+            token_hash=hashlib.sha256(token.encode()).hexdigest(),
+            expires_at=now() + timedelta(days=1),
+        )
+        gate = Barrier(3, timeout=10)
+
+        def accept():
+            try:
+                gate.wait()
+                try:
+                    accept_invitation(
+                        token=token, identity=identity, session_key="race"
+                    )
+                    return True
+                except User.DoesNotExist:
+                    return False
+            finally:
+                connections.close_all()
+
+        def grant():
+            try:
+                gate.wait()
+                try:
+                    grant_membership(
+                        identity=identity, plan=plan, starts_at=now(), ends_at=None,
+                        actor=actor, operation_id=uuid4(),
+                    )
+                except User.DoesNotExist:
+                    pass
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(2) as pool:
+            futures = [pool.submit(accept), pool.submit(grant)]
+            gate.wait()
+            erase_account(self.owner.pk, authorize=lambda: True)
+            accepted = futures[0].result(timeout=10)
+            futures[1].result(timeout=10)
+        self.assertFalse(User.objects.filter(pk=self.owner.pk).exists())
+        self.assertFalse(
+            MembershipGrant.objects.filter(identity_id=identity.pk).exists()
+        )
+        self.assertTrue(MembershipGrant.objects.filter(pk=other_grant.pk).exists())
+        self.assertTrue(SubscriptionPlan.objects.filter(pk=plan.pk).exists())
+        replacement = accepted_member("racing")
+        replacement_identity = Identity.objects.create(user=replacement)
+        self.assertFalse(
+            MembershipGrant.objects.filter(identity=replacement_identity).exists()
+        )
+        if accepted:
+            self.assertFalse(
+                MembershipInvitation.objects.filter(pk=invitation.pk).exists()
+            )
