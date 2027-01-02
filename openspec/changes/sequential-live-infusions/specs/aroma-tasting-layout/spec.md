@@ -15,7 +15,8 @@ In Full wheel the tasting screen SHALL reserve space for a compact header that i
 - **THEN** the header and area around the wheel share a faint, stationary paper grain
 - **AND** both Tasting details and Selections use the same flat, lightly textured paper, fine vertical rules and stationary muted green silk rolls with slim brass rings at the top and bottom
 - **AND** each panel keeps its centered serif title above a leaf divider, without woven bands, shaded edges or a sheet shadow
-- **AND** the left panel presents sign-in guidance or lightly filled tasting fields, and tracking sits in the left panel above member brewing fields or beside guest guidance, and the right presents Selections with its existing guidance and badges
+- **AND** the left panel presents sign-in guidance or lightly filled tasting fields, and the tracking checkbox sits in the left panel above a spaced divider and member brewing fields or beside guest guidance
+- **AND** the right panel presents the infusion step controls, Selections guidance and badges
 - **AND** the rollers stop short of the wheel and the decoration leaves all labels, focus indicators, pointer and touch targets unobstructed
 
 #### Scenario: Reading and changing an infusion

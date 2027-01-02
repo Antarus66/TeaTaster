@@ -30,12 +30,13 @@ New drafts SHALL start with tracking on at infusion 1. In tracking mode, the wor
 - **AND** stored assignments and measurements keep their original numbers
 
 ### Requirement: Infusion panel
-The tracking toggle, read-only number and step buttons SHALL appear on the left in three columns and with selections otherwise. All layouts SHALL omit Edit infusions. Phones SHALL offer the same step controls in Selections. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
+The tracking toggle SHALL appear in Tasting details on desktop. A horizontal rule SHALL follow the toggle with 12 CSS pixels above and below it. The read-only number and step buttons SHALL appear in Selections at all viewport widths. All layouts SHALL omit Edit infusions. In tracking mode each recorded infusion SHALL have a distinct group. Each heading SHALL show the localized infusion number and omit the pick count. The current group SHALL be identified by text and visual emphasis.
 
 #### Scenario: Responsive tracking controls
 - **WHEN** a taster tracks infusions at 1440 × 900 in English
-- **THEN** Current infusion labels a row with minus, the read-only number, and plus in that order above brewing on the left
-- **AND** Selections on the right lets the taster switch between recorded groups without duplicating the tracking toggle, read-only number or step buttons
+- **THEN** Tasting details shows the tracking checkbox above a horizontal divider and brewing fields
+- **AND** the divider has 12 CSS pixels of space above and below it
+- **AND** Selections shows minus, the read-only number and plus, and lets the taster switch between recorded groups
 - **WHEN** translated labels or reduced width prevent that row from fitting in the full controls
 - **THEN** the number and both stepping controls stay together and the translated label can wrap
 - **AND** the assignment matrix scrolls inside its available area so infusion 20, Cancel and Confirm remain reachable without scrolling the document

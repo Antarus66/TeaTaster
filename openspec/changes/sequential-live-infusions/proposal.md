@@ -7,7 +7,8 @@ A taster needs to see the current infusion before adding aromas. Direct number e
 ## What Changes
 
 - Start new drafts at infusion 1 with Track infusions checked.
-- Show a read-only number between minus and plus. Navigate recorded infusions and allow one empty infusion after the last recorded number.
+- Place the read-only number between minus and plus in Selections. Navigate recorded infusions and allow one empty infusion after the last recorded number.
+- Show the tracking checkbox in Tasting details above a horizontal divider. Add 12 CSS pixels of space above and below the divider.
 - Show “No aromas selected” in the current group while it is empty.
 - Offer **Next infusion** when the current infusion has an aroma and a new number is available.
 - Use approved Storybook option A, revision 3, `pages-prototypes-infusion-flow--a`. Center the bordered button between two rules with 12 CSS pixels above and below.

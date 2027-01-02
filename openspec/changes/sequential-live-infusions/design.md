@@ -16,7 +16,7 @@
 
 Use option A, revision 3, `pages-prototypes-infusion-flow--a`. The reference shows [desktop](review/desktop.png) and [Ukrainian phone](review/phone.png) views. The prototype checkout is `/private/tmp/tea-infusion-flow` on `explore/infusion-flow`. Its three exclusive files are in `frontend/stories/InfusionFlowPrototype/`. Preserve them through Apply comparison. Replace them with production stories under **Pages / Live tasting** after verification.
 
-On desktop, place minus, the read-only number, and plus in the existing left tracking row. In narrow layouts, put the same controls in the existing Selections toolbar. Keep the tracking checkbox available in both layouts. Use visible and accessible names for the current number and both buttons.
+Place minus, the read-only number, and plus in the Selections toolbar at every viewport. In the desktop Tasting details panel, show the tracking checkbox above a horizontal divider. Place 12 CSS pixels above and below the divider. Keep the checkbox reachable on narrow layouts. Use visible and accessible names for the current number and both buttons. See the approved [full details panel](review/details-divider.png).
 
 Use the ruled current group and localized empty text. Place the next action after the recorded groups. Reuse the secondary Button at its content width and 44 CSS pixels high. Center it between its divider lines with 12 CSS pixels of space above and below. Wrap localized text at narrow widths. When the action opens a new group, keep the heading in view and move focus to that group for keyboard activation.
 
