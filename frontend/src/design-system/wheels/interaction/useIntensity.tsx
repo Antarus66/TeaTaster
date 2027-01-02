@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Aroma } from '@/shared/models/wheel';
 import { IntensitySlider } from '@/design-system/molecules/selections/IntensitySlider/IntensitySlider';
-import type { Intensity, IntensityHandle } from '@/design-system/contracts';
+import type { Intensity, IntensityHandle, SliderPosition } from '@/design-system/contracts';
 import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity';
 import styles from '@/design-system/organisms/AromaCircle/AromaCircle.module.css';
 
@@ -20,6 +20,7 @@ type Anchor = {
   wheel: SVGSVGElement | null;
   x: number;
   y: number;
+  preview?: SliderPosition;
 };
 const strengthTarget = '[data-ring="outer"], [data-strength-id]';
 
@@ -42,9 +43,17 @@ export function useIntensity(
   const popup = useRef<HTMLDivElement>(null);
   const slider = useRef<IntensityHandle>(null);
   const sliderFocused = useRef(false);
-  const press = useRef<{ pointer: number; x: number; y: number; timer: number } | undefined>(
-    undefined,
-  );
+  const press = useRef<
+    | {
+        pointer: number;
+        x: number;
+        y: number;
+        timer: number;
+        opened: boolean;
+        root: HTMLDivElement;
+      }
+    | undefined
+  >(undefined);
   const suppress = useRef(false);
   const mode = editor?.mode ?? 'on-pick';
 
@@ -192,23 +201,58 @@ export function useIntensity(
         if (!press.current || !target.isConnected) return;
 
         suppress.current = true;
+        press.current.opened = true;
+        currentTarget.setPointerCapture?.(pointerId);
         open(target, x, y);
       }, 350);
-      press.current = { pointer: pointerId, x, y, timer };
+      press.current = { pointer: pointerId, x, y, timer, opened: false, root: currentTarget };
     },
     onPointerMove(event) {
       const current = press.current;
 
-      if (
-        current &&
-        current.pointer === event.pointerId &&
-        Math.hypot(event.clientX - current.x, event.clientY - current.y) > 10
-      ) {
-        cancelPress();
+      if (!current || current.pointer !== event.pointerId) return;
+
+      if (!current.opened) {
+        if (Math.hypot(event.clientX - current.x, event.clientY - current.y) > 10) cancelPress();
+
+        return;
+      }
+
+      const preview = slider.current?.at(event.clientX, event.clientY);
+      show((currentAnchor) =>
+        currentAnchor && currentAnchor.preview !== preview
+          ? { ...currentAnchor, preview }
+          : currentAnchor,
+      );
+    },
+    onPointerUp(event) {
+      const current = press.current;
+
+      if (!current || current.pointer !== event.pointerId) return;
+
+      cancelPress();
+
+      if (current.root.hasPointerCapture?.(event.pointerId)) {
+        current.root.releasePointerCapture(event.pointerId);
+      }
+
+      if (!current.opened || !anchor) return;
+
+      const value = slider.current?.at(event.clientX, event.clientY);
+
+      if (value !== undefined) {
+        commit(anchor.node, value || undefined);
+      } else if (Math.hypot(event.clientX - current.x, event.clientY - current.y) > 16) {
+        close(true);
+      } else {
+        show({ ...anchor, preview: undefined });
+        slider.current?.focus();
       }
     },
-    onPointerUp: cancelPress,
-    onPointerCancel: cancelPress,
+    onPointerCancel() {
+      cancelPress();
+      close(true);
+    },
     onContextMenu(event) {
       if (mode === 'on-hold' && press.current) event.preventDefault();
     },
@@ -284,6 +328,7 @@ export function useIntensity(
         label={t('ui.intensityFor', { aroma: anchor.node.label(i18n.language) })}
         labels={strengthLabels(t)}
         value={editor.values?.[anchor.node.id]}
+        preview={anchor.preview}
         onChange={commitIntensity}
         onCancel={cancel}
       />

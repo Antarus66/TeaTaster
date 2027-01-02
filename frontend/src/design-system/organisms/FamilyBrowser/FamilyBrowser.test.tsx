@@ -89,6 +89,27 @@ it('toggles on a short activation and opens strength on hold', async () => {
   expect(pick).toHaveBeenCalledOnce();
   fireEvent.keyDown(view.getByRole('slider'), { key: '3' });
   expect(change).toHaveBeenCalledWith('pear', 3);
+
+  fireEvent.pointerDown(pear, { isPrimary: true, button: 0, pointerId: 2 });
+  act(() => vi.advanceTimersByTime(350));
+  const range = view.getByRole('slider');
+  const rail = range.parentElement!.querySelector('[aria-hidden] > div')!.parentElement!;
+  const bounds = {
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: 100,
+    bottom: 20,
+    width: 100,
+    height: 20,
+    toJSON: () => ({}),
+  };
+  vi.spyOn(range, 'getBoundingClientRect').mockReturnValue(bounds);
+  vi.spyOn(rail, 'getBoundingClientRect').mockReturnValue(bounds);
+  fireEvent.pointerMove(pear, { pointerId: 2, clientX: 60, clientY: 10 });
+  fireEvent.pointerUp(pear, { pointerId: 2, clientX: 60, clientY: 10 });
+  expect(change).toHaveBeenLastCalledWith('pear', 3);
   Reflect.deleteProperty(document, 'elementFromPoint');
   vi.useRealTimers();
 });
