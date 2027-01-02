@@ -60,7 +60,7 @@ def form(name, href, *, proof=None, **values):
     return action
 
 
-def discovery(data, pending=False, password_review=False):
+def discovery(data, pending=False, password_review=False, invitation=False):
     links = {"current-wheel": route("current-wheel"), "wheel": template("pinned-wheel")}
     if pending or data["user"] is not None:
         links["terms"] = route("terms")
@@ -105,6 +105,8 @@ def discovery(data, pending=False, password_review=False):
                 "membership-grants": route("membership-grants"),
             }
         )
+    if invitation:
+        links["membership-invitation"] = route("membership-invitation-inspect")
     return controls(
         links,
         {

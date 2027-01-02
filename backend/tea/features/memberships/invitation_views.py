@@ -19,7 +19,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from config.contracts import problem_responses
-from config.controls import controls, present
+from config.controls import controls, form, present, route
 from config.views import V2APIView
 
 from .invitation_serializers import (
@@ -66,6 +66,32 @@ class InvitationRateLimit(APIException):
 
 def _controls(data):
     return controls()
+
+
+def _invitation_controls(data, request):
+    if not request.user.is_authenticated:
+        return controls()
+    return controls(
+        actions={
+            "membership-invitation-proof": form(
+                "membership-invitation-proof", route("membership-invitation-proof")
+            ),
+            "membership-invitation-accept": form(
+                "membership-invitation-accept", route("membership-invitation-accept")
+            ),
+        }
+    )
+
+
+def _preview_response(request, invitation):
+    data = InvitationPreviewSerializer(
+        {
+            "plan": invitation.plan.name,
+            "duration_months": invitation.duration_months,
+            "expires_at": invitation.expires_at,
+        }
+    ).data
+    return Response(present(request, data, _invitation_controls, request))
 
 
 def _response(request, serializer, data, status=200):
@@ -256,15 +282,7 @@ class InvitationInspectView(InvitationBase):
         )
         if invite is None:
             raise NotFound
-        return _response(
-            request,
-            InvitationPreviewSerializer,
-            {
-                "plan": invite.plan.name,
-                "duration_months": invite.duration_months,
-                "expires_at": invite.expires_at,
-            },
-        )
+        return _preview_response(request, invite)
 
     @extend_schema(
         operation_id="v2_inspect_membership_invitation",
@@ -281,15 +299,7 @@ class InvitationInspectView(InvitationBase):
         except _ERRORS as error:
             _mail_problem(error)
         request.session["membership_invitation"] = invite.token_hash
-        return _response(
-            request,
-            InvitationPreviewSerializer,
-            {
-                "plan": invite.plan.name,
-                "duration_months": invite.duration_months,
-                "expires_at": invite.expires_at,
-            },
-        )
+        return _preview_response(request, invite)
 
 
 class InvitationProofView(InvitationBase):

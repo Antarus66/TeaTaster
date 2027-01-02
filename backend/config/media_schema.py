@@ -31,7 +31,7 @@ def literal(value):
 LINK_RELATIONS = frozenset(
     "self current-wheel wheel membership tea-types teas timeline tasting trash "
     "next prev review sharing state terms account export-account "
-    "membership-plans membership-matrix membership-grants".split()
+    "membership-plans membership-matrix membership-grants membership-invitation".split()
 )
 
 
@@ -161,7 +161,12 @@ def session(data):
             "trash",
             "terms",
             "account",
-            optional=("membership-plans", "membership-matrix", "membership-grants"),
+            optional=(
+                "membership-plans",
+                "membership-matrix",
+                "membership-grants",
+                "membership-invitation",
+            ),
         ),
         closed(
             {
@@ -415,6 +420,19 @@ def membership_grant_page(data):
     )
 
 
+def membership_invitation(data):
+    return envelope(
+        data,
+        links(),
+        closed(
+            optional={
+                "membership-invitation-proof": action("membership-invitation-proof"),
+                "membership-invitation-accept": action("membership-invitation-accept"),
+            }
+        ),
+    )
+
+
 def public_tasting(data):
     return envelope(data, reference("NoControls"))
 
@@ -442,11 +460,11 @@ REPRESENTATIONS = {
     ),
     "v2_resume_membership_invitation": (
         "MembershipInvitationPreviewEnvelope",
-        public_tasting,
+        membership_invitation,
     ),
     "v2_inspect_membership_invitation": (
         "MembershipInvitationPreviewEnvelope",
-        public_tasting,
+        membership_invitation,
     ),
     "v2_request_membership_invitation_proof": (
         "MembershipInvitationProofEnvelope",

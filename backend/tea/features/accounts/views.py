@@ -108,6 +108,7 @@ def _session_response(request):
             discovery,
             pending_registration(request),
             first_password_review(request),
+            bool(request.session.get("membership_invitation")),
         )
     )
 
