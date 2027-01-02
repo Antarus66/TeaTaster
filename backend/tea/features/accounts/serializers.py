@@ -4,12 +4,21 @@ from rest_framework import serializers
 from config.flag_keys import BROWSER_FLAGS, REQUIRED_BROWSER_FLAGS
 
 
+class MembershipSerializer(serializers.Serializer):
+    key = serializers.SlugField()
+    name = serializers.CharField()
+    benefits = serializers.ListField(child=serializers.CharField())
+    ends_at = serializers.DateTimeField(allow_null=True)
+    fallback = serializers.CharField(allow_null=True)
+
+
 @extend_schema_serializer(component_name="Account")
 class AccountSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
     image = serializers.CharField(allow_null=True)
     premium_styles = serializers.BooleanField()
+    membership = MembershipSerializer()
     role = serializers.ChoiceField(["admin", "member"])
 
 

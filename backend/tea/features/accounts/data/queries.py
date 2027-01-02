@@ -5,6 +5,7 @@ from django.utils.timezone import now
 
 from tea.features.accounts.terms.queries import receipts_for
 from tea.features.collection.models import Tea
+from tea.features.memberships.models import MembershipGrant
 from tea.features.sharing.models import ShareLink
 from tea.features.tastings.models import ObservationGroup, Pick, PurgedReceipt, Tasting
 
@@ -41,6 +42,9 @@ def snapshot(owner, provider):
         "picks": Pick.objects.filter(group__tasting__owner=owner).order_by(
             "group_id", "node_id"
         ),
+        "memberships": MembershipGrant.objects.filter(identity=owner.identity)
+        .select_related("plan")
+        .order_by("created_at", "pk"),
         "grants": ShareLink.objects.filter(tasting__owner=owner).order_by("tasting_id"),
         "purged": PurgedReceipt.objects.filter(owner=owner).order_by("tasting_id"),
     }

@@ -88,6 +88,7 @@ def discovery(data, pending=False, password_review=False):
     links.update(
         {
             "account": route("account"),
+            "membership": route("membership"),
             "tea-types": route("tea-types"),
             "teas": route("teas") + "{?archived}",
             "timeline": route("tastings")
