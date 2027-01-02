@@ -192,10 +192,11 @@ and spec update. Revalidate the final OpenSpec tree.
 For each change, push its scoped branch and open or update its separate PR.
 Proposal-only PRs remain open. After Apply, verification and archive, satisfy
 required PR checks and approvals and merge when authorized by repository policy.
-Immediately after GitHub confirms each merge, run `git pull --ff-only origin main`
-in the local main checkout before reporting completion or starting another task.
-Preserve edits and verify `git merge-base --is-ancestor <merge-sha> HEAD` there.
-If blocked, report the exact edited files or divergence and leave them intact.
+Use a separate task worktree for each PR. Preserve the batch integration checkout.
+After GitHub confirms each merge, run the post-merge command in `AGENTS.md`.
+The command updates local main and checks the merge commit. It removes the merged
+task branch and worktree when safe. If blocked, report the reason. Preserve the
+affected work.
 
 Stop only batch-owned services. Remove only clean worker worktrees created
 by this run whose tips are ancestors of integration, checking with
