@@ -18,9 +18,9 @@ from django.utils.timezone import now
 
 from tea.features.accounts.data.serializers import ExportBuffer
 from tea.features.accounts.data.services import erase_account, export_snapshot
+from tea.features.accounts.models import Identity
 from tea.features.accounts.terms.models import TermsReceipt
 from tea.features.collection.models import Tea
-from tea.features.accounts.models import Identity
 from tea.features.memberships.models import (
     InvitationProof,
     MembershipGrant,
@@ -175,20 +175,30 @@ class DataTests(TestCase):
             (moment - timedelta(days=3), None, moment - timedelta(days=1)),
         ):
             MembershipGrant.objects.create(
-                identity=self.owner.identity, plan=plan, starts_at=starts,
-                ends_at=ends, revoked_at=revoked, reason="private-admin-note",
+                identity=self.owner.identity,
+                plan=plan,
+                starts_at=starts,
+                ends_at=ends,
+                revoked_at=revoked,
+                reason="private-admin-note",
             )
         MembershipGrant.objects.create(
-            identity=other_identity, plan=plan, starts_at=moment,
+            identity=other_identity,
+            plan=plan,
+            starts_at=moment,
             reason="other-recipient-private-note",
         )
         invitation = MembershipInvitation.objects.create(
-            email="recipient-private@example.test", plan=plan,
-            token_hash="secret-token-hash", expires_at=moment + timedelta(days=1),
+            email="recipient-private@example.test",
+            plan=plan,
+            token_hash="secret-token-hash",
+            expires_at=moment + timedelta(days=1),
         )
         InvitationProof.objects.create(
-            invitation=invitation, identity=self.owner.identity,
-            session_hash="secret-session-hash", code_hash="secret-proof-hash",
+            invitation=invitation,
+            identity=self.owner.identity,
+            session_hash="secret-session-hash",
+            code_hash="secret-proof-hash",
             expires_at=moment + timedelta(minutes=10),
             sent_at=moment,
             sent_window=moment,
@@ -198,9 +208,12 @@ class DataTests(TestCase):
         response = self.client.get(EXPORT)
         raw = b"".join(response.streaming_content)
         for value in (
-            "private-admin-note", "other-recipient-private-note",
-            "recipient-private@example.test", "secret-token-hash",
-            "secret-session-hash", "secret-proof-hash",
+            "private-admin-note",
+            "other-recipient-private-note",
+            "recipient-private@example.test",
+            "secret-token-hash",
+            "secret-session-hash",
+            "secret-proof-hash",
         ):
             self.assertNotIn(value.encode(), raw)
         exported = json.loads(raw)
@@ -282,8 +295,11 @@ class DataTests(TestCase):
             identity=self.owner.identity, plan=plan, starts_at=now()
         )
         invitation = MembershipInvitation.objects.create(
-            email="owner@example.test", plan=plan, grant=membership,
-            token_hash="accepted-invitation-hash", expires_at=now() + timedelta(days=1),
+            email="owner@example.test",
+            plan=plan,
+            grant=membership,
+            token_hash="accepted-invitation-hash",
+            expires_at=now() + timedelta(days=1),
         )
         body = self.authorize("delete")
         with TemporaryDirectory() as root:
@@ -365,7 +381,8 @@ class AccountRaceTests(TransactionTestCase):
         )
         token = "race-invitation-token"
         invitation = MembershipInvitation.objects.create(
-            email="race@example.test", plan=plan,
+            email="race@example.test",
+            plan=plan,
             token_hash=hashlib.sha256(token.encode()).hexdigest(),
             expires_at=now() + timedelta(days=1),
         )
@@ -389,8 +406,12 @@ class AccountRaceTests(TransactionTestCase):
                 gate.wait()
                 try:
                     grant_membership(
-                        identity=identity, plan=plan, starts_at=now(), ends_at=None,
-                        actor=actor, operation_id=uuid4(),
+                        identity=identity,
+                        plan=plan,
+                        starts_at=now(),
+                        ends_at=None,
+                        actor=actor,
+                        operation_id=uuid4(),
                     )
                 except User.DoesNotExist:
                     pass
