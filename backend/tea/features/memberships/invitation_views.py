@@ -231,7 +231,40 @@ class InvitationInspectView(InvitationBase):
 
     def check_permissions(self, request):
         super().check_permissions(request)
-        SessionAuthentication().enforce_csrf(request)
+        if request.method == "POST":
+            SessionAuthentication().enforce_csrf(request)
+
+    @extend_schema(
+        operation_id="v2_resume_membership_invitation",
+        responses={
+            200: InvitationPreviewSerializer,
+            **problem_responses(403, 404, 406),
+        },
+    )
+    def get(self, request):
+        digest = _pending_invitation(request)
+        invite = (
+            MembershipInvitation.objects.select_related("plan")
+            .filter(
+                token_hash=digest,
+                grant__isnull=True,
+                revoked_at__isnull=True,
+                expires_at__gt=timezone.now(),
+                plan__is_active=True,
+            )
+            .first()
+        )
+        if invite is None:
+            raise NotFound
+        return _response(
+            request,
+            InvitationPreviewSerializer,
+            {
+                "plan": invite.plan.name,
+                "duration_months": invite.duration_months,
+                "expires_at": invite.expires_at,
+            },
+        )
 
     @extend_schema(
         operation_id="v2_inspect_membership_invitation",

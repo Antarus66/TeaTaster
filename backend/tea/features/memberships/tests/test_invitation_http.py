@@ -70,6 +70,10 @@ class InvitationHttpTests(TransactionTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(token, str(dict(self.client.session)))
         self.client.force_login(self.user)
+        resumed = self.client.get("/api/v2/membership-invitations/inspect/")
+        self.assertEqual(resumed.status_code, 200)
+        self.assertEqual(resumed.json()["plan"], "Tea Lover")
+        self.assertNotIn(token, resumed.content.decode())
 
     def test_guest_inspection_needs_csrf_and_hides_recipient(self):
         _, token, _ = self.issue()
