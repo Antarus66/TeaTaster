@@ -343,8 +343,7 @@ def replay(stack, runtime, expected):
     runtime["migrations"] = migration_inventory(stack.root)
     files = runtime["migrations"]
     if expected is not None and any(
-        files.get(name) != digest
-        for name, digest in expected["migrations"].items()
+        files.get(name) != digest for name, digest in expected["migrations"].items()
     ):
         paths = sorted(
             name
@@ -372,7 +371,9 @@ def check_seed(stack, runtime, expected):
             name for name in actual["applied"] if name in baseline["applied"]
         ]
         if actual != baseline:
-            return Stage("seed", "fail", ("Seed content or published version changed.",))
+            return Stage(
+                "seed", "fail", ("Seed content or published version changed.",)
+            )
     return Stage("seed", "pass", (f"Two seeds, {len(data['keys'])} stable IDs.",))
 
 

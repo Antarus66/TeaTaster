@@ -44,6 +44,7 @@ class NavigationTests(TestCase):
                 "trash",
                 "terms",
                 "account",
+                "membership",
             },
         )
         self.client.logout()

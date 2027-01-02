@@ -12,15 +12,19 @@ Packet owner is the domain implementer. No packet prerequisite. Exclusive paths 
 
 Packet owner is the shared UI implementer. No domain prerequisite. Exclusive paths are the new design-system Table, its stories and Components.md entry. Consume existing tokens and fields. Minimum context is selected visuals, atomic-components delta, Components.md, token README and frontend/ARCHITECTURE.md. Screens wait for this packet.
 
-- [ ] 2.1 Build the reusable Table with captions, semantic headings, compact token spacing, sticky options and accessible overflow. Verify keyboard scrolling, checkbox names, touch targets and no page overflow on phone.
+- [x] 2.1 Build the reusable Table with captions, semantic headings, compact token spacing, sticky options and accessible overflow. Verify keyboard scrolling, checkbox names, touch targets and no page overflow on phone.
 - [ ] 2.2 Add typed permanent Table stories for records, feature matrices, long values, many columns, loading, empty and failed states in English, Ukrainian and Czech. Inspect stories and run the affected design checks. Record any token extension and regenerate CSS if needed.
+
+Table 2.1 evidence: 36 focused Chromium checks passed at 390px and 1440px in English, Ukrainian and Czech. Keyboard region, named checkboxes, 44px targets and page overflow passed. Scoped lint and typecheck passed.
 
 ## 3. Invitation email
 
 Packet owner is the mail-template implementer. No model prerequisite for fixture-based rendering. Exclusive paths are membership email templates, static artwork and rendering tests. Coordinator handles shared transport configuration. Minimum context is transactional-email delta, email visuals and config/mail_settings.py. Do not edit provider infrastructure.
 
-- [ ] 3.1 Render approved terraces artwork, escaped personal message, duration, deadline and same-origin action in HTML and text. Verify temporary and lifetime fixtures in English, Ukrainian and Czech, including image-free rendering and phone width.
+- [x] 3.1 Render approved terraces artwork, escaped personal message, duration, deadline and same-origin action in HTML and text. Verify temporary and lifetime fixtures in English, Ukrainian and Czech, including image-free rendering and phone width.
 - [ ] 3.2 Connect existing delivery transport with disabled-mail and failure handling. Verify local mail-capture output, safe logs and explicit resend behavior. Document that SMTP acceptance alone does not prove inbox delivery.
+
+Mail 3.1 evidence: seven PostgreSQL mail tests passed. Twelve browser renders covered English, Ukrainian and Czech, two durations and 390px/1440px widths. Image-free actions stayed visible. The UTF-8 correction was rerendered and inspected. Selected renders are in visuals/email-render-*.png. Native mail clients remain unverified.
 
 ## 4. API and authentication integration
 

@@ -43,7 +43,7 @@ class MediaSchemaTests(SimpleTestCase):
                             content[JSON]["schema"], content[MEDIA]["schema"]
                         )
                         self.assertTrue(response["headers"]["Vary"]["required"])
-        self.assertEqual((variants, empty), (31, 4))
+        self.assertEqual((variants, empty), (51, 5))
         dismissal = self.document["paths"]["/api/v2/account/terms/dismissals/"]
         self.assertIn("204", dismissal["post"]["responses"])
 

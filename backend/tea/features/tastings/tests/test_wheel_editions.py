@@ -1,4 +1,3 @@
-
 """Enforce wheel selection only for new tasting submissions."""
 
 import hashlib

@@ -1,4 +1,3 @@
-
 """Exercise the administrator's editable source and pinned editions."""
 
 from concurrent.futures import ThreadPoolExecutor

@@ -1,4 +1,3 @@
-
 """Named assignments, lost confirmations and concurrent writes."""
 
 from concurrent.futures import ThreadPoolExecutor
