@@ -203,8 +203,9 @@ export function useIntensity(
         current &&
         current.pointer === event.pointerId &&
         Math.hypot(event.clientX - current.x, event.clientY - current.y) > 10
-      )
+      ) {
         cancelPress();
+      }
     },
     onPointerUp: cancelPress,
     onPointerCancel: cancelPress,
