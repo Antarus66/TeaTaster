@@ -360,9 +360,21 @@ test('disposable Django gateway satisfies the published contract and product beh
       stopDatabase: () => compose(project, ['stop', '-t', '5', 'db'], { timeout: 20000 }),
     });
 
+    current = 'validation observations';
+
     if (events.length) throw Error('Unexpected validation observations');
 
+    const observed = new Map();
+
+    for (const result of results) observed.set(result.name, (observed.get(result.name) ?? 0) + 1);
+
+    const required = new Set(plan.map(({ name }) => name));
+    const missing = [...required].filter((name) => !observed.has(name));
+    const duplicate = [...required].filter((name) => observed.get(name) > 1);
+    const unexpected = [...observed.keys()].filter((name) => !required.has(name));
+    current = `coverage evidence (missing: ${missing.join(', ') || 'none'}; duplicate: ${duplicate.join(', ') || 'none'}; unexpected count: ${unexpected.length})`;
     checkEvidence(results, mode);
+    current = 'retired route evidence';
     checkRetired(retired);
     writeFileSync('test-results/' + project + '.json', JSON.stringify({ results, mode, retired }), {
       flag: 'wx',
