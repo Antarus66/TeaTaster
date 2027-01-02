@@ -1,10 +1,11 @@
 """Only mounted by the isolated browser suite. Never ship this entry point."""
 
+# ruff: noqa: I001
 import os
 from unittest.mock import patch
 
-from allauth.socialaccount.adapter import get_adapter
 from config.wsgi import application as django_application
+from allauth.socialaccount.adapter import get_adapter
 from django.conf import settings
 from django.test import override_settings
 from tea.tests.fixtures import PROVIDERS, profile
