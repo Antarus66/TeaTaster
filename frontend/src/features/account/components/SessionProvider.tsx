@@ -59,7 +59,9 @@ export function SessionProvider<Item>({
 
     if (!session?.csrf || failed || !form || !returnPath.current) return;
 
-    const next = ['/new-degustation', '/collection'].includes(location.pathname)
+    const next = ['/new-degustation', '/collection', '/membership/invitation'].includes(
+      location.pathname,
+    )
       ? location.pathname
       : '/';
     try {

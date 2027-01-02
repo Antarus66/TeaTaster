@@ -88,3 +88,7 @@ export {
   type TableColumn,
   type TableRow,
 } from '@/design-system/molecules/records/Table/Table';
+export {
+  MembershipInvitation,
+  type MembershipInvitationProps,
+} from '@/design-system/organisms/MembershipInvitation/MembershipInvitation';

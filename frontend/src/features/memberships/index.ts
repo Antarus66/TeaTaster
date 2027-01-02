@@ -16,3 +16,4 @@ export { CurrentMembership } from '@/features/memberships/components/CurrentMemb
 
 export { MembershipAdministration } from '@/features/memberships/components/MembershipAdministration/MembershipAdministration';
 export { membershipAdministrationApi } from '@/features/memberships/services/administration';
+export { InvitationPage } from '@/features/memberships/components/InvitationPage/InvitationPage';

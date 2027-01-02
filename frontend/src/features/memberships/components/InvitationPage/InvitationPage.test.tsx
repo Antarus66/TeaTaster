@@ -1,0 +1,81 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import '@/shared/i18n';
+import { SessionContext } from '@/features/account';
+import { InvitationPage } from '@/features/memberships/components/InvitationPage/InvitationPage';
+import {
+  acceptInvitation,
+  inspectInvitation,
+  requestInvitationProof,
+  resumeInvitation,
+} from '@/features/memberships/services/invitation';
+
+vi.mock('@/features/memberships/services/invitation', () => ({
+  inspectInvitation: vi.fn(),
+  resumeInvitation: vi.fn(),
+  requestInvitationProof: vi.fn(),
+  acceptInvitation: vi.fn(),
+}));
+const user = {
+  id: '1063c1a8-a2b7-4ee2-8c94-71fadb8e3441',
+  name: 'Alex Novak',
+  image: null,
+  role: 'member' as const,
+  premium_styles: false,
+  membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+};
+const preview = { plan: 'Tea Lover', duration_months: 6, expires_at: '2027-01-15T12:00:00Z' };
+const login = vi.fn();
+const refresh = vi.fn();
+function context(account: typeof user | null) {
+  return (
+    <SessionContext.Provider
+      value={{ user: account, failed: false, login, refresh, logout: vi.fn() }}
+    >
+      <InvitationPage />
+    </SessionContext.Provider>
+  );
+}
+afterEach(() => {
+  cleanup();
+  vi.resetAllMocks();
+  history.replaceState(null, '', '/');
+});
+
+test('removes invitation token and resumes the server session after sign in', async () => {
+  history.replaceState(null, '', '/membership/invitation#secret-token');
+  vi.mocked(inspectInvitation).mockResolvedValue(preview);
+  vi.mocked(resumeInvitation).mockResolvedValue({ data: preview });
+  const screenView = render(context(null));
+  await screen.findByText('Tea Lover · 6 months from acceptance');
+  expect(location.hash).toBe('');
+  expect(inspectInvitation).toHaveBeenCalledWith('secret-token', expect.any(AbortSignal));
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in or create an account' }));
+  expect(login).toHaveBeenCalledOnce();
+  screenView.rerender(context(user));
+  await screen.findByText('Accept for Alex Novak');
+  expect(resumeInvitation).toHaveBeenCalledOnce();
+  vi.mocked(acceptInvitation).mockResolvedValue({
+    plan: 'Tea Lover',
+    ends_at: null,
+    created: true,
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Accept gift' }));
+  await screen.findByText('Your gift is ready');
+  expect(acceptInvitation).toHaveBeenCalledWith({ data: preview }, user.id, '');
+  expect(refresh).toHaveBeenCalledOnce();
+});
+
+test('a previous account cannot receive a late proof response', async () => {
+  history.replaceState(null, '', '/membership/invitation#secret-token');
+  vi.mocked(inspectInvitation).mockResolvedValue(preview);
+  vi.mocked(resumeInvitation).mockResolvedValue({ data: preview });
+  const pending = Promise.withResolvers<unknown>();
+  vi.mocked(requestInvitationProof).mockReturnValue(pending.promise);
+  const view = render(context(user));
+  await screen.findByText('Accept for Alex Novak');
+  fireEvent.click(screen.getByRole('button', { name: 'Send a verification code' }));
+  view.rerender(context({ ...user, id: '2063c1a8-a2b7-4ee2-8c94-71fadb8e3441', name: 'Olena' }));
+  pending.resolve({});
+  await waitFor(() => expect(screen.queryByLabelText('Verification code')).toBeNull());
+});

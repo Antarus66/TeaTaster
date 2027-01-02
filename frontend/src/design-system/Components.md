@@ -10,11 +10,22 @@ Import the following visual exports from `@/design-system` after loading the roo
 <Panel>
   <Heading level={2}>Selections</Heading>
   <ChipList>
-    <FlavorChip variant="live" label="Lemon" color={choice.color}
-      id={choice.id} infusion={2} removeLabel="Remove Lemon · Infusion 2" onRemove={remove} />
+    <FlavorChip
+      variant="live"
+      label="Lemon"
+      color={choice.color}
+      id={choice.id}
+      infusion={2}
+      removeLabel="Remove Lemon · Infusion 2"
+      onRemove={remove}
+    />
   </ChipList>
-  <FormField label="Tea" error={error}><Input name="tea" required /></FormField>
-  <Button type="submit" variant="primary">Save</Button>
+  <FormField label="Tea" error={error}>
+    <Input name="tea" required />
+  </FormField>
+  <Button type="submit" variant="primary">
+    Save
+  </Button>
 </Panel>
 ```
 
@@ -118,12 +129,12 @@ within their container width. Omit `feathered` for the standard vertical wash.
 
 Set `appearance` on each scroll. The flat sheets share the same texture and fine side rules.
 
-| Appearance | Rollers and sheet |
-| --- | --- |
-| `woven` (default) | Dark rollers, woven bands and shaded edges |
-| `rolled-paper` | Ivory rolls with exposed wood tips on flat paper |
-| `pale-bamboo` | Pale bamboo with narrow sage edging on flat paper |
-| `celadon-silk` | Muted green silk with slim brass rings on flat paper |
+| Appearance        | Rollers and sheet                                    |
+| ----------------- | ---------------------------------------------------- |
+| `woven` (default) | Dark rollers, woven bands and shaded edges           |
+| `rolled-paper`    | Ivory rolls with exposed wood tips on flat paper     |
+| `pale-bamboo`     | Pale bamboo with narrow sage edging on flat paper    |
+| `celadon-silk`    | Muted green silk with slim brass rings on flat paper |
 
 Switch appearances under **Organisms / Scroll panel**. Each uses the same space.
 Compact mode hides all rollers and retains the green rules. The profile tracing panel uses
@@ -568,3 +579,7 @@ For a tracked Shino tower, select an aroma in the panel or tap a visible freckle
 The kiln draws Iron seam between consecutive measured freckles at that aroma’s
 bearing. The larger freckles mark the observations. An empty infusion breaks the
 line. Use the inspection table to reach a freckle hidden behind the wall.
+
+## Membership invitation
+
+Use `MembershipInvitation` for a gift invitation. Supply localized copy and account details. The caller owns proof, account confirmation and network requests. The composition uses the paper panel, terraces, shared controls and explicit loading state.
