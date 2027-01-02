@@ -167,3 +167,77 @@ export const InvitationsCzech: Story = {
     await expect(await canvas.findByText('anna@example.org')).toBeVisible();
   },
 };
+
+const never = () => new Promise<never>(() => {});
+const offline = async () => {
+  throw Error('offline');
+};
+async function openSection(canvasElement: HTMLElement, section: string) {
+  const canvas = within(canvasElement);
+  await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Section' }), section);
+  return canvas;
+}
+export const PlansLoading: Story = { args: { api: { ...api, readMatrix: never } } };
+export const PlansEmpty: Story = {
+  args: {
+    api: {
+      ...api,
+      readMatrix: async () => ({ data: { ...initial, features: [] }, tag: '"empty"' }),
+    },
+  },
+};
+export const PlansStaleSave: Story = {
+  args: { api: { ...api, saveMatrix: offline } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click((await canvas.findAllByRole('checkbox'))[0]);
+    await userEvent.click(canvas.getAllByRole('button')[0]);
+    await expect(
+      await canvas.findByText('Could not save. Reload to review current values.'),
+    ).toBeVisible();
+  },
+};
+export const GrantsLoading: Story = {
+  args: { api: { ...api, readGrants: never } },
+  play: async ({ canvasElement }) => {
+    const canvas = await openSection(canvasElement, 'grants');
+    await expect(await canvas.findByRole('status')).toBeVisible();
+  },
+};
+export const GrantsEmpty: Story = {
+  args: {
+    api: { ...api, readGrants: async () => ({ results: [], page: 1, page_size: 50, total: 0 }) },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = await openSection(canvasElement, 'grants');
+    await expect(await canvas.findByText('No matching members')).toBeVisible();
+  },
+};
+export const GrantsFailure: Story = {
+  args: { api: { ...api, readGrants: offline } },
+  play: async ({ canvasElement }) => {
+    const canvas = await openSection(canvasElement, 'grants');
+    await expect(await canvas.findByText(/Could not load membership administration/)).toBeVisible();
+  },
+};
+export const InvitationsLoading: Story = {
+  args: { api: { ...api, readInvitations: never } },
+  play: async ({ canvasElement }) => {
+    const canvas = await openSection(canvasElement, 'invitations');
+    await expect(await canvas.findByRole('status')).toBeVisible();
+  },
+};
+export const InvitationsEmpty: Story = {
+  args: { api: { ...api, readInvitations: async () => ({ results: [], next: null }) } },
+  play: async ({ canvasElement }) => {
+    const canvas = await openSection(canvasElement, 'invitations');
+    await expect(await canvas.findByText('No matching invitations')).toBeVisible();
+  },
+};
+export const InvitationsFailure: Story = {
+  args: { api: { ...api, readInvitations: offline } },
+  play: async ({ canvasElement }) => {
+    const canvas = await openSection(canvasElement, 'invitations');
+    await expect(await canvas.findByText(/Could not complete the invitation action/)).toBeVisible();
+  },
+};

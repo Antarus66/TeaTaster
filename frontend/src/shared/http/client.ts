@@ -312,6 +312,7 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
     'v2_resend_membership_invitation',
   ].includes(operation);
   const adminGrant = [
+    'v2_create_membership_grant',
     'v2_membership_grant',
     'v2_revoke_membership_grant',
     'v2_replace_membership_grant',
