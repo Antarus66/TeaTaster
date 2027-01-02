@@ -8,12 +8,13 @@ case "$shard" in
   1/2|2/2|all) ;;
   *) echo "Expected 1/2, 2/2 or all" >&2; exit 2 ;;
 esac
-export MOCK_OAUTH=1 PORT=0 TEST_ADMIN_PASSWORD
+export MOCK_OAUTH=1 PORT=0 TEST_ADMIN_PASSWORD TEA_LOCAL_PASSWORD_AUTH=1
 export TEA_AUTH_GITHUB=1 TEA_AUTH_GOOGLE=1 TEA_AUTH_FACEBOOK=1
 export TEA_AUTH_FACEBOOK_LAUNCHDARKLY=0
 export LAUNCHDARKLY_SDK_KEY='' FEATURE_FLAGS_FILE='' TEA_TEST_FLAGS=off
 TEST_ADMIN_PASSWORD="$(openssl rand -hex 24)"
 project="tea-ci-${GITHUB_RUN_ID:-$$}-${GITHUB_RUN_ATTEMPT:-1}-${shard%/*}"
+export TEA_TEST_PROJECT="$project" TEA_INVITATION_MAIL_JOURNEY=1
 stack=(docker compose -p "$project" -f compose.yaml -f compose.test.yaml)
 trap '"${stack[@]}" down -v --remove-orphans' EXIT
 
@@ -53,6 +54,7 @@ curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$BASE_URL/api/v1/ready/
 (cd frontend && npx playwright test browser/profile/style-release.spec.js browser/profile/profile-{review,parity}.spec.js)
 
 # Use real API settings for each combination. Do not edit the browser response.
+export TEA_LOCAL_PASSWORD_AUTH=0
 verify_providers() {
   export TEA_AUTH_GITHUB="$1" TEA_AUTH_GOOGLE="$2" TEA_AUTH_FACEBOOK="$3"
   shift 3

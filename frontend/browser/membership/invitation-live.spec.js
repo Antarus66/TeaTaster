@@ -15,7 +15,7 @@ function compose(...args) {
   const url = new URL(origin || 'http://invalid');
 
   if (
-    !project?.startsWith('tea-invite-') ||
+    !(project?.startsWith('tea-invite-') || /^tea-ci-\d+-\d+-(1|2|all)$/.test(project || '')) ||
     process.env.MOCK_OAUTH !== '1' ||
     url.hostname !== '127.0.0.1' ||
     !url.port
