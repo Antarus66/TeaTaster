@@ -6,13 +6,13 @@ Each eligible aroma pick opens the strength slider. Tasters who want to record m
 
 ## What Changes
 
-- Place the checked **Track strength** checkbox above **Track infusions** in editable Full wheel.
+- Place the checked **Track strength** checkbox directly above **Track infusions** in editable Full wheel. On wide member screens, place both between the rules below Notes and above Brewing.
 - A click, tap, Enter or Space opens the slider while the checkbox has a check mark.
 - Clear the checkbox to toggle picks with a short activation and open the slider with a long press.
 - Show a hold hint above the list in Selections while the checkbox is clear.
 - Keep the existing digit shortcuts and strength values when the taster switches modes.
 
-The user approved revision 1 of Storybook story `tea-views-track-strength--checkbox-and-hint`. See the screenshots in [Design](design.md).
+The user approved revision 1 of Storybook story `tea-views-track-strength--checkbox-and-hint`. Revision 2 adds the lower tracking rule from the user’s mock. See the screenshots in [Design](design.md).
 
 ## Capabilities
 

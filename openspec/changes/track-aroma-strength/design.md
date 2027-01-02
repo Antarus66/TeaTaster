@@ -6,21 +6,21 @@
 
 ## Goals / Non-Goals
 
-Reuse the existing checkbox, caption, slider and draft actions. Keep the preference with the open draft in the workspace. Use the existing API and submission payload.
+Reuse the existing checkbox, caption, divider, slider and draft actions. Keep the preference with the open draft in the workspace. Use the existing API and submission payload.
 
 ## Decisions
 
 ### Selected design
 
-The user approved revision 1 of Storybook story `tea-views-track-strength--checkbox-and-hint`.
+The user approved revision 1 of Storybook story `tea-views-track-strength--checkbox-and-hint`. Revision 2 reflects the user’s desktop divider mock.
 
-- [Desktop in English](evidence/track-strength-desktop.png) shows the checkbox directly above Track infusions and the hold hint above the right-hand list.
+- [Desktop in English](evidence/track-strength-desktop.png) shows Track strength directly above Track infusions in Tasting details. The upper rule follows Notes. The lower rule follows the tracking controls and precedes Brewing. The hold hint stays above the right-hand list.
 - [Phone in Ukrainian](evidence/track-strength-phone.png) shows the checkbox above the infusion shortcuts and the hold hint before the selections.
 - Show the hint only when the checkbox is clear. Place it outside the scrolling list so that it stays visible.
 - Keep the existing touch target and focus treatments. Use the shared typography and spacing tokens.
 - The prototype covers the Tea Room wheel. Production stories must also cover a compact aroma surface and the different slider states.
 
-The source is branch `explore/track-aroma-strength`, worktree `/private/tmp/tea-track-aroma-strength`, at base `96356b6f`. The uncommitted story is `frontend/stories/TrackStrengthPrototype.stories.tsx`. Its SHA-256 is `f7a6b1bdc7943e2ec94a9aae1501029a81c124527ac7894e2570511a4908c3c1`. Its review link and check live in `frontend/stories/wheelCatalog/data/editions.ts` and `frontend/.storybook/wheels/readingPane.spec.mjs`.
+The source is branch `explore/track-aroma-strength`, worktree `/private/tmp/tea-track-aroma-strength`, at base `96356b6f`. The uncommitted story is `frontend/stories/TrackStrengthPrototype.stories.tsx`. Its SHA-256 is `9ab30b07d6040ee0001907eeb122c73948aa9c630710b14a377d6ddbf3ab235b`. Its review link and check live in `frontend/stories/wheelCatalog/data/editions.ts` and `frontend/.storybook/wheels/readingPane.spec.mjs`.
 
 ### Shared behavior and ownership
 
@@ -40,3 +40,5 @@ Keep digit shortcuts available in both modes. Keep focus inside the Ink currents
 ### Verification from Explore
 
 Desktop and phone checks passed in English and Ukrainian. They covered both activation modes, tap removal, hold, committing a level and preserving that level after a mode change. All 31 wheel catalog checks passed. The full design run passed 941 Storybook tests and failed the existing 390 px profile header hover test. It stopped before board comparisons.
+
+For revision 2, the browser checks confirmed both desktop rules and the checkbox order in English and Ukrainian. The interaction checks also passed on both phone previews.

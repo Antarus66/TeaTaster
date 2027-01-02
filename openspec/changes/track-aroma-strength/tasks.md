@@ -11,7 +11,7 @@ Packet 1 owns `frontend/src/design-system/wheels/interaction` and editor adapter
 
 Packet 2 owns `frontend/src/features/tasting/components/`, locale resources and permanent live tasting stories. Develop against the editor contract in Design. Integrate after packet 1. Record the story IDs, gesture results and layout captures.
 
-- [ ] 2.1 Add the draft-scoped checkbox and selections hint with shared controls. Check the placement and text in English, Ukrainian and Czech.
+- [ ] 2.1 Add the draft-scoped checkbox and selections hint with shared controls. Check the text in English, Ukrainian and Czech. In wide member Details, check that Track strength sits directly above Track infusions between the Notes and Brewing rules.
 - [ ] 2.2 Pass the activation mode to all live aroma surfaces. Check both modes, saved strengths, independent infusion tracking and the default after reload.
 - [ ] 2.3 Add permanent desktop and phone tasting stories. Compare checked, clear and slider states with the selected revision. Check focus and the empty selections state.
 

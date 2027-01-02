@@ -8,7 +8,9 @@ The live member form SHALL group tea, rating and notes above the wide layout's i
 #### Scenario: Desktop entry
 - **WHEN** a member uses a fine pointer at 1440 × 900
 - **THEN** New tea shares the Tea label row, the full-width select and numeric fields have 28 px faces with 12 px text, rating stars sit beside their label and resizable Notes starts at 48 px
-- **AND** 8 px form gaps separate fields, a rule separates Notes from tracking, and the brewing heading reflects the current infusion when tracked
+- **AND** 8 px form gaps separate fields
+- **AND** a rule separates Notes from tracking and a second rule separates tracking from Brewing
+- **AND** the brewing heading reflects the current infusion when tracked
 - **AND** temperature, water, tea weight and duration appear in that order with right-aligned underlined values, 6 px row gaps and a reachable Save footer
 
 #### Scenario: Touch and translation
@@ -39,6 +41,8 @@ Editable Full wheel SHALL show a localized Track strength checkbox above Track i
 - **THEN** Track strength starts checked
 - **AND** the same control appears above Track infusions on desktop and before the infusion shortcuts on phone
 - **AND** the checkbox has a localized accessible name and visible focus
+- **WHEN** a member uses the wide Details layout
+- **THEN** Track strength appears directly above Track infusions between the Notes and Brewing rules
 - **WHEN** the taster opens the full infusion controls on phone
 - **THEN** Track strength remains above Track infusions
 
