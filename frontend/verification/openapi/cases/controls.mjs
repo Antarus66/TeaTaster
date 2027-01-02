@@ -159,17 +159,19 @@ export function offered({ path, method }, data) {
 
   if (path === entry + 'membership/' || path === base + 'members/') return controls();
 
-  if (path === matrix)
-    {return controls(
+  if (path === matrix) {
+    return controls(
       { self: link(matrix) },
       { 'update-matrix': change(matrix, 'update-membership-matrix') },
-    );}
+    );
+  }
 
-  if (path === plans && method === 'GET')
-    {return controls(
+  if (path === plans && method === 'GET') {
+    return controls(
       { self: link(plans), matrix: link(matrix), plan: link(plans + '{key}/') },
       { 'create-plan': submit(plans, 'create-membership-plan') },
-    );}
+    );
+  }
 
   if (path === plans || path === plans + '{key}/') {
     const href = plans + data.key + '/';
@@ -182,24 +184,26 @@ export function offered({ path, method }, data) {
     );
   }
 
-  if (path === grants && method === 'GET')
-    {return controls(
+  if (path === grants && method === 'GET') {
+    return controls(
       {
         self: link(grants),
         grant: link(grants + '{id}/'),
         members: link(entry + 'admin/memberships/members/{?search}'),
       },
       { 'create-grant': submit(grants, 'create-membership-grant') },
-    );}
+    );
+  }
 
-  if (path.startsWith(grants))
-    {return controls(
+  if (path.startsWith(grants)) {
+    return controls(
       { self: link(item) },
       {
         'revoke-grant': change(item, 'revoke-membership-grant', 'DELETE'),
         'replace-grant': change(item + 'replacement/', 'replace-membership-grant', 'POST'),
       },
-    );}
+    );
+  }
 
   switch (path) {
     case session:

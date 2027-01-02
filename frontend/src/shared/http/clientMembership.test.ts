@@ -73,14 +73,12 @@ test('a successful grant creation accepts the returned UUID and publishes its pr
   published(context, page, { operation: 'v2_membership_grants', href, tag: null });
   vi.stubGlobal(
     'fetch',
-    vi
-      .fn()
-      .mockResolvedValue(
-        new Response(JSON.stringify(receipt), {
-          status: 201,
-          headers: { 'Content-Type': 'application/vnd.tea-taster+json', ETag: '"v1"' },
-        }),
-      ),
+    vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(receipt), {
+        status: 201,
+        headers: { 'Content-Type': 'application/vnd.tea-taster+json', ETag: '"v1"' },
+      }),
+    ),
   );
   const result = await navigate('v2_create_membership_grant', {
     relation: 'create-grant',

@@ -96,8 +96,9 @@ export function InvitationManagement({ api }: Props) {
       const duration_months = lifetime ? null : Number(months);
       const signature = JSON.stringify([email, plan, duration_months, locale, note]);
 
-      if (retry.current?.signature !== signature)
-        {retry.current = { signature, id: crypto.randomUUID() };}
+      if (retry.current?.signature !== signature) {
+        retry.current = { signature, id: crypto.randomUUID() };
+      }
 
       await api.issueInvitation({
         email,

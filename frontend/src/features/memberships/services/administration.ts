@@ -59,15 +59,17 @@ export function membershipAdministrationApi(): MembershipAdministrationApi {
       await issueInvitation(invitations, body);
     },
     async revokeInvitation(id) {
-      if (!invitations || !invitations.data.results.some((row) => row.id === id))
-        {throw Error('Refresh invitations');}
+      if (!invitations || !invitations.data.results.some((row) => row.id === id)) {
+        throw Error('Refresh invitations');
+      }
 
       const detail = await readInvitation(invitations, id);
       await revokeInvitation(detail, id);
     },
     async resendInvitation(id, body) {
-      if (!invitations || !invitations.data.results.some((row) => row.id === id))
-        {throw Error('Refresh invitations');}
+      if (!invitations || !invitations.data.results.some((row) => row.id === id)) {
+        throw Error('Refresh invitations');
+      }
 
       const detail = await readInvitation(invitations, id);
       await resendInvitation(detail, id, body);

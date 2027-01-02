@@ -433,14 +433,16 @@ export function inspectInvitationPage(document: Record<string, unknown>, headers
 
   const links = record(document._links);
 
-  if ((data.next === null) !== !Object.hasOwn(links, 'next'))
-    {throw Error('Invalid invitation continuation');}
+  if ((data.next === null) !== !Object.hasOwn(links, 'next')) {
+    throw Error('Invalid invitation continuation');
+  }
 
   if (
     data.next !== null &&
     (typeof data.next !== 'number' || !Number.isSafeInteger(data.next) || data.next < 2)
-  )
-    {throw Error('Invalid invitation page');}
+  ) {
+    throw Error('Invalid invitation page');
+  }
 
   const next = Object.hasOwn(links, 'next') ? '<' + record(links.next).href + '>; rel="next"' : '';
 
