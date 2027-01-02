@@ -158,3 +158,22 @@ class MembershipAdminTests(TestCase):
         self.assertIn("create-grant", second.json()["_actions"])
         self.assertIn("{id}", second.json()["_links"]["grant"]["href"])
         self.assertIn('rel="prev"', second["Link"])
+
+    def test_staff_search_discovers_first_time_members(self):
+        path = "/api/v2/admin/memberships/members/"
+        self.assertEqual(self.client.get(path + "?search=t").status_code, 400)
+        response = self.client.get(path + "?search=tast")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "results": [{"id": str(self.identity.pk), "name": "taster"}],
+                "has_more": False,
+            },
+        )
+        listing = self.client.get(GRANTS, HTTP_ACCEPT="application/vnd.tea-taster+json")
+        self.assertIn("{?search}", listing.json()["_links"]["members"]["href"])
+        self.client.force_authenticate(self.member)
+        self.assertEqual(self.client.get(path + "?search=tast").status_code, 403)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(path + "?search=tast").status_code, 403)

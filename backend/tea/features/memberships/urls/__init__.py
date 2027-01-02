@@ -4,6 +4,7 @@ from ..views import (
     GrantDetailView,
     GrantListView,
     GrantReplaceView,
+    MemberSearchView,
     MembershipMatrixView,
     MembershipView,
     PlanDetailView,
@@ -11,6 +12,11 @@ from ..views import (
 )
 
 versioned = [
+    path(
+        "admin/memberships/members/",
+        MemberSearchView.as_view(),
+        name="v2-membership-member-search",
+    ),
     path(
         "admin/memberships/plans/", PlanListView.as_view(), name="v2-membership-plans"
     ),

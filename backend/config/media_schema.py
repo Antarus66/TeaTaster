@@ -411,7 +411,7 @@ def membership_grant(data):
 def membership_grant_page(data):
     return envelope(
         data,
-        links("self", "grant", optional=("next", "prev")),
+        links("self", "grant", "members", optional=("next", "prev")),
         closed(
             {
                 "create-grant": action("create-membership-grant"),
@@ -438,6 +438,7 @@ def public_tasting(data):
 
 
 REPRESENTATIONS = {
+    "v2_membership_member_search": ("MembershipMemberSearchEnvelope", public_tasting),
     "v2_membership": ("MembershipEnvelope", public_tasting),
     "v2_membership_matrix": ("MembershipMatrixEnvelope", membership_matrix),
     "v2_update_membership_matrix": ("MembershipMatrixEnvelope", membership_matrix),

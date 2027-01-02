@@ -110,3 +110,13 @@ class GrantReplaceInput(StrictFieldsMixin, serializers.Serializer):
         if attrs["ends_at"] and attrs["ends_at"] <= attrs["starts_at"]:
             raise serializers.ValidationError("End must follow start.")
         return attrs
+
+
+class MemberSearchItemSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField(allow_blank=True)
+
+
+class MemberSearchSerializer(serializers.Serializer):
+    results = MemberSearchItemSerializer(many=True, max_length=50)
+    has_more = serializers.BooleanField()

@@ -1,9 +1,10 @@
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import permissions
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -27,6 +28,7 @@ from ..serializers import (
     GrantSerializer,
     MatrixInput,
     MatrixSerializer,
+    MemberSearchSerializer,
     MembershipSerializer,
     PlanInput,
     PlanSerializer,
@@ -355,6 +357,7 @@ class GrantListView(V2APIView):
         }
         links = {
             "self": request.get_full_path(),
+            "members": route("membership-member-search") + "{?search}",
             "grant": route(
                 "membership-grant", "00000000-0000-0000-0000-000000000000"
             ).replace("00000000-0000-0000-0000-000000000000/", "{id}/"),
@@ -506,3 +509,40 @@ class GrantReplaceView(V2APIView):
         ) as error:
             raise translate_model_error(error) from error
         return grant_response(request, replacement)
+
+
+class MemberSearchView(V2APIView):
+    permission_classes = [ActiveAdministrator]
+
+    @extend_schema(
+        operation_id="v2_membership_member_search",
+        parameters=[OpenApiParameter("search", str, required=True)],
+        responses={200: MemberSearchSerializer, **problem_responses(400, 403, 406)},
+    )
+    def get(self, request):
+        query = request.query_params.get("search", "").strip()
+        if len(query) < 2 or len(query) > 100:
+            raise ValidationError("Enter between 2 and 100 characters.")
+        members = list(
+            User.objects.filter(identity__isnull=False)
+            .filter(
+                Q(username__icontains=query)
+                | Q(first_name__icontains=query)
+                | Q(last_name__icontains=query)
+            )
+            .select_related("identity")
+            .order_by("username", "pk")[:51]
+        )
+        data = {
+            "results": [
+                {
+                    "id": member.identity.pk,
+                    "name": member.get_full_name() or member.username,
+                }
+                for member in members[:50]
+            ],
+            "has_more": len(members) > 50,
+        }
+        return Response(
+            present(request, MemberSearchSerializer(data).data, no_controls)
+        )
