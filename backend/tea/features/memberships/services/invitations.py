@@ -278,8 +278,8 @@ def accept_invitation(
         _lock_identity(identity)
         if needs_acceptance(receipts_for(identity.user).first()):
             raise PermissionDenied
-        # Fetch the grant after the lock: a concurrent accept can change it
-        # while this transaction waits for the invitation row.
+        # Fetch the grant after the lock. A concurrent acceptance can
+        # change it while this transaction waits for the invitation row.
         invitation = (
             MembershipInvitation.objects.select_for_update(of=("self",))
             .select_related("plan")
