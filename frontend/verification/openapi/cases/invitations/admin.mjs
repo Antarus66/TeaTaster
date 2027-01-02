@@ -82,8 +82,12 @@ export const invitationAdminCases = entries.flatMap(
         status: '200',
         media: 'application/vnd.tea-taster+json',
         valid: [envelope],
-        invalid: [{ ...envelope, data: invalid }],
-        invalidPaths: ['/data/' + field],
+        invalid: [
+          { ...envelope, data: invalid },
+          { ...envelope, _links: null },
+          { ...envelope, _actions: null },
+        ],
+        invalidPaths: ['/data/' + field, '/_links', '/_actions'],
       },
       ...errors.map((status) => problemExample(method, path, status)),
     ];
