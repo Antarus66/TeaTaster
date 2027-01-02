@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from uuid import uuid4
 from unittest.mock import patch
+from uuid import uuid4
 
 from django.contrib.auth.models import User
 from django.db import close_old_connections
@@ -83,7 +83,7 @@ class ConcurrentGrantTests(TransactionTestCase):
             barrier = Barrier(2)
             operation = uuid4()
 
-            def attempt(locale):
+            def attempt(locale, barrier=barrier, operation=operation):
                 close_old_connections()
                 try:
                     barrier.wait(timeout=10)

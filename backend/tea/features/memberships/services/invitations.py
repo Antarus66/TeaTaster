@@ -74,7 +74,14 @@ def _valid(invitation, now):
 
 
 def _digest(actor_id, email, plan_id, duration_months, locale, note):
-    payload = [str(actor_id), email.strip().lower(), plan_id, duration_months, locale, note]
+    payload = [
+        str(actor_id),
+        email.strip().lower(),
+        plan_id,
+        duration_months,
+        locale,
+        note,
+    ]
     return salted_hmac(
         "membership.invitation.request",
         json.dumps(payload, separators=(",", ":")),

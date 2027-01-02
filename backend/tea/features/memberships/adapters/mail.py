@@ -99,7 +99,7 @@ def render_invitation(invitation):
 
 
 def require_mail_delivery():
-    """Reject delivery before changing invitation state when disabled."""
+    """Reject delivery before a disabled-mail state change."""
     if not settings.PASSWORD_AUTH_MAIL:
         raise InvitationMailUnavailableError("Mail delivery is disabled")
 
