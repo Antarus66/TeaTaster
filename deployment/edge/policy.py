@@ -31,7 +31,21 @@ def _host(host):
 def viewer_code(host):
     """The allowed domain is independent of the mutable admission record."""
     source = Path(__file__).with_name("viewer.js").read_text()
-    return source.replace("__PUBLIC_HOST__", _host(host)).encode("utf-8")
+    system = Path(__file__).resolve().parents[2] / "frontend/src/design-system"
+    assets = system / "assets/maintenance"
+    tokens = dict(re.findall(r"(--tt-[\w-]+): ([^;]+);", (system / "tokens/tokens.css").read_text()))
+    css = re.sub(r"\s*([{}:;,])\s*", r"\1", (assets / "page.module.css").read_text())
+    page = (assets / "page.html").read_text().replace("{css}", css)
+    page = re.sub(r"var\((--tt-[\w-]+)\)", lambda match: tokens[match[1]], page)
+    page = re.sub(r"\s*\n\s*", "", page)
+    copy = json.loads((assets / "copy.json").read_text())
+    source = source.replace("__PUBLIC_HOST__", _host(host))
+    source = source.replace("__PAGE__", json.dumps(page, ensure_ascii=False))
+    source = source.replace("__COPY__", json.dumps(copy, ensure_ascii=False, separators=(",", ":")))
+    code = source.encode("utf-8")
+    if len(code) > 10240:
+        raise ValueError("CloudFront viewer exceeds 10 KB")
+    return code
 
 
 def function_config(kvs_arn):
