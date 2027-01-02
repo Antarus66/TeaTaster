@@ -187,7 +187,7 @@ export async function exerciseInvitations(project, origin, fetchLocal, invoke, e
       '-c',
       'import os; from django.utils import timezone; from tea.features.memberships.models import MembershipInvitation; MembershipInvitation.objects.filter(token_hash=os.environ["INV_HASH"]).update(revoked_at=timezone.now())',
     ]);
-    await proof(404);
+    await proof(404, { fixture: 'enabled' });
     await accept(404, identity);
     await execute(project, [
       'exec',
