@@ -282,12 +282,20 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
 
   const tag = headers.get('etag');
   const recordId =
-    visit.id ??
-    (['v2_create_tea', 'v2_create_membership_grant'].includes(operation)
+    operation === 'v2_replace_membership_grant'
       ? record(envelope.data).id
-      : operation === 'v2_create_membership_plan'
-        ? record(envelope.data).key
-        : undefined);
+      : (visit.id ??
+        (['v2_create_tea', 'v2_create_membership_grant'].includes(operation)
+          ? record(envelope.data).id
+          : operation === 'v2_create_membership_plan'
+            ? record(envelope.data).key
+            : undefined));
+
+  if (
+    operation === 'v2_replace_membership_grant' &&
+    record(envelope.data).identity !== record(context.controls.data).identity
+  )
+    {throw Error('Unexpected grant owner');}
 
   const adminGrant = [
     'v2_membership_grant',

@@ -4,6 +4,7 @@ import { registered } from '@/shared/http/validation/dispatch';
 
 const filters = 'aroma,end,name,page,producer,rating,start,type,zone';
 const links: Record<string, string[]> = {
+  v2_membership_member_search: ['members'],
   v2_membership_matrix: ['membership-matrix', 'matrix', 'self'],
   v2_membership_plans: ['membership-plans', 'self'],
   v2_membership_grants: ['membership-grants', 'self', 'next', 'prev'],
@@ -89,6 +90,23 @@ function expand(href: string, name: string, { id, query }: Visit) {
     }
 
     return href.slice(0, -suffix.length) + params(query, fields);
+  }
+
+  if (name === 'members') {
+    if (!href.endsWith('{?search}') || !query || typeof record(query).search !== 'string')
+      {throw Error('Invalid member search');}
+
+    const search = record(query).search;
+
+    if (
+      typeof search !== 'string' ||
+      search.trim() !== search ||
+      search.length < 2 ||
+      search.length > 100
+    )
+      {throw Error('Invalid member search');}
+
+    return href.slice(0, -'{?search}'.length) + params(query, 'search');
   }
 
   if (name === 'membership-grants') {
@@ -225,7 +243,7 @@ const origins: Record<string, string[]> = {
   v2_membership_plans: ['self', 'matrix', 'plan', 'create-plan'],
   v2_membership_plan: ['self', 'update-plan', 'delete-plan'],
   v2_update_membership_plan: ['self', 'update-plan', 'delete-plan'],
-  v2_membership_grants: ['self', 'next', 'prev', 'grant', 'create-grant'],
+  v2_membership_grants: ['self', 'next', 'prev', 'grant', 'members', 'create-grant'],
   v2_membership_grant: ['self', 'revoke-grant', 'replace-grant'],
   v2_revoke_membership_grant: ['self', 'revoke-grant', 'replace-grant'],
   v2_replace_membership_grant: ['self', 'revoke-grant', 'replace-grant'],
@@ -269,15 +287,17 @@ export function target(operation: string, visit: Visit, context: Observation) {
   if (relation === 'grant') {
     const rows = record(context.controls.data).results;
 
-    if (!Array.isArray(rows) || !rows.some((row) => record(row).id === id))
-      {throw Error('Unlisted grant');}
+    if (!Array.isArray(rows) || !rows.some((row) => record(row).id === id)) {
+      throw Error('Unlisted grant');
+    }
   }
 
   if (relation === 'plan') {
     const rows = context.controls.data;
 
-    if (!Array.isArray(rows) || !rows.some((row) => record(row).key === id))
-      {throw Error('Unlisted plan');}
+    if (!Array.isArray(rows) || !rows.some((row) => record(row).key === id)) {
+      throw Error('Unlisted plan');
+    }
   }
 
   if (

@@ -10,6 +10,12 @@ export type MembershipAdministrationApi = {
   saveMatrix: (body: MatrixInput, tag: string) => Promise<Versioned<Matrix>>;
   readGrants: (search: string, page: number) => Promise<GrantPage>;
   revokeGrant: (id: string) => Promise<void>;
+  searchMembers: (search: string) => Promise<MemberSearch>;
+  readPlans: () => Promise<Plan[]>;
+  createPlan: (body: PlanInput) => Promise<void>;
+  updatePlan: (key: string, body: PlanUpdate) => Promise<void>;
+  createGrant: (body: GrantInput) => Promise<void>;
+  replaceGrant: (id: string, body: GrantReplacement) => Promise<void>;
 };
 
 export type MatrixResponse =
@@ -22,3 +28,25 @@ export type MatrixUpdateResponse =
   paths['/api/v2/admin/memberships/matrix/']['patch']['responses'][200]['content']['application/vnd.tea-taster+json'];
 export type GrantRevokeResponse =
   paths['/api/v2/admin/memberships/grants/{grant_id}/']['delete']['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type Plan = components['schemas']['Plan'];
+export type PlanInput = components['schemas']['PlanInputRequest'];
+export type PlanUpdate = components['schemas']['PatchedPlanUpdateInputRequest'];
+export type GrantInput = components['schemas']['GrantInputRequest'];
+export type GrantReplacement = components['schemas']['GrantReplaceInputRequest'];
+export type PlansResponse =
+  paths['/api/v2/admin/memberships/plans/']['get']['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type PlanResponse =
+  paths['/api/v2/admin/memberships/plans/{key}/']['get']['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type PlanCreateResponse =
+  paths['/api/v2/admin/memberships/plans/']['post']['responses'][201]['content']['application/vnd.tea-taster+json'];
+export type PlanUpdateResponse =
+  paths['/api/v2/admin/memberships/plans/{key}/']['patch']['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type GrantCreateResponse =
+  | paths['/api/v2/admin/memberships/grants/']['post']['responses'][200]['content']['application/vnd.tea-taster+json']
+  | paths['/api/v2/admin/memberships/grants/']['post']['responses'][201]['content']['application/vnd.tea-taster+json'];
+export type GrantReplaceResponse =
+  paths['/api/v2/admin/memberships/grants/{grant_id}/replacement/']['post']['responses'][200]['content']['application/vnd.tea-taster+json'];
+
+export type MemberSearch = components['schemas']['MemberSearch'];
+export type MemberSearchResponse =
+  paths['/api/v2/admin/memberships/members/']['get']['responses'][200]['content']['application/vnd.tea-taster+json'];

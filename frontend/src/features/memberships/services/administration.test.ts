@@ -49,3 +49,34 @@ test('revoke only follows a grant from the last observed page', async () => {
     id,
   });
 });
+
+test('creates a grant from the reviewed page and searches through the offered members link', async () => {
+  const page = { data: { results: [], page: 1, page_size: 50, total: 0 } };
+  const found = { data: { results: [{ id, name: 'Alex' }], has_more: false } };
+  const receipt = { data: { id } };
+  vi.mocked(navigate)
+    .mockResolvedValueOnce(page)
+    .mockResolvedValueOnce(found)
+    .mockResolvedValueOnce(receipt);
+  const api = membershipAdministrationApi();
+  await api.readGrants('', 1);
+  expect(await api.searchMembers('Alex')).toEqual(found.data);
+  const body = {
+    identity: id,
+    plan: 'lover',
+    starts_at: '2027-01-02T00:00:00Z',
+    ends_at: null,
+    operation_id: id,
+  };
+  await api.createGrant(body);
+  expect(navigate).toHaveBeenNthCalledWith(2, 'v2_membership_member_search', {
+    relation: 'members',
+    from: page,
+    query: { search: 'Alex' },
+  });
+  expect(navigate).toHaveBeenNthCalledWith(3, 'v2_create_membership_grant', {
+    relation: 'create-grant',
+    from: page,
+    body,
+  });
+});

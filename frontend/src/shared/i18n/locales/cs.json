@@ -673,6 +673,22 @@
     "noMembers": "Žádní členové",
     "previous": "Předchozí",
     "next": "Další",
-    "unavailable": "Správa členství není dostupná."
+    "unavailable": "Správa členství není dostupná.",
+    "managePlans": "Spravovat plány",
+    "operation": "Operace",
+    "newPlan": "Nový plán",
+    "editPlan": "Upravit plán",
+    "planKey": "Klíč plánu",
+    "choose": "Vyberte…",
+    "name": "Název",
+    "priority": "Priorita",
+    "available": "Dostupný pro nová oprávnění",
+    "benefitsInMatrix": "Výhody nastavte v tabulce.",
+    "search": "Hledat",
+    "refineSearch": "Upřesněte hledání pro další členy.",
+    "reason": "Důvod (volitelné)",
+    "replace": "Nahradit oprávnění",
+    "grant": "Udělit přístup",
+    "newGrant": "Nové oprávnění"
   }
 }

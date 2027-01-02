@@ -157,7 +157,7 @@ export function providerTarget(name: string, next: string) {
     !discovery ||
     owner ||
     !['github', 'google', 'facebook'].includes(name) ||
-    !['/', '/collection', '/new-degustation'].includes(next)
+    !['/', '/collection', '/new-degustation', '/membership/invitation'].includes(next)
   ) {
     throw Error('Unsupported sign-in');
   }

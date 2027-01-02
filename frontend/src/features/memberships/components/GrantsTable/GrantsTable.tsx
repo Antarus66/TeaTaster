@@ -15,6 +15,8 @@ export type GrantsTableProps = {
   revokeLabel: string;
   emptyLabel: string;
   revoke: (id: string) => void;
+  replaceLabel?: string;
+  replace?: (id: string) => void;
 };
 export function GrantsTable({
   caption,
@@ -23,6 +25,8 @@ export function GrantsTable({
   revokeLabel,
   emptyLabel,
   revoke,
+  replaceLabel,
+  replace,
 }: GrantsTableProps) {
   const columns = ['member', 'plan', 'until', 'status', 'action'].map((key, i) => ({
     key,
@@ -30,6 +34,9 @@ export function GrantsTable({
   }));
   function revokeGrant(event: React.MouseEvent<HTMLButtonElement>) {
     revoke(event.currentTarget.value);
+  }
+  function replaceGrant(event: React.MouseEvent<HTMLButtonElement>) {
+    replace?.(event.currentTarget.value);
   }
   const tableRows = rows.map((row) => ({
     key: row.id,
@@ -39,14 +46,26 @@ export function GrantsTable({
       until: row.until,
       status: row.status,
       action: row.canRevoke ? (
-        <Button
-          variant="quiet"
-          value={row.id}
-          aria-label={`${revokeLabel} · ${row.member}`}
-          onClick={revokeGrant}
-        >
-          {revokeLabel}
-        </Button>
+        <>
+          {replace && replaceLabel && (
+            <Button
+              variant="quiet"
+              value={row.id}
+              aria-label={`${replaceLabel} · ${row.member}`}
+              onClick={replaceGrant}
+            >
+              {replaceLabel}
+            </Button>
+          )}
+          <Button
+            variant="quiet"
+            value={row.id}
+            aria-label={`${revokeLabel} · ${row.member}`}
+            onClick={revokeGrant}
+          >
+            {revokeLabel}
+          </Button>
+        </>
       ) : (
         '—'
       ),

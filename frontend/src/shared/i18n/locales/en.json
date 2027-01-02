@@ -673,6 +673,22 @@
     "noMembers": "No matching members",
     "previous": "Previous",
     "next": "Next",
-    "unavailable": "Membership administration is unavailable."
+    "unavailable": "Membership administration is unavailable.",
+    "managePlans": "Manage plans",
+    "operation": "Operation",
+    "newPlan": "New plan",
+    "editPlan": "Edit plan",
+    "planKey": "Plan key",
+    "choose": "Choose…",
+    "name": "Name",
+    "priority": "Priority",
+    "available": "Available for new grants",
+    "benefitsInMatrix": "Configure benefits in the matrix.",
+    "search": "Search",
+    "refineSearch": "Refine your search to see more members.",
+    "reason": "Reason (optional)",
+    "replace": "Replace grant",
+    "grant": "Grant access",
+    "newGrant": "New grant"
   }
 }

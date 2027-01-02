@@ -58,6 +58,15 @@ const api: MembershipAdministrationApi = {
     ],
   }),
   revokeGrant: async () => {},
+  searchMembers: async () => ({
+    results: [{ id: '00000000-0000-4000-8000-000000000002', name: 'Alex Novak' }],
+    has_more: false,
+  }),
+  readPlans: async () => initial.plans,
+  createPlan: async () => {},
+  updatePlan: async () => {},
+  createGrant: async () => {},
+  replaceGrant: async () => {},
 };
 const meta = {
   title: 'Pages/Membership administration',
@@ -86,5 +95,27 @@ export const Failure: Story = {
         throw Error('offline');
       },
     },
+  },
+};
+
+export const GrantCreation: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Section' }), 'grants');
+    await canvas.findByText('Alex Novak');
+    await userEvent.click(canvas.getByRole('button', { name: 'New grant' }));
+    const editor = canvas.getByRole('button', { name: 'Grant access' }).closest('form');
+
+    if (!editor) throw Error('Missing grant form');
+
+    await userEvent.type(within(editor).getByRole('textbox', { name: 'Find a member' }), 'Alex');
+    await userEvent.click(canvas.getByRole('button', { name: 'Search' }));
+    await userEvent.selectOptions(
+      await canvas.findByRole('combobox', { name: 'Member' }),
+      '00000000-0000-4000-8000-000000000002',
+    );
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Plan' }), 'lover');
+    await userEvent.click(canvas.getByRole('button', { name: 'Grant access' }));
+    await expect(canvas.queryByRole('button', { name: 'Grant access' })).not.toBeInTheDocument();
   },
 };

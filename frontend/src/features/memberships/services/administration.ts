@@ -5,17 +5,26 @@ import {
   readGrants,
   readGrant,
   revokeGrant,
+  readPlans,
+  readPlan,
+  createPlan,
+  updatePlan,
+  createGrant,
+  replaceGrant,
+  searchMembers,
 } from '@/features/memberships/services/requests';
 import type {
   MembershipAdministrationApi,
   MatrixInput,
   MatrixResponse,
   GrantPageResponse,
+  PlansResponse,
 } from '@/features/memberships/types/administration.types';
 
 export function membershipAdministrationApi(): MembershipAdministrationApi {
   let matrix: MatrixResponse | undefined;
   let grants: GrantPageResponse | undefined;
+  let plans: PlansResponse | undefined;
   return {
     async readMatrix() {
       matrix = await readMatrix();
@@ -31,9 +40,43 @@ export function membershipAdministrationApi(): MembershipAdministrationApi {
       grants = await readGrants(search, page);
       return grants.data;
     },
-    async revokeGrant(id) {
+    async searchMembers(search) {
+      if (!grants) throw Error('Refresh grants');
+
+      const result = await searchMembers(grants, search);
+      return result.data;
+    },
+    async readPlans() {
+      plans = await readPlans();
+      return plans.data;
+    },
+    async createPlan(body) {
+      if (!plans) throw Error('Refresh plans');
+
+      await createPlan(plans, body);
+    },
+    async updatePlan(key, body) {
+      if (!plans || !plans.data.some((plan) => plan.key === key)) throw Error('Refresh plans');
+
+      const plan = await readPlan(plans, key);
+      await updatePlan(plan, key, body);
+    },
+    async createGrant(body) {
+      if (!grants) throw Error('Refresh grants');
+
+      await createGrant(grants, body);
+    },
+    async replaceGrant(id, body) {
       if (!grants || !grants.data.results.some((grant) => grant.id === id))
         {throw Error('Refresh grants');}
+
+      const grant = await readGrant(grants, id);
+      await replaceGrant(grant, id, body);
+    },
+    async revokeGrant(id) {
+      if (!grants || !grants.data.results.some((grant) => grant.id === id)) {
+        throw Error('Refresh grants');
+      }
 
       const grant = await readGrant(grants, id);
       await revokeGrant(grant, id);
