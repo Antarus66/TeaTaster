@@ -1,6 +1,7 @@
 const { test: base, expect } = require('@playwright/test');
 const { version, vendor, accept, endpoint } = require('#browser/shared/api/protocol.js');
 
+const { createNamespace, isolateContext } = require('#browser/shared/isolation/index.js');
 const { plan } = require('#verification/api/coverage.mjs');
 
 const supported = new Set(
@@ -49,8 +50,15 @@ const test = base.extend({
       const origin = new URL(baseURL).origin;
       const issues = new Set();
       const calls = new Map();
+      const namespace = process.env.TEA_ISOLATE_BROWSER_ACCOUNTS === '1' && createNamespace();
+
+      if (namespace && process.env.MOCK_OAUTH !== '1') {
+        throw Error('Browser identity isolation requires the disposable mock gateway');
+      }
 
       async function observe(target) {
+        if (namespace) await isolateContext(target, baseURL, namespace);
+
         target.on('request', (request) => {
           const violation = requestViolation(request, origin);
 

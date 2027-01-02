@@ -66,6 +66,7 @@ def run_jobs(
     base_env: dict[str, str],
     workers: Callable[[Job], int],
     collect: Callable[[Job], tuple[str, ...]],
+    prepare: Callable[[Job], Job] = lambda job: job,
     poll: float = 0.05,
     clock: Callable[[], float] = time.monotonic,
     pause: Callable[[float], None] = time.sleep,
@@ -86,16 +87,24 @@ def run_jobs(
     waiting_since = {job.id: clock() for job in jobs}
     active: dict[str, Running] = {}
     done: dict[str, Result] = {}
+    depth = {job.id: 0 for job in jobs}
+    for _ in jobs:
+        for job in jobs:
+            for dependency in job.requires:
+                depth[dependency] = max(depth[dependency], depth[job.id] + 1)
     previous = {}
+    interrupts: list[int] = []
     if threading.current_thread() is threading.main_thread():
 
         def interrupt(signum, _frame):
-            raise InterruptedError(f"Received signal {signum}")
+            interrupts.append(signum)
 
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             previous[sig] = signal.signal(sig, interrupt)
     try:
         while pending or active:
+            if interrupts:
+                raise InterruptedError(f"Received signal {interrupts[0]}")
             for name, run in tuple(active.items()):
                 code = run.process.poll()
                 if code is None:
@@ -133,16 +142,19 @@ def run_jobs(
                     if release_safe:
                         budget.release(run.job)
             ready = [job for job in pending.values() if set(job.requires) <= set(done)]
-            for job in ready:
+            for job in sorted(ready, key=lambda job: -depth[job.id]):
+                if interrupts:
+                    break
                 if not budget.acquire(job):
                     continue
                 try:
+                    command = prepare(job)
                     if any(c in job.id for c in "/\\\x00"):
                         raise ValueError("Invalid job ID")
                     cwd = (root / job.cwd).resolve(strict=True)
                     if not cwd.is_relative_to(root):
                         raise ValueError("Job directory escapes worktree")
-                    if any("{" in value or "}" in value for value in job.argv):
+                    if any("{" in value or "}" in value for value in command.argv):
                         raise ValueError("Job contains unresolved placeholders")
                     count = workers(job)
                     if count < 1:
@@ -155,9 +167,9 @@ def run_jobs(
                     output = os.fdopen(fd, "wb")
                     try:
                         process = subprocess.Popen(
-                            job.argv,
+                            command.argv,
                             cwd=cwd,
-                            env={**base_env, **job.env},
+                            env={**base_env, **command.env},
                             stdout=output,
                             stderr=subprocess.STDOUT,
                             stdin=subprocess.DEVNULL,
@@ -186,4 +198,6 @@ def run_jobs(
             signal.signal(sig, handler)
         if errors:
             raise SchedulerError("Unable to stop and release all jobs") from errors[0]
+    if interrupts:
+        raise InterruptedError(f"Received signal {interrupts[0]}")
     return tuple(done[job.id] for job in jobs)

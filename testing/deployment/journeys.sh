@@ -37,7 +37,14 @@ if [[ "$shard" == all ]]; then
 else
   (
     cd frontend
-    PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/browser.json npx playwright test --reporter=list,json --shard="$shard"
+    if [[ "${TEA_LOCAL_JOURNEY_WORKERS:-1}" -gt 1 ]]; then
+      mkdir -p test-results
+      rm -f test-results/browser.json
+      batch_dir=$(mktemp -d "${RUNNER_TEMP:?}/journey-batches.XXXXXX")
+      node browser/parallel/run.mjs "$shard" "$batch_dir" "$TEA_LOCAL_JOURNEY_WORKERS"
+    else
+      PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/browser.json npx playwright test --reporter=list,json --shard="$shard"
+    fi
     node verification/architecture/continuity/check.mjs --browser --shard="$shard"
   )
 fi
