@@ -98,7 +98,7 @@ export const Plans: Story = {
     const canvas = within(canvasElement);
     const checkbox = (await canvas.findAllByRole('checkbox'))[0];
     await userEvent.click(checkbox);
-    await userEvent.click(canvas.getAllByRole('button')[0]);
+    await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
     await expect(await canvas.findByRole('status')).toBeVisible();
   },
 };
@@ -118,7 +118,7 @@ export const Failure: Story = {
 export const GrantCreation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Section' }), 'grants');
+    await userEvent.click(canvas.getByRole('tab', { name: 'Grants' }));
     await canvas.findByText('Alex Novak');
     await userEvent.click(canvas.getByRole('button', { name: 'New grant' }));
     const editor = canvas.getByRole('button', { name: 'Grant access' }).closest('form');
@@ -140,7 +140,7 @@ export const GrantCreation: Story = {
 export const Invitation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Section' }), 'invitations');
+    await userEvent.click(canvas.getByRole('tab', { name: 'Invitations' }));
     await canvas.findByText('anna@example.org');
     await userEvent.click(canvas.getByText('New invitation'));
     await userEvent.type(canvas.getByRole('textbox', { name: 'Email' }), 'friend@example.org');
@@ -155,7 +155,7 @@ export const InvitationsUkrainian: Story = {
   globals: { locale: 'ua', viewport: { value: 'phone' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Розділ' }), 'invitations');
+    await userEvent.click(canvas.getByRole('tab', { name: 'Запрошення' }));
     await expect(await canvas.findByText('anna@example.org')).toBeVisible();
   },
 };
@@ -163,7 +163,7 @@ export const InvitationsCzech: Story = {
   globals: { locale: 'cs' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Sekce' }), 'invitations');
+    await userEvent.click(canvas.getByRole('tab', { name: 'Pozvánky' }));
     await expect(await canvas.findByText('anna@example.org')).toBeVisible();
   },
 };
@@ -174,7 +174,9 @@ const offline = async () => {
 };
 async function openSection(canvasElement: HTMLElement, section: string) {
   const canvas = within(canvasElement);
-  await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Section' }), section);
+  await userEvent.click(
+    canvas.getByRole('tab', { name: section === 'grants' ? 'Grants' : 'Invitations' }),
+  );
   return canvas;
 }
 export const PlansLoading: Story = { args: { api: { ...api, readMatrix: never } } };
@@ -191,7 +193,7 @@ export const PlansStaleSave: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click((await canvas.findAllByRole('checkbox'))[0]);
-    await userEvent.click(canvas.getAllByRole('button')[0]);
+    await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
     await expect(
       await canvas.findByText('Could not save. Reload to review current values.'),
     ).toBeVisible();

@@ -92,3 +92,4 @@ export {
   MembershipInvitation,
   type MembershipInvitationProps,
 } from '@/design-system/organisms/MembershipInvitation/MembershipInvitation';
+export { SearchableSelect } from '@/design-system/elements/fields/SearchableSelect/SearchableSelect';

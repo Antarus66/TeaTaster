@@ -583,3 +583,5 @@ line. Use the inspection table to reach a freckle hidden behind the wall.
 ## Membership invitation
 
 Use `MembershipInvitation` for a gift invitation. Supply localized copy and account details. The caller owns proof, account confirmation and network requests. The composition uses the paper panel, terraces, shared controls and explicit loading state.
+
+Use `SearchableSelect` for one choice from a list of unique labels. Pass `label`, `options`, `emptyLabel`, `value` and `onChange`. Typing narrows the menu. Selecting commits a value and clearing returns an empty string.

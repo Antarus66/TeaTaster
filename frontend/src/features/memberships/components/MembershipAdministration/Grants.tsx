@@ -120,7 +120,6 @@ export function Grants({ api }: Props) {
     }) ?? [];
   return (
     <>
-      <Button onClick={create}>{t('membershipAdmin.newGrant')}</Button>
       {(showCreate || selected) && (
         <GrantEditor
           key={editing ?? 'new'}
@@ -130,12 +129,15 @@ export function Grants({ api }: Props) {
           done={finish}
         />
       )}
-      <Input
-        aria-label={t('membershipAdmin.findMember')}
-        placeholder={t('membershipAdmin.findMember')}
-        value={search}
-        onChange={updateSearch}
-      />
+      <div className={styles.grantSearch}>
+        <Input
+          aria-label={t('membershipAdmin.findMember')}
+          placeholder={t('membershipAdmin.findMember')}
+          value={search}
+          onChange={updateSearch}
+        />
+        <Button onClick={create}>{t('membershipAdmin.newGrant')}</Button>
+      </div>
       {error && (
         <Alert>
           {t('membershipAdmin.loadError')} <Button onClick={load}>{t('ui.retry')}</Button>

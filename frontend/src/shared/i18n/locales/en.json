@@ -642,6 +642,11 @@
     "unavailable": "Membership is unavailable. Try refreshing.",
     "free": "Free plan"
   },
+  "searchSelect": {
+    "clear": "Clear selection",
+    "open": "Show options",
+    "close": "Hide options"
+  },
   "membershipAdmin": {
     "title": "Memberships",
     "section": "Section",

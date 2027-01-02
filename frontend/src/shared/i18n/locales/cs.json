@@ -642,6 +642,11 @@
     "unavailable": "Informace o členství nejsou dostupné. Zkuste obnovení.",
     "free": "Bezplatný plán"
   },
+  "searchSelect": {
+    "clear": "Zrušit výběr",
+    "open": "Zobrazit možnosti",
+    "close": "Skrýt možnosti"
+  },
   "membershipAdmin": {
     "title": "Členství",
     "section": "Sekce",

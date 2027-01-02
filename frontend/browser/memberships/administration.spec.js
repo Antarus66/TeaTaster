@@ -23,6 +23,12 @@ test('administrator reviews and restores the membership matrix on desktop and ph
   const matrix = page.getByRole('table', { name: 'Plan benefits' });
   await expect(matrix).toBeVisible();
   const free = page.getByRole('checkbox', { name: 'Premium wheels · Free' });
+  const search = page.getByRole('combobox', { name: 'Find a feature' });
+  await search.fill('whee');
+  await page.getByRole('option', { name: 'Premium wheels' }).click();
+  await expect(search).toHaveValue('Premium wheels');
+  await page.getByRole('button', { name: 'Clear selection' }).click();
+  await expect(search).toHaveValue('');
   const before = await free.isChecked();
   try {
     await free.click();
@@ -42,7 +48,7 @@ test('administrator reviews and restores the membership matrix on desktop and ph
     await page.setViewportSize({ width, height: 844 });
 
     for (const section of ['plans', 'grants', 'invitations']) {
-      await page.getByRole('combobox', { name: 'Section' }).selectOption(section);
+      await page.getByRole('tab', { name: new RegExp('^' + section + '$', 'i') }).click();
       await expect(page.getByRole('table').first()).toBeVisible();
       await expect(page.locator('header')).toHaveCount(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

@@ -1,5 +1,6 @@
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--tt-space-16);
   width: min(calc(100% - var(--tt-space-24)), 1120px);
   margin: var(--tt-space-24) auto;
@@ -8,4 +9,23 @@
   display: flex;
   align-items: center;
   gap: var(--tt-space-16);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tt-space-16);
+  min-width: 0;
+}
+
+.grantSearch {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-8);
+  min-width: 0;
+}
+
+.grantSearch > input {
+  flex: 1 1 0;
+  min-width: 0;
 }

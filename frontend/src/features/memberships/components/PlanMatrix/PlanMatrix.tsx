@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react';
-import { Button, Checkbox, Input, Table, Text } from '@/design-system';
+import { Button, Checkbox, SearchableSelect, Table, Text } from '@/design-system';
 import styles from '@/features/memberships/components/PlanMatrix/PlanMatrix.module.css';
 
 export type PlanMatrixProps = {
@@ -22,19 +22,15 @@ export type PlanMatrixProps = {
 };
 
 export function PlanMatrix(props: PlanMatrixProps) {
+  const options = props.features.map((feature) => feature.label);
   const columns = [{ key: 'feature', label: props.featureLabel }, ...props.plans];
-  function updateSearch(event: ChangeEvent<HTMLInputElement>) {
-    props.search(event.currentTarget.value);
-  }
   function updateBenefit(event: ChangeEvent<HTMLInputElement>) {
     const { feature, plan } = event.currentTarget.dataset;
 
     if (feature && plan) props.change(feature, plan, event.currentTarget.checked);
   }
   const rows = props.features
-    .filter((feature) =>
-      feature.label.toLocaleLowerCase().includes(props.query.toLocaleLowerCase()),
-    )
+    .filter((feature) => !props.query || feature.label === props.query)
     .map((feature) => ({
       key: feature.key,
       heading: feature.label,
@@ -56,11 +52,12 @@ export function PlanMatrix(props: PlanMatrixProps) {
     }));
   return (
     <section className={styles.matrix} aria-label={props.caption}>
-      <Input
-        aria-label={props.searchLabel}
-        placeholder={props.searchLabel}
+      <SearchableSelect
+        label={props.searchLabel}
+        options={options}
+        emptyLabel={props.emptyLabel}
         value={props.query}
-        onChange={updateSearch}
+        onChange={props.search}
       />
       <Table caption={props.caption} columns={columns} rows={rows} stickyFirstColumn />
       {rows.length === 0 && <Text role="status">{props.emptyLabel}</Text>}

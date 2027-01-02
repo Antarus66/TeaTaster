@@ -1,7 +1,7 @@
-import { useState, type ChangeEvent } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { InvitationManagement } from '@/features/memberships/components/InvitationManagement/InvitationManagement';
-import { Heading, Select } from '@/design-system';
+import { Heading, Tabs, TabPanel } from '@/design-system';
 import type { MembershipAdministrationApi } from '@/features/memberships/types/administration.types';
 import { Features } from '@/features/memberships/components/MembershipAdministration/Features';
 import { Grants } from '@/features/memberships/components/MembershipAdministration/Grants';
@@ -11,24 +11,31 @@ type Props = { api: MembershipAdministrationApi };
 export function MembershipAdministration({ api }: Props) {
   const { t } = useTranslation();
   const [section, setSection] = useState('plans');
-  function choose(event: ChangeEvent<HTMLSelectElement>) {
-    setSection(event.currentTarget.value);
-  }
+  const id = useId();
+  const items = ['plans', 'grants', 'invitations'].map((value) => ({
+    value,
+    label: t('membershipAdmin.' + value),
+  }));
   return (
     <main className={styles.layout}>
       <Heading level={1}>{t('membershipAdmin.title')}</Heading>
-      <Select aria-label={t('membershipAdmin.section')} value={section} onChange={choose}>
-        <option value="plans">{t('membershipAdmin.plans')}</option>
-        <option value="grants">{t('membershipAdmin.grants')}</option>
-        <option value="invitations">{t('membershipAdmin.invitations')}</option>
-      </Select>
-      {section === 'plans' ? (
-        <Features api={api} />
-      ) : section === 'grants' ? (
-        <Grants api={api} />
-      ) : (
-        <InvitationManagement api={api} />
-      )}
+      <Tabs
+        id={id}
+        placement="panel"
+        label={t('membershipAdmin.section')}
+        items={items}
+        value={section}
+        onChange={setSection}
+      />
+      <TabPanel id={id} value={section} className={styles.panel}>
+        {section === 'plans' ? (
+          <Features api={api} />
+        ) : section === 'grants' ? (
+          <Grants api={api} />
+        ) : (
+          <InvitationManagement api={api} />
+        )}
+      </TabPanel>
     </main>
   );
 }

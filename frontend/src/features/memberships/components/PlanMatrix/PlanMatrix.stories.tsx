@@ -110,3 +110,15 @@ export const Phone: Story = {
     ],
   },
 };
+
+export const SearchableFeatures: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'Find a feature' });
+    await userEvent.type(input, 'future');
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect(canvas.queryByText('Premium wheels')).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear selection' }));
+    await expect(canvas.getByText('Premium wheels')).toBeVisible();
+  },
+};
