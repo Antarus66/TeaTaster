@@ -115,6 +115,12 @@ class MembershipAdminTests(TestCase):
         response = self.client.get(PLANS, HTTP_ACCEPT=vendor)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()["data"]), 3)
+        self.assertIn("matrix", response.json()["_links"])
+        self.assertEqual(response.json()["_actions"]["create-plan"]["method"], "POST")
+        matrix = self.client.get(
+            "/api/v2/admin/memberships/matrix/", HTTP_ACCEPT=vendor
+        )
+        self.assertEqual(matrix.json()["_actions"]["update-matrix"]["method"], "PATCH")
         invalid = {
             "key": "bad",
             "name": "Bad",
@@ -126,3 +132,26 @@ class MembershipAdminTests(TestCase):
             self.client.post(PLANS, invalid, format="json").status_code, 400
         )
         self.assertEqual(self.client.get(GRANTS + "?page=0").status_code, 400)
+
+    def test_grant_page_navigation_preserves_search(self):
+        from tea.features.memberships.models import SubscriptionPlan
+
+        plan = SubscriptionPlan.objects.get(key="lover")
+        MembershipGrant.objects.bulk_create(
+            [
+                MembershipGrant(
+                    identity=self.identity, plan=plan, starts_at=timezone.now()
+                )
+                for _ in range(51)
+            ]
+        )
+        vendor = "application/vnd.tea-taster+json"
+        first = self.client.get(GRANTS + "?search=taster", HTTP_ACCEPT=vendor)
+        self.assertEqual(len(first.json()["data"]["results"]), 50)
+        next_url = first.json()["_links"]["next"]["href"]
+        self.assertIn("search=taster", next_url)
+        second = self.client.get(next_url, HTTP_ACCEPT=vendor)
+        self.assertEqual(len(second.json()["data"]["results"]), 1)
+        self.assertIn("prev", second.json()["_links"])
+        self.assertIn("create-grant", second.json()["_actions"])
+        self.assertIn('rel="prev"', second["Link"])

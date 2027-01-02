@@ -3,7 +3,7 @@ import json
 
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from tea.features.accounts.models import Identity
@@ -17,6 +17,12 @@ class OperationConflictError(Exception):
 
 class StaleGrantError(Exception):
     pass
+
+
+def lock_plan_catalog():
+    """Serialize plan catalog mutations for atomic matrix revisions."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [607235937103418])
 
 
 def _authorize(actor):

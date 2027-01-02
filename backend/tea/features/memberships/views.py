@@ -15,7 +15,7 @@ from config.conditions import (
     require_current,
 )
 from config.contracts import problem_responses
-from config.controls import controls, present
+from config.controls import controls, form, present, route
 from config.views import V2APIView
 from tea.features.accounts.models import Identity
 from tea.features.accounts.serializers import MembershipSerializer
@@ -37,6 +37,7 @@ from .services import (
     OperationConflictError,
     StaleGrantError,
     grant_membership,
+    lock_plan_catalog,
     replace_membership,
     revoke_membership,
 )
@@ -87,8 +88,23 @@ def matrix_data(rows):
     }
 
 
+def mutation(name, href, *, proof=False, method=None):
+    action = form(name, href, proof="self" if proof else None)
+    if method:
+        action["method"] = method
+    return action
+
+
+def matrix_controls(data):
+    href = route("membership-matrix")
+    return controls(
+        {"self": href},
+        {"update-matrix": mutation("update-membership-matrix", href, proof=True)},
+    )
+
+
 def matrix_response(request, rows):
-    data = present(request, matrix_data(rows), no_controls)
+    data = present(request, matrix_data(rows), matrix_controls)
     return conditional_response(request, data, target="membership-matrix")
 
 
@@ -110,6 +126,7 @@ class MembershipMatrixView(V2APIView):
     )
     @transaction.atomic
     def patch(self, request):
+        lock_plan_catalog()
         rows = list(
             SubscriptionPlan.objects.select_for_update().order_by("priority", "pk")
         )
@@ -130,7 +147,26 @@ class MembershipMatrixView(V2APIView):
 def plan_response(request, plan):
     return conditional_response(
         request,
-        present(request, PlanSerializer(plan).data, no_controls),
+        present(
+            request,
+            PlanSerializer(plan).data,
+            lambda data: controls(
+                {"self": route("membership-plan", data["key"])},
+                {
+                    "update-plan": mutation(
+                        "update-membership-plan",
+                        route("membership-plan", data["key"]),
+                        proof=True,
+                    ),
+                    "delete-plan": mutation(
+                        "delete-membership-plan",
+                        route("membership-plan", data["key"]),
+                        proof=True,
+                        method="DELETE",
+                    ),
+                },
+            ),
+        ),
         target=f"membership-plan:{plan.pk}",
     )
 
@@ -138,7 +174,27 @@ def plan_response(request, plan):
 def grant_response(request, grant, status=200):
     return conditional_response(
         request,
-        present(request, GrantSerializer(grant).data, no_controls),
+        present(
+            request,
+            GrantSerializer(grant).data,
+            lambda data: controls(
+                {"self": route("membership-grant", data["id"])},
+                {
+                    "revoke-grant": mutation(
+                        "revoke-membership-grant",
+                        route("membership-grant", data["id"]),
+                        proof=True,
+                        method="DELETE",
+                    ),
+                    "replace-grant": mutation(
+                        "replace-membership-grant",
+                        route("membership-grant-replacement", data["id"]),
+                        proof=True,
+                        method="POST",
+                    ),
+                },
+            ),
+        ),
         target=f"membership-grant:{grant.pk}",
         status=status,
     )
@@ -173,7 +229,21 @@ class PlanListView(V2APIView):
     def get(self, request):
         rows = SubscriptionPlan.objects.order_by("priority", "pk")[:100]
         return Response(
-            present(request, PlanSerializer(rows, many=True).data, no_controls)
+            present(
+                request,
+                PlanSerializer(rows, many=True).data,
+                lambda _: controls(
+                    {
+                        "self": route("membership-plans"),
+                        "matrix": route("membership-matrix"),
+                    },
+                    {
+                        "create-plan": mutation(
+                            "create-membership-plan", route("membership-plans")
+                        )
+                    },
+                ),
+            )
         )
 
     @extend_schema(
@@ -181,7 +251,9 @@ class PlanListView(V2APIView):
         request=PlanInput,
         responses={201: PlanSerializer, **problem_responses(400, 403, 409)},
     )
+    @transaction.atomic
     def post(self, request):
+        lock_plan_catalog()
         serializer = PlanInput(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
@@ -211,6 +283,7 @@ class PlanDetailView(V2APIView):
     )
     @transaction.atomic
     def patch(self, request, key):
+        lock_plan_catalog()
         plan = get_object_or_404(SubscriptionPlan.objects.select_for_update(), key=key)
         require_current(request, plan_response(request, plan))
         serializer = PlanUpdateInput(data=request.data)
@@ -229,6 +302,7 @@ class PlanDetailView(V2APIView):
     )
     @transaction.atomic
     def delete(self, request, key):
+        lock_plan_catalog()
         plan = get_object_or_404(SubscriptionPlan.objects.select_for_update(), key=key)
         require_current(request, plan_response(request, plan))
         try:
@@ -268,7 +342,34 @@ class GrantListView(V2APIView):
             "page": page_number,
             "page_size": 50,
         }
-        return Response(present(request, data, no_controls))
+        links = {"self": request.get_full_path()}
+        if page_number > 1:
+            params = request.query_params.copy()
+            params["page"] = str(page_number - 1)
+            links["prev"] = f"{request.path}?{params.urlencode()}"
+        if page_number * 50 < total:
+            params = request.query_params.copy()
+            params["page"] = str(page_number + 1)
+            links["next"] = f"{request.path}?{params.urlencode()}"
+        response = Response(
+            present(
+                request,
+                data,
+                lambda _: controls(
+                    links,
+                    {
+                        "create-grant": mutation(
+                            "create-membership-grant", route("membership-grants")
+                        )
+                    },
+                ),
+            )
+        )
+        if len(links) > 1:
+            response["Link"] = ", ".join(
+                f'<{href}>; rel="{rel}"' for rel, href in links.items() if rel != "self"
+            )
+        return response
 
     @extend_schema(
         operation_id="v2_create_membership_grant",
