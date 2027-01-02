@@ -44,3 +44,9 @@
   align-self: stretch;
   margin-block-start: var(--tt-space-8);
 }
+
+@media (min-width: 1121px) and (min-height: 491px) and (max-height: 780px) {
+  .divider {
+    margin-block-start: 0;
+  }
+}

@@ -15,7 +15,7 @@ export function useAssignments(draft: Draft | undefined, area: RefObject<HTMLDiv
     requestAnimationFrame(() => {
       if (document.activeElement !== document.body) return;
 
-      const selector = 'input[type=checkbox], button';
+      const selector = '[data-infusion-tracking], button';
       const target = trackingRef.current?.querySelector<HTMLElement>(selector);
 
       if (target?.getClientRects().length) return target.focus();

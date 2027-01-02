@@ -205,7 +205,8 @@ test('assignment survives rotation and returns focus to the relocated control', 
   const cell = page.getByLabel('Lemon 3', { exact: true });
   await cell.check();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('.picks input[type=checkbox]')).toHaveCount(1);
+  await expect(page.locator('.picks').getByLabel('Track strength')).toBeChecked();
+  await expect(page.locator('.picks').getByLabel('Track infusions')).not.toBeChecked();
   await expect(cell).toBeChecked();
   await page.keyboard.press('Escape');
   await expect(track).toBeFocused();
@@ -213,7 +214,8 @@ test('assignment survives rotation and returns focus to the relocated control', 
   await expect(cell).not.toBeChecked();
   await cell.check();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.locator('.details input[type=checkbox]')).toHaveCount(1);
+  await expect(page.locator('.details').getByLabel('Track strength')).toBeChecked();
+  await expect(page.locator('.details').getByLabel('Track infusions')).not.toBeChecked();
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(track).toBeFocused();
   await expect(page.getByRole('button', { name: 'Remove Lemon · Infusion 3' })).toBeVisible();

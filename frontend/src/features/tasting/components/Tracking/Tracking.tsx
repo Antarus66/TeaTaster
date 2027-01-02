@@ -103,7 +103,11 @@ export default function Tracking({
         <>
           {strengthControl}
           <label>
-            <Checkbox checked={draft.tracking} onChange={changeTracking} />
+            <Checkbox
+              checked={draft.tracking}
+              onChange={changeTracking}
+              data-infusion-tracking=""
+            />
             {t('ui.track')}
           </label>
           {draft.tracking && (
