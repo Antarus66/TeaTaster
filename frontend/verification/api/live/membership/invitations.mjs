@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { randomUUID, createHash } from 'node:crypto';
 
-import { invitationName } from '#verification/api/invitation-cases.mjs';
+import { invitationName } from '#verification/api/membership/invitation-cases.mjs';
 import { createSession } from '#verification/api/live/session.mjs';
 import { compose } from '#verification/api/stack.mjs';
 

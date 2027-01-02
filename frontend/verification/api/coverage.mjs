@@ -1,5 +1,5 @@
-import { adminCases } from '#verification/api/live/membership.mjs';
-import { invitationCoverage } from '#verification/api/invitation-cases.mjs';
+import { adminCases } from '#verification/api/live/membership/administration.mjs';
+import { invitationCoverage } from '#verification/api/membership/invitation-cases.mjs';
 import { passwordCases } from '#verification/api/password/cases.mjs';
 import { resourceCases, resourceProbes } from '#verification/api/resources.mjs';
 import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases.mjs';
