@@ -19,9 +19,9 @@ Packet 2 owns `frontend/src/features/tasting/components/`, locale resources and 
 
 The coordinator owns integration, canonical task updates, lifecycle actions, catalog edits and verification. Start after packets 1 and 2. Record the checked commit, commands, results and any gaps.
 
-- [ ] 3.1 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway tasting journeys. Check guest and member drafts, edition changes and pending save.
-- [ ] 3.2 Link the verified permanent story from the Tea Room Wheel tab. Check the localized links, search and alphabetical order on desktop and phone.
-- [ ] 3.3 Remove the disposable story and its exclusive catalog entries and checks after the replacement passes review. Run `npm run build-storybook` and `npm run test:storybook -- wheels/`.
+- [x] 3.1 Run `npm run verify:design`, `npm run verify:frontend` and the affected gateway tasting journeys. Check guest and member drafts, edition changes and pending save.
+- [x] 3.2 Link the verified permanent story from the Tea Room Wheel tab. Check the localized links, search and alphabetical order on desktop and phone.
+- [x] 3.3 Remove the disposable story and its exclusive catalog entries and checks after the replacement passes review. Run `npm run build-storybook` and `npm run test:storybook -- wheels/`.
 
 ## Workflow follow-up
 
