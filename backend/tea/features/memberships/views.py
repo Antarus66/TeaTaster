@@ -259,6 +259,14 @@ class PlanListView(V2APIView):
         lock_plan_catalog()
         serializer = PlanInput(data=request.data)
         serializer.is_valid(raise_exception=True)
+        if SubscriptionPlan.objects.filter(
+            key=serializer.validated_data["key"]
+        ).exists():
+            raise Conflict()
+        if SubscriptionPlan.objects.filter(
+            priority=serializer.validated_data["priority"]
+        ).exists():
+            raise Conflict()
         try:
             with transaction.atomic():
                 plan = SubscriptionPlan.objects.create(**serializer.validated_data)

@@ -25,7 +25,17 @@ export function checkResponse(expected, response) {
 
   const teaCreated = status === 201 && expected.path === '/api/v2/teas/';
 
-  if (
+  const membershipTag =
+    expected.status < 300 &&
+    ((expected.path.endsWith('/matrix/') && ['GET', 'PATCH'].includes(expected.method)) ||
+      (expected.path.includes('/admin/memberships/plans/') &&
+        expected.method !== 'DELETE' &&
+        (expected.path.includes('{key}') || expected.method === 'POST')) ||
+      (expected.path.includes('/admin/memberships/grants/') && expected.method !== 'GET') ||
+      expected.path.includes('/admin/memberships/grants/{grant_id}/'));
+  if (membershipTag) {
+    assert.match(headers.get('etag'), /^"[\x21\x23-\x7e\x80-\xff]+"$/);
+  } else if (
     teaCreated ||
     (status === 200 &&
       /^\/api\/v2\/(teas|tastings)\/\{id\}\/(sharing\/|state\/)?$/.test(expected.path) &&

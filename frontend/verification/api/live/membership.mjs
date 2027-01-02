@@ -1,0 +1,191 @@
+import { strict as assert } from 'node:assert';
+import { randomUUID } from 'node:crypto';
+import { vendor } from '#verification/api/live/negotiated/cases.mjs';
+
+// Explicit live cases: operation, response, and media are reviewed separately.
+const definitions = [
+  ['plansGet', 'GET', 'admin/memberships/plans/', [200, 403, 406]],
+  ['plansCreate', 'POST', 'admin/memberships/plans/', [201, 400, 403, 409]],
+  ['planGet', 'GET', 'admin/memberships/plans/{key}/', [200, 403, 404]],
+  ['planPatch', 'PATCH', 'admin/memberships/plans/{key}/', [200, 400, 403, 404, 412, 428]],
+  ['planDelete', 'DELETE', 'admin/memberships/plans/{key}/', [204, 400, 403, 404, 409, 412, 428]],
+  ['grantGetAll', 'GET', 'admin/memberships/grants/', [200, 400, 403]],
+  ['grantCreate', 'POST', 'admin/memberships/grants/', [200, 201, 400, 403, 404, 409]],
+  ['grantGet', 'GET', 'admin/memberships/grants/{grant_id}/', [200, 403, 404]],
+  ['grantDelete', 'DELETE', 'admin/memberships/grants/{grant_id}/', [200, 403, 404, 412, 428]],
+  [
+    'grantReplace',
+    'POST',
+    'admin/memberships/grants/{grant_id}/replacement/',
+    [200, 400, 403, 404, 409, 412, 428],
+  ],
+];
+const definitionsCases = Object.fromEntries(
+  definitions.flatMap(([name, method, path, codes]) =>
+    codes.flatMap((code) => {
+      const desc = method + ' /api/v2/' + path + ' ' + code;
+      if (code === 204) return [[name + code, desc]];
+      if (code >= 400) return [[name + code, desc + ' application/problem+json']];
+      return [
+        [name + code, desc],
+        ['vendor-' + name + code, desc + ' ' + vendor],
+      ];
+    }),
+  ),
+);
+export const adminCases = {
+  ...definitionsCases,
+  planGetFree: 'GET /api/v2/admin/memberships/plans/{key}/ 200',
+  planGetLover: 'GET /api/v2/admin/memberships/plans/{key}/ 200',
+  planGetFresh: 'GET /api/v2/admin/memberships/plans/{key}/ 200',
+  grantGetReplacement: 'GET /api/v2/admin/memberships/grants/{grant_id}/ 200',
+};
+const bad = '"expired"';
+const missingId = '00000000-0000-4000-8000-000000000001';
+const when = '2027-01-01T00:00:00Z';
+const headers = { accept: vendor };
+
+export async function membershipAdmin(call, userId) {
+  const planInput = (key, priority) => ({
+    key,
+    name: 'Reviewed plan',
+    priority,
+    benefits: ['premium_wheels'],
+    is_active: true,
+  });
+  const grantInput = (operation_id) => ({
+    identity: userId,
+    plan: 'lover',
+    starts_at: when,
+    ends_at: null,
+    operation_id,
+  });
+  const planId = 'check-' + randomUUID().slice(0, 8);
+  const otherPlan = 'check-' + randomUUID().slice(0, 8);
+  const plan = planInput(planId, 991);
+  const vendorPlan = planInput(otherPlan, 992);
+  const idOptions = { key: planId };
+  const missing = { key: 'missing-' + randomUUID().slice(0, 8), grant_id: missingId };
+  const valid = grantInput(randomUUID());
+  const other = grantInput(randomUUID());
+  // Denials apply to every protected endpoint independently.
+  for (const prefix of [
+    'plansGet',
+    'plansCreate',
+    'planGet',
+    'planPatch',
+    'planDelete',
+    'grantGetAll',
+    'grantCreate',
+    'grantGet',
+    'grantDelete',
+    'grantReplace',
+  ]) {
+    await call(prefix + '403', {
+      ...missing,
+      anonymous: true,
+      body: prefix.includes('Create') ? {} : undefined,
+    });
+  }
+  await call('plansGet406', { accept: 'text/html' });
+  await call('plansGet200');
+  await call('vendor-plansGet200', headers);
+  await call('plansCreate400', { body: {} });
+  const created = await call('plansCreate201', { body: plan, capture: true });
+  await call('vendor-plansCreate201', { ...headers, body: vendorPlan });
+  await call('plansCreate409', { body: plan });
+  await call('planGet404', missing);
+  const found = await call('planGet200', { ...idOptions, capture: true });
+  await call('vendor-planGet200', { ...idOptions, ...headers });
+  await call('planPatch404', { ...missing, body: { name: 'None' }, ifMatch: bad });
+  await call('planPatch428', { ...idOptions, body: { name: 'Renamed' } });
+  await call('planPatch412', { ...idOptions, body: { name: 'Renamed' }, ifMatch: bad });
+  await call('planPatch400', { ...idOptions, body: { priority: -1 }, ifMatch: found.etag });
+  const updated = await call('planPatch200', {
+    ...idOptions,
+    body: { name: 'Renamed' },
+    ifMatch: found.etag,
+    capture: true,
+  });
+  await call('vendor-planPatch200', {
+    ...idOptions,
+    ...headers,
+    body: { name: 'Reviewed plan' },
+    ifMatch: updated.etag,
+  });
+  await call('planDelete404', { ...missing, ifMatch: bad });
+  await call('planDelete428', idOptions);
+  await call('planDelete412', { ...idOptions, ifMatch: bad });
+  const free = await call('planGetFree', { key: 'free', capture: true });
+  await call('planDelete400', { key: 'free', ifMatch: free.etag });
+  const existing = await call('planGetLover', { key: 'lover', capture: true });
+  const issued = await call('grantCreate201', { body: valid, capture: true });
+  await call('vendor-grantCreate201', { ...headers, body: other });
+  const grantId = issued.data.id;
+  await call('grantCreate200', { body: valid });
+  await call('vendor-grantCreate200', { ...headers, body: other });
+  await call('grantCreate400', { body: {} });
+  await call('grantCreate404', { body: { ...grantInput(randomUUID()), plan: 'absent' } });
+  await call('grantCreate409', { body: { ...valid, reason: 'changed' } });
+  await call('grantGetAll400', { query: '?page=0' });
+  await call('grantGetAll200');
+  await call('vendor-grantGetAll200', headers);
+  await call('grantGet404', missing);
+  const detail = await call('grantGet200', { grant_id: grantId, capture: true });
+  await call('vendor-grantGet200', { grant_id: grantId, ...headers });
+  await call('planDelete409', { key: 'lover', ifMatch: existing.etag });
+  await call('grantReplace404', { ...missing, body: {}, ifMatch: bad });
+  await call('grantReplace428', {
+    grant_id: grantId,
+    body: { plan: 'master', starts_at: when, ends_at: null, operation_id: randomUUID() },
+  });
+  await call('grantReplace412', {
+    grant_id: grantId,
+    body: { plan: 'master', starts_at: when, ends_at: null, operation_id: randomUUID() },
+    ifMatch: bad,
+  });
+  await call('grantReplace400', { grant_id: grantId, body: {}, ifMatch: detail.etag });
+  const replacement = {
+    plan: 'master',
+    starts_at: when,
+    ends_at: null,
+    operation_id: randomUUID(),
+  };
+  const revised = await call('grantReplace200', {
+    grant_id: grantId,
+    body: replacement,
+    ifMatch: detail.etag,
+  });
+  await call('vendor-grantReplace200', {
+    grant_id: grantId,
+    ...headers,
+    body: replacement,
+    ifMatch: detail.etag,
+  });
+  await call('grantReplace409', {
+    grant_id: grantId,
+    body: { ...replacement, reason: 'different' },
+    ifMatch: detail.etag,
+  });
+  const replacementId = revised.id;
+  await call('grantDelete404', { ...missing, ifMatch: bad });
+  await call('grantDelete428', { grant_id: replacementId });
+  await call('grantDelete412', { grant_id: replacementId, ifMatch: bad });
+  const beforeDelete = await call('grantGetReplacement', {
+    grant_id: replacementId,
+    capture: true,
+  });
+  const revoked = await call('grantDelete200', {
+    grant_id: replacementId,
+    ifMatch: beforeDelete.etag,
+    capture: true,
+  });
+  await call('vendor-grantDelete200', {
+    grant_id: replacementId,
+    ...headers,
+    ifMatch: revoked.etag,
+  });
+  const fresh = await call('planGetFresh', { ...idOptions, capture: true });
+  await call('planDelete204', { ...idOptions, ifMatch: fresh.etag });
+  assert.ok(created.data.key);
+}

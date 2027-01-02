@@ -182,6 +182,7 @@ export async function exercise(
     seedNotice,
     retire,
     changeAccess,
+    membershipAdmin,
     catalog,
   },
 ) {
@@ -231,6 +232,7 @@ export async function exercise(
     };
     assert.deepEqual((await read('session', label)).user, expected);
     session(await call('vendor-' + label, { accept: vendor }), expected);
+    if (action === 'admin') await membershipAdmin(member.user.id);
   }
 
   // The protected admin fixture cannot exercise ordinary member erasure.

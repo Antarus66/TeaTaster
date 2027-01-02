@@ -1,3 +1,4 @@
+import { adminCases } from '#verification/api/live/membership.mjs';
 import { passwordCases } from '#verification/api/password/cases.mjs';
 import { resourceCases, resourceProbes } from '#verification/api/resources.mjs';
 import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases.mjs';
@@ -63,6 +64,7 @@ function illustratedCases() {
 
 function orderCases() {
   const cases = {
+    ...adminCases,
     'vendor-orderSession': 'GET /api/v2/session/ 200 ' + vendor,
     orderPinned: 'GET /api/v2/wheels/{id}/ 200',
     'vendor-orderPinned': 'GET /api/v2/wheels/{id}/ 200 ' + vendor,

@@ -34,6 +34,7 @@ class MembershipAdminTests(TestCase):
         }
         response = self.client.post(PLANS, data, format="json")
         self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(self.client.post(PLANS, data, format="json").status_code, 409)
         url = PLANS + "friends/"
         tag = self.client.get(url)["ETag"]
         updated = self.client.patch(

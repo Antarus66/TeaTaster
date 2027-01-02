@@ -1,3 +1,4 @@
+import { membershipAdmin } from '#verification/api/live/membership.mjs';
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
@@ -72,10 +73,14 @@ function watchValidators() {
 
 function collector(session, events, results, executions) {
   return async (name, input = {}) => {
-    const { id, token, body, query = '', ifMatch, anonymous, service } = input;
+    const { id, key, grant_id, token, body, query = '', ifMatch, anonymous, service } = input;
     const expected = plan.find((item) => item.name === name);
     const path =
-      expected.path.replace('{id}', id).replace('{token}', encodeURIComponent(token)) + query;
+      expected.path
+        .replace('{id}', id)
+        .replace('{key}', key)
+        .replace('{grant_id}', grant_id)
+        .replace('{token}', encodeURIComponent(token)) + query;
 
     if (expected.outcome === 'protocol') {
       await inspectProtocol(session, expected, path, input);
@@ -141,7 +146,8 @@ function collector(session, events, results, executions) {
 
         if (response.status === 201) {
           const created = expected.media === vendor ? data.data : data;
-          assert.equal(response.headers.get('location'), expected.path + created.id + '/');
+          const target = expected.path.endsWith('/plans/') ? created.key : created.id;
+          assert.equal(response.headers.get('location'), expected.path + target + '/');
         }
 
         if (expected.media === 'application/problem+json') {
@@ -236,6 +242,7 @@ test('disposable Django gateway satisfies the published contract and product beh
         current = 'retired routes';
         retired = await inspectRetired(session, ids, () => databaseSnapshot(project));
       },
+      membershipAdmin: (id) => membershipAdmin(call, id),
       changeAccess: (action, id) =>
         compose(project, [
           'exec',
