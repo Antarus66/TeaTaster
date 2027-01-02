@@ -25,6 +25,7 @@ function memberSession(id = '1063c1a8-a2b7-4ee2-8c94-71fadb8e3441') {
     id,
     name: 'Owner',
     image: null,
+    membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
     premium_styles: false,
     role: 'member',
   };

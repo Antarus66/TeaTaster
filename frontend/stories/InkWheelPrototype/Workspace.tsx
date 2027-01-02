@@ -35,6 +35,7 @@ const member = {
   name: 'Pat',
   role: 'member' as const,
   image: null,
+  membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
   premium_styles: false,
 };
 const tree = new AromaTree(liveDraft.wheel.root);

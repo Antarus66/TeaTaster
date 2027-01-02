@@ -22,6 +22,7 @@ const first: User = {
   id: '1063c1a8-a2b7-4ee2-8c94-71fadb8e3441',
   name: 'First',
   image: null,
+  membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
   premium_styles: false,
   role: 'member',
 };
@@ -101,4 +102,35 @@ test('unresolved and failed sessions conceal the last read and only a confirmed 
   expect(replace).not.toHaveBeenCalled();
   current.rerender(page(null));
   expect(replace).toHaveBeenCalledWith('/');
+});
+
+test('shows membership only with the current account details', async () => {
+  vi.mocked(readAccount).mockResolvedValue(details(first));
+  const context = {
+    user: first,
+    checking: false,
+    failed: false,
+    refresh: vi.fn(),
+    login: vi.fn(),
+    logout: vi.fn(),
+  };
+  const view = render(
+    <SessionContext.Provider value={context}>
+      <AccountPage membership={<span>Tea Lover membership</span>} />
+    </SessionContext.Provider>,
+  );
+  expect(screen.queryByText('Tea Lover membership')).toBeNull();
+  expect(await screen.findByText('Tea Lover membership')).toBeTruthy();
+  view.rerender(
+    <SessionContext.Provider value={{ ...context, checking: true }}>
+      <AccountPage membership={<span>Tea Lover membership</span>} />
+    </SessionContext.Provider>,
+  );
+  expect(screen.queryByText('Tea Lover membership')).toBeNull();
+  view.rerender(
+    <SessionContext.Provider value={{ ...context, failed: true }}>
+      <AccountPage membership={<span>Tea Lover membership</span>} />
+    </SessionContext.Provider>,
+  );
+  expect(screen.queryByText('Tea Lover membership')).toBeNull();
 });

@@ -44,6 +44,7 @@ function adapt(node: Node, color: string): RawAroma {
 const user = {
   id: 'member',
   name: 'Pat',
+  membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
   premium_styles: false,
   role: 'member' as const,
   image: null,
@@ -255,7 +256,22 @@ export function LiveFixture({
                 [FEATURE_FLAGS.PREMIUM_WHEELS]: premiumEnabled,
                 [FEATURE_FLAGS.TASTING_STYLES]: !failed && stylesEnabled,
               },
-        user: draft.owner === 'guest' ? null : { ...user, premium_styles: granted },
+        user:
+          draft.owner === 'guest'
+            ? null
+            : {
+                ...user,
+                membership: granted
+                  ? {
+                      key: 'lover',
+                      name: 'Tea Lover',
+                      benefits: ['premium_wheels'],
+                      ends_at: null,
+                      fallback: null,
+                    }
+                  : user.membership,
+                premium_styles: granted,
+              },
         failed,
         login: openDialog,
         logout: noop,

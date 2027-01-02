@@ -11,3 +11,5 @@ export {
   type GrantRow,
   type GrantsTableProps,
 } from '@/features/memberships/components/GrantsTable/GrantsTable';
+
+export { CurrentMembership } from '@/features/memberships/components/CurrentMembership/CurrentMembership';

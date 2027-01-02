@@ -192,7 +192,20 @@ function Example({ access }: { access: 'public' | 'member' | 'guest' }) {
       value={{
         user:
           access === 'member'
-            ? { id: 'preview', name: 'Pat', premium_styles: false, role: 'member', image: null }
+            ? {
+                id: 'preview',
+                name: 'Pat',
+                membership: {
+                  key: 'free',
+                  name: 'Free',
+                  benefits: [],
+                  ends_at: null,
+                  fallback: null,
+                },
+                premium_styles: false,
+                role: 'member',
+                image: null,
+              }
             : null,
         offeredProviders: access === 'guest' ? guestProviders : [],
         failed: false,

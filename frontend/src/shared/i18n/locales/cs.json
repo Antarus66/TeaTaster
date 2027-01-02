@@ -632,5 +632,14 @@
     "signInMethod": "E-mail a heslo",
     "confirmPassword": "Potvrdit heslo",
     "loading": "Načítání…"
+  },
+  "membership": {
+    "title": "Členství",
+    "until": "Přístup do {{date}}",
+    "lifetime": "Doživotní členství",
+    "fallback": "Poté bude váš plán {{plan}}.",
+    "premiumWheels": "Prémiová kola",
+    "unavailable": "Informace o členství nejsou dostupné. Zkuste obnovení.",
+    "free": "Bezplatný plán"
   }
 }

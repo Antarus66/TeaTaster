@@ -632,5 +632,14 @@
     "signInMethod": "Email and password",
     "confirmPassword": "Confirm password",
     "loading": "Loading…"
+  },
+  "membership": {
+    "title": "Membership",
+    "until": "Access until {{date}}",
+    "lifetime": "Lifetime membership",
+    "fallback": "After that, your plan will be {{plan}}.",
+    "premiumWheels": "Premium wheels",
+    "unavailable": "Membership is unavailable. Try refreshing.",
+    "free": "Free plan"
   }
 }

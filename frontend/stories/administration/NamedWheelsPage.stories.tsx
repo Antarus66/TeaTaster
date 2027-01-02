@@ -19,6 +19,13 @@ const user = {
   name: 'Alex Novak',
   image: null,
   role: 'admin',
+  membership: {
+    key: 'free',
+    name: 'Free',
+    benefits: [] as string[],
+    ends_at: null,
+    fallback: null,
+  },
   premium_styles: false,
 } as const;
 const noop = () => {};

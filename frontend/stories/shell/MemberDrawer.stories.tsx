@@ -20,6 +20,13 @@ function MemberDrawer({
     name: session === 'missing' ? '' : session === 'long' ? 'Олександр'.repeat(12) : 'Alex Novak',
     email: session === 'long' ? 'alex'.repeat(22) + '@example.invalid' : undefined,
     image: null,
+    membership: {
+      key: 'free',
+      name: 'Free',
+      benefits: [] as string[],
+      ends_at: null,
+      fallback: null,
+    },
     premium_styles: false,
     role: session === 'admin' ? 'admin' : 'member',
   } as const;

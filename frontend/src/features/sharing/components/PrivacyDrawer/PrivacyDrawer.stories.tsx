@@ -25,7 +25,14 @@ function PrivacyExample({ state }: { state: State }) {
   const guest = state === 'guest';
   const user = guest
     ? null
-    : { id: '1', name: 'Pat', premium_styles: false, role: 'member' as const, image: null };
+    : {
+        id: '1',
+        name: 'Pat',
+        membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+        premium_styles: false,
+        role: 'member' as const,
+        image: null,
+      };
   const failed = useRef(state === 'error');
   const forget = useRef(false);
   const sequence = useRef(1);

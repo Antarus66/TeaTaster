@@ -19,6 +19,13 @@ const user = {
   id: '1063c1a8-a2b7-4ee2-8c94-71fadb8e3441',
   name: 'Owner',
   image: null,
+  membership: {
+    key: 'free',
+    name: 'Free',
+    benefits: [] as string[],
+    ends_at: null,
+    fallback: null,
+  },
   premium_styles: false,
   role: 'member',
 } as const;
@@ -55,7 +62,20 @@ test('session accepts an explicit guest, member and admin through the shared cli
   for (const data of [
     guest,
     session,
-    { ...session, user: { ...user, premium_styles: true } },
+    {
+      ...session,
+      user: {
+        ...user,
+        membership: {
+          key: 'lover',
+          name: 'Tea Lover',
+          benefits: ['premium_wheels'],
+          ends_at: null,
+          fallback: null,
+        },
+        premium_styles: true,
+      },
+    },
     { ...session, user: { ...user, role: 'admin' } },
   ]) {
     request.mockResolvedValueOnce(response(data));

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
 
 import { Input } from '@/design-system';
@@ -11,7 +11,13 @@ import { useSession } from '@/features/account/hooks/useSession';
 import { useTermsReview } from '@/features/account/hooks/contexts/termsReviewContext';
 import { accountAccess } from '@/features/account/services/accountAccess';
 
-export function AccountPage({ resume }: { resume?: () => void }) {
+export function AccountPage({
+  resume,
+  membership,
+}: {
+  resume?: () => void;
+  membership?: ReactNode;
+}) {
   const router = useRouter();
   const review = useTermsReview();
   const { user, failed, checking, refresh, erased, onAccountErased } = useSession();
@@ -43,6 +49,7 @@ export function AccountPage({ resume }: { resume?: () => void }) {
       <AccountPanel
         key={owner?.id}
         state={state}
+        membership={membership}
         refresh={refresh}
         erased={onAccountErased}
         action={owner ? { label: destination, run: navigate } : undefined}

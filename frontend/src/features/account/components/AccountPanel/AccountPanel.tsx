@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -186,7 +186,9 @@ export function AccountPanel({
   refresh,
   erased,
   action,
+  membership,
 }: {
+  membership?: ReactNode;
   state: AccountState;
   refresh: () => void;
   erased?: () => void;
@@ -211,6 +213,7 @@ export function AccountPanel({
         </div>
         {state.kind === 'ready' && (
           <>
+            {membership}
             <Details {...state.access.details} />
             <Actions access={state.access} refresh={refresh} erased={erased} />
           </>
