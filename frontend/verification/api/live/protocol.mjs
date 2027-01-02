@@ -24,6 +24,10 @@ export function checkResponse(expected, response) {
   }
 
   const teaCreated = status === 201 && expected.path === '/api/v2/teas/';
+  const invitationDetail =
+    status === 200 &&
+    expected.path === '/api/v2/admin/memberships/invitations/{invitation_id}/' &&
+    ['GET', 'PATCH'].includes(expected.method);
 
   const membershipTag =
     expected.status < 300 &&
@@ -38,6 +42,7 @@ export function checkResponse(expected, response) {
     assert.match(headers.get('etag'), /^"[\x21\x23-\x7e\x80-\xff]+"$/);
   } else if (
     teaCreated ||
+    invitationDetail ||
     (status === 200 &&
       /^\/api\/v2\/(teas|tastings)\/\{id\}\/(sharing\/|state\/)?$/.test(expected.path) &&
       expected.method !== 'OPTIONS')

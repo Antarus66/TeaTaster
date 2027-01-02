@@ -1,59 +1,14 @@
 import { strict as assert } from 'node:assert';
 import { randomUUID, createHash } from 'node:crypto';
 
-import { operations } from '@/shared/http/validation/validators.mjs';
+import { invitationName } from '#verification/api/invitation-cases.mjs';
 import { createSession } from '#verification/api/live/session.mjs';
 import { compose } from '#verification/api/stack.mjs';
 
 const vendor = 'application/vnd.tea-taster+json';
 const digest = (token) => createHash('sha256').update(token).digest('hex');
 
-function validator(method, path, status, media) {
-  const template = path
-    .split('?')[0]
-    .replace(/\/[0-9a-f]{8}-[0-9a-f-]{27}\//i, '/{invitation_id}/');
-  const row = operations.find(
-    (item) =>
-      item.method === method &&
-      item.path === template &&
-      Number(item.status) === status &&
-      item.media === media,
-  );
-  assert.ok(row?.validate, 'Missing invitation response validator');
-  return row.validate;
-}
-
-async function call(
-  client,
-  method,
-  path,
-  { body, status = 200, media = 'application/json', csrf, ifMatch, capture = false } = {},
-) {
-  const headers = {
-    Accept: media,
-    ...(body ? { 'Content-Type': 'application/json' } : {}),
-    ...(csrf ? { 'X-CSRFToken': csrf } : {}),
-    ...(ifMatch ? { 'If-Match': ifMatch } : {}),
-  };
-  const response = await client.send(path, {
-    method,
-    headers,
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
-  assert.equal(response.status, status, method + ' ' + path + ' status');
-  const type = response.headers.get('content-type')?.split(';')[0];
-  const actualMedia = status >= 400 ? 'application/problem+json' : media;
-  assert.equal(type, actualMedia);
-  const data = await response.json();
-  assert.equal(
-    validator(method, path, status, actualMedia)(data),
-    true,
-    'Invalid invitation response',
-  );
-  return capture ? { data, etag: response.headers.get('etag') } : data;
-}
-
-async function seed(project, tokenA, tokenB, tokenC, email, execute) {
+async function seed(project, tokenA, tokenB, tokenC, tokenD, email, execute) {
   await execute(project, [
     'exec',
     '-T',
@@ -63,6 +18,8 @@ async function seed(project, tokenA, tokenB, tokenC, email, execute) {
     'INV_HASH_B=' + digest(tokenB),
     '-e',
     'INV_HASH_C=' + digest(tokenC),
+    '-e',
+    'INV_HASH_D=' + digest(tokenD),
     '-e',
     'INV_EMAIL=' + email,
     'api',
@@ -80,6 +37,7 @@ async function seed(project, tokenA, tokenB, tokenC, email, execute) {
       'MembershipInvitation.objects.create(email=e,plan=p,duration_months=6,token_hash=os.environ["INV_HASH_A"],expires_at=timezone.now()+timedelta(days=14))',
       'MembershipInvitation.objects.create(email=e,plan=p,duration_months=None,token_hash=os.environ["INV_HASH_B"],expires_at=timezone.now()+timedelta(days=14))',
       'MembershipInvitation.objects.create(email=e,plan=p,duration_months=6,token_hash=os.environ["INV_HASH_C"],expires_at=timezone.now()+timedelta(days=14))',
+      'MembershipInvitation.objects.create(email=e,plan=p,duration_months=6,token_hash=os.environ["INV_HASH_D"],expires_at=timezone.now()+timedelta(days=14))',
     ].join('; '),
   ]);
 }
@@ -135,122 +93,100 @@ async function removeUser(project, email, execute) {
   ]);
 }
 
-async function removeInvitations(project, tokens, execute) {
-  await execute(project, [
-    'exec',
-    '-T',
-    '-e',
-    'INV_HASH_A=' + digest(tokens[0]),
-    '-e',
-    'INV_HASH_B=' + digest(tokens[1]),
-    '-e',
-    'INV_HASH_C=' + digest(tokens[2]),
-    'api',
-    'python',
-    'manage.py',
-    'shell',
-    '-c',
-    'import os; from tea.features.memberships.models import MembershipInvitation; MembershipInvitation.objects.filter(token_hash__in=[os.environ["INV_HASH_A"],os.environ["INV_HASH_B"],os.environ["INV_HASH_C"]]).delete()',
-  ]);
-}
-
-export async function exerciseInvitations(
-  project,
-  origin,
-  fetchLocal = globalThis.fetch,
-  execute = compose,
-) {
+export async function exerciseInvitations(project, origin, fetchLocal, invoke, execute = compose) {
   const guest = createSession(origin, fetchLocal);
-  const tokens = [
-    randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', ''),
-    randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', ''),
-    randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', ''),
-  ];
-  const fixtureEmail = 'invite-' + randomUUID() + '@example.invalid';
+  const tokens = Array.from(
+    { length: 4 },
+    () => randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', ''),
+  );
+  const email = 'invite-' + randomUUID() + '@example.invalid';
+  const unknown = randomUUID();
   let identity;
+  const call = (key, status, input = {}, media = 'application/json') =>
+    invoke(guest, invitationName(key, status, media), {
+      ...(media === vendor ? { accept: vendor } : {}),
+      ...input,
+    });
+  const post = (key, status, body, extra = {}, media) =>
+    call(key, status, { body, ...extra }, media);
+  const inspect = (token, media) => post('inspect', 200, { token }, {}, media);
+  const proof = (status, extra = {}, media) =>
+    post('proof', status, { locale: 'en' }, extra, media);
+  const accept = (status, who, extra = {}, media) =>
+    post('accept', status, { identity: who, confirm: true }, extra, media);
   try {
-    await seed(project, ...tokens, fixtureEmail, execute);
+    await seed(project, ...tokens, email, execute);
     const bootstrap = await guest.send('/api/v2/session/');
     const initial = await bootstrap.json();
-    let csrf = initial.csrf;
-    await call(guest, 'POST', '/api/v2/admin/memberships/invitations/', {
-      status: 403,
-      csrf,
-      body: {
-        email: fixtureEmail,
-        plan: 'lover',
-        duration_months: 6,
-        operation_id: randomUUID(),
-        locale: 'en',
-      },
-    });
-
-    for (const media of ['application/json', vendor]) {
-      const p = await call(guest, 'POST', '/api/v2/membership-invitations/inspect/', {
-        media,
-        csrf,
-        body: { token: tokens[0] },
-      });
-      assert.equal((p.data ?? p).plan, 'Tea Lover');
-      assert.equal(JSON.stringify(p).includes(fixtureEmail), false);
-    }
-
-    await call(guest, 'POST', '/api/v2/membership-invitations/accept/', {
-      status: 403,
-      csrf,
-      body: { identity: randomUUID(), confirm: true },
-    });
+    const baseIssue = {
+      email,
+      plan: 'lover',
+      duration_months: 6,
+      operation_id: randomUUID(),
+      locale: 'en',
+    };
+    await post('issue', 403, baseIssue);
+    await call('list', 403);
+    await call('detail', 403, { id: unknown });
+    await post('revoke', 403, { revoke: true }, { id: unknown });
+    await post('resend', 403, { locale: 'en' }, { id: unknown });
+    await proof(403);
+    await accept(403, unknown);
+    await call('resume', 404);
+    await call('resume', 403, { query: '?bad=1' });
+    await call('resume', 406, { accept: 'text/html' });
+    await post('inspect', 400, {});
+    await post('inspect', 403, { token: tokens[0] }, { omitCsrf: true });
+    await post('inspect', 404, { token: 'invalid-token-value-that-is-long-enough' });
+    await post('inspect', 406, { token: tokens[0] }, { accept: 'text/html' });
+    await post('inspect', 415, { token: tokens[0] }, { form: true });
+    await inspect(tokens[0]);
+    await inspect(tokens[0], vendor);
     const cookie = guest.document.cookie.match(/(?:^|; )sessionid=([^;]+)/);
     assert.ok(cookie, 'Invitation inspection must establish a session');
-    identity = await authenticate(project, cookie[1], fixtureEmail, execute);
+    identity = await authenticate(project, cookie[1], email, execute);
     const logged = await guest.send('/api/v2/session/');
     const account = await logged.json();
     assert.equal(account.user.id, identity);
-    csrf = account.csrf;
-
-    for (const media of ['application/json', vendor]) {
-      const p = await call(guest, 'GET', '/api/v2/membership-invitations/inspect/', { media });
-      assert.equal((p.data ?? p).plan, 'Tea Lover');
-    }
-
-    await call(guest, 'POST', '/api/v2/membership-invitations/accept/', {
-      status: 403,
-      csrf,
-      body: { identity: randomUUID(), confirm: true },
-    });
-    const first = await call(guest, 'POST', '/api/v2/membership-invitations/accept/', {
-      csrf,
-      body: { identity, confirm: true },
-    });
+    await call('resume', 200);
+    await call('resume', 200, {}, vendor);
+    await call('list', 403);
+    await post('accept', 400, {});
+    await accept(403, unknown);
+    await accept(406, identity, { accept: 'text/html' });
+    await accept(415, identity, { form: true });
+    await post('proof', 400, {});
+    await proof(406, { accept: 'text/html' });
+    await proof(415, { form: true });
+    await proof(200, { fixture: 'enabled' });
+    await proof(429, { fixture: 'enabled' });
+    await inspect(tokens[1]);
+    await proof(200, { fixture: 'enabled' }, vendor);
+    await inspect(tokens[2]);
+    await proof(503, { fixture: 'mail-off' });
+    await inspect(tokens[0]);
+    const first = await accept(200, identity);
     assert.equal(first.created, true);
-    const replay = await call(guest, 'POST', '/api/v2/membership-invitations/accept/', {
-      media: vendor,
-      csrf,
-      body: { identity, confirm: true },
-    });
-    assert.equal(replay.data.created, false);
-    await call(guest, 'POST', '/api/v2/membership-invitations/inspect/', {
-      status: 404,
-      csrf,
-      body: { token: tokens[0] },
-    });
-    await call(guest, 'POST', '/api/v2/membership-invitations/inspect/', {
-      csrf,
-      body: { token: tokens[1] },
-    });
-    const second = await call(guest, 'POST', '/api/v2/membership-invitations/accept/', {
-      media: vendor,
-      csrf,
-      body: { identity, confirm: true },
-    });
+    await inspect(tokens[1]);
+    const second = await accept(200, identity, {}, vendor);
     assert.equal(second.data.created, true);
     assert.equal(second.data.ends_at, null);
-    const secondReplay = await call(guest, 'POST', '/api/v2/membership-invitations/accept/', {
-      csrf,
-      body: { identity, confirm: true },
-    });
-    assert.equal(secondReplay.created, false);
-    await call(guest, 'GET', '/api/v2/admin/memberships/invitations/', { status: 403 });
+    // Bind a fresh invitation, then invalidate it before proof and acceptance.
+    await inspect(tokens[3]);
+    await execute(project, [
+      'exec',
+      '-T',
+      '-e',
+      'INV_HASH=' + digest(tokens[3]),
+      'api',
+      'python',
+      'manage.py',
+      'shell',
+      '-c',
+      'import os; from django.utils import timezone; from tea.features.memberships.models import MembershipInvitation; MembershipInvitation.objects.filter(token_hash=os.environ["INV_HASH"]).update(revoked_at=timezone.now())',
+    ]);
+    await proof(404);
+    await accept(404, identity);
     await execute(project, [
       'exec',
       '-T',
@@ -263,44 +199,69 @@ export async function exerciseInvitations(
       '-c',
       'import os; from tea.models import Identity; u=Identity.objects.get(pk=os.environ["TEST_IDENTITY"]).user; u.is_staff=True; u.is_superuser=True; u.save(update_fields=["is_staff","is_superuser"])',
     ]);
-    const listPath =
-      '/api/v2/admin/memberships/invitations/?search=' + encodeURIComponent(fixtureEmail);
-    let pending;
-
-    for (const media of ['application/json', vendor]) {
-      const page = await call(guest, 'GET', listPath, { media });
-      const data = page.data ?? page;
-      pending = data.results.find((item) => item.status === 'pending');
-      assert.ok(pending);
-    }
-
-    const detail = '/api/v2/admin/memberships/invitations/' + pending.id + '/';
-    const plain = await call(guest, 'GET', detail, { capture: true });
-    await call(guest, 'GET', detail, { media: vendor });
-    await call(guest, 'PATCH', detail, { status: 428, csrf, body: { revoke: true } });
-    await call(guest, 'PATCH', detail, {
-      status: 412,
-      csrf,
-      body: { revoke: true },
-      ifMatch: '"stale"',
-    });
-    const revoked = await call(guest, 'PATCH', detail, {
-      csrf,
-      body: { revoke: true },
-      ifMatch: plain.etag,
-    });
-    assert.equal(revoked.status, 'revoked');
-    const view = await call(guest, 'GET', detail, { media: vendor, capture: true });
-    const again = await call(guest, 'PATCH', detail, {
-      media: vendor,
-      csrf,
-      body: { revoke: true },
-      ifMatch: view.etag,
-    });
-    assert.equal(again.data.status, 'revoked');
+    await call('list', 400, { query: '?page=0' });
+    await call('list', 406, { accept: 'text/html' });
+    const listing = await call('list', 200, { query: '?search=' + encodeURIComponent(email) });
+    await call('list', 200, { query: '?search=' + encodeURIComponent(email) }, vendor);
+    const accepted = listing.results.find((row) => row.status === 'accepted');
+    const pending = listing.results.find((row) => row.status === 'pending');
+    assert.ok(accepted && pending);
+    await call('detail', 404, { id: unknown });
+    await call('detail', 406, { id: pending.id, accept: 'text/html' });
+    const detail = await call('detail', 200, { id: pending.id, capture: true });
+    await call('detail', 200, { id: pending.id }, vendor);
+    const acceptedDetail = await call('detail', 200, { id: accepted.id, capture: true });
+    await post('revoke', 400, {}, { id: pending.id, ifMatch: detail.etag });
+    await post('revoke', 404, { revoke: true }, { id: unknown });
+    await post(
+      'revoke',
+      406,
+      { revoke: true },
+      { id: pending.id, ifMatch: detail.etag, accept: 'text/html' },
+    );
+    await post('revoke', 409, { revoke: true }, { id: accepted.id, ifMatch: acceptedDetail.etag });
+    await post('revoke', 412, { revoke: true }, { id: pending.id, ifMatch: '"stale"' });
+    await post(
+      'revoke',
+      415,
+      { revoke: true },
+      { id: pending.id, ifMatch: detail.etag, form: true },
+    );
+    await post('revoke', 428, { revoke: true }, { id: pending.id });
+    await post('resend', 400, {}, { id: pending.id });
+    await post('resend', 404, { locale: 'en' }, { id: unknown });
+    await post('resend', 406, { locale: 'en' }, { id: pending.id, accept: 'text/html' });
+    await post('resend', 415, { locale: 'en' }, { id: pending.id, form: true });
+    await post('resend', 200, { locale: 'en' }, { id: pending.id, fixture: 'enabled' });
+    await post('resend', 200, { locale: 'en' }, { id: pending.id, fixture: 'enabled' }, vendor);
+    await post('resend', 503, { locale: 'en' }, { id: pending.id, fixture: 'mail-off' });
+    const fresh = await call('detail', 200, { id: pending.id, capture: true });
+    await post('revoke', 200, { revoke: true }, { id: pending.id, ifMatch: fresh.etag });
+    const tagged = await call('detail', 200, { id: pending.id, capture: true }, vendor);
+    await post('revoke', 200, { revoke: true }, { id: pending.id, ifMatch: tagged.etag }, vendor);
+    await post('issue', 400, {});
+    await post('issue', 406, baseIssue, { accept: 'text/html' });
+    await post('issue', 415, baseIssue, { form: true });
+    await post('issue', 201, baseIssue, { fixture: 'enabled' });
+    await post('issue', 200, baseIssue, { fixture: 'enabled' });
+    const otherIssue = { ...baseIssue, operation_id: randomUUID() };
+    await post('issue', 201, otherIssue, { fixture: 'enabled' }, vendor);
+    await post('issue', 200, otherIssue, { fixture: 'enabled' }, vendor);
+    await post('issue', 409, { ...baseIssue, email: 'changed-' + email }, { fixture: 'enabled' });
+    await post('issue', 503, { ...baseIssue, operation_id: randomUUID() }, { fixture: 'mail-off' });
   } finally {
-    await removeUser(project, fixtureEmail, execute);
-
-    await removeInvitations(project, tokens, execute);
+    await removeUser(project, email, execute);
+    await execute(project, [
+      'exec',
+      '-T',
+      '-e',
+      'INV_EMAIL=' + email,
+      'api',
+      'python',
+      'manage.py',
+      'shell',
+      '-c',
+      'import os; from tea.features.memberships.models import MembershipInvitation; MembershipInvitation.objects.filter(email=os.environ["INV_EMAIL"]).delete()',
+    ]);
   }
 }

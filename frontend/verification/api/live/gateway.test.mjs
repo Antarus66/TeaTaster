@@ -81,6 +81,7 @@ function collector(session, events, results, executions) {
         .replace('{id}', id)
         .replace('{key}', key)
         .replace('{grant_id}', grant_id)
+        .replace('{invitation_id}', id)
         .replace('{token}', encodeURIComponent(token)) + query;
 
     if (expected.outcome === 'protocol') {
@@ -238,8 +239,12 @@ test('disposable Django gateway satisfies the published contract and product beh
   try {
     let retired;
     current = 'membership invitation scenarios';
-    await exerciseInvitations(project, origin, fetchLocal);
-    executions();
+    await exerciseInvitations(project, origin, fetchLocal, (selected, name, input) => {
+      current = name;
+      vi.stubGlobal('document', selected.document);
+      return collector(selected, events, results, executions)(name, input);
+    });
+    vi.stubGlobal('document', session.document);
     await exercise(call, session.login, {
       project,
       retire: async (ids) => {

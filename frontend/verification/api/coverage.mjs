@@ -1,4 +1,5 @@
 import { adminCases } from '#verification/api/live/membership.mjs';
+import { invitationCoverage } from '#verification/api/invitation-cases.mjs';
 import { passwordCases } from '#verification/api/password/cases.mjs';
 import { resourceCases, resourceProbes } from '#verification/api/resources.mjs';
 import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases.mjs';
@@ -161,6 +162,7 @@ const cases = {
   ready: 'GET /api/v1/ready/ 200',
   outage: 'GET /api/v1/ready/ 503',
   ...passwordCases(),
+  ...invitationCoverage(),
 };
 
 export function operationPath(path) {
