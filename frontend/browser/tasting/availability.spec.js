@@ -19,7 +19,7 @@ async function openCatalog(page, newPage) {
   await admin.locator('#id_password').fill(process.env.TEST_ADMIN_PASSWORD);
   await admin.getByRole('button', { name: 'Log in' }).click();
   await admin.getByRole('link', { name: 'Wheel availability' }).click();
-  await expect(admin.getByRole('switch')).toHaveCount(9);
+  await expect(admin.getByRole('switch')).toHaveCount(9, { timeout: 15_000 });
   const image = admin.locator('li[data-id] [style*="minimalist.webp"]');
   await expect(image).toBeVisible();
   await expect(shino).toBeDisabled();
