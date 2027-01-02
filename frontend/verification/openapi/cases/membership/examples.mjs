@@ -48,10 +48,15 @@ const routes = [
 
 function invalid(body) {
   if (Array.isArray(body)) return { values: [[{}]], paths: ['/0/benefits'] };
+
   if ('has_more' in body) return { values: [{ ...body, has_more: 'yes' }], paths: ['/has_more'] };
+
   if ('results' in body) return { values: [{ ...body, total: 'many' }], paths: ['/total'] };
+
   if ('features' in body) return { values: [{ ...body, features: [4] }], paths: ['/features/0'] };
+
   if ('identity' in body) return { values: [{ ...body, version: 'one' }], paths: ['/version'] };
+
   return { values: [{ ...body, key: 1 }], paths: ['/key'] };
 }
 const successes = routes.map(([method, path, body, , status = 200]) => {
@@ -61,7 +66,9 @@ const successes = routes.map(([method, path, body, , status = 200]) => {
     status: String(status),
     media: status === 204 ? null : 'application/json',
   };
+
   if (status === 204) return row;
+
   const bad = invalid(body);
   return { ...row, valid: [body], invalid: bad.values, invalidPaths: bad.paths };
 });

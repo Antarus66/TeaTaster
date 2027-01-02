@@ -103,6 +103,7 @@ def discovery(data, pending=False, password_review=False, invitation=False):
                 "membership-plans": route("membership-plans"),
                 "membership-matrix": route("membership-matrix"),
                 "membership-grants": route("membership-grants"),
+                "membership-invitations": route("membership-invitation-issue"),
             }
         )
     if invitation:
