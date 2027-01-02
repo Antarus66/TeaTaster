@@ -40,6 +40,8 @@ async function erase(page, origin) {
   assert.equal((await response).status(), 204);
 }
 
+let stage = 'gateway preflight';
+
 async function verify() {
   const baseURL = process.env.BASE_URL;
   const gateway = new URL(baseURL);
@@ -50,11 +52,13 @@ async function verify() {
   const browser = await chromium.launch();
 
   try {
+    stage = 'isolated registration and sharing';
     const concurrent = Number(process.env.TEA_LOCAL_JOURNEY_WORKERS) > 1;
     const [first, second] = concurrent
       ? await Promise.all([account(browser, baseURL), account(browser, baseURL)])
       : [await account(browser, baseURL), await account(browser, baseURL)];
     assert.ok(first.owner !== second.owner, 'Same provider must create separate accounts');
+    stage = 'reauthentication and private access';
     const reconnect = await browser.newContext({ baseURL });
     await isolateContext(reconnect, baseURL, first.namespace);
     const page = await reconnect.newPage();
@@ -62,6 +66,7 @@ async function verify() {
     await login(page);
     assert.ok((await read(page, 'session/')).user.id === first.owner, 'Identity changed');
     assert.equal((await readResponse(page, 'tastings/' + second.tasting.id + '/')).status(), 404);
+    stage = 'erasure and grant isolation';
     await erase(page, gateway.origin);
     await expect(second.page.getByLabel('Profile menu')).toBeVisible();
     assert.ok(
@@ -88,6 +93,6 @@ async function verify() {
 }
 
 verify().catch(() => {
-  console.error('Concurrent gateway identity check failed');
+  console.error('Concurrent gateway identity check failed during ' + stage);
   process.exitCode = 1;
 });
