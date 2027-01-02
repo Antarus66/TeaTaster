@@ -52,3 +52,24 @@ it('keeps Shino categories passive above 620px and restores focus after compact 
   expect(document.activeElement?.getAttribute('data-id')).toBe(id);
   expect(pick).not.toHaveBeenCalled();
 });
+
+it('opens one editor for a compact aroma and commits each digit once', () => {
+  const change = vi.fn();
+  const pick = vi.fn();
+  const view = render(
+    <AppearanceContext.Provider value={{ style: 'shino' }}>
+      <ShelfScope>
+        <AromaCircle width={620} aromaTree={shinoTree} onPick={pick} intensity={{ change }} />
+        <ShinoShelf />
+      </ShelfScope>
+    </AppearanceContext.Provider>,
+  );
+  fireEvent.click(view.container.querySelector('[data-tier=group]')!);
+  const note = view.container.querySelector<HTMLButtonElement>('[data-list-note]')!;
+  fireEvent.click(note);
+  expect(pick).toHaveBeenCalledTimes(1);
+  expect(view.getAllByRole('slider')).toHaveLength(1);
+  fireEvent.keyDown(note, { key: '3' });
+  expect(change).toHaveBeenCalledTimes(1);
+  expect(change).toHaveBeenCalledWith(note.dataset.id, 3);
+});

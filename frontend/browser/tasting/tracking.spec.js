@@ -16,6 +16,7 @@ test('staged matrix, cancel, corrections and re-enable', async ({ page }) => {
   await page.locator('[data-tier=family][aria-label="Bright fruit"]').press('Enter');
   const lemon = page.getByRole('button', { name: 'Lemon', exact: true });
   await lemon.press('Enter');
+  await page.getByRole('slider').press('Escape');
   await track.click();
   await page.getByLabel('Lemon 3', { exact: true }).check();
   await page.getByText('Cancel').click();
@@ -255,10 +256,13 @@ test('repeat, toggle and remove a different infusion in a fixed tray', async ({ 
   await input.fill('3');
   await input.press('Enter');
   await pick();
-  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();
+  const current = page.getByLabel('Remove Lemon · Infusion 3', { exact: true });
+  await expect(current).toBeVisible();
+  await page.getByRole('slider').press('Escape');
   await pick();
-  await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toHaveCount(0);
-  await pick();
+  await expect(page.getByRole('slider')).toBeVisible();
+  await expect(current).toBeVisible();
+  await page.getByRole('slider').press('Escape');
   await page.locator('.tray .disclose').click();
   await page.getByLabel('Remove Lemon · Infusion 1', { exact: true }).click();
   await expect(page.getByLabel('Remove Lemon · Infusion 3', { exact: true })).toBeVisible();

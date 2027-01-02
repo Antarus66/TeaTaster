@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { Aroma } from '@/shared/models/wheel';
+import type { Intensity } from '@/design-system/contracts';
 import { useState } from 'react';
 import { expect, fireEvent } from 'storybook/test';
 
@@ -9,7 +10,21 @@ import { FamilyBrowser } from '@/design-system/organisms/FamilyBrowser/FamilyBro
 import { FlowingProvider } from '@/design-system/organisms/FamilyBrowser/FlowingProvider';
 import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
-function Sample({ review = false }: { review?: boolean }) {
+function Sample({ review = false, strength = false }: { review?: boolean; strength?: boolean }) {
+  const [values, setValues] = useState<Record<string, Intensity>>({ lemon: 3 });
+  function change(id: string, value?: Intensity) {
+    setValues((current) => {
+      const next = { ...current };
+
+      if (value) next[id] = value;
+      else delete next[id];
+
+      return next;
+    });
+  }
+  function pick(note: Aroma) {
+    set((ids) => (ids.includes(note.id) ? ids : [...ids, note.id]));
+  }
   const [picked, set] = useState(['sample-3-9', 'lemon']);
   const toggle = (note: Aroma) =>
     set((ids) => (ids.includes(note.id) ? ids.filter((id) => id !== note.id) : [...ids, note.id]));
@@ -23,7 +38,12 @@ function Sample({ review = false }: { review?: boolean }) {
           selected={picked}
           onPick={review ? undefined : toggle}
         />
-        <FamilyBrowser tree={flowingTree} selected={picked} onPick={review ? undefined : toggle} />
+        <FamilyBrowser
+          tree={flowingTree}
+          selected={picked}
+          onPick={review ? undefined : strength ? pick : toggle}
+          intensity={strength ? { values, change } : undefined}
+        />
       </FlowingProvider>
     </AppearanceContext.Provider>
   );
@@ -53,3 +73,12 @@ export const Compact: Story = {
   play: open,
 };
 export const Review: Story = { args: { review: true }, globals: { locale: 'cs' }, play: open };
+
+export const StrengthOnPick: Story = {
+  args: { strength: true },
+  play: async (context) => {
+    await open(context);
+    await context.userEvent.click(context.canvas.getByRole('button', { name: 'Pear' }));
+    await expect(document.querySelector('[data-intensity-popup] input')).toHaveValue('4');
+  },
+};

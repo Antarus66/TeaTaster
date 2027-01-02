@@ -23,17 +23,30 @@ async function example(page) {
   await trigger(page).press('Enter');
   const gallery = page.getByRole('dialog');
   await gallery.locator('[data-style=brush]').press('Enter');
-  await expect(gallery.locator('[data-print=brush]')).toBeVisible();
-  await expect(gallery.locator('canvas,input,[data-artwork]')).toHaveCount(0);
-  const still = gallery.getByRole('img');
-  await still.evaluate((image) => image.decode());
-  await expect(still).toHaveAttribute('src', /dian-hong-v1\/en\/tower\/brush.webp$/);
-  await expect(gallery.getByText('Yunnan Dian Hong · Eight sample infusions')).toBeVisible();
-  await expect(gallery.locator('..')).toHaveCSS('opacity', '1');
-  const image = await still.screenshot({ animations: 'disabled' });
+  const wheel = gallery.getByRole('tab', { name: 'Full wheel', exact: true });
+  await expect(wheel).toHaveAttribute('aria-selected', 'true');
+  await expect(gallery.locator('[data-sample]')).toHaveCount(0);
+  await expect(gallery.getByText('Yunnan Dian Hong · Eight sample infusions')).toHaveCount(0);
+  const art = gallery.locator('svg[data-artwork=ink]');
+  await expect(art.locator('[data-ring=outer]')).toHaveCount(128);
+  await expect(art.locator('[data-ink-bands] [data-category]')).toHaveCount(32);
+  const sample = await art
+    .locator('[data-ring=outer]')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => [node.getAttribute('aria-label'), node.getAttribute('aria-pressed')]),
+    );
+  await gallery.getByRole('tab', { name: 'Taste profile', exact: true }).click();
+  await expect(gallery.locator('[data-ready="2d"]')).toBeVisible();
+  await expect(gallery.getByText('Jasmine', { exact: true }).first()).toBeVisible();
+  await gallery.getByRole('tab', { name: 'Taste evolution 3D', exact: true }).click();
+  const stage = gallery.locator('[data-ready="3d"]');
+  await expect(stage).toBeVisible();
+  const angle = await stage.getAttribute('data-angle');
+  await stage.locator('canvas[role=img]').press('ArrowRight');
+  await expect(stage).not.toHaveAttribute('data-angle', angle);
   await page.keyboard.press('Escape');
   await expect(trigger(page)).toBeFocused();
-  return image;
+  return sample;
 }
 
 test('the free gallery keeps the draft intact across editing, measured views and locked previews', async ({
@@ -62,6 +75,19 @@ test('the free gallery keeps the draft intact across editing, measured views and
     const card = dialog.locator('[data-style=' + style + ']');
     await card.click();
     await expect(dialog.locator('[data-back]')).toBeVisible();
+
+    if (style === 'lotus') {
+      await expect(dialog.getByRole('tab', { name: 'Full wheel', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await expect(dialog.locator('svg[data-artwork=lotus] [data-ring=outer]')).toHaveCount(128);
+      await dialog.getByRole('tab', { name: 'Taste profile', exact: true }).click();
+      await expect(dialog.locator('[data-ready="2d"]')).toBeVisible();
+      await dialog.getByRole('tab', { name: 'Taste evolution 3D', exact: true }).click();
+      await expect(dialog.locator('[data-ready="3d"]')).toBeVisible();
+    }
+
     await dialog.locator('[data-back]').click();
     await expect(card).toBeFocused();
   }
@@ -105,7 +131,7 @@ test('the free gallery keeps the draft intact across editing, measured views and
   await taste.press('Enter');
   // A concurrent draft revision invalidates an in-flight gallery refresh.
   await expect(taste).toHaveAttribute('aria-pressed', 'true');
-  expect((await example(page)).equals(sample)).toBe(true);
+  expect(await example(page)).toEqual(sample);
   const pinned = (key) =>
     'GET /api/v2/wheels/' + before.wheel.alternatives.find((option) => option.key === key).id + '/';
   expect(calls).toEqual([
@@ -447,8 +473,16 @@ test.describe('Shino on a phone', () => {
     const note = page.locator('[data-list-note]').filter({ hasText: 'Lemon' });
     await note.tap();
     await expect(note).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', { name: 'Remove Lemon', exact: true })).toBeVisible();
+    const slider = page.getByRole('slider');
+    const remove = page.getByRole('button', { name: 'Remove Lemon', exact: true });
+    await expect(slider).toBeVisible();
+    await expect(remove).toBeVisible();
+    await slider.press('Escape');
     await note.tap();
+    await expect(slider).toBeVisible();
+    await expect(note).toHaveAttribute('aria-pressed', 'true');
+    await slider.press('Escape');
+    await remove.tap();
     await expect(note).toHaveAttribute('aria-pressed', 'false');
   });
 });

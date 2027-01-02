@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fireEvent, waitFor, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { useState } from 'react';
 import { designs } from '@/design-system/wheels';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
@@ -128,7 +128,10 @@ const preview: Story['play'] = async (context) => {
   await open(context);
   const dialog = await within(document.body).findByRole('dialog');
   await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-style=brush]')!);
-  await expect(await within(dialog).findByRole('img')).toHaveAttribute('draggable', 'false');
+  await expect(within(dialog).getByRole('tab', { name: 'Full wheel' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
 };
 export const Sample: Story = { play: preview };
 export const RipplePools: Story = {
@@ -137,8 +140,10 @@ export const RipplePools: Story = {
     const dialog = await within(document.body).findByRole('dialog');
     await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-style=ripple]')!);
     await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[id$="-tab-profile"]')!);
-    const image = await within(dialog).findByRole('img');
-    await expect(image).toHaveAttribute('src', /spring-mist-v1\/\w+\/profile\/ripple\.webp$/);
+    await expect(within(dialog).getByRole('tab', { name: 'Taste profile' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   },
 };
 export const MountainFanWheel: Story = {
@@ -147,19 +152,13 @@ export const MountainFanWheel: Story = {
     const dialog = await within(document.body).findByRole('dialog');
     await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-style=folds]')!);
     await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[id$="-tab-wheel"]')!);
-    const image = await within(dialog).findByRole('img');
-    await expect(image).toHaveAttribute('src', /spring-mist-v2\/\w+\/wheel\/mountain\.webp$/);
+    await expect(within(dialog).getByRole('tab', { name: 'Full wheel' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   },
 };
 export const CzechSample: Story = { play: preview, globals: { ...phone, locale: 'cs' } };
-export const MissingImage: Story = {
-  play: async (context) => {
-    await preview(context);
-    const img = await within(document.body).findByRole('img');
-    await fireEvent.error(img);
-  },
-};
-
 export const NoPremium: Story = {
   args: { previews: [], choices: options.filter((o) => ['room', 'shino'].includes(o.key)) },
   play: open,
@@ -230,7 +229,7 @@ export const Reordered: Story = {
       'cloudy-mountains',
     );
     await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-style=ripple]')!);
-    await expect(dialog.querySelector('[data-sample]')).toHaveAttribute('data-sample', 'ripple');
+    await expect(dialog.querySelector('[data-print]')).toHaveAttribute('data-print', 'ripple');
     await context.userEvent.click(dialog.querySelector<HTMLButtonElement>('[data-back]')!);
     await waitFor(async () => expect(dialog.querySelector('[data-style=ripple]')).toHaveFocus());
   },
@@ -299,5 +298,24 @@ export const Named: Story = {
     );
     await context.userEvent.click(within(dialog).getByRole('button', { name: /Dawn/ }));
     await expect(await context.canvas.findByRole('button', { name: /Wheel: Dawn/ })).toBeVisible();
+  },
+};
+
+export const LockedProfile: Story = {
+  args: { choices: current, previews: [] },
+  play: async (context) => {
+    await preview(context);
+    const dialog = within(await within(document.body).findByRole('dialog'));
+    await context.userEvent.click(dialog.getByRole('tab', { name: 'Taste profile' }));
+    await waitFor(() => expect(document.querySelector('[data-ready="2d"]')).toBeVisible());
+  },
+};
+export const LockedTower: Story = {
+  args: { choices: current, previews: [] },
+  play: async (context) => {
+    await preview(context);
+    const dialog = within(await within(document.body).findByRole('dialog'));
+    await context.userEvent.click(dialog.getByRole('tab', { name: 'Taste evolution 3D' }));
+    await waitFor(() => expect(document.querySelector('[data-ready="3d"]')).toBeVisible());
   },
 };

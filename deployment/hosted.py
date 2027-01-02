@@ -16,7 +16,7 @@ from authority import OWNER
 from dispatch import check_repository, verified_tip
 from github_reader import GitHub, WORKFLOWS
 from hosted_gate import Gate
-from hosted_images import register
+from hosted_images import register, retry_registration
 from hosted_mail import binding
 from hosted_service import inspect_service, replace, compatible, check_mail
 from journal import unique
@@ -168,7 +168,17 @@ class Update:
             )
         tag = self.gate.verify("open", previous["deployment"])
         print("Check the CI build and register its images.", flush=True)
-        registration = register(self.github, self.lightsail, self.revision, SERVICE)
+        registration = None
+        if state.get("rollback") is True:
+            prior, _, _ = self.store.read("updates/" + state["run"] + "/plan")
+            require(prior["run"] == state["run"])
+            if prior["revision"] == self.revision:
+                require(prior["profile"] == digest(self.profile))
+                registration = retry_registration(
+                    self.github, self.lightsail, self.revision, SERVICE, prior["registration"]
+                )
+        if registration is None:
+            registration = register(self.github, self.lightsail, self.revision, SERVICE)
         require(self.current() == previous)
         plan = dict(
             run=self.run,
@@ -283,7 +293,6 @@ class Update:
             locked()
             self.gate.verify("closed", source, etag)
 
-        fenced()
         if stage == "replace":
             print("Replace the images on the existing service.", flush=True)
             mail = (
@@ -292,7 +301,8 @@ class Update:
                 else None
             )
             live = replace(
-                self.lightsail, SERVICE, previous, registration, key, fenced, mail=mail
+                self.lightsail, SERVICE, previous, registration, key,
+                fenced=fenced, locked=locked, mail=mail,
             )
             require(live == candidate)
             self.store.write(self.prefix + "private", dict(live=live))
@@ -301,6 +311,7 @@ class Update:
         if stage == "restore":
             current = self.current()
             if current == previous:
+                fenced()
                 print("The previous version remains active.")
                 return
             require(current == candidate)
@@ -310,13 +321,15 @@ class Update:
                 candidate,
                 previous,
                 previous["deployment"],
-                fenced,
+                fenced=fenced,
+                locked=locked,
                 mail=(activation, None, previous) if activation else None,
             )
             require(restored == dict(previous, version=candidate["version"] + 1))
             print("Restored the previous images. Public access remains closed.")
             return
 
+        fenced()
         if restoring:
             live = self.current()
             require(
@@ -437,7 +450,14 @@ def main(env):
 if __name__ == "__main__":
     try:
         main(os.environ)
-    except Exception:
+    except Exception as error:
+        # Report source positions only, never provider messages or locals.
+        trace = error.__traceback__
+        while trace:
+            path = Path(trace.tb_frame.f_code.co_filename)
+            if path.is_relative_to(ROOT / "deployment"):
+                print(f"Release check stopped in {path.name} line {trace.tb_lineno}", flush=True)
+            trace = trace.tb_next
         # Never pass AWS request data, credentials or application output to CI.
         raise SystemExit(
             "Release stopped. Check the last step. Verify the service, traffic and release lock before another run."

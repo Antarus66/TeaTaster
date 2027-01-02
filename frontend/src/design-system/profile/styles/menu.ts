@@ -12,13 +12,27 @@ import {
 import type { WheelEdition } from '@/shared/types/wheel';
 import { isPaidWheel, usesTeaWheel } from '@/shared/models/wheel';
 
-export type Sample = Readonly<{
+type SampleFields = Readonly<{
   key: string;
-  style: PremiumStyle;
   title: string;
   caption: string;
   teaWheel: boolean;
 }>;
+
+type PublishedSample = SampleFields &
+  Readonly<{
+    kind: 'published';
+    style: PremiumStyle | 'lotus';
+    edition: PublishedWheel;
+  }>;
+
+type TemporarySample = SampleFields &
+  Readonly<{
+    kind: 'temporary';
+    style: PremiumStyle;
+  }>;
+
+export type Sample = PublishedSample | TemporarySample;
 
 export function temporaryPreviews(picker: WheelPicker) {
   // Only older menus predate the explicit preview list. Never re-offer a
@@ -49,10 +63,12 @@ export function wheelMenu(picker: WheelPicker, edition: WheelEdition | undefined
   const samples: Sample[] = [];
 
   for (const option of paid) {
-    if (!isPremium(option.style)) continue;
+    if (!isPremium(option.style) && option.style !== 'lotus') continue;
 
     const title = wheelName(option, t);
     samples.push({
+      kind: 'published',
+      edition: option,
       key: option.key,
       style: option.style,
       title,
@@ -63,6 +79,7 @@ export function wheelMenu(picker: WheelPicker, edition: WheelEdition | undefined
 
   for (const style of previews) {
     samples.push({
+      kind: 'temporary',
       key: style,
       style,
       title: premiumName(style, t),

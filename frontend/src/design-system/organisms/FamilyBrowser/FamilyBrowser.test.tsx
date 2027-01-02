@@ -37,6 +37,10 @@ it('inspects without recording and routes each pick or strength gesture once', a
   const pear = view.getByRole('button', { name: 'Pear' });
   fireEvent.click(pear);
   expect(pick).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'pear' }));
+  expect((view.getByRole('slider') as HTMLInputElement).value).toBe('4');
+  fireEvent.keyDown(view.getByRole('slider'), { key: 'Escape' });
+  expect(view.queryByRole('slider')).toBeNull();
+  expect(document.activeElement).toBe(pear);
   fireEvent.keyDown(pear, { key: '5' });
   expect(change).toHaveBeenCalledExactlyOnceWith('pear', 5);
   fireEvent.keyDown(pear, { key: '0' });

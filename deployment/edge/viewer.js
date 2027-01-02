@@ -54,6 +54,30 @@ function staffRequest(request) {
     proof && !proof.multiValue && hex.test(proof.value);
 }
 
+function maintenance(request, state) {
+  const response = reject(503);
+  const headers = request.headers;
+  const dest = headers['sec-fetch-dest'];
+  const accept = headers.accept;
+  if (request.method !== 'GET' || (dest && !single(dest, 'document')) ||
+      !accept || accept.multiValue || !/(^|,)\s*text\/html\s*(,|$)/i.test(accept.value) ||
+      /^\/(api|staff-access|admin|healthz|_next|static|assets)(\/|$)|\.[^/]+$/.test(request.uri)) return response;
+
+  const left = state.expires - Math.floor(Date.now() / 1000);
+  if (!(state.mode === 'closed' && state.expires === undefined ||
+        state.mode === 'test' && Number.isInteger(state.expires) &&
+        left > 0 && left <= 900 && hex.test(state.testerDigest))) return response;
+
+  const language = headers['accept-language'];
+  const match = language && /^(uk|cs)\b/i.exec(language.value);
+  const copy = __COPY__;
+  const text = !match ? copy.en : match[1].toLowerCase() === 'uk' ? copy.ua : copy.cs;
+  if (!single(request.querystring.retry, '1')) text.waiting = '';
+  response.headers['content-type'].value = 'text/html; charset=utf-8';
+  response.body = __PAGE__.replace(/\{([a-z]+)\}/g, (_, key) => text[key]);
+  return response;
+}
+
 async function handler(event) {
   try {
     const request = event.request;
@@ -67,7 +91,7 @@ async function handler(event) {
 
     const cookie = request.cookies[tester];
     delete request.cookies[tester];
-    if (!allowed(state, cookie)) return reject(503);
+    if (!allowed(state, cookie)) return maintenance(request, state);
     if (!event.viewer || !event.viewer.ip) return reject(403);
 
     // The origin request policy only forwards the application allowlist.
