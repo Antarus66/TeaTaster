@@ -4,6 +4,9 @@ import { vendor } from '#verification/api/live/negotiated/cases.mjs';
 
 // Explicit live cases: operation, response, and media are reviewed separately.
 const definitions = [
+  ['currentMembership', 'GET', 'membership/', [200, 403, 406, 503]],
+  ['matrixGet', 'GET', 'admin/memberships/matrix/', [200, 403, 406]],
+  ['matrixPatch', 'PATCH', 'admin/memberships/matrix/', [200, 400, 403, 406, 412, 428]],
   ['memberSearch', 'GET', 'admin/memberships/members/', [200, 400, 403, 406]],
   ['plansGet', 'GET', 'admin/memberships/plans/', [200, 403, 406]],
   ['plansCreate', 'POST', 'admin/memberships/plans/', [201, 400, 403, 409]],
@@ -86,6 +89,24 @@ export async function membershipAdmin(call, userId, displayName) {
   assert.ok(term.length >= 2);
   const matches = await call('memberSearchMatch', { query: '?search=' + encodeURIComponent(term) });
   assert.ok(matches.results.some((item) => item.id === userId));
+
+  await call('currentMembership403', { anonymous: true });
+  await call('currentMembership406', { accept: 'text/html' });
+  const current = await call('currentMembership200');
+  const vendorCurrent = await call('vendor-currentMembership200', headers);
+  assert.deepEqual(vendorCurrent.data, current);
+  await call('matrixGet403', { anonymous: true });
+  await call('matrixGet406', { accept: 'text/html' });
+  await call('matrixPatch403', { anonymous: true, body: {} });
+  await call('matrixPatch406', { accept: 'text/html', body: {} });
+  const matrix = await call('matrixGet200', { capture: true });
+  const vendorMatrix = await call('vendor-matrixGet200', { ...headers, capture: true });
+  const unchanged = { plans: matrix.data.plans.map(({ key, benefits }) => ({ key, benefits })) };
+  await call('matrixPatch428', { body: unchanged });
+  await call('matrixPatch412', { body: unchanged, ifMatch: bad });
+  await call('matrixPatch400', { body: {}, ifMatch: matrix.etag });
+  await call('matrixPatch200', { body: unchanged, ifMatch: matrix.etag });
+  await call('vendor-matrixPatch200', { ...headers, body: unchanged, ifMatch: vendorMatrix.etag });
 
   // Denials apply to every protected endpoint independently.
   for (const prefix of [

@@ -243,6 +243,7 @@ export async function exercise(
   await dismissal(call);
   await removeFixtures(replacement);
   await unavailableAccount(call);
+  await call('currentMembership503');
   await read('session', 'unavailable');
   await call('v2MissingCurrent');
   await password();

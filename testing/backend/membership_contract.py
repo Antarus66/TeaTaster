@@ -48,3 +48,130 @@ def extend_schema(original):
     schema["paths"].update(delta["paths"])
     components.update(delta["components"])
     return schema
+
+
+def extend_http(projected):
+    """Add reviewed membership routes and ordinary-member denials."""
+    routes = [
+        (
+            "admin/memberships/members/",
+            "membership-member-search",
+            [],
+            ["GET", "HEAD", "OPTIONS"],
+            False,
+        ),
+        (
+            "admin/memberships/plans/",
+            "membership-plans",
+            [],
+            ["GET", "HEAD", "OPTIONS", "POST"],
+            False,
+        ),
+        (
+            "admin/memberships/plans/<slug:key>/",
+            "membership-plan",
+            ["key"],
+            ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH"],
+            True,
+        ),
+        (
+            "admin/memberships/grants/",
+            "membership-grants",
+            [],
+            ["GET", "HEAD", "OPTIONS", "POST"],
+            False,
+        ),
+        (
+            "admin/memberships/grants/<uuid:grant_id>/",
+            "membership-grant",
+            ["grant_id"],
+            ["DELETE", "GET", "HEAD", "OPTIONS"],
+            False,
+        ),
+        (
+            "admin/memberships/grants/<uuid:grant_id>/replacement/",
+            "membership-grant-replacement",
+            ["grant_id"],
+            ["OPTIONS", "POST"],
+            False,
+        ),
+        ("membership/", "membership", [], ["GET", "HEAD", "OPTIONS"], False),
+        (
+            "admin/memberships/matrix/",
+            "membership-matrix",
+            [],
+            ["GET", "HEAD", "OPTIONS", "PATCH"],
+            True,
+        ),
+        (
+            "admin/memberships/invitations/",
+            "membership-invitation-issue",
+            [],
+            ["GET", "HEAD", "OPTIONS", "POST"],
+            False,
+        ),
+        (
+            "admin/memberships/invitations/<uuid:invitation_id>/",
+            "membership-invitation-detail",
+            ["invitation_id"],
+            ["GET", "HEAD", "OPTIONS", "PATCH"],
+            True,
+        ),
+        (
+            "admin/memberships/invitations/<uuid:invitation_id>/resend/",
+            "membership-invitation-resend",
+            ["invitation_id"],
+            ["OPTIONS", "POST"],
+            False,
+        ),
+        (
+            "membership-invitations/inspect/",
+            "membership-invitation-inspect",
+            [],
+            ["GET", "HEAD", "OPTIONS", "POST"],
+            False,
+        ),
+        (
+            "membership-invitations/proof/",
+            "membership-invitation-proof",
+            [],
+            ["OPTIONS", "POST"],
+            False,
+        ),
+        (
+            "membership-invitations/accept/",
+            "membership-invitation-accept",
+            [],
+            ["OPTIONS", "POST"],
+            False,
+        ),
+    ]
+    anchor = (
+        projected["routes"].index(["api/v2/account/export/", "v2-export-account", []])
+        + 1
+    )
+    for offset, (path, name, args, allow, patch) in enumerate(routes):
+        full_name = "v2-" + name
+        projected["routes"].insert(anchor + offset, ["api/v2/" + path, full_name, args])
+        admin = path.startswith("admin/")
+        status = 403 if admin else 405
+        problem = {
+            "type": "urn:tea-taster:problem:"
+            + ("forbidden" if admin else "method-not-allowed"),
+            "title": "Forbidden" if admin else "Method Not Allowed",
+            "status": status,
+            "detail": "Access to this resource is denied."
+            if admin
+            else "Use a supported request method.",
+        }
+        projected["methods"][full_name] = [
+            403 if admin else 200,
+            allow,
+            "application/json" if patch else None,
+            status,
+            "application/problem+json",
+            None,
+            problem,
+            True,
+        ]
+    return projected

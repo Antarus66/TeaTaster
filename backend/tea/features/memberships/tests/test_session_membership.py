@@ -33,6 +33,29 @@ class MembershipSessionTests(TestCase):
         self.assertEqual(data["user"]["membership"]["key"], "free")
         self.assertFalse(data["user"]["premium_styles"])
 
+    def test_missing_identity_returns_private_unavailable(self):
+        identity_id = str(self.identity.pk)
+        self.identity.delete()
+        for accept in ("application/json", "application/vnd.tea-taster+json"):
+            response = self.client.get("/api/v2/membership/", HTTP_ACCEPT=accept)
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response["Content-Type"], "application/problem+json")
+            self.assertIn("no-store", response["Cache-Control"])
+            self.assertNotIn(identity_id, response.content.decode())
+
+    def test_database_failure_returns_private_unavailable(self):
+        from unittest.mock import patch
+
+        from django.db import DatabaseError
+
+        with patch(
+            "tea.features.memberships.views.membership_data", side_effect=DatabaseError
+        ):
+            response = self.client.get("/api/v2/membership/")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response["Content-Type"], "application/problem+json")
+        self.assertIn("no-store", response["Cache-Control"])
+
     def test_guest_cannot_read_membership(self):
         self.client.logout()
         self.assertEqual(self.client.get("/api/v2/membership/").status_code, 403)

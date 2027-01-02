@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404
@@ -59,6 +60,11 @@ def no_controls(data):
     return controls()
 
 
+class MembershipUnavailable(APIException):
+    status_code = 503
+    default_detail = "Membership unavailable"
+
+
 class MembershipView(V2APIView):
     permission_classes = [IsAuthenticated]
 
@@ -67,7 +73,10 @@ class MembershipView(V2APIView):
         responses={200: MembershipSerializer, **problem_responses(403, 406, 503)},
     )
     def get(self, request):
-        data = MembershipSerializer(membership_data(request.user.identity)).data
+        try:
+            data = MembershipSerializer(membership_data(request.user.identity)).data
+        except (DatabaseError, ObjectDoesNotExist) as error:
+            raise MembershipUnavailable from error
         return Response(present(request, data, no_controls))
 
 
