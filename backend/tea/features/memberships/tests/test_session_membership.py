@@ -85,3 +85,28 @@ class MembershipMatrixTests(TestCase):
     def test_non_admin_cannot_read_or_edit_matrix(self):
         self.client.force_login(User.objects.create_user("ordinary-member"))
         self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_matrix_rejects_unknown_feature_without_partial_write(self):
+        import json
+
+        response = self.client.get(self.url)
+        plans = response.json()["plans"]
+        before = list(
+            SubscriptionPlan.objects.order_by("pk").values_list("benefits", flat=True)
+        )
+        payload = {
+            "plans": [
+                {"key": plan["key"], "benefits": ["not_supported"]} for plan in plans
+            ]
+        }
+        result = self.client.patch(
+            self.url,
+            data=json.dumps(payload),
+            content_type="application/json",
+            HTTP_IF_MATCH=response["ETag"],
+        )
+        self.assertEqual(result.status_code, 400)
+        after = list(
+            SubscriptionPlan.objects.order_by("pk").values_list("benefits", flat=True)
+        )
+        self.assertEqual(before, after)
