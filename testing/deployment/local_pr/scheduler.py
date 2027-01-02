@@ -67,6 +67,8 @@ def run_jobs(
     workers: Callable[[Job], int],
     collect: Callable[[Job], tuple[str, ...]],
     prepare: Callable[[Job], Job] = lambda job: job,
+    drain: bool = False,
+    on_result: Callable[[Result], None] = lambda _: None,
     poll: float = 0.05,
     clock: Callable[[], float] = time.monotonic,
     pause: Callable[[float], None] = time.sleep,
@@ -101,10 +103,14 @@ def run_jobs(
 
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             previous[sig] = signal.signal(sig, interrupt)
+    failure = None
     try:
         while pending or active:
             if interrupts:
-                raise InterruptedError(f"Received signal {interrupts[0]}")
+                failure = InterruptedError(f"Received signal {interrupts[0]}")
+                if not drain or len(interrupts) > 1:
+                    raise failure
+                pending.clear()
             for name, run in tuple(active.items()):
                 code = run.process.poll()
                 if code is None:
@@ -138,6 +144,12 @@ def run_jobs(
                         run.worker_count,
                         evidence,
                     )
+                    on_result(done[name])
+                except Exception as exc:
+                    if not drain:
+                        raise
+                    failure = failure or exc
+                    pending.clear()
                 finally:
                     if release_safe:
                         budget.release(run.job)
@@ -198,6 +210,6 @@ def run_jobs(
             signal.signal(sig, handler)
         if errors:
             raise SchedulerError("Unable to stop and release all jobs") from errors[0]
-    if interrupts:
-        raise InterruptedError(f"Received signal {interrupts[0]}")
+    if failure:
+        raise failure
     return tuple(done[job.id] for job in jobs)

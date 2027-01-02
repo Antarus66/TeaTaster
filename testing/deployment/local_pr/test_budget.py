@@ -54,7 +54,7 @@ class BudgetTests(unittest.TestCase):
         )
         self.assertTrue(self.budget.request(a, PROFILES["normal"]))
         self.assertFalse(self.budget.request(b, PROFILES["normal"]))
-        self.assertFalse(self.budget.request(c, PROFILES["normal"]))
+        self.assertTrue(self.budget.request(c, PROFILES["normal"]))
         with self.assertRaises(ValueError):
             self.budget.release(claim("a", slots=2))
         self.budget.release(a)

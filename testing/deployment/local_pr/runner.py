@@ -278,6 +278,7 @@ def execute(root, serial, budget, run_id, revision, started):
     admission = Admission(budget, root, run_id, serial, revision)
     jobs = plan(serial)
     results = ()
+    completed = []
     passed = False
     try:
         with tempfile.TemporaryDirectory(prefix="tea-local-pr-") as folder:
@@ -314,6 +315,8 @@ def execute(root, serial, budget, run_id, revision, started):
                     serial,
                 ),
                 collect=collector(root, run_dir, logs, images, revision),
+                drain=True,
+                on_result=completed.append,
                 poll=0.25,
             )
             validate_results(jobs, results, run_id, revision)
@@ -326,7 +329,7 @@ def execute(root, serial, budget, run_id, revision, started):
             **timing,
             "revision": revision,
             "run_id": run_id,
-            "jobs": [asdict(result) for result in results],
+            "jobs": [asdict(result) for result in completed],
             "samples": admission.samples,
         }
         (report / "summary.json").write_text(json.dumps(data, indent=2) + "\n")

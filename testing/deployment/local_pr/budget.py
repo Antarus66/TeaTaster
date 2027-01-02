@@ -132,15 +132,23 @@ class Budget:
                 )
                 or ("class:host" in tags and host_jobs < limits.host_jobs)
             )
-            # FIFO prevents starvation. Capacity can be reclaimed only explicitly.
+            # Waiters with an active exclusive conflict cannot use idle slots.
+            # As soon as that conflict clears, the oldest waiter reserves its turn.
+            index = state["queue"].index(claim)
+            earlier = state["queue"][:index]
+            turn = not any(
+                not resources.intersection(entry["resources"])
+                or (set(entry["resources"]) - tags).intersection(claim["resources"])
+                for entry in earlier
+            )
             ready = (
-                state["queue"][0] == claim
+                turn
                 and limits.slots >= taken + claim["slots"]
                 and category_fits
                 and not resources.intersection(claim["resources"])
             )
             if ready:
-                state["queue"].pop(0)
+                state["queue"].pop(index)
                 active.append(claim)
             self._write(state)
             return ready
