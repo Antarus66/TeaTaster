@@ -342,6 +342,18 @@ def public_tasting(data):
 
 
 REPRESENTATIONS = {
+    "v2_membership": ("MembershipEnvelope", public_tasting),
+    "v2_membership_matrix": ("MembershipMatrixEnvelope", public_tasting),
+    "v2_update_membership_matrix": ("MembershipMatrixEnvelope", public_tasting),
+    "v2_membership_plans": ("MembershipPlansEnvelope", public_tasting),
+    "v2_create_membership_plan": ("MembershipPlanEnvelope", public_tasting),
+    "v2_membership_plan": ("MembershipPlanEnvelope", public_tasting),
+    "v2_update_membership_plan": ("MembershipPlanEnvelope", public_tasting),
+    "v2_membership_grants": ("MembershipGrantsEnvelope", public_tasting),
+    "v2_create_membership_grant": ("MembershipGrantEnvelope", public_tasting),
+    "v2_membership_grant": ("MembershipGrantEnvelope", public_tasting),
+    "v2_revoke_membership_grant": ("MembershipGrantEnvelope", public_tasting),
+    "v2_replace_membership_grant": ("MembershipGrantEnvelope", public_tasting),
     "v2_account": ("AccountDetailsEnvelope", account),
     "v2_membership": ("MembershipEnvelope", public_tasting),
     "v2_membership_matrix": ("MembershipMatrixEnvelope", public_tasting),
