@@ -52,7 +52,14 @@ async function observeTrash(ids: number[]) {
 
 beforeEach(async () => {
   vi.stubGlobal('fetch', request.mockReset());
-  const user = { id: version(1), name: 'Test', premium_styles: false, role: 'member', image: null };
+  const user = {
+    id: version(1),
+    name: 'Test',
+    membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+    premium_styles: false,
+    role: 'member',
+    image: null,
+  };
   request.mockResolvedValueOnce(reply('session/', { user, csrf: 'proof' }));
   await navigate('v2_session');
   request.mockClear();

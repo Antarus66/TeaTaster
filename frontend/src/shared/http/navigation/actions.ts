@@ -242,7 +242,7 @@ export function actionInput(
 
   checkValues(contract, values, body);
 
-  if (!needsProof) return { href, method, body };
+  if (!needsProof) return method === 'DELETE' ? { href, method } : { href, method, body };
 
   const ifMatch = proof(operation, action.validator, tag, targeted);
   return { href, method, body: contract.fixed ? { ...contract.fixed } : body, ifMatch };

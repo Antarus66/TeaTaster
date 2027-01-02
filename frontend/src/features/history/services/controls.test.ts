@@ -30,7 +30,14 @@ async function member(id = version(1)) {
   request.mockResolvedValueOnce(
     reply({
       data: {
-        user: { id, name: 'Test', premium_styles: false, role: 'member', image: null },
+        user: {
+          id,
+          name: 'Test',
+          membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+          premium_styles: false,
+          role: 'member',
+          image: null,
+        },
         csrf: 'proof',
       },
       _links: {
@@ -38,6 +45,7 @@ async function member(id = version(1)) {
         wheel: href('wheels/{id}/'),
         terms: href('account/terms/'),
         account: href('account/'),
+        membership: href('membership/'),
         'tea-types': href('tea-types/'),
         teas: href('teas/{?archived}'),
         timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),

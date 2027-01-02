@@ -27,6 +27,7 @@ const snapshot = {
   observations: [],
   picks: [],
   grants: [],
+  memberships: [],
   purged: [],
 };
 
@@ -54,6 +55,7 @@ test('a matching owner does not make an incomplete negotiated download safe in w
     id: owner.id,
     name: owner.name,
     image: null,
+    membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
     premium_styles: false,
     role: 'member',
   };
