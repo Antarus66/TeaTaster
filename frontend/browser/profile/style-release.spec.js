@@ -108,7 +108,10 @@ test('live premium visuals require both the release decision and the account gra
   }
   await trigger.click();
   await brush.click();
-  await expect(page.locator('[data-print=brush]')).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('tab', { name: 'Full wheel' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   enabled = true;
@@ -129,7 +132,10 @@ test('live premium visuals require both the release decision and the account gra
   await refresh();
   await trigger.click();
   await brush.click();
-  await expect(page.locator('[data-print=brush]')).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('tab', { name: 'Full wheel' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
 });
 
 async function inspectInkGroup(page, editable) {
