@@ -432,6 +432,26 @@ REPRESENTATIONS = {
     "v2_membership_grant": ("MembershipGrantEnvelope", membership_grant),
     "v2_revoke_membership_grant": ("MembershipGrantEnvelope", membership_grant),
     "v2_replace_membership_grant": ("MembershipGrantEnvelope", membership_grant),
+    "v2_issue_membership_invitation": (
+        "MembershipInvitationReceiptEnvelope",
+        public_tasting,
+    ),
+    "v2_resend_membership_invitation": (
+        "MembershipInvitationReceiptEnvelope",
+        public_tasting,
+    ),
+    "v2_inspect_membership_invitation": (
+        "MembershipInvitationPreviewEnvelope",
+        public_tasting,
+    ),
+    "v2_request_membership_invitation_proof": (
+        "MembershipInvitationProofEnvelope",
+        public_tasting,
+    ),
+    "v2_accept_membership_invitation": (
+        "MembershipInvitationAcceptedEnvelope",
+        public_tasting,
+    ),
     "v2_account": ("AccountDetailsEnvelope", account),
     "v2_export_account": ("AccountExportEnvelope", public_tasting),
     "v2_terms": ("TermsEnvelope", terms),
