@@ -14,10 +14,12 @@ test('administrator reviews and restores the membership matrix on desktop and ph
   await page.goto('/administration/memberships');
   const terms = page.getByRole('checkbox', { name: 'I agree to the Terms of Use.' });
   await page.waitForLoadState('networkidle');
+
   if (await terms.isVisible()) {
     await terms.check();
     await page.getByRole('button', { name: 'Accept terms' }).click();
   }
+
   const matrix = page.getByRole('table', { name: 'Plan benefits' });
   await expect(matrix).toBeVisible();
   const free = page.getByRole('checkbox', { name: 'Premium wheels · Free' });
@@ -35,8 +37,10 @@ test('administrator reviews and restores the membership matrix on desktop and ph
       await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
     }
   }
+
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
+
     for (const section of ['plans', 'grants', 'invitations']) {
       await page.getByRole('combobox', { name: 'Section' }).selectOption(section);
       await expect(page.getByRole('table').first()).toBeVisible();
