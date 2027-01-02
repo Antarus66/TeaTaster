@@ -2,13 +2,15 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within, userEvent } from 'storybook/test';
 import { useState } from 'react';
 import { useSquare } from '@/shared/hooks';
-import type { Aroma } from '@/shared/models/wheel';
+import { layout, type Aroma } from '@/shared/models/wheel';
 import type { Intensity } from '@/shared/types/tasting';
 import { AppearanceContext } from '@/design-system/profile/styles/appearance';
 import AromaCircle from '@/design-system/organisms/AromaCircle/AromaCircle';
 import { flowingTree } from '@/design-system/organisms/StyleGallery/WheelPreview/spring';
 
 import { inkCurrents } from '@/design-system/wheels/designs/InkCurrents/definition';
+
+const outerIds = new Set(layout(flowingTree).outer.map((aroma) => aroma.id));
 
 const previewEdition = { ...inkCurrents, composition: inkCurrents.stock };
 
@@ -23,8 +25,11 @@ function InkWheel({ compact, empty, review, preview }: Example) {
   function pick({ id }: Aroma) {
     const next = { ...values };
 
-    if (selected.includes(id)) delete next[id];
-    else next[id] = undefined;
+    if (selected.includes(id)) {
+      if (!outerIds.has(id)) delete next[id];
+    } else {
+      next[id] = undefined;
+    }
 
     rate(next);
   }

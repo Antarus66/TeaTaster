@@ -86,6 +86,7 @@ it.each(['en', 'ua', 'cs'])(
     rerender(view(620));
     expect(compactGroup.querySelectorAll('circle')).toHaveLength(0);
     expect(compactGroup.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.keyDown(document, { key: 'Escape' });
     fireEvent.keyDown(compactGroup, { key: 'Escape' });
     expect(document.activeElement).toBe(compactGroup);
     expect(compactGroup.getAttribute('aria-pressed')).toBe('false');

@@ -91,3 +91,36 @@ it('shows only filtered saved strengths, with no invented score for All infusion
   view.rerender(<AromaCircle width={620} aromaTree={flowingTree} />);
   expect(view.queryByRole('dialog')).toBeNull();
 });
+
+it('returns slider focus to the aroma or its group when the wheel resizes', async () => {
+  await i18n.changeLanguage('en');
+
+  function editable(width: number) {
+    return (
+      <AppearanceContext.Provider value={{ style: 'brush' }}>
+        <AromaCircle
+          width={width}
+          aromaTree={flowingTree}
+          onPick={vi.fn()}
+          selected={[]}
+          intensity={{ change: vi.fn() }}
+        />
+      </AppearanceContext.Provider>
+    );
+  }
+
+  const view = render(editable(840));
+  const rose = view.getByRole('button', { name: 'Rose' });
+  rose.focus();
+  fireEvent.keyDown(rose, { key: 'Enter' });
+  expect(document.activeElement).toBe(view.getByRole('slider'));
+  fireEvent(window, new Event('resize'));
+  expect(document.activeElement).toBe(rose);
+  expect(view.queryByRole('slider')).toBeNull();
+
+  fireEvent.keyDown(rose, { key: 'Enter' });
+  expect(document.activeElement).toBe(view.getByRole('slider'));
+  view.rerender(editable(358));
+  expect(view.queryByRole('slider')).toBeNull();
+  expect(document.activeElement).toBe(view.getByRole('button', { name: 'Garden flowers' }));
+});

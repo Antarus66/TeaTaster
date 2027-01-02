@@ -117,6 +117,7 @@ it('activates a leaf once and keeps intensity independent of inspection', () => 
   expect(detail.getAttribute('data-strength-id')).toBe(id);
   fireEvent.click(detail);
   expect(pick.mock.calls.map(([node]) => node.id)).toEqual([id, id]);
+  fireEvent.keyDown(document, { key: 'Escape' });
   fireEvent.keyDown(detail, { key: 'Escape' });
   expect(document.activeElement).toBe(first);
 });

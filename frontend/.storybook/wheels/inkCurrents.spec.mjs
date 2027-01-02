@@ -28,13 +28,11 @@ test('Ink currents keeps strength gestures inside the dialog and restores focus 
   const rose = dialog.locator('[data-aroma=rose]');
   await rose.tap();
   await expect(rose).toHaveAttribute('aria-pressed', 'true');
-  await rose.press('5');
+  await dialog.getByRole('slider').press('5');
   await expect(rose.locator('[data-intensity]')).toHaveText('5');
   const slider = dialog.getByRole('slider');
-  await rose.hover();
-  await page.mouse.down();
+  await rose.tap();
   await expect(slider).toBeVisible();
-  await page.mouse.up();
   await expect(slider).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(slider).toHaveCount(0);
@@ -74,13 +72,13 @@ test('Ink currents routes a tap to its curved label and cancels a dragged press'
   await page.mouse.up();
   await expect(page.getByRole('slider')).toHaveCount(0);
   await expect(rose).toHaveAttribute('aria-pressed', 'false');
-  await rose.hover();
-  await page.mouse.down();
-  await expect(page.getByRole('slider')).toBeVisible();
-  await rose.dispatchEvent('pointercancel');
-  await page.mouse.up();
-  await expect(page.getByRole('slider')).toHaveCount(0);
-  await expect(rose).toHaveAttribute('aria-pressed', 'false');
+  await rose.tap();
+  const slider = page.getByRole('slider');
+  await expect(slider).toBeVisible();
+  await expect(rose).toHaveAttribute('aria-pressed', 'true');
+  await slider.press('Escape');
+  await expect(slider).toHaveCount(0);
+  await expect(rose).toHaveAttribute('aria-pressed', 'true');
 });
 
 for (const story of ['current-ink', 'public-ink']) {

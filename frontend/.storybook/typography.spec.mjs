@@ -146,6 +146,11 @@ test('wheel fallback preserves targets and keyboard selection', async ({ page })
   const berry = page.locator('[data-id="raspberry"]');
   await berry.press('Enter');
   await expect(berry).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('slider').press('Escape');
   await berry.press('Space');
+  await expect(page.getByRole('slider')).toBeVisible();
+  await expect(berry).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('slider').press('Escape');
+  await page.getByRole('button', { name: /Прибрати Малин/i }).click();
   await expect(berry).toHaveAttribute('aria-pressed', 'false');
 });
