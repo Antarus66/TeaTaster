@@ -7,6 +7,11 @@ import {
   submission,
   purge,
   consent,
+  membershipMatrix,
+  membershipPlan,
+  membershipGrant,
+  invitationProof,
+  invitationAcceptance,
 } from '@/shared/http/navigation/fields';
 
 type Contract = {
@@ -15,6 +20,7 @@ type Contract = {
   input?: string;
   fixed?: Record<string, string | boolean>;
   check?: (body: unknown) => boolean;
+  proof?: boolean;
 };
 
 const contracts = new Map<string, Contract>([
@@ -60,6 +66,78 @@ const contracts = new Map<string, Contract>([
     },
   ],
   ['change-note-consent', { operation: 'v2_update_sharing', method: 'PATCH', check: consent }],
+  [
+    'update-matrix',
+    {
+      operation: 'v2_update_membership_matrix',
+      method: 'PATCH',
+      input: 'update-membership-matrix',
+      check: membershipMatrix,
+    },
+  ],
+  [
+    'create-plan',
+    {
+      operation: 'v2_create_membership_plan',
+      method: 'POST',
+      input: 'create-membership-plan',
+      check: membershipPlan,
+    },
+  ],
+  [
+    'update-plan',
+    {
+      operation: 'v2_update_membership_plan',
+      method: 'PATCH',
+      input: 'update-membership-plan',
+      check: (body) => membershipPlan(body, true),
+    },
+  ],
+  [
+    'delete-plan',
+    {
+      operation: 'v2_delete_membership_plan',
+      method: 'DELETE',
+      input: 'delete-membership-plan',
+      proof: true,
+    },
+  ],
+  [
+    'create-grant',
+    {
+      operation: 'v2_create_membership_grant',
+      method: 'POST',
+      input: 'create-membership-grant',
+      check: membershipGrant,
+    },
+  ],
+  [
+    'revoke-grant',
+    {
+      operation: 'v2_revoke_membership_grant',
+      method: 'DELETE',
+      input: 'revoke-membership-grant',
+      proof: true,
+    },
+  ],
+  [
+    'replace-grant',
+    {
+      operation: 'v2_replace_membership_grant',
+      method: 'POST',
+      input: 'replace-membership-grant',
+      proof: true,
+      check: (body) => membershipGrant(body, true),
+    },
+  ],
+  [
+    'membership-invitation-proof',
+    { operation: 'v2_request_membership_invitation_proof', method: 'POST', check: invitationProof },
+  ],
+  [
+    'membership-invitation-accept',
+    { operation: 'v2_accept_membership_invitation', method: 'POST', check: invitationAcceptance },
+  ],
   ['purge', { operation: 'v2_purge', method: 'POST', check: purge }],
 ]);
 
@@ -109,9 +187,10 @@ export function actionInput(
 
   const { method } = contract;
   const patch = method === 'PATCH';
-  const required = patch ? ['csrf', 'if-match'] : ['csrf'];
+  const needsProof = patch || contract.proof === true;
+  const required = needsProof ? ['csrf', 'if-match'] : ['csrf'];
 
-  if (!fields(action, patch ? patchKeys : keys)) throw Error('Invalid action control');
+  if (!fields(action, needsProof ? patchKeys : keys)) throw Error('Invalid action control');
 
   const { href, input, requires, type, values } = action;
 
@@ -145,9 +224,7 @@ export function actionInput(
 
   checkValues(contract, values, body);
 
-  if (method === 'DELETE') return { href, method };
-
-  if (!patch) return { href, method, body };
+  if (!needsProof) return { href, method, body };
 
   const ifMatch = proof(operation, action.validator, tag, targeted);
   return { href, method, body: contract.fixed ? { ...contract.fixed } : body, ifMatch };

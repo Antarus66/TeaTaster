@@ -1,0 +1,11 @@
+.layout {
+  display: grid;
+  gap: var(--tt-space-16);
+  width: min(calc(100% - var(--tt-space-24)), 1120px);
+  margin: var(--tt-space-24) auto;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-16);
+}

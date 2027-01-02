@@ -258,7 +258,13 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
   if (operation === 'v2_public_tasting') return entry<T>(operation, visit);
 
   if (
-    ['v2_delete_session', 'v2_delete_account', 'v2_purge', 'v2_dismiss_notice'].includes(operation)
+    [
+      'v2_delete_session',
+      'v2_delete_account',
+      'v2_purge',
+      'v2_dismiss_notice',
+      'v2_delete_membership_plan',
+    ].includes(operation)
   ) {
     throw Error('Expected a command');
   }
@@ -276,21 +282,49 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
 
   const tag = headers.get('etag');
   const recordId =
-    visit.id ?? (operation === 'v2_create_tea' ? record(envelope.data).id : undefined);
+    visit.id ??
+    (['v2_create_tea', 'v2_create_membership_grant'].includes(operation)
+      ? record(envelope.data).id
+      : operation === 'v2_create_membership_plan'
+        ? record(envelope.data).key
+        : undefined);
 
-  if (
-    recordId !== undefined &&
-    (typeof recordId !== 'number' || !Number.isSafeInteger(recordId) || recordId < 1)
-  ) {
-    throw Error('Invalid record ID');
-  }
+  const adminGrant = [
+    'v2_membership_grant',
+    'v2_revoke_membership_grant',
+    'v2_replace_membership_grant',
+  ].includes(operation);
+  const adminPlan = [
+    'v2_membership_plan',
+    'v2_update_membership_plan',
+    'v2_create_membership_plan',
+  ].includes(operation);
 
-  if (
-    recordId !== undefined &&
-    !['v2_state', 'v2_set_state', 'v2_sharing', 'v2_update_sharing'].includes(operation) &&
-    record(envelope.data).id !== recordId
-  ) {
-    throw Error('Unexpected record');
+  if (adminGrant || adminPlan) {
+    const valid =
+      typeof recordId === 'string' &&
+      (adminGrant
+        ? /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(recordId)
+        : /^[A-Za-z0-9_-]{1,50}$/.test(recordId));
+
+    if (!valid || record(envelope.data)[adminGrant ? 'id' : 'key'] !== recordId) {
+      throw Error('Unexpected membership record');
+    }
+  } else {
+    if (
+      recordId !== undefined &&
+      (typeof recordId !== 'number' || !Number.isSafeInteger(recordId) || recordId < 1)
+    ) {
+      throw Error('Invalid record ID');
+    }
+
+    if (
+      recordId !== undefined &&
+      !['v2_state', 'v2_set_state', 'v2_sharing', 'v2_update_sharing'].includes(operation) &&
+      record(envelope.data).id !== recordId
+    ) {
+      throw Error('Unexpected record');
+    }
   }
 
   published(context, data, { operation, href: selected.href, tag, subject: recordId });
@@ -298,7 +332,12 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
 }
 
 export async function command(
-  operation: 'v2_dismiss_notice' | 'v2_purge' | 'v2_delete_session' | 'v2_delete_account',
+  operation:
+    | 'v2_dismiss_notice'
+    | 'v2_purge'
+    | 'v2_delete_session'
+    | 'v2_delete_account'
+    | 'v2_delete_membership_plan',
   visit: Visit,
 ): Promise<void> {
   const { context, csrf } = await observation(visit.from);

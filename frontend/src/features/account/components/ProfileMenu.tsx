@@ -72,6 +72,15 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({
           {t('navbar.administration')}
         </MenuItem>
       )}
+      {isAdmin && (
+        <MenuItem
+          component={nativeLinks ? 'a' : Link}
+          href="/administration/memberships"
+          onClick={onClose}
+        >
+          {t('membershipAdmin.title')}
+        </MenuItem>
+      )}
       <MenuItem
         component={nativeLinks ? 'a' : Link}
         href="/account"

@@ -15,7 +15,7 @@ export function only(target: Record<string, unknown>, keys: string[]) {
 export type Observation = {
   epoch: number;
   operation: string;
-  subject?: number;
+  subject?: number | string;
   href: string;
   tag: string | null;
   controls: Record<string, unknown>;
@@ -133,6 +133,10 @@ export async function confirmOwner(source: Observation, logout = false) {
   if (logout && discovery && !owner) return;
 
   assertCurrent(source);
+}
+
+export function matchesOwner(value: unknown) {
+  return typeof owner === 'string' && value === owner;
 }
 
 export function assertCurrent(source: Observation) {
