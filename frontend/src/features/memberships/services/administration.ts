@@ -1,5 +1,12 @@
 import { observedTag } from '@/shared/http';
 import {
+  readInvitations,
+  issueInvitation,
+  readInvitation,
+  revokeInvitation,
+  resendInvitation,
+} from '@/features/memberships/services/invitations';
+import {
   readMatrix,
   updateMatrix,
   readGrants,
@@ -19,12 +26,14 @@ import type {
   MatrixResponse,
   GrantPageResponse,
   PlansResponse,
+  InvitationListResponse,
 } from '@/features/memberships/types/administration.types';
 
 export function membershipAdministrationApi(): MembershipAdministrationApi {
   let matrix: MatrixResponse | undefined;
   let grants: GrantPageResponse | undefined;
   let plans: PlansResponse | undefined;
+  let invitations: InvitationListResponse | undefined;
   return {
     async readMatrix() {
       matrix = await readMatrix();
@@ -39,6 +48,29 @@ export function membershipAdministrationApi(): MembershipAdministrationApi {
     async readGrants(search, page) {
       grants = await readGrants(search, page);
       return grants.data;
+    },
+    async readInvitations(search, page) {
+      invitations = await readInvitations(search, page);
+      return invitations.data;
+    },
+    async issueInvitation(body) {
+      if (!invitations) throw Error('Refresh invitations');
+
+      await issueInvitation(invitations, body);
+    },
+    async revokeInvitation(id) {
+      if (!invitations || !invitations.data.results.some((row) => row.id === id))
+        {throw Error('Refresh invitations');}
+
+      const detail = await readInvitation(invitations, id);
+      await revokeInvitation(detail, id);
+    },
+    async resendInvitation(id, body) {
+      if (!invitations || !invitations.data.results.some((row) => row.id === id))
+        {throw Error('Refresh invitations');}
+
+      const detail = await readInvitation(invitations, id);
+      await resendInvitation(detail, id, body);
     },
     async searchMembers(search) {
       if (!grants) throw Error('Refresh grants');
@@ -67,8 +99,9 @@ export function membershipAdministrationApi(): MembershipAdministrationApi {
       await createGrant(grants, body);
     },
     async replaceGrant(id, body) {
-      if (!grants || !grants.data.results.some((grant) => grant.id === id))
-        {throw Error('Refresh grants');}
+      if (!grants || !grants.data.results.some((grant) => grant.id === id)) {
+        throw Error('Refresh grants');
+      }
 
       const grant = await readGrant(grants, id);
       await replaceGrant(grant, id, body);

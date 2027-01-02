@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InvitationManagement } from '@/features/memberships/components/InvitationManagement/InvitationManagement';
 import { Heading, Select } from '@/design-system';
 import type { MembershipAdministrationApi } from '@/features/memberships/types/administration.types';
 import { Features } from '@/features/memberships/components/MembershipAdministration/Features';
@@ -19,8 +20,15 @@ export function MembershipAdministration({ api }: Props) {
       <Select aria-label={t('membershipAdmin.section')} value={section} onChange={choose}>
         <option value="plans">{t('membershipAdmin.plans')}</option>
         <option value="grants">{t('membershipAdmin.grants')}</option>
+        <option value="invitations">{t('membershipAdmin.invitations')}</option>
       </Select>
-      {section === 'plans' ? <Features api={api} /> : <Grants api={api} />}
+      {section === 'plans' ? (
+        <Features api={api} />
+      ) : section === 'grants' ? (
+        <Grants api={api} />
+      ) : (
+        <InvitationManagement api={api} />
+      )}
     </main>
   );
 }

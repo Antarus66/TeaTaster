@@ -58,6 +58,23 @@ const api: MembershipAdministrationApi = {
     ],
   }),
   revokeGrant: async () => {},
+  readInvitations: async () => ({
+    results: [
+      {
+        id: '00000000-0000-4000-8000-000000000003',
+        email: 'anna@example.org',
+        plan: 'Tea Lover',
+        duration_months: 6,
+        created_at: '2027-01-01T00:00:00Z',
+        expires_at: '2027-01-15T00:00:00Z',
+        status: 'pending',
+      },
+    ],
+    next: null,
+  }),
+  issueInvitation: async () => {},
+  revokeInvitation: async () => {},
+  resendInvitation: async () => {},
   searchMembers: async () => ({
     results: [{ id: '00000000-0000-4000-8000-000000000002', name: 'Alex Novak' }],
     has_more: false,
@@ -117,5 +134,36 @@ export const GrantCreation: Story = {
     await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Plan' }), 'lover');
     await userEvent.click(canvas.getByRole('button', { name: 'Grant access' }));
     await expect(canvas.queryByRole('button', { name: 'Grant access' })).not.toBeInTheDocument();
+  },
+};
+
+export const Invitation: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Section' }), 'invitations');
+    await canvas.findByText('anna@example.org');
+    await userEvent.click(canvas.getByText('New invitation'));
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Email' }), 'friend@example.org');
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Plan' }), 'lover');
+    await userEvent.click(canvas.getByRole('button', { name: 'Send invitation' }));
+    await expect(
+      await canvas.findByText('Invitation created. Delivery is not confirmed.'),
+    ).toBeVisible();
+  },
+};
+export const InvitationsUkrainian: Story = {
+  globals: { locale: 'ua', viewport: { value: 'phone' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Розділ' }), 'invitations');
+    await expect(await canvas.findByText('anna@example.org')).toBeVisible();
+  },
+};
+export const InvitationsCzech: Story = {
+  globals: { locale: 'cs' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Sekce' }), 'invitations');
+    await expect(await canvas.findByText('anna@example.org')).toBeVisible();
   },
 };

@@ -298,3 +298,27 @@ export function invitationAcceptance(body: unknown): boolean {
     (body.code === undefined || (typeof body.code === 'string' && /^\d{6}$/.test(body.code)))
   );
 }
+
+export function invitationIssue(body: unknown): boolean {
+  return (
+    fields(body, ['email', 'plan', 'duration_months', 'operation_id', 'locale', 'note']) &&
+    text(body.email, 254) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email) &&
+    planKey(body.plan) &&
+    (body.duration_months === null ||
+      (typeof body.duration_months === 'number' &&
+        Number.isSafeInteger(body.duration_months) &&
+        body.duration_months >= 1 &&
+        body.duration_months <= 1200)) &&
+    uuid(body.operation_id) &&
+    ['en', 'ua', 'cs'].includes(String(body.locale)) &&
+    (body.note === undefined || text(body.note, 1000))
+  );
+}
+export function invitationResend(body: unknown): boolean {
+  return (
+    fields(body, ['locale', 'note']) &&
+    ['en', 'ua', 'cs'].includes(String(body.locale)) &&
+    (body.note === undefined || text(body.note, 1000))
+  );
+}

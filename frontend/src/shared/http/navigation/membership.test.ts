@@ -135,3 +135,99 @@ test('invitation acceptance refuses a different current account', async () => {
   ).toBe('POST');
   resetDiscovery();
 });
+
+test('invitation page requires row identities and a matching continuation header', async () => {
+  const { inspectInvitationPage } = await import('@/shared/http/navigation/targets');
+  const document = {
+    data: { results: [{ id: grantId }], next: 2 },
+    _items: { [grantId]: {} },
+    _links: { next: { href: '/api/v2/admin/memberships/invitations/?page=2' } },
+  };
+  expect(() =>
+    inspectInvitationPage(
+      document,
+      new Headers({ Link: '</api/v2/admin/memberships/invitations/?page=2>; rel="next"' }),
+    ),
+  ).not.toThrow();
+  expect(() => inspectInvitationPage(document, new Headers())).toThrow();
+  expect(() => inspectInvitationPage({ ...document, _items: {} }, new Headers())).toThrow();
+});
+test('member search expands only trimmed bounded text', () => {
+  const page: Observation = {
+    ...base,
+    operation: 'v2_membership_grants',
+    href: '/api/v2/admin/memberships/grants/',
+    controls: {
+      _links: { members: { href: '/api/v2/admin/memberships/members/{?search}' } },
+      _actions: {},
+    },
+  };
+  expect(
+    target('v2_membership_member_search', { relation: 'members', query: { search: 'Alex' } }, page)
+      .href,
+  ).toBe('/api/v2/admin/memberships/members/?search=Alex');
+  expect(() =>
+    target('v2_membership_member_search', { relation: 'members', query: { search: ' A' } }, page),
+  ).toThrow();
+  expect(() =>
+    target('v2_membership_member_search', { relation: 'members', query: { search: 'A' } }, page),
+  ).toThrow();
+});
+
+test('invitation actions require an observed item and a reviewed detail', () => {
+  const page: Observation = {
+    ...base,
+    operation: 'v2_membership_invitations',
+    href: '/api/v2/admin/memberships/invitations/',
+    controls: {
+      data: { results: [{ id: grantId }] },
+      _links: { self: { href: '/api/v2/admin/memberships/invitations/' } },
+      _items: {
+        [grantId]: {
+          _links: { self: { href: `/api/v2/admin/memberships/invitations/${grantId}/` } },
+          _actions: {},
+        },
+      },
+      _actions: {},
+    },
+  };
+  expect(
+    target('v2_membership_invitation', { relation: 'self', id: grantId }, page).href,
+  ).toContain(grantId);
+  expect(() =>
+    target(
+      'v2_membership_invitation',
+      { relation: 'self', id: '11111111-1111-4111-8111-111111111111' },
+      page,
+    ),
+  ).toThrow();
+  const action = {
+    href: `/api/v2/admin/memberships/invitations/${grantId}/`,
+    method: 'PATCH',
+    type: 'application/json',
+    input: 'revoke-membership-invitation',
+    values: {},
+    requires: ['csrf', 'if-match'],
+    validator: 'self',
+  };
+  expect(
+    actionInput(
+      'v2_revoke_membership_invitation',
+      'revoke-membership-invitation',
+      action,
+      { revoke: true },
+      '"v1"',
+      false,
+    ).ifMatch,
+  ).toBe('"v1"');
+  expect(() =>
+    actionInput(
+      'v2_revoke_membership_invitation',
+      'revoke-membership-invitation',
+      action,
+      { revoke: true },
+      null,
+      false,
+    ),
+  ).toThrow();
+});

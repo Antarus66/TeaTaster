@@ -689,6 +689,25 @@
     "reason": "Důvod (volitelné)",
     "replace": "Nahradit oprávnění",
     "grant": "Udělit přístup",
-    "newGrant": "Nové oprávnění"
+    "newGrant": "Nové oprávnění",
+    "invitations": "Pozvánky",
+    "email": "E-mail",
+    "duration": "Doba",
+    "acceptBy": "Přijmout do",
+    "months": "Počet měsíců: {{count}}",
+    "newInvitation": "Nová pozvánka",
+    "monthCount": "Měsíce přístupu",
+    "personalNote": "Osobní zpráva (nepovinná)",
+    "invitationStart": "Přístup začíná přijetím. Bez platby a automatického obnovení.",
+    "sendInvitation": "Odeslat pozvánku",
+    "invitationCreated": "Pozvánka vytvořena. Doručení není potvrzeno.",
+    "invitationRevoked": "Pozvánka byla zrušena.",
+    "invitationResent": "Opětovné odeslání vyžádáno.",
+    "invitationError": "Akci se nepodařilo dokončit. Zkuste to znovu nebo obnovte stránku.",
+    "findInvitation": "Najít pozvánku",
+    "noInvitations": "Žádné pozvánky",
+    "pending": "Čeká",
+    "accepted": "Přijato",
+    "resend": "Odeslat znovu"
   }
 }

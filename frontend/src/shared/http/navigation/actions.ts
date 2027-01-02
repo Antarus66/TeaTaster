@@ -12,6 +12,8 @@ import {
   membershipGrant,
   invitationProof,
   invitationAcceptance,
+  invitationIssue,
+  invitationResend,
 } from '@/shared/http/navigation/fields';
 
 type Contract = {
@@ -137,6 +139,22 @@ const contracts = new Map<string, Contract>([
   [
     'membership-invitation-accept',
     { operation: 'v2_accept_membership_invitation', method: 'POST', check: invitationAcceptance },
+  ],
+  [
+    'create-membership-invitation',
+    { operation: 'v2_issue_membership_invitation', method: 'POST', check: invitationIssue },
+  ],
+  [
+    'revoke-membership-invitation',
+    {
+      operation: 'v2_revoke_membership_invitation',
+      method: 'PATCH',
+      check: (body) => fields(body, ['revoke']) && body.revoke === true,
+    },
+  ],
+  [
+    'resend-membership-invitation',
+    { operation: 'v2_resend_membership_invitation', method: 'POST', check: invitationResend },
   ],
   ['purge', { operation: 'v2_purge', method: 'POST', check: purge }],
 ]);

@@ -10,7 +10,13 @@ import {
   record,
   resetDiscovery,
 } from '@/shared/http/navigation/session';
-import { destination, inspectPage, target, type Visit } from '@/shared/http/navigation/targets';
+import {
+  destination,
+  inspectPage,
+  inspectInvitationPage,
+  target,
+  type Visit,
+} from '@/shared/http/navigation/targets';
 
 const vendor = 'application/vnd.tea-taster+json';
 export { Failure };
@@ -280,6 +286,8 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
 
   if (['v2_teas', 'v2_trash', 'v2_timeline'].includes(operation)) inspectPage(envelope, headers);
 
+  if (operation === 'v2_membership_invitations') inspectInvitationPage(envelope, headers);
+
   const tag = headers.get('etag');
   const recordId =
     operation === 'v2_replace_membership_grant'
@@ -294,9 +302,15 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
   if (
     operation === 'v2_replace_membership_grant' &&
     record(envelope.data).identity !== record(context.controls.data).identity
-  )
-    {throw Error('Unexpected grant owner');}
+  ) {
+    throw Error('Unexpected grant owner');
+  }
 
+  const adminInvitation = [
+    'v2_membership_invitation',
+    'v2_revoke_membership_invitation',
+    'v2_resend_membership_invitation',
+  ].includes(operation);
   const adminGrant = [
     'v2_membership_grant',
     'v2_revoke_membership_grant',
@@ -308,7 +322,15 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
     'v2_create_membership_plan',
   ].includes(operation);
 
-  if (adminGrant || adminPlan) {
+  if (adminInvitation) {
+    if (
+      typeof recordId !== 'string' ||
+      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(recordId) ||
+      record(envelope.data).id !== recordId
+    ) {
+      throw Error('Unexpected invitation');
+    }
+  } else if (adminGrant || adminPlan) {
     const valid =
       typeof recordId === 'string' &&
       (adminGrant

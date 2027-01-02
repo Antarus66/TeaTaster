@@ -11,6 +11,8 @@ const links: Record<string, string[]> = {
   v2_membership_grant: ['grant', 'self'],
   v2_membership_plan: ['plan', 'self'],
   v2_resume_membership_invitation: ['membership-invitation'],
+  v2_membership_invitations: ['membership-invitations', 'self', 'next'],
+  v2_membership_invitation: ['self'],
   v2_terms: ['terms'],
   v2_account: ['account'],
   v2_export_account: ['export-account'],
@@ -93,8 +95,9 @@ function expand(href: string, name: string, { id, query }: Visit) {
   }
 
   if (name === 'members') {
-    if (!href.endsWith('{?search}') || !query || typeof record(query).search !== 'string')
-      {throw Error('Invalid member search');}
+    if (!href.endsWith('{?search}') || !query || typeof record(query).search !== 'string') {
+      throw Error('Invalid member search');
+    }
 
     const search = record(query).search;
 
@@ -103,13 +106,14 @@ function expand(href: string, name: string, { id, query }: Visit) {
       search.trim() !== search ||
       search.length < 2 ||
       search.length > 100
-    )
-      {throw Error('Invalid member search');}
+    ) {
+      throw Error('Invalid member search');
+    }
 
     return href.slice(0, -'{?search}'.length) + params(query, 'search');
   }
 
-  if (name === 'membership-grants') {
+  if (name === 'membership-grants' || name === 'membership-invitations') {
     if (href.includes('?')) throw Error('Unexpected query');
 
     return href + params(query, 'search,page');
@@ -150,7 +154,11 @@ function continuation(context: Observation, operation: string, href: string, rel
   }
 
   const field =
-    operation === 'v2_timeline' || operation === 'v2_membership_grants' ? 'page' : 'cursor';
+    operation === 'v2_timeline' ||
+    operation === 'v2_membership_grants' ||
+    operation === 'v2_membership_invitations'
+      ? 'page'
+      : 'cursor';
   const before = new URLSearchParams(previousSearch);
   const after = new URLSearchParams(search);
   const value = after.get(field);
@@ -221,6 +229,7 @@ function selected(context: Observation, id?: number | string) {
 
 const origins: Record<string, string[]> = {
   v2_session: [
+    'membership-invitations',
     'membership-invitation',
     'membership-matrix',
     'membership-plans',
@@ -247,6 +256,17 @@ const origins: Record<string, string[]> = {
   v2_membership_grant: ['self', 'revoke-grant', 'replace-grant'],
   v2_revoke_membership_grant: ['self', 'revoke-grant', 'replace-grant'],
   v2_replace_membership_grant: ['self', 'revoke-grant', 'replace-grant'],
+  v2_membership_invitations: ['self', 'next', 'create-membership-invitation'],
+  v2_membership_invitation: [
+    'self',
+    'revoke-membership-invitation',
+    'resend-membership-invitation',
+  ],
+  v2_revoke_membership_invitation: [
+    'self',
+    'revoke-membership-invitation',
+    'resend-membership-invitation',
+  ],
   v2_resume_membership_invitation: ['membership-invitation-proof', 'membership-invitation-accept'],
   v2_terms: ['accept-terms', 'dismiss-notice'],
   v2_account: ['export-account', 'delete-account'],
@@ -271,6 +291,9 @@ export function target(operation: string, visit: Visit, context: Observation) {
   if (
     typeof id === 'string' &&
     ![
+      'v2_membership_invitation',
+      'v2_revoke_membership_invitation',
+      'v2_resend_membership_invitation',
       'v2_membership_grant',
       'v2_revoke_membership_grant',
       'v2_replace_membership_grant',
@@ -380,4 +403,46 @@ export function inspectPage(document: Record<string, unknown>, headers: Headers)
     .map((rel) => '<' + record(navigation[rel]).href + '>; rel="' + rel + '"');
 
   if ((headers.get('Link') ?? '') !== links.join(', ')) throw Error('Ambiguous pagination');
+}
+
+export function inspectInvitationPage(document: Record<string, unknown>, headers: Headers) {
+  const data = record(document.data);
+  const rows = data.results;
+  const items = record(document._items);
+
+  if (!Array.isArray(rows) || rows.length > 50 || Object.keys(items).length !== rows.length) {
+    throw Error('Invalid invitation rows');
+  }
+
+  const ids = new Set<string>();
+
+  for (const row of rows) {
+    const id = record(row).id;
+
+    if (
+      typeof id !== 'string' ||
+      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id) ||
+      ids.has(id) ||
+      !Object.hasOwn(items, id)
+    ) {
+      throw Error('Mismatched invitation row');
+    }
+
+    ids.add(id);
+  }
+
+  const links = record(document._links);
+
+  if ((data.next === null) !== !Object.hasOwn(links, 'next'))
+    {throw Error('Invalid invitation continuation');}
+
+  if (
+    data.next !== null &&
+    (typeof data.next !== 'number' || !Number.isSafeInteger(data.next) || data.next < 2)
+  )
+    {throw Error('Invalid invitation page');}
+
+  const next = Object.hasOwn(links, 'next') ? '<' + record(links.next).href + '>; rel="next"' : '';
+
+  if ((headers.get('Link') ?? '') !== next) throw Error('Invalid invitation continuation');
 }

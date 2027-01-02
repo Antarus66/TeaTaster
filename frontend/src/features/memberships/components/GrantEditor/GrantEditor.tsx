@@ -118,7 +118,13 @@ export function GrantEditor({ api, plans, grant, done }: Props) {
         <>
           <label>
             {t('membershipAdmin.findMember')}
-            <Input minLength={2} maxLength={100} value={query} onChange={queryChange} />
+            <Input
+              disabled={busy}
+              minLength={2}
+              maxLength={100}
+              value={query}
+              onChange={queryChange}
+            />
           </label>
           <Button type="button" disabled={busy || query.trim().length < 2} onClick={lookup}>
             {t('membershipAdmin.search')}
@@ -126,7 +132,7 @@ export function GrantEditor({ api, plans, grant, done }: Props) {
           {more && <Text>{t('membershipAdmin.refineSearch')}</Text>}
           <label>
             {t('membershipAdmin.member')}
-            <Select value={identity} required onChange={pickMember}>
+            <Select disabled={busy} value={identity} required onChange={pickMember}>
               <option value="">{t('membershipAdmin.choose')}</option>
               {memberOptions}
             </Select>
@@ -135,24 +141,24 @@ export function GrantEditor({ api, plans, grant, done }: Props) {
       )}
       <label>
         {t('membershipAdmin.plan')}
-        <Select value={plan} required onChange={pickPlan}>
+        <Select disabled={busy} value={plan} required onChange={pickPlan}>
           <option value="">{t('membershipAdmin.choose')}</option>
           {planOptions}
         </Select>
       </label>
       <label className={styles.check}>
-        <Checkbox checked={lifetime} onChange={toggleLifetime} />
+        <Checkbox disabled={busy} checked={lifetime} onChange={toggleLifetime} />
         {t('membershipAdmin.lifetime')}
       </label>
       {!lifetime && (
         <label>
           {t('membershipAdmin.until')}
-          <Input type="datetime-local" required value={end} onChange={setExpiry} />
+          <Input disabled={busy} type="datetime-local" required value={end} onChange={setExpiry} />
         </label>
       )}
       <label>
         {t('membershipAdmin.reason')}
-        <Input value={reason} maxLength={1000} onChange={changeReason} />
+        <Input disabled={busy} value={reason} maxLength={1000} onChange={changeReason} />
       </label>
       {error && <Alert>{t('membershipAdmin.saveError')}</Alert>}
       <Button type="submit" variant="primary" disabled={busy}>

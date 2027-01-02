@@ -11,6 +11,10 @@ export type MembershipAdministrationApi = {
   readGrants: (search: string, page: number) => Promise<GrantPage>;
   revokeGrant: (id: string) => Promise<void>;
   searchMembers: (search: string) => Promise<MemberSearch>;
+  readInvitations: (search: string, page: number) => Promise<InvitationList>;
+  issueInvitation: (body: InvitationIssue) => Promise<void>;
+  revokeInvitation: (id: string) => Promise<void>;
+  resendInvitation: (id: string, body: InvitationResend) => Promise<void>;
   readPlans: () => Promise<Plan[]>;
   createPlan: (body: PlanInput) => Promise<void>;
   updatePlan: (key: string, body: PlanUpdate) => Promise<void>;
@@ -50,3 +54,18 @@ export type GrantReplaceResponse =
 export type MemberSearch = components['schemas']['MemberSearch'];
 export type MemberSearchResponse =
   paths['/api/v2/admin/memberships/members/']['get']['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type Invitation = components['schemas']['InvitationListRow'];
+export type InvitationList = components['schemas']['InvitationList'];
+export type InvitationIssue = components['schemas']['InvitationIssueInputRequest'];
+export type InvitationResend = components['schemas']['InvitationResendInputRequest'];
+export type InvitationListResponse =
+  paths['/api/v2/admin/memberships/invitations/']['get']['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type InvitationDetailResponse =
+  paths['/api/v2/admin/memberships/invitations/{invitation_id}/']['get']['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type InvitationIssueResponse =
+  | paths['/api/v2/admin/memberships/invitations/']['post']['responses'][200]['content']['application/vnd.tea-taster+json']
+  | paths['/api/v2/admin/memberships/invitations/']['post']['responses'][201]['content']['application/vnd.tea-taster+json'];
+export type InvitationRevokeResponse =
+  paths['/api/v2/admin/memberships/invitations/{invitation_id}/']['patch']['responses'][200]['content']['application/vnd.tea-taster+json'];
+export type InvitationResendResponse =
+  paths['/api/v2/admin/memberships/invitations/{invitation_id}/resend/']['post']['responses'][200]['content']['application/vnd.tea-taster+json'];
