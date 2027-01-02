@@ -1,6 +1,6 @@
 # Local verification · 23 December 2026
 
-**Public rollout remains blocked.** Codex ran these checks on disposable infrastructure. The checkout included concurrent frontend work, with the combined snapshot based on `614d405`. No production credentials, registered provider, staff MFA system or external alert destination participated. Issue a fresh [release record](../../../deployment/README.md#monitoring-and-release-decision) for the actual candidate.
+**Public rollout remains blocked.** Codex ran these checks on disposable infrastructure. The checkout included concurrent frontend work, with the combined snapshot based on `614d405`. No production credentials, registered provider, staff MFA system or external alert destination participated. Issue a fresh [release record](../../../../deployment/README.md#monitoring-and-release-decision) for the actual candidate.
 
 ## Security review findings 1–3
 
@@ -14,7 +14,7 @@
 | Budgets and diagnostics | All four classes returned 429 independently, accepted subsequent traffic and preserved a second peer's budget. Assets, internal readiness, share revalidation, private headers and the 2 MiB limit were checked. The local event stream reported denials, retry redirects, throttles and one correlated share failure. The captured output contained no tested sensitive markers. |
 | Release gate | Missing evidence, failed controls, stale records, a mock service override and absent approval were blocked. A synthetic complete record became eligible and only passed after simulated approval. No actual release was approved. |
 
-The [rehearsal](../../../testing/deployment/rehearse.py) passed end to end using loopback, disposable certificates and private input directories. The local rate fixture uses 60 requests per minute and a burst of three per class. These values have no staging sign-off. The gateway and TLS edge share one process. No additional proxy hop is trusted.
+The [rehearsal](../../../../testing/deployment/rehearse.py) passed end to end using loopback, disposable certificates and private input directories. The local rate fixture uses 60 requests per minute and a burst of three per class. These values have no staging sign-off. The gateway and TLS edge share one process. No additional proxy hop is trusted.
 
 The final local run used these Docker image IDs. Provisioning, migration and the API used the same backend image. Both databases ran on disposable volumes. The rehearsal removed its containers, volumes and image tags after verification.
 

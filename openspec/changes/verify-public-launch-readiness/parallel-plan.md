@@ -78,7 +78,7 @@ Selected prototype | Keep Launch A · One page and both fixtures for upcoming ch
 - Czech support is integrated. Preserve locale and migration coverage. Wheel geometry remains independent.
 - The integrated trash service already checks entry versions and retains PurgedReceipt rows. Verify delayed retries before enabling expiry.
 - The five REST changes are archived. Use v2 only for products. Serialize the two terms operations before the three account operations. Extend discovery controls, OpenAPI inventory, generated pair and strict evidence at each stage. Preserve v1 readiness and development readers and exercise retired routes on every listener.
-- `harden-production-deployment` owns live staging controls 5.3 and 5.4. Reuse actual evidence only if the candidate is identical. Never close its tasks from local results.
+- `verify-public-launch-readiness` owns the candidate checks. Reuse live evidence only for the same candidate. Do not treat local results as live evidence.
 - `deploy-lightsail-neon` owns proposed cloud adapters, workflows, backup infrastructure and cloud execution. Its planned lifecycle and monitoring may overlap declined 11.6 and 11.8. No implementation of those features is authorized here. Resolve any incompatible cloud scope before execution. Preserve required expiry, restore, security and availability checks.
 
 ## Final checks

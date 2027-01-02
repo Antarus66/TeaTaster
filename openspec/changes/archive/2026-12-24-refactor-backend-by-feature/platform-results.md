@@ -39,8 +39,8 @@ The isolated negative controls worked. Existing tabs continued to work through r
 
 ## Active deployment scenarios
 
-The following mapping uses the order in the [account delta](../../harden-production-deployment/specs/account-access/spec.md)
-and [platform delta](../../harden-production-deployment/specs/application-platform/spec.md).
+The following mapping uses the order in the [account delta](../2027-01-01-harden-production-deployment/specs/account-access/spec.md)
+and [platform delta](../2027-01-01-harden-production-deployment/specs/application-platform/spec.md).
 Each local check passed. The table identifies the boundary of each result.
 
 | Scenario numbers | Local evidence | External scope |
@@ -58,7 +58,7 @@ Each local check passed. The table identifies the boundary of each result.
 | Platform 15–16 | Check bounded event categories and sensitive values in disposable logs. | Delivery to the real alert destination remains pending. |
 | Platform 17–18 | Release tests reject incomplete evidence and a different candidate. A synthetic complete record tests eligibility. | No live eligibility or approval follows from this fixture. |
 
-Leave [staging tasks 5.3 and 5.4](../../harden-production-deployment/tasks.md) with the deployment owner.
+Leave [staging tasks 5.3 and 5.4](../2027-01-01-harden-production-deployment/tasks.md) with the deployment owner.
 No real provider, staff service, alert collector or production credentials participated.
 
 ## Cleanup
