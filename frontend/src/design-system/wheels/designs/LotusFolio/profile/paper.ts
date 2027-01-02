@@ -1,3 +1,4 @@
+import { visibleStem } from '@/design-system/wheels/designs/LotusFolio/profile/occlusion';
 import { petalGrain } from '@/design-system/wheels/designs/LotusFolio/profile/grain';
 import type { ProfilePoint } from '@/shared/types/profile';
 import type { ProfileSurface } from '@/design-system/profile/projection/surface';
@@ -57,6 +58,7 @@ function petals(
   opacity: number,
   points: ProfilePoint[],
   labels: ReadonlyMap<string, { color: string }>,
+  surfaces: Vertex[][][],
 ) {
   const { ctx, frame, path, stroke } = brush;
   function fill(color: string, alpha: number) {
@@ -74,6 +76,7 @@ function petals(
         i === 0 ? polar(0, 0, point.y - rootDrop) : edge('lotus', point, i / 32, side),
       );
     const curves = sides.map(curve);
+    surfaces.push(curves);
     const outline = [...curves[0], ...curves[curves.length - 1].slice().reverse()];
     path(outline);
     fill(paper, 1);
@@ -99,13 +102,14 @@ function petals(
 function paintStem(
   { ctx, frame, path, stroke }: ReturnType<typeof brushes>,
   planes: readonly Plane[],
+  surfaces: Vertex[][][],
 ) {
   const stem = stemPath(planes);
 
   if (!stem.length) return;
 
   ctx.save();
-  // Keep the connecting stroke above the petals but clear of observation dots.
+  // Keep the exposed connecting stroke clear of observation dots.
   const radius = 6 * frame.scale;
 
   for (const plane of planes) {
@@ -122,8 +126,11 @@ function paintStem(
     }
   }
 
-  path(stem);
-  stroke(green, 2.6, frame.lift * 0.62);
+  for (const section of visibleStem(frame, stem, surfaces)) {
+    path(section);
+    stroke(green, 2.6, frame.lift * 0.62);
+  }
+
   ctx.restore();
 }
 
@@ -138,13 +145,14 @@ export function lotusSurface(
   const { path, stroke } = brush;
 
   const grain = tile && petalGrain(ctx, frame, tile);
+  const surfaces: Vertex[][][] = [];
 
   return (_ctx, _frame, plane, labels, opacity, trace) => {
     const points = plane.points.filter((p) => !trace || p.id === trace);
 
-    if (opacity && points.length) petals(brush, grain, opacity, points, labels);
+    if (opacity && points.length) petals(brush, grain, opacity, points, labels, surfaces);
 
-    if (lift && plane === model.planes.at(-1)) paintStem(brush, model.planes);
+    if (lift && plane === model.planes.at(-1)) paintStem(brush, model.planes, surfaces);
 
     if (!opacity || !points.length) return;
 
