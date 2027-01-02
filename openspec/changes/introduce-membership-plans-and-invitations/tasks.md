@@ -26,9 +26,11 @@ Table 2.1 evidence: 36 focused Chromium checks passed at 390px and 1440px in Eng
 Packet owner is the mail-template implementer. No model prerequisite for fixture-based rendering. Exclusive paths are membership email templates, static artwork and rendering tests. Coordinator handles shared transport configuration. Minimum context is transactional-email delta, email visuals and config/mail_settings.py. Do not edit provider infrastructure.
 
 - [x] 3.1 Render approved terraces artwork, escaped personal message, duration, deadline and same-origin action in HTML and text. Verify temporary and lifetime fixtures in English, Ukrainian and Czech, including image-free rendering and phone width.
-- [ ] 3.2 Connect existing delivery transport with disabled-mail and failure handling. Verify local mail-capture output, safe logs and explicit resend behavior. Document that SMTP acceptance alone does not prove inbox delivery.
+- [x] 3.2 Connect existing delivery transport with disabled-mail and failure handling. Verify local mail-capture output, safe logs and explicit resend behavior. Document that SMTP acceptance alone does not prove inbox delivery.
 
 Mail 3.1 evidence: seven PostgreSQL mail tests passed. Twelve browser renders covered English, Ukrainian and Czech, two durations and 390px/1440px widths. Image-free actions stayed visible. The UTF-8 correction was rerendered and inspected. Selected renders are in visuals/email-render-*.png. Native mail clients remain unverified.
+
+Mail 3.2 evidence: the isolated console-mail gateway accepted invitation and proof messages. Disabled issue, resend and proof tests passed without mutating existing links or proof. Failed transport retains a pending invitation for explicit resend. SMTP acceptance alone does not prove delivery to an inbox.
 
 ## 4. API and authentication integration
 
@@ -38,8 +40,10 @@ The coordinator owns this packet after packet 1 policy and packet 3 render contr
 - [ ] 4.2 Add read-only invitation inspection, account confirmation, inbox proof and atomic acceptance across registration or sign-in. Verify scanner visits, disabled plans, expired/revoked links, duplicate acceptance, another-account replay, rate limits and proof expiration.
 - [ ] 4.3 Derive session membership and premium_styles from policy. Update tasting admission and the legacy command. Verify equivalent session media, both flag states, denied new premium saves, historical premium reads and exact retries. Remove the stored boolean only after all consumer checks pass.
 - [ ] 4.4 Extend export and erasure with distinct membership fields and safe actor references. Verify recent proof, no secret export, owner isolation, erasure races and no membership resurrection.
-- [ ] 4.5 Regenerate API types and validators against the updated development API. Add independent examples and operation-specific feature aliases. Run api:generate, api:check, api:test and strict api:verify for session, membership, plans, matrix, grants, invitations, proof, acceptance and export. Record each response variant.
+- [x] 4.5 Regenerate API types and validators against the updated development API. Add independent examples and operation-specific feature aliases. Run api:generate, api:check, api:test and strict api:verify for session, membership, plans, matrix, grants, invitations, proof, acceptance and export. Record each response variant.
 - [ ] 4.6 Run python3 testing/backend/verify.py and python3 testing/backend/upgrade.py. Resolve design-review findings, query counts, discovery, constraints, rollback and concurrency. Deliver the contract and populated upgrade evidence before screens integrate.
+
+Contract 4.5 evidence: generated the schema, validators and flag constants against the development gateway. api:check, 362 independent response examples, 22 transport tests and strict api:verify passed at 9e812de5. The strict receipt covers both response media and all declared variants, including invitation proof and admin search. Final integration repeats these checks under 6.2.
 
 ## 5. Membership and administration screens
 
