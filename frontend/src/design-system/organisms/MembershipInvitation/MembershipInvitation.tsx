@@ -1,6 +1,13 @@
-import { Button, FormField, Heading, Input, Landscape, Panel, Text } from '@/design-system';
 import type { ChangeEvent, FormEvent } from 'react';
-import styles from './MembershipInvitation.module.css';
+
+import { Button } from '@/design-system/elements/actions/Button';
+import { Heading } from '@/design-system/elements/content/Heading';
+import { Text } from '@/design-system/elements/content/Text';
+import { Input } from '@/design-system/elements/fields/Input';
+import { Landscape } from '@/design-system/molecules/feedback/Landscape/Landscape';
+import { FormField } from '@/design-system/molecules/forms/FormField';
+import { Panel } from '@/design-system/templates/Panel';
+import styles from '@/design-system/organisms/MembershipInvitation/MembershipInvitation.module.css';
 
 export type InvitationCopy = {
   title: string;

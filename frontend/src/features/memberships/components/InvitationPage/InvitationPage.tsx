@@ -3,28 +3,39 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, MembershipInvitation, Panel, Text } from '@/design-system';
-import { useAccount, useSession } from '@/features/account';
 import { Failure } from '@/shared/http';
 import {
   acceptInvitation,
   inspectInvitation,
   requestInvitationProof,
+  resumeGuestInvitation,
   resumeInvitation,
 } from '@/features/memberships/services/invitation';
 import type {
   InvitationEnvelope,
   InvitationPreview,
 } from '@/features/memberships/types/invitation.types';
-import { messages } from './copy';
-import styles from './InvitationPage.module.css';
+import { messages } from '@/features/memberships/components/InvitationPage/copy';
+import styles from '@/features/memberships/components/InvitationPage/InvitationPage.module.css';
 
-export function InvitationPage() {
+type InvitationPageProps = {
+  user: { id: string } | null | undefined;
+  accountName?: string;
+  sessionFailed: boolean;
+  login: () => void;
+  refresh: () => void;
+};
+
+export function InvitationPage({
+  user,
+  accountName,
+  sessionFailed,
+  login,
+  refresh,
+}: InvitationPageProps) {
   const { i18n } = useTranslation();
   const locale = i18n.language === 'ua' || i18n.language === 'cs' ? i18n.language : 'en';
   const text = messages[locale];
-  const { user, failed: sessionFailed, login, refresh } = useSession();
-  const account = useAccount(user || undefined);
-  const accountName = user?.name || account?.account?.data.email || (user ? user.id : undefined);
   const token = useRef<string | undefined>(undefined);
   const acceptedOwner = useRef<string | undefined>(undefined);
   const owner = user?.id;
@@ -81,11 +92,7 @@ export function InvitationPage() {
           setPreview(inspected);
           setPhase('guest');
         } else {
-          const resumed = await import('@/shared/http').then(({ api }) =>
-            api<InvitationPreview>('membership-invitations/inspect/', undefined, 'GET', {
-              signal: controller.signal,
-            }),
-          );
+          const resumed = await resumeGuestInvitation(controller.signal);
 
           if (controller.signal.aborted) return;
 
