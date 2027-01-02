@@ -43,6 +43,13 @@ export function session(value, user) {
         ...wheel,
         terms: link(root + 'account/terms/'),
         account: link(root + 'account/'),
+        membership: link(root + 'membership/'),
+        ...(user.role === 'admin' && {
+          'membership-plans': link(root + 'admin/memberships/plans/'),
+          'membership-matrix': link(root + 'admin/memberships/matrix/'),
+          'membership-grants': link(root + 'admin/memberships/grants/'),
+          'membership-invitations': link(root + 'admin/memberships/invitations/'),
+        }),
         'tea-types': link(root + 'tea-types/'),
         teas: link(root + 'teas/{?archived}'),
         timeline: link(root + 'tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),
