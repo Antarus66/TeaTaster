@@ -93,7 +93,7 @@ class Admission:
         self.sample_time = float("-inf")
         self.requested = {}
         self.admitted = set()
-        self.waiting = {}
+        self.last_progress = time.monotonic()
         self.samples = []
         self.pid = os.getpid()
         self.owner_start = subprocess.check_output(
@@ -110,8 +110,7 @@ class Admission:
             if self.serial and self.limits.slots:
                 self.limits = Limits("serial", 1, 1, 1)
             self.sample_time = now
-        start = self.waiting.setdefault(job.id, now)
-        if now - start > 900:
+        if not self.admitted and now - self.last_progress > 900:
             raise TimeoutError(f"Capacity unavailable for {job.id}")
         if self.limits.slots == 0:
             return False
@@ -148,6 +147,7 @@ class Admission:
         self.requested[job.id] = claim
         if self.budget.request(claim, self.limits):
             self.admitted.add(job.id)
+            self.last_progress = now
             return True
         return False
 
@@ -169,6 +169,7 @@ class Admission:
     def release(self, job):
         self.budget.release(self.requested.pop(job.id))
         self.admitted.remove(job.id)
+        self.last_progress = time.monotonic()
 
     def remove_queued(self):
         for name, claim in self.requested.items():
