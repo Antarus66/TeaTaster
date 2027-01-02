@@ -57,7 +57,7 @@ const test = base.extend({
       }
 
       async function observe(target) {
-        if (namespace) await isolateContext(target, baseURL, namespace);
+        if (namespace) isolateContext(target, baseURL, namespace);
 
         target.on('request', (request) => {
           const violation = requestViolation(request, origin);

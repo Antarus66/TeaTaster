@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { fixtureCode } = require('#browser/shared/isolation/index.js');
 
 async function enterProvider(page, provider = 'github', cancel = false, source = 'header') {
   await page.route('**/accounts/*/login/', async (route) => {
@@ -12,7 +13,10 @@ async function enterProvider(page, provider = 'github', cancel = false, source =
     const params = new URL(response.headers().location).searchParams;
     const back = new URL(params.get('redirect_uri'));
     back.searchParams.set('state', params.get('state'));
-    back.searchParams.set(cancel ? 'error' : 'code', cancel ? 'access_denied' : 'fixture');
+    back.searchParams.set(
+      cancel ? 'error' : 'code',
+      cancel ? 'access_denied' : fixtureCode(page.context(), back),
+    );
     await route.fulfill({ status: 302, headers: { location: back.href } });
   });
 

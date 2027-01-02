@@ -9,6 +9,7 @@ Admin catalog changes, password settings, premium grants, provider changes and
 unreviewed tests require exclusive access. Publication needs a fresh database
 before tests that expect the seeded state. Drain workers before API restarts.
 
-The coordinator must supply namespaces and call the helper. The helper alone
-does not enable parallel tests. Check simultaneous gateway logins and account
-isolation before enabling any authenticated case.
+The browser fixture gives each eligible test attempt one namespace.
+The login helper adds the fixture code to the local callback before following
+the provider redirect. The gateway check exercises simultaneous registration,
+reauthentication, private writes, public grants and erasure.

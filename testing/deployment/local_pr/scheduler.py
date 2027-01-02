@@ -68,6 +68,7 @@ def run_jobs(
     collect: Callable[[Job], tuple[str, ...]],
     prepare: Callable[[Job], Job] = lambda job: job,
     drain: bool = False,
+    retain_after_stop: Callable[[Job], bool] = lambda _: False,
     on_result: Callable[[Result], None] = lambda _: None,
     poll: float = 0.05,
     clock: Callable[[], float] = time.monotonic,
@@ -157,9 +158,11 @@ def run_jobs(
             for job in sorted(ready, key=lambda job: -depth[job.id]):
                 if interrupts:
                     break
-                if not budget.acquire(job):
-                    continue
+                acquired = False
                 try:
+                    acquired = budget.acquire(job)
+                    if not acquired:
+                        continue
                     command = prepare(job)
                     if any(c in job.id for c in "/\\\x00"):
                         raise ValueError("Invalid job ID")
@@ -192,9 +195,14 @@ def run_jobs(
                         raise
                     active[job.id] = Running(job, process, clock(), output, count)
                     del pending[job.id]
-                except BaseException:
-                    budget.release(job)
-                    raise
+                except Exception as exc:
+                    if acquired:
+                        budget.release(job)
+                    if not drain:
+                        raise
+                    failure = failure or exc
+                    pending.clear()
+                    break
             if active or pending:
                 pause(poll)
     finally:
@@ -203,7 +211,8 @@ def run_jobs(
             try:
                 _stop(run.process)
                 run.output.close()
-                budget.release(run.job)
+                if not retain_after_stop(run.job):
+                    budget.release(run.job)
             except Exception as exc:
                 errors.append(exc)
         for sig, handler in previous.items():

@@ -342,6 +342,7 @@ def execute(root, serial, budget, run_id, revision, started):
                 ),
                 collect=collector(root, run_dir, logs, images, revision),
                 drain=True,
+                retain_after_stop=lambda job: job.id in DOCKER,
                 on_result=record,
                 poll=0.25,
             )

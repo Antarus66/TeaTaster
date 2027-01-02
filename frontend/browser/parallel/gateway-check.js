@@ -1,13 +1,17 @@
 const assert = require('node:assert/strict');
 const { chromium, expect } = require('@playwright/test');
 const { fixture, issue, read, readResponse } = require('#browser/shared/fixture.js');
-const { createNamespace, isolateContext } = require('#browser/shared/isolation/index.js');
+const {
+  createNamespace,
+  fixtureCode,
+  isolateContext,
+} = require('#browser/shared/isolation/index.js');
 const { login } = require('#browser/shared/login.js');
 
 async function account(browser, baseURL) {
   const namespace = createNamespace();
   const context = await browser.newContext({ baseURL });
-  await isolateContext(context, baseURL, namespace);
+  isolateContext(context, baseURL, namespace);
   const page = await context.newPage();
   const tasting = await fixture(page);
   const owner = (await read(page, 'session/')).user.id;
@@ -27,7 +31,7 @@ async function erase(page, origin) {
     assert.equal(callback.origin, origin);
     assert.equal(callback.pathname, '/accounts/github/login/callback/');
     callback.searchParams.set('state', provider.searchParams.get('state'));
-    callback.searchParams.set('code', 'fixture');
+    callback.searchParams.set('code', fixtureCode(page.context(), callback));
     await route.fulfill({ status: 302, headers: { location: callback.href } });
   });
   await page.goto('/account');
@@ -60,7 +64,7 @@ async function verify() {
     assert.ok(first.owner !== second.owner, 'Same provider must create separate accounts');
     stage = 'reauthentication and private access';
     const reconnect = await browser.newContext({ baseURL });
-    await isolateContext(reconnect, baseURL, first.namespace);
+    isolateContext(reconnect, baseURL, first.namespace);
     const page = await reconnect.newPage();
     await page.goto('/');
     await login(page);
@@ -92,7 +96,14 @@ async function verify() {
   }
 }
 
-verify().catch(() => {
+verify().catch((error) => {
   console.error('Concurrent gateway identity check failed during ' + stage);
+
+  for (const frame of String(error.stack)
+    .split('\n')
+    .filter((line) => /^\s+at /.test(line))) {
+    console.error(frame);
+  }
+
   process.exitCode = 1;
 });
