@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from '@/design-system';
 import { useSession } from '@/features/account';
 import { MembershipAdministration, membershipAdministrationApi } from '@/features/memberships';
-import { Layout } from '@/features/shell';
 
 function AdminForOwner() {
   const api = useMemo(() => membershipAdministrationApi(), []);
@@ -17,7 +16,7 @@ export default function AdministrationMemberships() {
   const permitted = user?.role === 'admin';
   const visible = permitted && !failed && !checking;
   return (
-    <Layout>
+    <>
       {permitted && (
         <div hidden={!visible}>
           <AdminForOwner key={user.id} />
@@ -36,6 +35,6 @@ export default function AdministrationMemberships() {
           </Alert>
         </main>
       )}
-    </Layout>
+    </>
   );
 }
