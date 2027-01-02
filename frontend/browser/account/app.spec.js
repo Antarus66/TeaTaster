@@ -98,13 +98,14 @@ test('profile links administrators to wheel management and follows session chang
   await expect(link).toBeFocused();
   await expect(page.getByRole('menuitem')).toHaveText([
     'Administration',
+    'Memberships',
     'Account',
     'Settings',
     'Sign out',
   ]);
   await expect(page.getByRole('menu').locator('[role="presentation"]')).toHaveText('Pat');
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('menuitem', { name: 'Account' })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: 'Memberships' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(profile).toBeFocused();
 
