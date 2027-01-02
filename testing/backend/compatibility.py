@@ -15,6 +15,7 @@ import czech_contract
 import password_contract
 import profile_contract
 import retirement
+import invitation_admin_contract
 import membership_contract
 import terms_contract
 import v1_contract
@@ -488,8 +489,10 @@ def check(root, reference):
     runtime["mixed"] = True
     active = retirement.active_schema(v2_contract.expected_schema(expected))
     current = wheel_contract.extend_schema(terms_contract.extend_schema(active))
-    expected_schema = membership_contract.extend_schema(
-        password_contract.extend_schema(profile_contract.extend_schema(current))
+    expected_schema = invitation_admin_contract.extend_schema(
+        membership_contract.extend_schema(
+            password_contract.extend_schema(profile_contract.extend_schema(current))
+        )
     )
     return Run(root).run(runtime, expected_schema)
 

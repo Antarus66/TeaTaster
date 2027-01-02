@@ -1,0 +1,1740 @@
+{
+  "components": {
+    "InvitationList": {
+      "properties": {
+        "next": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/components/schemas/InvitationListRow"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "next",
+        "results"
+      ],
+      "type": "object"
+    },
+    "InvitationListRow": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "duration_months": {
+          "nullable": true,
+          "type": "integer"
+        },
+        "email": {
+          "format": "email",
+          "type": "string"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "plan": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/components/schemas/StatusEnum"
+        }
+      },
+      "required": [
+        "created_at",
+        "duration_months",
+        "email",
+        "expires_at",
+        "id",
+        "plan",
+        "status"
+      ],
+      "type": "object"
+    },
+    "MembershipInvitationDetailEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "additionalProperties": false,
+          "properties": {
+            "resend-membership-invitation": {
+              "additionalProperties": false,
+              "properties": {
+                "href": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "input": {
+                  "enum": [
+                    "resend-membership-invitation"
+                  ],
+                  "type": "string"
+                },
+                "method": {
+                  "enum": [
+                    "POST"
+                  ],
+                  "type": "string"
+                },
+                "requires": {
+                  "$ref": "#/components/schemas/CsrfProof"
+                },
+                "type": {
+                  "enum": [
+                    "application/json"
+                  ],
+                  "type": "string"
+                },
+                "values": {
+                  "$ref": "#/components/schemas/NoControls"
+                }
+              },
+              "required": [
+                "href",
+                "method",
+                "type",
+                "input",
+                "values",
+                "requires"
+              ],
+              "type": "object"
+            },
+            "revoke-membership-invitation": {
+              "additionalProperties": false,
+              "properties": {
+                "href": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "input": {
+                  "enum": [
+                    "revoke-membership-invitation"
+                  ],
+                  "type": "string"
+                },
+                "method": {
+                  "enum": [
+                    "PATCH"
+                  ],
+                  "type": "string"
+                },
+                "requires": {
+                  "$ref": "#/components/schemas/ConditionalProofs"
+                },
+                "type": {
+                  "enum": [
+                    "application/json"
+                  ],
+                  "type": "string"
+                },
+                "validator": {
+                  "enum": [
+                    "self"
+                  ],
+                  "type": "string"
+                },
+                "values": {
+                  "$ref": "#/components/schemas/NoControls"
+                }
+              },
+              "required": [
+                "href",
+                "method",
+                "type",
+                "input",
+                "values",
+                "requires",
+                "validator"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "_links": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/NavigationLink"
+          },
+          "not": {
+            "anyOf": [
+              {
+                "properties": {
+                  "account": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "account"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "current-wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "current-wheel"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "export-account": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "export-account"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-grants": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-grants"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-invitation": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-invitation"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-invitations": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-invitations"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-matrix": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-matrix"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-plans": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-plans"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "next": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "next"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "prev": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "prev"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "review": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "review"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "sharing": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "sharing"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "state": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tasting": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tasting"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tea-types": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tea-types"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "teas": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "teas"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "terms": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "terms"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "timeline": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "timeline"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "trash": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "trash"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "wheel"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "properties": {
+            "self": {
+              "$ref": "#/components/schemas/NavigationLink"
+            }
+          },
+          "required": [
+            "self"
+          ],
+          "type": "object"
+        },
+        "data": {
+          "$ref": "#/components/schemas/InvitationListRow"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions"
+      ],
+      "type": "object"
+    },
+    "MembershipInvitationListEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "_actions": {
+          "additionalProperties": false,
+          "properties": {
+            "create-membership-invitation": {
+              "additionalProperties": false,
+              "properties": {
+                "href": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "input": {
+                  "enum": [
+                    "create-membership-invitation"
+                  ],
+                  "type": "string"
+                },
+                "method": {
+                  "enum": [
+                    "POST"
+                  ],
+                  "type": "string"
+                },
+                "requires": {
+                  "$ref": "#/components/schemas/CsrfProof"
+                },
+                "type": {
+                  "enum": [
+                    "application/json"
+                  ],
+                  "type": "string"
+                },
+                "values": {
+                  "$ref": "#/components/schemas/NoControls"
+                }
+              },
+              "required": [
+                "href",
+                "method",
+                "type",
+                "input",
+                "values",
+                "requires"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "create-membership-invitation"
+          ],
+          "type": "object"
+        },
+        "_items": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "_actions": {
+                "additionalProperties": false,
+                "properties": {
+                  "resend-membership-invitation": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "href": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "input": {
+                        "enum": [
+                          "resend-membership-invitation"
+                        ],
+                        "type": "string"
+                      },
+                      "method": {
+                        "enum": [
+                          "POST"
+                        ],
+                        "type": "string"
+                      },
+                      "requires": {
+                        "$ref": "#/components/schemas/CsrfProof"
+                      },
+                      "type": {
+                        "enum": [
+                          "application/json"
+                        ],
+                        "type": "string"
+                      },
+                      "values": {
+                        "$ref": "#/components/schemas/NoControls"
+                      }
+                    },
+                    "required": [
+                      "href",
+                      "method",
+                      "type",
+                      "input",
+                      "values",
+                      "requires"
+                    ],
+                    "type": "object"
+                  },
+                  "revoke-membership-invitation": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "href": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "input": {
+                        "enum": [
+                          "revoke-membership-invitation"
+                        ],
+                        "type": "string"
+                      },
+                      "method": {
+                        "enum": [
+                          "PATCH"
+                        ],
+                        "type": "string"
+                      },
+                      "requires": {
+                        "$ref": "#/components/schemas/ConditionalProofs"
+                      },
+                      "type": {
+                        "enum": [
+                          "application/json"
+                        ],
+                        "type": "string"
+                      },
+                      "validator": {
+                        "enum": [
+                          "self"
+                        ],
+                        "type": "string"
+                      },
+                      "values": {
+                        "$ref": "#/components/schemas/NoControls"
+                      }
+                    },
+                    "required": [
+                      "href",
+                      "method",
+                      "type",
+                      "input",
+                      "values",
+                      "requires",
+                      "validator"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "_links": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/NavigationLink"
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "account": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "account"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "current-wheel": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "current-wheel"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "export-account": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "export-account"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "membership": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "membership"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "membership-grants": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "membership-grants"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "membership-invitation": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "membership-invitation"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "membership-invitations": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "membership-invitations"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "membership-matrix": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "membership-matrix"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "membership-plans": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "membership-plans"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "next": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "next"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "prev": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "prev"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "review": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "review"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "sharing": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "sharing"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "state": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "tasting": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "tasting"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "tea-types": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "tea-types"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "teas": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "teas"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "terms": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "terms"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "timeline": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "timeline"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "trash": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "trash"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "wheel": {
+                          "$ref": "#/components/schemas/NavigationLink"
+                        }
+                      },
+                      "required": [
+                        "wheel"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "properties": {
+                  "self": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "self"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "_links",
+              "_actions"
+            ],
+            "type": "object"
+          },
+          "maxProperties": 50,
+          "type": "object"
+        },
+        "_links": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/NavigationLink"
+          },
+          "not": {
+            "anyOf": [
+              {
+                "properties": {
+                  "account": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "account"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "current-wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "current-wheel"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "export-account": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "export-account"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-grants": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-grants"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-invitation": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-invitation"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-invitations": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-invitations"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-matrix": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-matrix"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "membership-plans": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "membership-plans"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "prev": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "prev"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "review": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "review"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "sharing": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "sharing"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "state": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tasting": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tasting"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "tea-types": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "tea-types"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "teas": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "teas"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "terms": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "terms"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "timeline": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "timeline"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "trash": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "trash"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "wheel": {
+                    "$ref": "#/components/schemas/NavigationLink"
+                  }
+                },
+                "required": [
+                  "wheel"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "properties": {
+            "next": {
+              "$ref": "#/components/schemas/NavigationLink"
+            },
+            "self": {
+              "$ref": "#/components/schemas/NavigationLink"
+            }
+          },
+          "required": [
+            "self"
+          ],
+          "type": "object"
+        },
+        "data": {
+          "$ref": "#/components/schemas/InvitationList"
+        }
+      },
+      "required": [
+        "data",
+        "_links",
+        "_actions",
+        "_items"
+      ],
+      "type": "object"
+    },
+    "PatchedInvitationRevokeInputRequest": {
+      "properties": {
+        "revoke": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "StatusEnum": {
+      "description": "* `pending` - pending\n* `accepted` - accepted\n* `expired` - expired\n* `revoked` - revoked",
+      "enum": [
+        "pending",
+        "accepted",
+        "expired",
+        "revoked"
+      ],
+      "type": "string"
+    }
+  },
+  "paths": {
+    "/api/v2/admin/memberships/invitations/": {
+      "get": {
+        "operationId": "v2_membership_invitations",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationList"
+                }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipInvitationListEnvelope"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "v2_issue_membership_invitation",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationIssueInputRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationReceipt"
+                }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipInvitationReceiptEnvelope"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationReceipt"
+                }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipInvitationReceiptEnvelope"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v2/admin/memberships/invitations/{invitation_id}/": {
+      "get": {
+        "operationId": "v2_membership_invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationListRow"
+                }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipInvitationDetailEnvelope"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "v2_revoke_membership_invitation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInvitationRevokeInputRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationListRow"
+                }
+              },
+              "application/vnd.tea-taster+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipInvitationDetailEnvelope"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "428": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Vary": {
+                "description": "Varies on Accept and Cookie.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    }
+  }
+}
