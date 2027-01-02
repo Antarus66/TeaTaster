@@ -21,6 +21,7 @@ import { shinoTree } from '@/design-system/organisms/StyleGallery/WheelPreview/s
 import { petals } from '@/design-system/wheels/designs/Shino/profile/petals';
 import { glazedCup } from '@stories/profile/glazedCup';
 import { stemPath } from '@/design-system/wheels/designs/LotusFolio/profile/paper';
+import { visibleStem } from '@/design-system/wheels/designs/LotusFolio/profile/occlusion';
 import { edge } from '@/design-system/profile/styles/surfaces';
 
 afterEach(() => {
@@ -332,6 +333,36 @@ test('one curved Lotus stem meets populated bases and skips empty levels', () =>
   expect(stemPath(profileGeometry(profileFixtures.session).planes)).toEqual([]);
 });
 
+test('Lotus stem is hidden only where a petal is closer to the camera', () => {
+  const bounds = { width: 832, height: 830, left: 0, top: 0 };
+  const state = { ...profileState, view: 'tower' as const };
+  const frame = (azimuth: number) =>
+    projection(bounds, bounds, { ...initialCamera, azimuth }, stops.tower, state, 200, 2);
+  const stem = [
+    { x: 0, y: -100, z: 0 },
+    { x: 0, y: 100, z: 0 },
+  ];
+  const petal = [
+    [
+      { x: -30, y: -30, z: 20 },
+      { x: -30, y: 30, z: 20 },
+    ],
+    [
+      { x: 30, y: -30, z: 20 },
+      { x: 30, y: 30, z: 20 },
+    ],
+  ];
+  const front = visibleStem(frame(0), stem, [petal]);
+  const back = visibleStem(frame(Math.PI), stem, [petal]);
+
+  expect(front).toHaveLength(2);
+  expect(front[0][0]).toEqual(stem[0]);
+  expect(front[1].at(-1)).toEqual(stem[1]);
+  expect(back).toHaveLength(1);
+  expect(back[0][0]).toEqual(stem[0]);
+  expect(back[0].at(-1)).toEqual(stem[1]);
+});
+
 test.each(['profile', 'tower'] as const)(
   'Lotus keeps matte colors and measured tips in %s',
   (view) => {
@@ -355,7 +386,6 @@ test.each(['profile', 'tower'] as const)(
       },
       stroke(this: CanvasRenderingContext2D) {
         if (this.globalAlpha === 0.62) {
-          // A stem drawn before the petals disappears as the camera rotates.
           expect(colors).toHaveLength(model.planes.flatMap((plane) => plane.points).length);
           widths.push(this.lineWidth);
         }
@@ -364,7 +394,14 @@ test.each(['profile', 'tower'] as const)(
     const marks = paint(ctx, frame, model, state, labels, [], undefined, { style: 'lotus' });
     expect(ctx.createLinearGradient).not.toHaveBeenCalled();
     expect(restore.mock.calls.length).toBe(save.mock.calls.length);
-    expect(widths).toEqual(view === 'tower' ? [2.6 * frame.scale] : []);
+
+    if (view === 'tower') {
+      expect(widths.length).toBeGreaterThan(0);
+      expect(widths.every((width) => width === 2.6 * frame.scale)).toBe(true);
+    } else {
+      expect(widths).toEqual([]);
+    }
+
     expect(model.planes).toEqual(original);
     const points = model.planes.flatMap((plane) => plane.points);
     expect(marks.map((mark) => mark.point)).toEqual(points);
