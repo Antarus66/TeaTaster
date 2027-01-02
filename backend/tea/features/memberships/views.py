@@ -236,6 +236,9 @@ class PlanListView(V2APIView):
                     {
                         "self": route("membership-plans"),
                         "matrix": route("membership-matrix"),
+                        "plan": route("membership-plan", "sample").replace(
+                            "sample/", "{key}/"
+                        ),
                     },
                     {
                         "create-plan": mutation(
@@ -263,6 +266,7 @@ class PlanListView(V2APIView):
             raise translate_model_error(error) from error
         response = plan_response(request, plan)
         response.status_code = 201
+        response["Location"] = route("membership-plan", plan.key)
         return response
 
 
@@ -342,7 +346,12 @@ class GrantListView(V2APIView):
             "page": page_number,
             "page_size": 50,
         }
-        links = {"self": request.get_full_path()}
+        links = {
+            "self": request.get_full_path(),
+            "grant": route(
+                "membership-grant", "00000000-0000-0000-0000-000000000000"
+            ).replace("00000000-0000-0000-0000-000000000000/", "{id}/"),
+        }
         if page_number > 1:
             params = request.query_params.copy()
             params["page"] = str(page_number - 1)
@@ -365,7 +374,7 @@ class GrantListView(V2APIView):
                 ),
             )
         )
-        if len(links) > 1:
+        if "next" in links or "prev" in links:
             response["Link"] = ", ".join(
                 f'<{href}>; rel="{rel}"' for rel, href in links.items() if rel != "self"
             )
@@ -394,7 +403,10 @@ class GrantListView(V2APIView):
             )
         except (DjangoValidationError, OperationConflictError) as error:
             raise translate_model_error(error) from error
-        return grant_response(request, grant, 201 if created else 200)
+        response = grant_response(request, grant, 201 if created else 200)
+        if created:
+            response["Location"] = route("membership-grant", grant.pk)
+        return response
 
 
 class GrantDetailView(V2APIView):

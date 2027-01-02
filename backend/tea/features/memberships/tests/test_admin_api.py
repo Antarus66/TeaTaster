@@ -116,6 +116,7 @@ class MembershipAdminTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()["data"]), 3)
         self.assertIn("matrix", response.json()["_links"])
+        self.assertIn("{key}", response.json()["_links"]["plan"]["href"])
         self.assertEqual(response.json()["_actions"]["create-plan"]["method"], "POST")
         matrix = self.client.get(
             "/api/v2/admin/memberships/matrix/", HTTP_ACCEPT=vendor
@@ -154,4 +155,5 @@ class MembershipAdminTests(TestCase):
         self.assertEqual(len(second.json()["data"]["results"]), 1)
         self.assertIn("prev", second.json()["_links"])
         self.assertIn("create-grant", second.json()["_actions"])
+        self.assertIn("{id}", second.json()["_links"]["grant"]["href"])
         self.assertIn('rel="prev"', second["Link"])

@@ -358,7 +358,7 @@ def membership_matrix(data):
 def membership_plans(data):
     return envelope(
         data,
-        links("self", "matrix"),
+        links("self", "matrix", "plan"),
         closed(
             {
                 "create-plan": action("create-membership-plan"),
@@ -406,7 +406,7 @@ def membership_grant(data):
 def membership_grant_page(data):
     return envelope(
         data,
-        links("self", optional=("next", "prev")),
+        links("self", "grant", optional=("next", "prev")),
         closed(
             {
                 "create-grant": action("create-membership-grant"),

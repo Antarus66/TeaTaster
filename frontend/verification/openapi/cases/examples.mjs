@@ -1,3 +1,4 @@
+import { membershipExamples } from '#verification/openapi/cases/membership.mjs';
 import { passwordOperations } from '#verification/api/password/cases.mjs';
 import { problemExample } from '#verification/openapi/cases/problems.mjs';
 import { resourceCases } from '#verification/openapi/cases/resources.mjs';
@@ -668,4 +669,10 @@ const password = Object.values(passwordOperations).flatMap(({ path, method, erro
     ...errors.map((status) => problemExample(method, full, status)),
   ];
 });
-export const examples = [...readiness, ...resources, ...vendorCases(resources), ...password];
+export const examples = [
+  ...readiness,
+  ...resources,
+  ...vendorCases(resources),
+  ...password,
+  ...membershipExamples,
+];
