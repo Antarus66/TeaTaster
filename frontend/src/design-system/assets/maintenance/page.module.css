@@ -1,0 +1,79 @@
+body:has(.tea) {
+  margin: 0;
+  background: var(--tt-color-paper);
+}
+.tea {
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  padding: clamp(24px, 6vh, 72px) var(--tt-space-24) var(--tt-space-24);
+  color: var(--tt-color-ink);
+  font: var(--tt-type-body)/1.45 var(--tt-font-body);
+}
+.tea header {
+  font: var(--tt-weight-strong) var(--tt-type-header-brand)/1.4 var(--tt-font-wordmark);
+}
+.tea section {
+  margin: auto;
+  width: min(100%, 44rem);
+  padding-block: var(--tt-space-24);
+}
+.tea svg {
+  width: min(68%, 265px);
+  color: var(--tt-color-green);
+  margin-bottom: var(--tt-space-24);
+}
+.tea h1 {
+  font: var(--tt-weight-heading) clamp(32px, 4vw, 54px)/1.14 var(--tt-font-heading);
+  letter-spacing: var(--tt-tracking-display);
+  text-wrap: balance;
+  margin: 0;
+}
+.tea p {
+  font-size: var(--tt-type-lead);
+  line-height: var(--tt-line-height-lead);
+  max-width: 42ch;
+  margin: var(--tt-space-18) auto 0;
+  color: var(--tt-color-soft);
+  text-wrap: balance;
+}
+.tea p + p {
+  margin-top: var(--tt-space-8);
+  color: var(--tt-color-green);
+  font-weight: var(--tt-weight-heading);
+}
+.tea button {
+  margin-top: var(--tt-space-24);
+  min-height: 44px;
+  padding: var(--tt-space-4) var(--tt-space-24);
+  font: inherit;
+  font-size: var(--tt-type-prominent);
+  border: 0;
+  border-radius: var(--tt-radius-control);
+  background: var(--tt-color-green);
+  color: var(--tt-color-on-green);
+  cursor: pointer;
+}
+.tea button:hover {
+  filter: brightness(0.94);
+}
+.tea button:focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: var(--tt-state-focus-offset);
+}
+.tea div {
+  color: var(--tt-color-muted);
+  padding-top: var(--tt-space-12);
+  min-height: 4em;
+  box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  .tea h1 {
+    font-size: clamp(30px, 8vw, 40px);
+  }
+  .tea p {
+    font-size: var(--tt-type-prominent);
+  }
+}
