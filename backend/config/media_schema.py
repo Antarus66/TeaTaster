@@ -440,6 +440,10 @@ REPRESENTATIONS = {
         "MembershipInvitationReceiptEnvelope",
         public_tasting,
     ),
+    "v2_resume_membership_invitation": (
+        "MembershipInvitationPreviewEnvelope",
+        public_tasting,
+    ),
     "v2_inspect_membership_invitation": (
         "MembershipInvitationPreviewEnvelope",
         public_tasting,
