@@ -44,7 +44,9 @@ class SubscriptionPlan(models.Model):
     key = models.SlugField(unique=True)
     name = models.CharField(max_length=100)
     priority = models.PositiveIntegerField(unique=True)
-    benefits = models.JSONField(default=list, validators=[validate_benefits])
+    benefits = models.JSONField(
+        default=list, blank=True, validators=[validate_benefits]
+    )
     is_active = models.BooleanField(default=True)
     objects = PlanQuerySet.as_manager()
 

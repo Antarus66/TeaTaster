@@ -149,3 +149,17 @@ class MembershipPolicyTests(TestCase):
         self.grant(self.master, self.now)
         result = get_membership(self.identity, at=self.now)
         self.assertFalse(result.has_benefit("premium_wheels"))
+
+    def test_legacy_operator_command_grants_and_revokes(self):
+        from django.core.management import call_command
+
+        from tea.features.memberships.queries import has_benefit
+
+        call_command("tasting_styles", "grant", str(self.identity.pk), verbosity=0)
+        call_command("tasting_styles", "grant", str(self.identity.pk), verbosity=0)
+        self.assertTrue(has_benefit(self.identity, "premium_wheels"))
+        self.assertEqual(
+            MembershipGrant.objects.filter(identity=self.identity).count(), 1
+        )
+        call_command("tasting_styles", "revoke", str(self.identity.pk), verbosity=0)
+        self.assertFalse(has_benefit(self.identity, "premium_wheels"))

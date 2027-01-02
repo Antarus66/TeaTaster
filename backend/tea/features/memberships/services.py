@@ -124,3 +124,32 @@ def replace_membership(
         replaces=grant.pk,
     )
     return revoked, replacement
+
+
+@transaction.atomic
+def set_premium_styles(identity_id, *, enabled):
+    """Preserve the legacy operator command using membership grants."""
+    identity = Identity.objects.select_related("user").get(pk=identity_id)
+    User.objects.select_for_update().get(pk=identity.user_id)
+    identity = Identity.objects.select_for_update().get(pk=identity_id)
+    grants = (
+        MembershipGrant.objects.select_for_update()
+        .filter(
+            identity=identity,
+            revoked_at__isnull=True,
+            plan__benefits__contains=["premium_wheels"],
+        )
+        .order_by("pk")
+    )
+    now = timezone.now()
+    if enabled:
+        if not grants.filter(starts_at__lte=now, ends_at__isnull=True).exists():
+            plan = SubscriptionPlan.objects.select_for_update().get(key="lover")
+            if not plan.is_active or "premium_wheels" not in plan.benefits:
+                raise ValidationError("Lover plan cannot grant premium wheels.")
+            MembershipGrant.objects.create(identity=identity, plan=plan, starts_at=now)
+    else:
+        for grant in grants:
+            grant.revoked_at = now
+            grant.version += 1
+            grant.save(update_fields=["revoked_at", "version"])

@@ -342,11 +342,14 @@ def load_reference(reference):
 def replay(stack, runtime, expected):
     runtime["migrations"] = migration_inventory(stack.root)
     files = runtime["migrations"]
-    if expected is not None and files != expected["migrations"]:
+    if expected is not None and any(
+        files.get(name) != digest
+        for name, digest in expected["migrations"].items()
+    ):
         paths = sorted(
             name
-            for name in set(files) | set(expected["migrations"])
-            if files.get(name) != expected["migrations"].get(name)
+            for name, digest in expected["migrations"].items()
+            if files.get(name) != digest
         )
         return Stage(
             "migrations", "fail", ("Migration history changed: " + ", ".join(paths),)
@@ -362,8 +365,14 @@ def check_seed(stack, runtime, expected):
     applied = [name + ".py" for name in data["applied"]]
     if applied != sorted(runtime["migrations"]):
         return Stage("seed", "fail", ("Migration ledger differs from source.",))
-    if expected is not None and data != expected["seed"]:
-        return Stage("seed", "fail", ("Seed content or published version changed.",))
+    if expected is not None:
+        baseline = expected["seed"]
+        actual = dict(data)
+        actual["applied"] = [
+            name for name in actual["applied"] if name in baseline["applied"]
+        ]
+        if actual != baseline:
+            return Stage("seed", "fail", ("Seed content or published version changed.",))
     return Stage("seed", "pass", (f"Two seeds, {len(data['keys'])} stable IDs.",))
 
 

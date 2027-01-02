@@ -3,7 +3,7 @@ from uuid import UUID
 from django.core.management.base import BaseCommand, CommandError
 
 from tea.features.accounts.models import Identity
-from tea.features.accounts.services import set_premium_styles
+from tea.features.memberships.services import set_premium_styles
 
 
 class Command(BaseCommand):
