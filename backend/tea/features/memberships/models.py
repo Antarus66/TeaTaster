@@ -160,3 +160,17 @@ class MembershipInvitation(models.Model):
 
     def __str__(self):
         return f"Membership invitation ({self.pk})"
+
+
+class InvitationProof(models.Model):
+    invitation = models.OneToOneField(
+        MembershipInvitation, on_delete=models.CASCADE, related_name="proof"
+    )
+    identity = models.ForeignKey("tea.Identity", on_delete=models.CASCADE)
+    session_hash = models.CharField(max_length=64)
+    code_hash = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    sent_at = models.DateTimeField()
+    sent_count = models.PositiveSmallIntegerField(default=1)
+    sent_window = models.DateTimeField()
