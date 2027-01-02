@@ -68,7 +68,7 @@ Frontend evidence for 2.2 and 5.1–5.5: see [frontend review](frontend-review.m
 The coordinator owns integration and canonical task updates. Requires all earlier packets. Run combined checks with isolated local resources. Missing checks block completion.
 
 - [ ] 6.1 Run npm run storybook, npm run verify:design and npm run verify:frontend from frontend. Run affected account, invitation, membership, administration, premium and historical gateway journeys. Record stories, locales, viewports, comparison results and gaps without replacing baselines to pass.
-- [ ] 6.2 Rerun api:generate, api:check, api:test and strict api:verify against the integrated development API. Recheck backend harness and populated upgrades. Record changed variants and both flag states.
+- [x] 6.2 Rerun api:generate, api:check, api:test and strict api:verify against the integrated development API. Recheck backend harness and populated upgrades. Record changed variants and both flag states.
 - [x] 6.3 After verified permanent replacements are available, remove only temporary MembershipPrototype stories and exclusive helpers. Preserve approved screenshots. Check the Storybook index, permanent links and interactions and record cleanup evidence.
 
 ## Workflow follow-up
@@ -78,3 +78,5 @@ The coordinator owns integration and canonical task updates. Requires all earlie
 - Merge only after required checks and approvals. Immediately update local main with git pull --ff-only origin main and verify merge ancestry. Report PR, checks and local main status.
 
 Cleanup 6.3 evidence: the clean post-removal design suite passed at 3934f621: 847 unit tests, 979 Storybook checks and 19 visual boards. The Storybook index contained no temporary membership prototype IDs. Permanent plan save, grant creation and invitation issuance interactions passed at desktop width, and the Ukrainian invitation list passed at phone width. Approved screenshots remain in visuals/.
+
+Combined contract 6.2 evidence: api:generate, api:check and 362 response cases passed against the integrated gateway. Strict api:verify passed at 18923226 with flags off and on, covering both media, invitation, grants, plans, matrix, session and export variants. The full backend verifier and populated upgrade passed at 44fc7f6a; later backend code was unchanged.
