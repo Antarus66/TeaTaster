@@ -102,14 +102,16 @@ export async function exerciseInvitations(project, origin, fetchLocal, invoke, e
   const email = 'invite-' + randomUUID() + '@example.invalid';
   const unknown = randomUUID();
   let identity;
-  const call = (key, status, input = {}, media = 'application/json') =>
-    invoke(guest, invitationName(key, status, media), {
+  const call = (key, status, input = {}, media = 'application/json') => {
+    const { variant, ...request } = input;
+    return invoke(guest, invitationName(key, status, media, variant), {
       ...(media === vendor ? { accept: vendor } : {}),
-      ...input,
+      ...request,
     });
+  };
   const post = (key, status, body, extra = {}, media) =>
     call(key, status, { body, ...extra }, media);
-  const inspect = (token, media) => post('inspect', 200, { token }, {}, media);
+  const inspect = (token, media, variant) => post('inspect', 200, { token }, { variant }, media);
   const proof = (status, extra = {}, media) =>
     post('proof', status, { locale: 'en' }, extra, media);
   const accept = (status, who, extra = {}, media) =>
@@ -150,9 +152,9 @@ export async function exerciseInvitations(project, origin, fetchLocal, invoke, e
     assert.equal(account.user.id, identity);
     await call('resume', 200);
     await call('resume', 200, {}, vendor);
-    await call('list', 403);
+    await call('list', 403, { variant: 'member' });
     await post('accept', 400, {});
-    await accept(403, unknown);
+    await accept(403, unknown, { variant: 'wrong-account' });
     await accept(406, identity, { accept: 'text/html' });
     await accept(415, identity, { form: true });
     await post('proof', 400, {});
@@ -160,19 +162,19 @@ export async function exerciseInvitations(project, origin, fetchLocal, invoke, e
     await proof(415, { form: true });
     await proof(200, { fixture: 'enabled' });
     await proof(429, { fixture: 'enabled' });
-    await inspect(tokens[1]);
+    await inspect(tokens[1], undefined, 'proof-vendor');
     await proof(200, { fixture: 'enabled' }, vendor);
-    await inspect(tokens[2]);
+    await inspect(tokens[2], undefined, 'mail-disabled');
     await proof(503, { fixture: 'mail-off' });
-    await inspect(tokens[0]);
+    await inspect(tokens[0], undefined, 'accept-temporary');
     const first = await accept(200, identity);
     assert.equal(first.created, true);
-    await inspect(tokens[1]);
+    await inspect(tokens[1], undefined, 'accept-lifetime');
     const second = await accept(200, identity, {}, vendor);
     assert.equal(second.data.created, true);
     assert.equal(second.data.ends_at, null);
     // Bind a fresh invitation, then invalidate it before proof and acceptance.
-    await inspect(tokens[3]);
+    await inspect(tokens[3], undefined, 'invalidated');
     await execute(project, [
       'exec',
       '-T',
@@ -210,7 +212,11 @@ export async function exerciseInvitations(project, origin, fetchLocal, invoke, e
     await call('detail', 406, { id: pending.id, accept: 'text/html' });
     const detail = await call('detail', 200, { id: pending.id, capture: true });
     await call('detail', 200, { id: pending.id }, vendor);
-    const acceptedDetail = await call('detail', 200, { id: accepted.id, capture: true });
+    const acceptedDetail = await call('detail', 200, {
+      id: accepted.id,
+      capture: true,
+      variant: 'accepted',
+    });
     await post('revoke', 400, {}, { id: pending.id, ifMatch: detail.etag });
     await post('revoke', 404, { revoke: true }, { id: unknown });
     await post(
@@ -235,9 +241,14 @@ export async function exerciseInvitations(project, origin, fetchLocal, invoke, e
     await post('resend', 200, { locale: 'en' }, { id: pending.id, fixture: 'enabled' });
     await post('resend', 200, { locale: 'en' }, { id: pending.id, fixture: 'enabled' }, vendor);
     await post('resend', 503, { locale: 'en' }, { id: pending.id, fixture: 'mail-off' });
-    const fresh = await call('detail', 200, { id: pending.id, capture: true });
+    const fresh = await call('detail', 200, { id: pending.id, capture: true, variant: 'fresh' });
     await post('revoke', 200, { revoke: true }, { id: pending.id, ifMatch: fresh.etag });
-    const tagged = await call('detail', 200, { id: pending.id, capture: true }, vendor);
+    const tagged = await call(
+      'detail',
+      200,
+      { id: pending.id, capture: true, variant: 'revoked' },
+      vendor,
+    );
     await post('revoke', 200, { revoke: true }, { id: pending.id, ifMatch: tagged.etag }, vendor);
     await post('issue', 400, {});
     await post('issue', 406, baseIssue, { accept: 'text/html' });

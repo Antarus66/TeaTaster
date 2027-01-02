@@ -24,11 +24,16 @@ const definitions = {
   accept: ['POST', 'membership-invitations/accept/', [200], [400, 403, 404, 406, 415]],
 };
 
-export const invitationName = (key, status, media = 'application/json') =>
-  (media === vendor ? 'vendor-' : '') + 'invitation-' + key + '-' + status;
+export const invitationName = (key, status, media = 'application/json', variant = '') =>
+  (media === vendor ? 'vendor-' : '') +
+  'invitation-' +
+  key +
+  '-' +
+  status +
+  (variant ? '-' + variant : '');
 
 export function invitationCoverage() {
-  return Object.fromEntries(
+  const base = Object.fromEntries(
     Object.entries(definitions).flatMap(([key, [method, path, success, errors]]) => [
       ...success.flatMap((status) =>
         ['application/json', vendor].map((media) => [
@@ -42,4 +47,24 @@ export function invitationCoverage() {
       ]),
     ]),
   );
+  const variants = [
+    ['list', 403, problem, 'member'],
+    ['accept', 403, problem, 'wrong-account'],
+    ['inspect', 200, 'application/json', 'proof-vendor'],
+    ['inspect', 200, 'application/json', 'mail-disabled'],
+    ['inspect', 200, 'application/json', 'accept-temporary'],
+    ['inspect', 200, 'application/json', 'accept-lifetime'],
+    ['inspect', 200, 'application/json', 'invalidated'],
+    ['detail', 200, 'application/json', 'accepted'],
+    ['detail', 200, 'application/json', 'fresh'],
+    ['detail', 200, vendor, 'revoked'],
+  ];
+
+  for (const [key, status, media, variant] of variants) {
+    const [method, path] = definitions[key];
+    base[invitationName(key, status, media, variant)] =
+      `${method} ${root + path} ${status} ${media}`;
+  }
+
+  return base;
 }
