@@ -492,7 +492,9 @@
     "pages-administration-named-wheels--conflict",
     "pages-administration-named-wheels--interrupted",
     "tea-views-dian-hong--a",
-    "tea-views-mist-rotation--a"
+    "tea-views-mist-rotation--a",
+    "pages-live-tasting--track-strength",
+    "pages-live-tasting--track-strength-phone"
   ],
   "components": [
     "ActionRow",
@@ -573,16 +575,16 @@
     "Tooltip"
   ],
   "boards": [
-    "1-workspace.png e96ccf12e74a719389aa838d716c8fd6e4cd912a405f914684cbf2549985aeff",
-    "10-empty.png c62920920af5a582c9c866ff099c63482f3dd0d3fdceea54b325528d6091aa2f",
+    "1-workspace.png 69ffa68d05e3264cba3112b74324551d603d728ca7009bdacf66390afd311637",
+    "10-empty.png bab39f88652a53de1dfe035de0209f8cdb0b8850bb067346487538171e77e795",
     "11-filter-panel.png 9da08bb55327d4aec6a7b99082b88601f225161ef32fc32196b688ed4081c05b",
-    "12-phone-tasting.png 0b718a18685f1aee46d56acdee4cb19793e31d5b2a6c22bc939944181c4f8c31",
-    "13-phone-uk.png a3a36938ab2edfbe83a60bca04936f09fd02ee804fb7d0e4a238acdc8a768176",
+    "12-phone-tasting.png b8ff97d182dd1e0b7b059486496b19be6f44467655ba6c9bd9e97a07484e1ce2",
+    "13-phone-uk.png 8b01c349a3d547a31a540ef6c29595341e3152a4cef7118e6dd7f8cd70688c3d",
     "14-phone-history.png d378212f3fdf2394ca637e471895ebaff740ee2bbf2e28d814bbfe526bff3ebe",
     "15-filter-sheet.png a91aa0b1f6a8eb9928137ed80e6f50207a9287af9849cafca8117b96e0622fb0",
-    "16-crowded.png 8104f1e6a4d8b1ec96d571a6bbf458b0fc23377e02456a1150d9eca738e5ae41",
+    "16-crowded.png 9af9121b4755c580669fbe8806a92662269d80ea824913f5b435e532f73065f3",
     "17-no-results.png 8900a163fd123976a723db0aea977dad17c24c1e1909e2db8c4c2f731a16a32b",
-    "18-desktop-uk.png e94f5e811cdd2d55e352f5b9eafc9a70e2d3bf452fe8374848eeb78ec027c1f9",
+    "18-desktop-uk.png 2383b7cb6701e7d55497ac9d3ccbf7a636f33acab1a3f2da841094c101a69a20",
     "19-comparison.png 75baeea6063471632ac5d325ecebd76d1aa50d0209d2bde8a708e9fbe8ad581e",
     "2-history.png 58daad57e29283a8171ccd4c0af928946d7f0d82ed0295efc35e11ffe3a98ff9",
     "3-drawer.png aa5aaffa6026c39cfa5fc254ec8b7a89481af4e18658cbaf1deab1673501b226",
@@ -754,7 +756,8 @@
     "tests/system/tokens.test.jsx | generated CSS and provider consume the same tokens",
     "tests/system/tokens.test.jsx | type and dimensions",
     "tests/tasting/assignmentControls.test.jsx | cell and compact removal have independent targets and respect disabled state",
-    "tests/tasting/assignmentControls.test.jsx | occupied ranges keep their names and selection is controlled by the parent"
+    "tests/tasting/assignmentControls.test.jsx | occupied ranges keep their names and selection is controlled by the parent",
+    "src/design-system/organisms/FamilyBrowser/FamilyBrowser.test.tsx | toggles on a short activation and opens strength on hold"
   ],
   "browser": [
     "browser/account/app.spec.js | desktop wheel | selected fill and outline extend together and the tip opens intensity",
@@ -1343,7 +1346,9 @@
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Conflict",
     ".storybook/catalog.spec.mjs | Pages/Administration/Named wheels / Interrupted",
     ".storybook/catalog.spec.mjs | Tea views/Mist rotation / A · Ink rim",
-    ".storybook/wheels/mistRotation.spec.mjs | mist rotation keeps full detail through release · a"
+    ".storybook/wheels/mistRotation.spec.mjs | mist rotation keeps full detail through release · a",
+    ".storybook/catalog.spec.mjs | Pages/Live tasting / Track strength",
+    ".storybook/catalog.spec.mjs | Pages/Live tasting / Track strength · Ukrainian phone"
   ],
   "verification": [
     "verification/boards.spec.mjs | 1 workspace en 1440 900",

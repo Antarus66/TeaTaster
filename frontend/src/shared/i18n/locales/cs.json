@@ -171,6 +171,7 @@
     "unavailable": "Profil se nepodařilo zobrazit. Můžete si prohlédnout tabulku nebo se vrátit na kolo vůní."
   },
   "ui": {
+    "trackStrength": "Sledovat intenzitu",
     "intensityHint": "Podržte název vůně ve vnějším kruhu a nastavte její intenzitu.",
     "intensityFor": "Intenzita · {{aroma}}",
     "intensityValue": "Intenzita {{value}} z 5 · {{phrase}}",

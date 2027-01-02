@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Checkbox, InfusionSelector } from '@/design-system';
+import { Button, Checkbox, Divider, InfusionSelector } from '@/design-system';
 import { maxInfusions } from '@/shared/constants/tasting';
 import type { Draft } from '@/features/tasting/models/draft';
 
@@ -14,8 +14,11 @@ import trackingStyles from '@/features/tasting/components/Tracking/Tracking.modu
 
 type TrackingProps = {
   phone?: boolean;
+  divided?: boolean;
   draft: Draft;
   onAssign: () => void;
+  strength?: boolean;
+  onStrength?: () => void;
 };
 
 type ShortcutProps = {
@@ -52,7 +55,14 @@ function PhoneShortcuts({ current, expanded, onToggle, select }: ShortcutProps) 
   );
 }
 
-export default function Tracking({ draft, onAssign, phone = false }: TrackingProps) {
+export default function Tracking({
+  draft,
+  onAssign,
+  strength = true,
+  onStrength,
+  divided = false,
+  phone = false,
+}: TrackingProps) {
   const { edit } = useDraft();
   const { t } = useTranslation();
   const [full, show] = useState(false);
@@ -71,9 +81,16 @@ export default function Tracking({ draft, onAssign, phone = false }: TrackingPro
   }
 
   const toggleDetails = () => show(!full);
+  const strengthControl = (
+    <label>
+      <Checkbox checked={strength} onChange={onStrength} />
+      {t('ui.trackStrength')}
+    </label>
+  );
 
   return (
     <>
+      {compact && !full && strengthControl}
       {compact && (
         <PhoneShortcuts
           current={draft.current}
@@ -84,8 +101,13 @@ export default function Tracking({ draft, onAssign, phone = false }: TrackingPro
       )}
       {(!compact || full) && (
         <>
+          {strengthControl}
           <label>
-            <Checkbox checked={draft.tracking} onChange={changeTracking} />
+            <Checkbox
+              checked={draft.tracking}
+              onChange={changeTracking}
+              data-infusion-tracking=""
+            />
             {t('ui.track')}
           </label>
           {draft.tracking && (
@@ -98,6 +120,7 @@ export default function Tracking({ draft, onAssign, phone = false }: TrackingPro
           )}
         </>
       )}
+      {divided && <Divider className={trackingStyles.divider} />}
     </>
   );
 }

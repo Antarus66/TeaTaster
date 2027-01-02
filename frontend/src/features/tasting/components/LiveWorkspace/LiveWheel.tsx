@@ -18,9 +18,10 @@ type Props = {
   picks: Aroma[];
   size: number | 'browser';
   group: number;
+  strength: boolean;
 };
 
-export function LiveWheel({ draft, tree, picks, size, group }: Props) {
+export function LiveWheel({ draft, tree, picks, size, group, strength }: Props) {
   const { edit } = useDraft();
   const outer = new Set(layout(tree).outer.map((node) => node.id));
   const selected = picks
@@ -53,16 +54,22 @@ export function LiveWheel({ draft, tree, picks, size, group }: Props) {
         ? current.picks[node.id]?.includes(current.current)
         : !!current.picks[node.id];
 
-      if (outer.has(node.id) && picked) return current;
+      if (strength && outer.has(node.id) && picked) return current;
 
       return toggle(current, node.id);
     });
   }
 
-  const identity = [draft.id, draft.wheel.id, group, !!draft.pending].join(':');
+  const identity = [draft.id, draft.wheel.id, group, !!draft.pending, strength].join(':');
   const controls = {
     selected,
-    intensity: draft.pending ? undefined : { values: draft.intensities?.[group], change },
+    intensity: draft.pending
+      ? undefined
+      : {
+          values: draft.intensities?.[group],
+          change,
+          mode: strength ? ('on-pick' as const) : ('on-hold' as const),
+        },
     onPick: draft.pending ? undefined : pickAroma,
   };
 

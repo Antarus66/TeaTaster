@@ -307,6 +307,14 @@ section.ruled > :nth-child(2) {
     gap: var(--tt-space-8);
   }
 
+  section.panel:has(.form) > h2 {
+    padding-bottom: var(--tt-space-8);
+  }
+
+  .form .tracking {
+    gap: var(--tt-space-4);
+  }
+
   .form .tracking {
     margin-top: 0;
     padding-top: var(--tt-space-6);

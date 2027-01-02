@@ -309,7 +309,8 @@ On legacy artwork with a dashed rim, the wheel SHALL extend each selected outer 
 - **THEN** its full sector immediately returns to the ordinary radius
 - **AND** hover or focus alone leaves the unselected sector at the ordinary radius
 - **WHEN** a taster activates the extended tip of an editable aroma
-- **THEN** its intensity slider opens and the tip stays extended
+- **THEN** the tip accepts the same Track strength gestures as the rest of the aroma
+- **AND** the slider can open while the tip stays extended
 
 #### Scenario: Read-only review
 - **WHEN** a saved or shared wheel displays selected aromas for the visible infusion filter
@@ -459,7 +460,8 @@ Citrus SHALL allow family and subgroup navigation only on the compact wheel. Ope
 
 #### Scenario: Pick on the detailed print
 - **WHEN** a taster clicks Bright fruit or Citrus and then picks Lemon on the detailed rim
-- **THEN** Lemon is selected and its slider opens
+- **THEN** Lemon joins the active group
+- **AND** the slider follows the current Track strength mode
 - **AND** the detailed wheel shows the fruit in the center with the inspection closed
 - **AND** the taster can reach the same aroma again by keyboard without opening a list
 
@@ -496,7 +498,7 @@ In guest preview, live tasting and saved or public Full wheel views, a family or
 
 #### Scenario: Preserve individual choices
 - **WHEN** a taster activates an individual choice on an editable wheel
-- **THEN** an eligible aroma joins the current group if absent and its intensity slider opens
+- **THEN** each eligible aroma follows the selection and slider rules for the current Track strength mode
 - **AND** the chip removes its own occurrence
 - **AND** each taste, texture and character toggles independently where present
 - **WHEN** a viewer uses the corresponding saved or shared result
@@ -532,8 +534,9 @@ At a diameter of 620 CSS pixels or less, the grouped TeaWheel Ink currents Full 
 - **THEN** focus returns to the originating band and opening or dismissing the dialog alone makes no change to the tasting
 
 #### Scenario: Record and remove aromas
-- **WHEN** a taster activates an aroma in the dialog
-- **THEN** the aroma joins the current group if absent and its slider opens inside the dialog
+- **WHEN** a taster activates or holds an aroma in the dialog
+- **THEN** the aroma follows the same Track strength rules as the wheel
+- **AND** the slider opens inside the dialog when the action calls for it
 - **WHEN** a taster presses Escape with the slider open
 - **THEN** the dialog stays open and focus returns to that aroma
 - **AND** the pressed indication, group mark and Selections reflect the committed pick
