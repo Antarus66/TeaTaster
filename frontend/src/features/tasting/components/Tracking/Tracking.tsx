@@ -81,13 +81,16 @@ export default function Tracking({
   }
 
   const toggleDetails = () => show(!full);
+  const strengthControl = (
+    <label>
+      <Checkbox checked={strength} onChange={onStrength} />
+      {t('ui.trackStrength')}
+    </label>
+  );
 
   return (
     <>
-      <label>
-        <Checkbox checked={strength} onChange={onStrength} />
-        {t('ui.trackStrength')}
-      </label>
+      {compact && !full && strengthControl}
       {compact && (
         <PhoneShortcuts
           current={draft.current}
@@ -98,6 +101,7 @@ export default function Tracking({
       )}
       {(!compact || full) && (
         <>
+          {strengthControl}
           <label>
             <Checkbox checked={draft.tracking} onChange={changeTracking} />
             {t('ui.track')}
