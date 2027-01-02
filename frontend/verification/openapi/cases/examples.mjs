@@ -1,4 +1,4 @@
-import { membershipExamples } from '#verification/openapi/cases/membership.mjs';
+import { membershipExamples } from '#verification/openapi/cases/membership/examples.mjs';
 import { passwordOperations } from '#verification/api/password/cases.mjs';
 import { problemExample } from '#verification/openapi/cases/problems.mjs';
 import { resourceCases } from '#verification/openapi/cases/resources.mjs';

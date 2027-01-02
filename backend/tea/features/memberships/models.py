@@ -174,3 +174,6 @@ class InvitationProof(models.Model):
     sent_at = models.DateTimeField()
     sent_count = models.PositiveSmallIntegerField(default=1)
     sent_window = models.DateTimeField()
+
+    def __str__(self):
+        return f"Invitation proof ({self.pk})"
