@@ -4,9 +4,11 @@
 
 Packet owner is the domain implementer. No packet prerequisite. Exclusive paths are `backend/tea/features/memberships/` model, query, policy and service files. The coordinator owns migrations and `backend/tea/models.py`. Minimum context is design.md, memberships delta, backend/AGENTS.md and accounts/models.py. Deliver populated-upgrade and policy evidence before API integration.
 
-- [ ] 1.1 Add plans, grants and invitations with validated benefit assignments and protected references. Seed three plans and convert legacy grants. Verify a populated PostgreSQL upgrade preserves account ownership and creates exactly one legacy lifetime grant per granted account.
+- [x] 1.1 Add plans, grants and invitations with validated benefit assignments and protected references. Seed three plans and convert legacy grants. Verify a populated PostgreSQL upgrade preserves account ownership and creates exactly one legacy lifetime grant per granted account.
 - [x] 1.2 Implement one access policy with highest-plan precedence, continuous coverage, fallback and time boundaries. Verify overlapping, adjacent, scheduled, expired, revoked and lifetime cases with controlled time.
-- [ ] 1.3 Implement idempotent issuance, grant revocation and replacement with owner locks. Verify repeated operation IDs, changed payload rejection, actor permissions, stale validators and transaction rollback. Document policy and administrative defaults.
+- [x] 1.3 Implement idempotent issuance, grant revocation and replacement with owner locks. Verify repeated operation IDs, changed payload rejection, actor permissions, stale validators and transaction rollback. Document policy and administrative defaults.
+
+Domain 1.1 and 1.3 evidence: PostgreSQL populated upgrade passed both legacy grant states and retained data. Rollback refused before proof removal and preserved the migration ledger. Policy, permission, retry, stale and concurrency tests passed in the integrated membership suite.
 
 Policy 1.2 evidence: the integrated PostgreSQL membership suite passed 42 tests. Policy tests cover adjacent intervals, gaps, future starts, exact expiration, revocation, highest plan, lifetime and fallback with controlled timestamps.
 
