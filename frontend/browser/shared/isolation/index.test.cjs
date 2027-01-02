@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { createNamespace, isolateContext } = require('./index.js');
+const { createNamespace, isolateContext } = require('#browser/shared/isolation/index.js');
 
 test('namespace and callback routing stay scoped to the loopback mock', async () => {
   const namespace = createNamespace();
