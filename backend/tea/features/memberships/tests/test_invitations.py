@@ -14,6 +14,7 @@ from tea.features.memberships.models import (
     MembershipGrant,
     SubscriptionPlan,
 )
+from tea.features.memberships.services import OperationConflictError
 from tea.features.memberships.services.invitations import (
     InvalidInvitationError,
     ProofRateLimitError,
@@ -76,6 +77,26 @@ class InvitationTests(TransactionTestCase):
         self.assertEqual(result.pk, invitation.pk)
         self.assertFalse(created)
         self.assertEqual(MembershipGrant.objects.filter(identity=self.owner).count(), 0)
+
+    def test_issue_retry_rejects_each_changed_field_and_actor(self):
+        self.issue()
+        other_admin = Identity.objects.create(
+            user=User.objects.create_superuser("another-admin")
+        )
+        other_plan = SubscriptionPlan.objects.create(
+            key="other", name="Other", priority=42, benefits=[]
+        )
+        changes = {
+            "actor": other_admin,
+            "email": "another@example.test",
+            "plan": other_plan,
+            "duration_months": None,
+            "locale": "ua",
+            "note": "A different message",
+        }
+        for field, value in changes.items():
+            with self.subTest(field=field), self.assertRaises(OperationConflictError):
+                issue_invitation(**{**self.args, field: value})
 
     def test_resend_rotates_token(self):
         invitation, old = self.issue()

@@ -86,6 +86,15 @@ class InvitationHttpTests(TransactionTestCase):
         self.assertEqual(resumed.json()["plan"], "Tea Lover")
         self.assertNotIn(token, resumed.content.decode())
 
+    def test_issue_retry_rejects_changed_delivery_details(self):
+        _, _, data = self.issue()
+        url = "/api/v2/admin/memberships/invitations/"
+        self.assertEqual(self.post(url, data).status_code, 200)
+        for field, value in (("locale", "ua"), ("note", "New message")):
+            with self.subTest(field=field):
+                response = self.post(url, {**data, field: value})
+                self.assertEqual(response.status_code, 409)
+
     def test_guest_inspection_needs_csrf_and_hides_recipient(self):
         _, token, _ = self.issue()
         self.client.logout()

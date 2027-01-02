@@ -68,10 +68,12 @@ def _valid(invitation, now):
     )
 
 
-def _digest(email, plan_id, duration_months):
-    payload = [email.strip().lower(), plan_id, duration_months]
-    return hashlib.sha256(
-        json.dumps(payload, separators=(",", ":")).encode()
+def _digest(actor_id, email, plan_id, duration_months, locale, note):
+    payload = [str(actor_id), email.strip().lower(), plan_id, duration_months, locale, note]
+    return salted_hmac(
+        "membership.invitation.request",
+        json.dumps(payload, separators=(",", ":")),
+        algorithm="sha256",
     ).hexdigest()
 
 
@@ -110,7 +112,7 @@ def issue_invitation(
     if duration_months is not None and duration_months <= 0:
         raise ValidationError("Duration must be positive.")
     token = secrets.token_urlsafe(32)
-    digest = _digest(email, plan.pk, duration_months)
+    digest = _digest(actor.pk, email, plan.pk, duration_months, locale, note)
     with transaction.atomic():
         plan = SubscriptionPlan.objects.select_for_update().get(pk=plan.pk)
         existing = MembershipInvitation.objects.filter(
