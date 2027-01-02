@@ -28,8 +28,14 @@ The host runs the Storybook tests. The pinned Linux browser compares the visual
 boards with the reviewed Linux references. Do not change reference images to
 make the checks pass.
 
-The [script](../testing/deployment/verify-pr.sh) stops at the first failure.
-It checks the commit and the worktree before and after the run.
+The [script](../testing/deployment/verify-pr.sh) stops starting checks after
+the first failure. Active checks finish their cleanup. The script checks the
+commit and the worktree before and after the run.
+
+Use `bash testing/deployment/verify-pr.sh --serial` to run the same checks in
+order. The runner reports the result separately from the 300-second target.
+The timer includes setup, capacity waits and cleanup. Read the report path
+in the terminal for job results, durations and the longest dependency path.
 
 | Group | Checks |
 | --- | --- |
@@ -42,14 +48,17 @@ It checks the commit and the worktree before and after the run.
 
 ## Run separate worktrees in parallel
 
-Use one process per worktree. Each process uses its own temporary directory,
-Compose projects and loopback ports. Docker removes the Linux dependency volume
-when the container exits. The image checks use the commit as the image tag.
-Run those checks in sequence if two worktrees use the same commit.
+Use one process per worktree. The processes share a private reservation ledger
+under `~/Library/Caches/tea-taster/local-pr-budget`. The budget accounts for
+available CPU, memory pressure, swap growth and disk space. Storybook uses
+up to four host workers. Eligible browser batches use up to three host workers.
+One heavy Docker check can run at a time across participating worktrees.
 
-Check the available memory and disk space before concurrent runs.
-After an interruption, remove only the temporary resources from that run.
-Never use a global Docker cleanup command.
+Each run uses its own temporary directory, Compose projects and ports. Image
+checks for the same commit also share a lock. Let running jobs finish cleanup
+after an interruption. If a process stops unexpectedly, check the owning job
+and its Docker resources before releasing a reservation. Remove only resources
+confirmed to belong to that run. Never use global Docker cleanup.
 
 ## Create the pull request
 

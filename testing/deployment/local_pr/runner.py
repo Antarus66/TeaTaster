@@ -253,6 +253,26 @@ def collector(root, run_dir, logs, images, revision):
     return collect
 
 
+def summarize(jobs, results):
+    """Report the longest completed dependency path and each check group."""
+    completed = {result.job_id: result for result in results}
+    paths = {}
+    groups = {}
+    for job in jobs:
+        groups.setdefault(job.group, {"passed": 0, "required": 0})["required"] += 1
+        if job.id in completed:
+            groups[job.group]["passed"] += 1
+    for result in results:
+        job = next(item for item in jobs if item.id == result.job_id)
+        duration, path = max(
+            (paths[name] for name in job.requires),
+            default=(0.0, []),
+        )
+        paths[job.id] = (duration + result.duration_seconds, [*path, job.id])
+    duration, path = max(paths.values(), default=(0.0, []))
+    return {"groups": groups, "critical_path": path, "critical_path_seconds": duration}
+
+
 def run(root, serial):
     started = time.monotonic()
     revision = subprocess.check_output(
@@ -280,6 +300,11 @@ def execute(root, serial, budget, run_id, revision, started):
     results = ()
     completed = []
     passed = False
+
+    def record(result):
+        completed.append(result)
+        print(f"Passed {result.job_id} ({result.duration_seconds:.1f}s)", flush=True)
+
     try:
         with tempfile.TemporaryDirectory(prefix="tea-local-pr-") as folder:
             run_dir = Path(folder)
@@ -316,7 +341,7 @@ def execute(root, serial, budget, run_id, revision, started):
                 ),
                 collect=collector(root, run_dir, logs, images, revision),
                 drain=True,
-                on_result=completed.append,
+                on_result=record,
                 poll=0.25,
             )
             validate_results(jobs, results, run_id, revision)
@@ -327,6 +352,7 @@ def execute(root, serial, budget, run_id, revision, started):
         timing = elapsed_report(started, time.monotonic(), passed)
         data = {
             **timing,
+            **summarize(jobs, completed),
             "revision": revision,
             "run_id": run_id,
             "jobs": [asdict(result) for result in completed],
@@ -334,7 +360,8 @@ def execute(root, serial, budget, run_id, revision, started):
         }
         (report / "summary.json").write_text(json.dumps(data, indent=2) + "\n")
         print(f"Verification report: {report / 'summary.json'}", flush=True)
-        print(f"Elapsed: {timing['seconds']:.1f}s (300s target)", flush=True)
+        target = "met" if timing["target_met"] else "not met"
+        print(f"Elapsed: {timing['seconds']:.1f}s (300s target {target})", flush=True)
     print(f"All six local checks passed for {revision}", flush=True)
 
 
@@ -344,7 +371,10 @@ def main():
         "--serial", action="store_true", help="Run the same checks in order"
     )
     args = parser.parse_args()
-    run(Path.cwd().resolve(), args.serial)
+    try:
+        run(Path.cwd().resolve(), args.serial)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"Local verification failed: {error}\n")
 
 
 if __name__ == "__main__":

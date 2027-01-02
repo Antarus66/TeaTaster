@@ -85,6 +85,7 @@ for (const [index, batch] of batches.entries()) {
     [
       'test',
       ...args,
+      ...(batch.parallel ? ['--fully-parallel'] : []),
       '--workers',
       String(batch.parallel ? workers : 1),
       '--output',

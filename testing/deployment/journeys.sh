@@ -37,6 +37,9 @@ if [[ "$shard" == all ]]; then
 else
   (
     cd frontend
+    if [[ "$shard" == "1/2" && -n "${TEA_LOCAL_JOURNEY_WORKERS:-}" ]]; then
+      node browser/parallel/gateway-check.js
+    fi
     if [[ "${TEA_LOCAL_JOURNEY_WORKERS:-1}" -gt 1 ]]; then
       mkdir -p test-results
       rm -f test-results/browser.json
@@ -57,7 +60,19 @@ export FEATURE_FLAGS_FILE=tea/tests/flags.json TEA_TEST_FLAGS=on TEA_TEST_PROJEC
 # Docker can allocate a new host port when the gateway restarts.
 BASE_URL=$(origin)
 curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$BASE_URL/api/v1/ready/" >/dev/null
-(cd frontend && npx playwright test browser/profile/style-release.spec.js browser/profile/profile-{review,parity}.spec.js)
+(
+  cd frontend
+  styles=(browser/profile/style-release.spec.js browser/profile/profile-{review,parity}.spec.js)
+  if [[ -n "${TEA_LOCAL_JOURNEY_WORKERS:-}" ]]; then
+    style_dir=$(mktemp -d "${RUNNER_TEMP:?}/journey-styles.XXXXXX")
+    PLAYWRIGHT_JSON_OUTPUT_NAME="$style_dir/report.json" npx playwright test \
+      "${styles[@]}" --reporter=list,json --output="$style_dir/artifacts"
+    node verification/architecture/continuity/check.mjs \
+      --style-report "$style_dir/report.json" "${styles[@]}"
+  else
+    npx playwright test "${styles[@]}"
+  fi
+)
 
 # Use real API settings for each combination. Do not edit the browser response.
 verify_providers() {
