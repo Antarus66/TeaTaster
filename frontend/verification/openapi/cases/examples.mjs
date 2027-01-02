@@ -1,3 +1,6 @@
+import { invitationAdminCases } from '#verification/openapi/cases/invitations/admin.mjs';
+import { invitationCases } from '#verification/openapi/cases/invitations/examples.mjs';
+import { membershipExamples } from '#verification/openapi/cases/membership/examples.mjs';
 import { passwordOperations } from '#verification/api/password/cases.mjs';
 import { problemExample } from '#verification/openapi/cases/problems.mjs';
 import { resourceCases } from '#verification/openapi/cases/resources.mjs';
@@ -69,7 +72,13 @@ const guest = {
   csrf: 'test',
   feature_flags: { tea_taster_probe: false, tasting_styles: false, premium_wheels: false },
 };
-const sessionUser = { id: uuid, name: 'Tester', image: null, role: 'member' };
+const sessionUser = {
+  id: uuid,
+  name: 'Tester',
+  image: null,
+  role: 'member',
+  membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+};
 const member = { csrf: 'test', user: { ...sessionUser, premium_styles: false } };
 const receipt = { id: 7, draft_id: uuid };
 const reviewed = { kind: 'terms', locale: 'en', version: '1.0.0', digest: '3'.repeat(64) };
@@ -149,10 +158,54 @@ const snapshot = {
   observations: [],
   picks: [],
   grants: [],
+  memberships: [],
   purged: [],
 };
 const exportedPick = { group_id: 3, node_id: uuid, intensity: 4 };
+const sampleMembership = {
+  key: 'lover',
+  name: 'Tea Lover',
+  benefits: ['premium_wheels'],
+  ends_at: null,
+  fallback: null,
+};
+const matrix = {
+  features: ['premium_wheels'],
+  plans: [
+    {
+      key: 'lover',
+      name: 'Tea Lover',
+      priority: 10,
+      benefits: ['premium_wheels'],
+      is_active: true,
+    },
+  ],
+};
 const successes = [
+  example(
+    'GET',
+    'membership/',
+    200,
+    [sampleMembership],
+    [{ ...sampleMembership, ends_at: 42 }],
+    ['/ends_at'],
+  ),
+  example(
+    'GET',
+    'admin/memberships/matrix/',
+    200,
+    [matrix],
+    [{ ...matrix, features: 42 }],
+    ['/features'],
+  ),
+  example(
+    'PATCH',
+    'admin/memberships/matrix/',
+    200,
+    [matrix],
+    [{ ...matrix, plans: 'bad' }],
+    ['/plans'],
+  ),
   example(
     'GET',
     'account/',
@@ -618,4 +671,12 @@ const password = Object.values(passwordOperations).flatMap(({ path, method, erro
     ...errors.map((status) => problemExample(method, full, status)),
   ];
 });
-export const examples = [...readiness, ...resources, ...vendorCases(resources), ...password];
+export const examples = [
+  ...readiness,
+  ...resources,
+  ...vendorCases(resources),
+  ...password,
+  ...membershipExamples,
+  ...invitationCases,
+  ...invitationAdminCases,
+];

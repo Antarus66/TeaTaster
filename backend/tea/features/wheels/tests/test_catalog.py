@@ -10,6 +10,8 @@ from django.core.management import call_command
 from django.db import DatabaseError, connections, transaction
 from django.test import TestCase, TransactionTestCase
 
+from tea.features.memberships.services import set_premium_styles
+
 from ..models import (
     Aroma,
     CatalogNode,
@@ -109,8 +111,7 @@ class EditionTests(TestCase):
                 (True, True, 201),
                 (False, False, 200),
             ):
-                identity.premium_styles = granted
-                identity.save(update_fields=["premium_styles"])
+                set_premium_styles(identity.pk, enabled=granted)
                 with patch(
                     "tea.features.tastings.validators.is_enabled", return_value=released
                 ):

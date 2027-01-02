@@ -12,7 +12,9 @@ from django.test import TestCase, TransactionTestCase
 from django.test.utils import CaptureQueriesContext
 
 from tea.features.accounts.models import Identity
-from tea.features.accounts.services import set_premium_styles
+from tea.features.memberships.models import SubscriptionPlan
+from tea.features.memberships.queries import has_benefit
+from tea.features.memberships.services import set_premium_styles
 
 SESSION = "/api/v2/session/"
 
@@ -33,10 +35,10 @@ class StyleTests(TestCase):
             self.assertNotIn(str(self.identity.pk), result.getvalue())
             self.assertNotIn(self.member.username, result.getvalue())
             self.identity.refresh_from_db()
-            self.assertIs(self.identity.premium_styles, enabled)
+            self.assertIs(has_benefit(self.identity, "premium_wheels"), enabled)
             self.assertEqual(self.identity.user, self.member)
             other.refresh_from_db()
-            self.assertFalse(other.premium_styles)
+            self.assertFalse(has_benefit(other, "premium_wheels"))
             with CaptureQueriesContext(connection) as queries:
                 response = self.client.get(SESSION)
             self.assertEqual(sum("tea_identity" in q["sql"] for q in queries), 1)
@@ -56,17 +58,32 @@ class StyleTests(TestCase):
         with self.assertRaises(RuntimeError), transaction.atomic():
             set_premium_styles(self.identity.pk, enabled=True)
             raise RuntimeError
-        self.assertFalse(Identity.objects.get().premium_styles)
+        self.assertFalse(has_benefit(Identity.objects.get(), "premium_wheels"))
 
     def test_erasure(self):
         set_premium_styles(self.identity.pk, enabled=True)
         self.member.delete()
         self.assertFalse(Identity.objects.exists())
         self.client.force_login(User.objects.create_user("taster"))
-        self.assertFalse(Identity.objects.get().premium_styles)
+        self.assertFalse(has_benefit(Identity.objects.get(), "premium_wheels"))
 
 
 class ConcurrentStylesTests(TransactionTestCase):
+    def setUp(self):
+        SubscriptionPlan.objects.update_or_create(
+            key="lover",
+            defaults={
+                "name": "Tea Lover",
+                "priority": 10,
+                "benefits": ["premium_wheels"],
+                "is_active": True,
+            },
+        )
+        SubscriptionPlan.objects.update_or_create(
+            key="free",
+            defaults={"name": "Free", "priority": 0, "benefits": [], "is_active": True},
+        )
+
     def test_serial_grants(self):
         identity = Identity.objects.create(user=User.objects.create_user("taster"))
         start = Barrier(2, timeout=10)
@@ -84,4 +101,4 @@ class ConcurrentStylesTests(TransactionTestCase):
         with ThreadPoolExecutor(2) as pool:
             list(pool.map(change, (True, False)))
         identity.refresh_from_db()
-        self.assertIs(identity.premium_styles, order[-1])
+        self.assertIs(has_benefit(identity, "premium_wheels"), order[-1])

@@ -72,6 +72,14 @@ class ExportGrantSerializer(serializers.Serializer):
     include_notes = serializers.BooleanField()
 
 
+class ExportMembershipSerializer(serializers.Serializer):
+    plan = serializers.CharField(source="plan.key")
+    starts_at = serializers.DateTimeField()
+    ends_at = serializers.DateTimeField(allow_null=True)
+    revoked_at = serializers.DateTimeField(allow_null=True)
+    created_at = serializers.DateTimeField()
+
+
 class ExportPurgedSerializer(serializers.Serializer):
     draft_id = serializers.UUIDField()
     tasting_id = serializers.IntegerField()
@@ -86,6 +94,7 @@ class AccountExportSerializer(serializers.Serializer):
     tastings = ExportTastingSerializer(many=True)
     observations = ExportObservationSerializer(many=True)
     picks = ExportPickSerializer(many=True)
+    memberships = ExportMembershipSerializer(many=True)
     grants = ExportGrantSerializer(many=True)
     purged = ExportPurgedSerializer(many=True)
 

@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 
 from tea.features.accounts.models import Identity
 from tea.features.collection.models import Tea
+from tea.features.memberships.services import set_premium_styles
 from tea.features.sharing.models import ShareLink
 from tea.features.wheels.models import CatalogNode, Wheel, WheelVersion
 from tea.features.wheels.services import choose_default, publish_wheel, set_availability
@@ -43,9 +44,8 @@ class WheelAdmissionTests(TestCase):
         self.assertEqual(self.send(self.body).status_code, 403)
         self.client.force_authenticate(self.owner)
         for enabled in (False, True):
-            Identity.objects.update_or_create(
-                user=self.owner, defaults={"premium_styles": enabled}
-            )
+            identity, _ = Identity.objects.get_or_create(user=self.owner)
+            set_premium_styles(identity.pk, enabled=enabled)
             rejected = self.send(self.body)
             self.assertEqual(rejected.status_code, 400)
             self.assertEqual(rejected["Content-Type"], "application/problem+json")

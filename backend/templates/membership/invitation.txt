@@ -1,0 +1,15 @@
+{% autoescape off %}Tea Wheel
+
+{{ copy.title }}
+
+{{ copy.message }}
+{% if note %}
+{{ note }}
+{% endif %}
+{{ copy.gift }}: {{ plan }} · {{ duration }}
+
+{{ copy.terms }}
+
+{{ copy.action }}: {{ link }}
+{{ copy.deadline }} {{ deadline }}
+{% endautoescape %}

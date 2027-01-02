@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;padding:24px;background:#f5f1e6;color:#2b241d;font-family:Georgia,serif;">
+<div style="max-width:520px;margin:auto;text-align:center;">
+<p style="font-size:28px;">Tea Wheel</p>
+<div style="border:1px solid #d9d0bd;border-radius:8px;background:#fbf8f1;padding:24px;">
+<img src="cid:membership-terraces" alt="{{ copy.image }}" width="480" style="width:100%;max-width:480px;height:auto;">
+<h1 style="font-size:22px;">{{ copy.title }}</h1>
+<p style="font-family:Arial,sans-serif;line-height:1.55;">{{ copy.message }}</p>
+{% if note %}<p style="font-family:Arial,sans-serif;line-height:1.55;white-space:pre-wrap;">{{ note }}</p>{% endif %}
+<p><strong>{{ copy.gift }}: {{ plan }} · {{ duration }}</strong></p>
+<p style="font-family:Arial,sans-serif;line-height:1.5;">{{ copy.terms }}</p>
+<p><a href="{{ link }}" style="display:block;padding:14px;background:#34533f;color:#fff;text-decoration:none;border-radius:5px;font-family:Arial,sans-serif;">{{ copy.action }}</a></p>
+<p style="font-family:Arial,sans-serif;">{{ copy.deadline }} {{ deadline }}</p>
+</div></div></body></html>

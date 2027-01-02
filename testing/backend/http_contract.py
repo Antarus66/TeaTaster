@@ -7,6 +7,7 @@ from pathlib import Path
 
 import compatibility
 import czech_contract
+import membership_contract
 import password_contract
 import retirement
 import terms_contract
@@ -148,6 +149,7 @@ def compare_releases(before, dual, active, schema):
     projected = terms_contract.extend_routes(active_projection(dual))
     wheel_contract.extend_http(projected)
     projected = password_contract.extend_http(projected)
+    projected = membership_contract.extend_http(projected)
     if change := compatibility.changed_path(projected, active, "active"):
         return Stage(
             "http", "fail", (f"Active production contract differs at {change}.",)

@@ -15,7 +15,14 @@ export function post(path: string, input: string) {
 
 export function sessionData(id = owner) {
   return {
-    user: { id, name: 'Owner', premium_styles: false, role: 'member', image: null },
+    user: {
+      id,
+      name: 'Owner',
+      membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+      premium_styles: false,
+      role: 'member',
+      image: null,
+    },
     csrf: 'proof',
   };
 }
@@ -29,6 +36,7 @@ export function session(id = owner) {
         wheel: href('wheels/{id}/'),
         terms: href('account/terms/'),
         account: href('account/'),
+        membership: href('membership/'),
         'tea-types': href('tea-types/'),
         teas: href('teas/{?archived}'),
         tasting: href('tastings/{id}/'),

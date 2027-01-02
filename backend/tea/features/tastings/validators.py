@@ -1,5 +1,6 @@
 from config.feature_flags import is_enabled
 from config.flag_keys import PREMIUM_WHEELS
+from tea.features.memberships.queries import has_benefit
 from tea.features.wheels.models import WheelVersion
 from tea.features.wheels.snapshots import iter_leaf_eligibility
 
@@ -10,7 +11,7 @@ def _premium_access(user):
     identity = getattr(user, "identity", None)
     return (
         identity
-        and identity.premium_styles
+        and has_benefit(identity, "premium_wheels")
         and is_enabled(PREMIUM_WHEELS, subject_id=str(identity.pk))
     )
 

@@ -7,7 +7,7 @@ Define the resources that Tea Taster clients use to work with accounts, teas, ta
 ## Requirements
 
 ### Requirement: Current session
-GET `session/` SHALL return the current user or null with CSRF bootstrap data without provisioning an identity. Each authenticated user object MUST include a required boolean `premium_styles` reflecting that account’s current grant. Authenticated DELETE SHALL end only the current session with CSRF protection. This change MUST preserve the provider sign-in and callback contracts.
+GET `session/` SHALL return the current user or null with CSRF bootstrap data without provisioning an identity. Each authenticated user object MUST include a required boolean `premium_styles` reflecting the premium wheels benefit of that account’s effective membership. Authenticated DELETE SHALL end only the current session with CSRF protection. This change MUST preserve the provider sign-in and callback contracts.
 
 #### Scenario: Session lifecycle
 - **WHEN** a guest reads the session, signs in through a configured provider and reads again
@@ -22,7 +22,7 @@ GET `session/` SHALL return the current user or null with CSRF bootstrap data wi
 #### Scenario: Explicit style eligibility
 - **WHEN** an authenticated account requests GET `/api/v2/session/` as plain JSON or as the negotiated Tea Taster representation
 - **THEN** the service returns 200 with the same boolean in `user.premium_styles` or `data.user.premium_styles` respectively
-- **AND** false is explicit for an ungranted or revoked account and true requires the single grant regardless of role
+- **AND** the boolean equals the effective plan benefit regardless of role, including configurable Free benefits
 - **AND** existing identity, role, CSRF, private no-store caching and discovery controls retain their meanings
 
 #### Scenario: Guest, errors and private boundaries
@@ -32,6 +32,12 @@ GET `session/` SHALL return the current user or null with CSRF bootstrap data wi
 - **THEN** the existing 503 or 406 response applies respectively without creating an identity or disclosing a grant
 - **WHEN** GET or HEAD is repeated or a public tasting is fetched
 - **THEN** no grant is written and no style eligibility appears on any public result
+
+#### Scenario: Current membership data
+- **WHEN** an authenticated account reads either supported session representation
+- **THEN** the user includes its effective membership key, name, benefits and end or lifetime
+- **AND** temporary membership identifies the fallback at expiration
+- **AND** admin notes, invitation addresses, tokens and grant history remain private
 
 ### Requirement: Session feature decisions
 

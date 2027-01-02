@@ -138,6 +138,7 @@ test.describe('member account', () => {
     await page.getByRole('menuitem', { name: 'Account', exact: true }).click();
     await expect(page.getByRole('main').getByRole('heading')).toHaveText([
       'Account',
+      'Free',
       'Your details',
       'Your data',
       'Delete account',

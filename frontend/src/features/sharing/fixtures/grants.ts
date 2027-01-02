@@ -2,7 +2,14 @@ import { offered } from '#verification/openapi/cases/controls.mjs';
 
 export const media = 'application/vnd.tea-taster+json';
 const leaf = 'ae29d35d-34d4-40a5-98cd-81914da5eea1';
-export const user = { id: leaf, name: 'Owner', premium_styles: false, role: 'member', image: null };
+export const user = {
+  id: leaf,
+  name: 'Owner',
+  membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+  premium_styles: false,
+  role: 'member',
+  image: null,
+};
 const date = '2026-03-15T13:00:00Z';
 export const tasting = {
   id: 7,

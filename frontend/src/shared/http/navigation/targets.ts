@@ -1,9 +1,18 @@
 import { actionInput } from '@/shared/http/navigation/actions';
-import { only, record, type Observation } from '@/shared/http/navigation/session';
+import { only, record, matchesOwner, type Observation } from '@/shared/http/navigation/session';
 import { registered } from '@/shared/http/validation/dispatch';
 
 const filters = 'aroma,end,name,page,producer,rating,start,type,zone';
 const links: Record<string, string[]> = {
+  v2_membership_member_search: ['members'],
+  v2_membership_matrix: ['membership-matrix', 'matrix', 'self'],
+  v2_membership_plans: ['membership-plans', 'self'],
+  v2_membership_grants: ['membership-grants', 'self', 'next', 'prev'],
+  v2_membership_grant: ['grant', 'self'],
+  v2_membership_plan: ['plan', 'self'],
+  v2_resume_membership_invitation: ['membership-invitation'],
+  v2_membership_invitations: ['membership-invitations', 'self', 'next'],
+  v2_membership_invitation: ['self'],
   v2_terms: ['terms'],
   v2_account: ['account'],
   v2_export_account: ['export-account'],
@@ -21,7 +30,7 @@ const links: Record<string, string[]> = {
 
 export type Visit = {
   relation?: string;
-  id?: number;
+  id?: number | string;
   token?: string;
   from?: object;
   query?: object;
@@ -60,6 +69,13 @@ function params(input: object | undefined, allowed: string) {
       throw Error('Invalid filter');
     }
 
+    if (
+      key === 'search' &&
+      (typeof value !== 'string' || value.length > 100 || value.includes('\0'))
+    ) {
+      throw Error('Invalid search');
+    }
+
     query.set(key, String(value));
   }
 
@@ -76,6 +92,44 @@ function expand(href: string, name: string, { id, query }: Visit) {
     }
 
     return href.slice(0, -suffix.length) + params(query, fields);
+  }
+
+  if (name === 'members') {
+    if (!href.endsWith('{?search}') || !query || typeof record(query).search !== 'string') {
+      throw Error('Invalid member search');
+    }
+
+    const search = record(query).search;
+
+    if (
+      typeof search !== 'string' ||
+      search.trim() !== search ||
+      search.length < 2 ||
+      search.length > 100
+    ) {
+      throw Error('Invalid member search');
+    }
+
+    return href.slice(0, -'{?search}'.length) + params(query, 'search');
+  }
+
+  if (name === 'membership-grants' || name === 'membership-invitations') {
+    if (href.includes('?')) throw Error('Unexpected query');
+
+    return href + params(query, 'search,page');
+  }
+
+  if ((name === 'grant' || name === 'plan') && href.includes('{id}')) {
+    if (
+      typeof id !== 'string' ||
+      (name === 'grant'
+        ? !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)
+        : !/^[A-Za-z0-9_-]{1,50}$/.test(id))
+    ) {
+      throw Error('Invalid identifier');
+    }
+
+    return href.replace('{id}', id);
   }
 
   if (query || href.includes('?')) throw Error('Unexpected query');
@@ -99,7 +153,12 @@ function continuation(context: Observation, operation: string, href: string, rel
     throw Error('Invalid page');
   }
 
-  const field = operation === 'v2_timeline' ? 'page' : 'cursor';
+  const field =
+    operation === 'v2_timeline' ||
+    operation === 'v2_membership_grants' ||
+    operation === 'v2_membership_invitations'
+      ? 'page'
+      : 'cursor';
   const before = new URLSearchParams(previousSearch);
   const after = new URLSearchParams(search);
   const value = after.get(field);
@@ -149,8 +208,15 @@ function navigation(
   return { href, method: 'GET', ifMatch: undefined, body: undefined };
 }
 
-function selected(context: Observation, id?: number) {
-  if (id !== undefined && (!Number.isSafeInteger(id) || id < 1)) throw Error('Invalid subject');
+function selected(context: Observation, id?: number | string) {
+  if (
+    id !== undefined &&
+    (typeof id === 'number'
+      ? !Number.isSafeInteger(id) || id < 1
+      : !/^[A-Za-z0-9_-]{1,50}$/.test(id))
+  ) {
+    throw Error('Invalid subject');
+  }
 
   const { controls, subject } = context;
 
@@ -163,6 +229,11 @@ function selected(context: Observation, id?: number) {
 
 const origins: Record<string, string[]> = {
   v2_session: [
+    'membership-invitations',
+    'membership-invitation',
+    'membership-matrix',
+    'membership-plans',
+    'membership-grants',
     'terms',
     'account',
     'current-wheel',
@@ -176,6 +247,27 @@ const origins: Record<string, string[]> = {
     'save-tasting',
     'sign-out',
   ],
+  v2_membership_matrix: ['self', 'update-matrix'],
+  v2_update_membership_matrix: ['self', 'update-matrix'],
+  v2_membership_plans: ['self', 'matrix', 'plan', 'create-plan'],
+  v2_membership_plan: ['self', 'update-plan', 'delete-plan'],
+  v2_update_membership_plan: ['self', 'update-plan', 'delete-plan'],
+  v2_membership_grants: ['self', 'next', 'prev', 'grant', 'members', 'create-grant'],
+  v2_membership_grant: ['self', 'revoke-grant', 'replace-grant'],
+  v2_revoke_membership_grant: ['self', 'revoke-grant', 'replace-grant'],
+  v2_replace_membership_grant: ['self', 'revoke-grant', 'replace-grant'],
+  v2_membership_invitations: ['self', 'next', 'create-membership-invitation'],
+  v2_membership_invitation: [
+    'self',
+    'revoke-membership-invitation',
+    'resend-membership-invitation',
+  ],
+  v2_revoke_membership_invitation: [
+    'self',
+    'revoke-membership-invitation',
+    'resend-membership-invitation',
+  ],
+  v2_resume_membership_invitation: ['membership-invitation-proof', 'membership-invitation-accept'],
   v2_terms: ['accept-terms', 'dismiss-notice'],
   v2_account: ['export-account', 'delete-account'],
   v2_teas: ['next', 'self', 'edit-tea', 'archive', 'reactivate'],
@@ -196,11 +288,56 @@ const origins: Record<string, string[]> = {
 export function target(operation: string, visit: Visit, context: Observation) {
   const { relation = '', id } = visit;
 
+  if (
+    typeof id === 'string' &&
+    ![
+      'v2_membership_invitation',
+      'v2_revoke_membership_invitation',
+      'v2_resend_membership_invitation',
+      'v2_membership_grant',
+      'v2_revoke_membership_grant',
+      'v2_replace_membership_grant',
+      'v2_membership_plan',
+      'v2_update_membership_plan',
+      'v2_delete_membership_plan',
+    ].includes(operation)
+  ) {
+    throw Error('Invalid numeric identifier');
+  }
+
   if (!origins[context.operation]?.includes(relation)) throw Error('Unexpected relation');
+
+  if (relation === 'grant') {
+    const rows = record(context.controls.data).results;
+
+    if (!Array.isArray(rows) || !rows.some((row) => record(row).id === id)) {
+      throw Error('Unlisted grant');
+    }
+  }
+
+  if (relation === 'plan') {
+    const rows = context.controls.data;
+
+    if (!Array.isArray(rows) || !rows.some((row) => record(row).key === id)) {
+      throw Error('Unlisted plan');
+    }
+  }
+
+  if (
+    operation === 'v2_accept_membership_invitation' &&
+    !matchesOwner(record(visit.body).identity)
+  ) {
+    throw Error('Account changed');
+  }
 
   const source = selected(context, id);
 
-  if (relation === 'tasting' || relation === 'wheel') {
+  if (
+    relation === 'tasting' ||
+    relation === 'wheel' ||
+    relation === 'grant' ||
+    relation === 'plan'
+  ) {
     const control = record(record(source._links)[relation]);
 
     if (typeof control.href !== 'string' || !control.href.includes('{id}')) {
@@ -266,4 +403,48 @@ export function inspectPage(document: Record<string, unknown>, headers: Headers)
     .map((rel) => '<' + record(navigation[rel]).href + '>; rel="' + rel + '"');
 
   if ((headers.get('Link') ?? '') !== links.join(', ')) throw Error('Ambiguous pagination');
+}
+
+export function inspectInvitationPage(document: Record<string, unknown>, headers: Headers) {
+  const data = record(document.data);
+  const rows = data.results;
+  const items = record(document._items);
+
+  if (!Array.isArray(rows) || rows.length > 50 || Object.keys(items).length !== rows.length) {
+    throw Error('Invalid invitation rows');
+  }
+
+  const ids = new Set<string>();
+
+  for (const row of rows) {
+    const id = record(row).id;
+
+    if (
+      typeof id !== 'string' ||
+      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id) ||
+      ids.has(id) ||
+      !Object.hasOwn(items, id)
+    ) {
+      throw Error('Mismatched invitation row');
+    }
+
+    ids.add(id);
+  }
+
+  const links = record(document._links);
+
+  if ((data.next === null) !== !Object.hasOwn(links, 'next')) {
+    throw Error('Invalid invitation continuation');
+  }
+
+  if (
+    data.next !== null &&
+    (typeof data.next !== 'number' || !Number.isSafeInteger(data.next) || data.next < 2)
+  ) {
+    throw Error('Invalid invitation page');
+  }
+
+  const next = Object.hasOwn(links, 'next') ? '<' + record(links.next).href + '>; rel="next"' : '';
+
+  if ((headers.get('Link') ?? '') !== next) throw Error('Invalid invitation continuation');
 }

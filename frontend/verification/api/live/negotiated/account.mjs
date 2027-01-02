@@ -51,6 +51,7 @@ export async function emptyAccount(call, login) {
     picks: [],
     observations: [],
     grants: [],
+    memberships: [],
     purged: [],
   });
   assert.ok(Number.isFinite(Date.parse(file.created_at)));

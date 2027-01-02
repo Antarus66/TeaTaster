@@ -1,0 +1,70 @@
+.frame {
+  overflow: auto;
+  max-height: 60vh;
+  border: 1px solid var(--tt-color-rule);
+  border-radius: var(--tt-space-8);
+  background: var(--tt-color-panel);
+}
+.frame:focus-visible {
+  outline: var(--tt-state-focus-width) solid var(--tt-color-focus);
+  outline-offset: var(--tt-state-focus-offset);
+}
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--tt-type-body);
+}
+.table caption {
+  text-align: left;
+  padding: var(--tt-space-8) var(--tt-space-16);
+  font-family: var(--tt-font-heading);
+  font-size: var(--tt-type-card);
+}
+.table th,
+.table td {
+  padding: var(--tt-space-8) var(--tt-space-16);
+  border-top: 1px solid var(--tt-color-rule);
+  text-align: left;
+  min-width: 100px;
+  vertical-align: middle;
+}
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--tt-color-tint);
+  color: var(--tt-color-selected-ink);
+  font-weight: 600;
+}
+.table tbody th {
+  min-width: 170px;
+  background: var(--tt-color-panel);
+  font-weight: 500;
+}
+.table tbody tr:hover td,
+.table tbody tr:hover th {
+  background: var(--tt-color-tint);
+}
+.table[data-sticky='true'] tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  border-right: 1px solid var(--tt-color-rule);
+}
+.table[data-sticky='true'] thead th:first-child {
+  left: 0;
+  z-index: 3;
+}
+.table[data-sticky='true'] td {
+  text-align: center;
+}
+
+.target {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}

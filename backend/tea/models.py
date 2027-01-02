@@ -37,6 +37,14 @@ from .features.sharing.models import ShareLink, share_token
 from .features.retention.models import RecoveryPosition, RemovalEvent
 
 # isort: split
+from .features.memberships.models import (
+    InvitationProof,
+    MembershipGrant,
+    MembershipInvitation,
+    SubscriptionPlan,
+)
+
+# isort: split
 from .features.accounts.terms.models import TermsNoticeDismissal, TermsReceipt
 
 __all__ = [
@@ -51,6 +59,10 @@ __all__ = [
     "FamilyAroma",
     "FamilyMembership",
     "MembershipArchive",
+    "MembershipGrant",
+    "MembershipInvitation",
+    "InvitationProof",
+    "SubscriptionPlan",
     "Head",
     "Identity",
     "ObservationGroup",

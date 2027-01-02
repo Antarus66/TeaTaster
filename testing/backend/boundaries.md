@@ -51,12 +51,16 @@ Use the same rules in a layer package and its submodules.
 ## Direct feature dependencies
 
 Paths in the table are relative to `tea.features`. Each row permits just the named
-symbols. `tastings.trash` is separate from the tasting core. Accounts, collection,
-wheels and new independent features have no outgoing cross-feature dependencies.
+symbols. `tastings.trash` is separate from the tasting core. Collection and wheels have no outgoing cross-feature dependencies.
+Account sessions read membership decisions. Membership services use the user identity relation for locking.
 Test modules can exercise multiple features without creating runtime edges.
 
 | Caller | Provider | Allowed symbols |
 | --- | --- | --- |
+| accounts | memberships | `queries.get_membership`, `serializers.MembershipSerializer` |
+| accounts.data | memberships | `models.MembershipGrant` |
+| memberships | accounts.terms | `queries.needs_acceptance`, `queries.receipts_for` |
+| tastings | memberships | `queries.has_benefit` |
 | tastings | collection | `models.Tea`, `serializers.TeaSerializer` |
 | tastings | wheels | `models.WheelVersion`, `queries.published_wheels`, `queries.translation_rows`, `serializers.WheelSerializer`, `serializers.AromaChoiceSerializer`, `serializers.WheelEditionSerializer`, `snapshots.iter_colored_leaves`, `snapshots.iter_leaf_eligibility` |
 | sharing | tastings | `models.Tasting`, `queries.active_tastings`, `queries.with_tasting_details`, `services.locked_tastings`, `serializers.ObservationGroupSerializer` |

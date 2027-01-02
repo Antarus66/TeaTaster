@@ -39,6 +39,10 @@ MODEL_OWNERS = {
     "ShareLink": "sharing",
     "RecoveryPosition": "retention",
     "RemovalEvent": "retention",
+    "SubscriptionPlan": "memberships",
+    "MembershipGrant": "memberships",
+    "MembershipInvitation": "memberships",
+    "InvitationProof": "memberships",
     "TermsReceipt": "accounts.terms",
     "TermsNoticeDismissal": "accounts.terms",
 }

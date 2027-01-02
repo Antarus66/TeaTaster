@@ -29,8 +29,10 @@ def literal(value):
 
 
 LINK_RELATIONS = frozenset(
-    "self current-wheel wheel tea-types teas timeline tasting trash "
-    "next prev review sharing state terms account export-account".split()
+    "self current-wheel wheel membership tea-types teas timeline tasting trash "
+    "next prev review sharing state terms account export-account "
+    "membership-plans membership-matrix membership-grants membership-invitation "
+    "membership-invitations".split()
 )
 
 
@@ -152,6 +154,7 @@ def session(data):
         links(
             "current-wheel",
             "wheel",
+            "membership",
             "tea-types",
             "teas",
             "timeline",
@@ -159,6 +162,13 @@ def session(data):
             "trash",
             "terms",
             "account",
+            optional=(
+                "membership-plans",
+                "membership-matrix",
+                "membership-grants",
+                "membership-invitation",
+                "membership-invitations",
+            ),
         ),
         closed(
             {
@@ -336,11 +346,180 @@ def sharing(data):
     return {"oneOf": [private, shared]}
 
 
+def membership_matrix(data):
+    return envelope(
+        data,
+        links("self"),
+        closed(
+            {
+                "update-matrix": action(
+                    "update-membership-matrix",
+                    method="PATCH",
+                    validator=literal("self"),
+                ),
+            }
+        ),
+    )
+
+
+def membership_plans(data):
+    return envelope(
+        data,
+        links("self", "matrix", "plan"),
+        closed(
+            {
+                "create-plan": action("create-membership-plan"),
+            }
+        ),
+    )
+
+
+def membership_plan(data):
+    return envelope(
+        data,
+        links("self"),
+        closed(
+            {
+                "update-plan": action(
+                    "update-membership-plan", method="PATCH", validator=literal("self")
+                ),
+                "delete-plan": action(
+                    "delete-membership-plan", method="DELETE", validator=literal("self")
+                ),
+            }
+        ),
+    )
+
+
+def membership_grant(data):
+    return envelope(
+        data,
+        links("self"),
+        closed(
+            {
+                "revoke-grant": action(
+                    "revoke-membership-grant",
+                    method="DELETE",
+                    validator=literal("self"),
+                ),
+                "replace-grant": action(
+                    "replace-membership-grant", method="POST", validator=literal("self")
+                ),
+            }
+        ),
+    )
+
+
+def membership_grant_page(data):
+    return envelope(
+        data,
+        links("self", "grant", "members", optional=("next", "prev")),
+        closed(
+            {
+                "create-grant": action("create-membership-grant"),
+            }
+        ),
+    )
+
+
+def membership_invitation_detail(data):
+    return envelope(
+        data,
+        links("self"),
+        closed(
+            optional={
+                "revoke-membership-invitation": action(
+                    "revoke-membership-invitation",
+                    method="PATCH",
+                    validator=literal("self"),
+                ),
+                "resend-membership-invitation": action("resend-membership-invitation"),
+            }
+        ),
+    )
+
+
+def membership_invitation_list(data):
+    item = membership_invitation_detail({"type": "object"})
+    item["properties"].pop("data")
+    item["required"].remove("data")
+    return envelope(
+        data,
+        links("self", optional=("next",)),
+        closed(
+            {"create-membership-invitation": action("create-membership-invitation")}
+        ),
+        items={"type": "object", "maxProperties": 50, "additionalProperties": item},
+    )
+
+
+def membership_invitation(data):
+    return envelope(
+        data,
+        links(),
+        closed(
+            optional={
+                "membership-invitation-proof": action("membership-invitation-proof"),
+                "membership-invitation-accept": action("membership-invitation-accept"),
+            }
+        ),
+    )
+
+
 def public_tasting(data):
     return envelope(data, reference("NoControls"))
 
 
 REPRESENTATIONS = {
+    "v2_membership_member_search": ("MembershipMemberSearchEnvelope", public_tasting),
+    "v2_membership": ("MembershipEnvelope", public_tasting),
+    "v2_membership_matrix": ("MembershipMatrixEnvelope", membership_matrix),
+    "v2_update_membership_matrix": ("MembershipMatrixEnvelope", membership_matrix),
+    "v2_membership_plans": ("MembershipPlansEnvelope", membership_plans),
+    "v2_create_membership_plan": ("MembershipPlanEnvelope", membership_plan),
+    "v2_membership_plan": ("MembershipPlanEnvelope", membership_plan),
+    "v2_update_membership_plan": ("MembershipPlanEnvelope", membership_plan),
+    "v2_membership_grants": ("MembershipGrantsEnvelope", membership_grant_page),
+    "v2_create_membership_grant": ("MembershipGrantEnvelope", membership_grant),
+    "v2_membership_grant": ("MembershipGrantEnvelope", membership_grant),
+    "v2_revoke_membership_grant": ("MembershipGrantEnvelope", membership_grant),
+    "v2_replace_membership_grant": ("MembershipGrantEnvelope", membership_grant),
+    "v2_membership_invitations": (
+        "MembershipInvitationListEnvelope",
+        membership_invitation_list,
+    ),
+    "v2_membership_invitation": (
+        "MembershipInvitationDetailEnvelope",
+        membership_invitation_detail,
+    ),
+    "v2_revoke_membership_invitation": (
+        "MembershipInvitationDetailEnvelope",
+        membership_invitation_detail,
+    ),
+    "v2_issue_membership_invitation": (
+        "MembershipInvitationReceiptEnvelope",
+        public_tasting,
+    ),
+    "v2_resend_membership_invitation": (
+        "MembershipInvitationReceiptEnvelope",
+        public_tasting,
+    ),
+    "v2_resume_membership_invitation": (
+        "MembershipInvitationPreviewEnvelope",
+        membership_invitation,
+    ),
+    "v2_inspect_membership_invitation": (
+        "MembershipInvitationPreviewEnvelope",
+        membership_invitation,
+    ),
+    "v2_request_membership_invitation_proof": (
+        "MembershipInvitationProofEnvelope",
+        public_tasting,
+    ),
+    "v2_accept_membership_invitation": (
+        "MembershipInvitationAcceptedEnvelope",
+        public_tasting,
+    ),
     "v2_account": ("AccountDetailsEnvelope", account),
     "v2_export_account": ("AccountExportEnvelope", public_tasting),
     "v2_terms": ("TermsEnvelope", terms),

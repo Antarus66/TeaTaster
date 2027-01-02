@@ -60,7 +60,7 @@ def form(name, href, *, proof=None, **values):
     return action
 
 
-def discovery(data, pending=False, password_review=False):
+def discovery(data, pending=False, password_review=False, invitation=False):
     links = {"current-wheel": route("current-wheel"), "wheel": template("pinned-wheel")}
     if pending or data["user"] is not None:
         links["terms"] = route("terms")
@@ -88,6 +88,7 @@ def discovery(data, pending=False, password_review=False):
     links.update(
         {
             "account": route("account"),
+            "membership": route("membership"),
             "tea-types": route("tea-types"),
             "teas": route("teas") + "{?archived}",
             "timeline": route("tastings")
@@ -96,6 +97,17 @@ def discovery(data, pending=False, password_review=False):
             "trash": route("trash"),
         }
     )
+    if data["user"]["role"] == "admin":
+        links.update(
+            {
+                "membership-plans": route("membership-plans"),
+                "membership-matrix": route("membership-matrix"),
+                "membership-grants": route("membership-grants"),
+                "membership-invitations": route("membership-invitation-issue"),
+            }
+        )
+    if invitation:
+        links["membership-invitation"] = route("membership-invitation-inspect")
     return controls(
         links,
         {

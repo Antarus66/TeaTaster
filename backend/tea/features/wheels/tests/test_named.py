@@ -11,6 +11,8 @@ from django.core.management import call_command
 from django.db import connections
 from django.test import Client, TestCase, TransactionTestCase
 
+from tea.features.memberships.services import set_premium_styles
+
 from ..models import (
     CatalogNode,
     Composition,
@@ -252,8 +254,7 @@ class NamedWheelsTests(TestCase):
             actor=self.admin.pk, **assignment("Morning ink", "brush", "TeaRoom")
         )
         enabled = member.identity
-        enabled.premium_styles = True
-        enabled.save(update_fields=["premium_styles"])
+        set_premium_styles(enabled.pk, enabled=True)
         body = payload() | {"wheel": original.pk}
         url = "/api/v2/tastings/"
         with patch("tea.features.tastings.validators.is_enabled", return_value=True):
@@ -263,8 +264,7 @@ class NamedWheelsTests(TestCase):
         changed = assign_wheel(
             actor=self.admin.pk, **assignment("Summer", "shino", wheel=original.issuer)
         )
-        enabled.premium_styles = False
-        enabled.save(update_fields=["premium_styles"])
+        set_premium_styles(enabled.pk, enabled=False)
         for update, status in (
             ({}, 200),
             ({"wheel": changed.pk}, 409),

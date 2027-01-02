@@ -63,6 +63,34 @@ out of the evidence for the earlier dual release.
 | `POST /api/v2/account/auth/password-reset/confirm/` | account | passwordReset |
 | `POST /api/v2/account/auth/reauthenticate/` | account | passwordProof |
 
+## Membership operations added after retirement
+
+| Membership operation | Consumer | Live case |
+| --- | --- | --- |
+| `GET /api/v2/membership/` | memberships | currentMembership200 |
+| `GET /api/v2/admin/memberships/matrix/` | memberships | matrixGet200 |
+| `PATCH /api/v2/admin/memberships/matrix/` | memberships | matrixPatch200 |
+| `GET /api/v2/admin/memberships/members/` | memberships | memberSearch200 |
+| `GET /api/v2/admin/memberships/plans/` | memberships | plansGet200 |
+| `POST /api/v2/admin/memberships/plans/` | memberships | plansCreate201 |
+| `GET /api/v2/admin/memberships/plans/{key}/` | memberships | planGet200 |
+| `PATCH /api/v2/admin/memberships/plans/{key}/` | memberships | planPatch200 |
+| `DELETE /api/v2/admin/memberships/plans/{key}/` | memberships | planDelete204 |
+| `GET /api/v2/admin/memberships/grants/` | memberships | grantGetAll200 |
+| `POST /api/v2/admin/memberships/grants/` | memberships | grantCreate201 |
+| `GET /api/v2/admin/memberships/grants/{grant_id}/` | memberships | grantGet200 |
+| `DELETE /api/v2/admin/memberships/grants/{grant_id}/` | memberships | grantDelete200 |
+| `POST /api/v2/admin/memberships/grants/{grant_id}/replacement/` | memberships | grantReplace200 |
+| `GET /api/v2/admin/memberships/invitations/` | memberships | invitation-list-200 |
+| `POST /api/v2/admin/memberships/invitations/` | memberships | invitation-issue-201 |
+| `GET /api/v2/admin/memberships/invitations/{invitation_id}/` | memberships | invitation-detail-200 |
+| `PATCH /api/v2/admin/memberships/invitations/{invitation_id}/` | memberships | invitation-revoke-200 |
+| `POST /api/v2/admin/memberships/invitations/{invitation_id}/resend/` | memberships | invitation-resend-200 |
+| `GET /api/v2/membership-invitations/inspect/` | memberships | invitation-resume-200 |
+| `POST /api/v2/membership-invitations/inspect/` | memberships | invitation-inspect-200 |
+| `POST /api/v2/membership-invitations/proof/` | memberships | invitation-proof-200 |
+| `POST /api/v2/membership-invitations/accept/` | memberships | invitation-accept-200 |
+
 ## Caller and distribution review
 
 The tracked-file review covered `git ls-files`, references to both API prefixes, the version selector, legacy headers, relative API calls, generated operation IDs and browser helpers. Service paths below are relative to `frontend/src/features/<owner>/services/`. Each feature also owns its generated aliases in `types/` and tests alongside the callers. B removes the browser selector and all product v1 types, mocks and inputs. Denial and recovery fixtures remain independent of supported cases.
@@ -70,6 +98,7 @@ The tracked-file review covered `git ls-files`, references to both API prefixes,
 | Owner | Checked callers and required disposition |
 | --- | --- |
 | account | `session.ts`, SessionProvider, useLogout and useSessionState discover the signed-in user and providers. DELETE with CSRF returns 204. Keep Django sessions, origin checks, provider forms, login callbacks, admin and local cleanup. |
+| memberships | Private membership and staff administration clients use discovered controls for plans, benefits, grants and invitations. Invitation acceptance verifies the account or invited inbox. Strict live cases cover the operations listed above. |
 | shell | `wheel.ts` discovers the current wheel. `_app.tsx` skips account and draft access for public bookmarks. Only the protected build has a version selector. |
 | tea-collection | `teaService.ts` and `navigation.ts` load types, active and archived pages and create or edit teas. The editor uses the reviewed row proof. `resources/api.ts` probes detail directly. A row edit needs no extra detail read. |
 | tasting | `api.ts`, `navigation/controls.ts`, `saveTasting.ts`, `drafts.ts` and `wheelLabels.ts` preserve pinned labels, selection, local revision, owner and exact pending bytes. After a lost response or stale tab, reload and verify the owner before explicit retry. Expect 201 once, 200 on identical replay even after purge, 409 on changed input. Never store navigation or proofs. |

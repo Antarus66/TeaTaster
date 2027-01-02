@@ -15,8 +15,9 @@ from config.contracts import problem_responses
 from config.controls import discovery, present
 from config.feature_flags import is_enabled, sign_in_enabled
 from config.flag_keys import BROWSER_FLAGS
-from config.social import SIGN_IN_RETRY
+from config.social import SIGN_IN_RETRY, safe_return
 from config.views import V2APIView
+from tea.features.memberships.queries import get_membership
 
 from .adapters import local_github_adapter
 from .models import Identity
@@ -58,8 +59,7 @@ def login(request, provider):
             data={"challenge": challenge},
             auth_params=REAUTH_PARAMS[provider].copy(),
         )
-    if destination not in ("/new-degustation", "/collection", "/"):
-        destination = "/"
+    destination = safe_return(destination)
     return service.redirect(request, process="login", next_url=destination)
 
 
@@ -77,12 +77,20 @@ def _session_response(request):
         except Identity.DoesNotExist as error:
             raise SessionUnavailable from error
         social = user.socialaccount_set.filter(provider__in=settings.PROVIDERS).first()
+        membership = get_membership(identity)
         data = {
+            "membership": {
+                "key": membership.plan.key,
+                "name": membership.plan.name,
+                "benefits": membership.plan.benefits,
+                "ends_at": membership.ends_at,
+                "fallback": membership.fallback.name if membership.fallback else None,
+            },
             "id": str(identity.pk),
             "name": user.get_full_name()
             or ("" if session_provider(request) == "password" else user.username),
             "image": social.get_avatar_url() if social else None,
-            "premium_styles": identity.premium_styles,
+            "premium_styles": membership.has_benefit("premium_wheels"),
             "role": "admin" if user.is_staff and user.is_superuser else "member",
         }
     subject_id = data["id"] if data else "guest"
@@ -100,6 +108,7 @@ def _session_response(request):
             discovery,
             pending_registration(request),
             first_password_review(request),
+            bool(request.session.get("membership_invitation")),
         )
     )
 

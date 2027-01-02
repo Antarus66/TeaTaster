@@ -1,0 +1,16 @@
+.form {
+  display: grid;
+  gap: var(--tt-space-16);
+  max-width: 440px;
+  padding-block: var(--tt-space-16);
+}
+.form label:not(.check) {
+  display: grid;
+  gap: var(--tt-space-8);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-8);
+  min-height: var(--tt-size-target);
+}

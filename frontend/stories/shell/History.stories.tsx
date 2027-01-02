@@ -68,6 +68,7 @@ const member = {
   name: 'Pat',
   email: 'pat@example.invalid',
   image: null,
+  membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
   premium_styles: false,
   role: 'member' as const,
 };

@@ -1,3 +1,4 @@
+import { membershipAdmin } from '#verification/api/live/membership/administration.mjs';
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
@@ -21,6 +22,7 @@ import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.
 import { createSession } from '#verification/api/live/session.mjs';
 import { databaseSnapshot, inspectRetired, checkRetired } from '#verification/api/live/retired.mjs';
 import { exercise } from '#verification/api/live/scenarios.mjs';
+import { exerciseInvitations } from '#verification/api/live/membership/invitations.mjs';
 import { checkProblem } from '#verification/api/live/versioned/problems.mjs';
 import { vendor } from '#verification/api/live/negotiated/cases.mjs';
 import { exercisePassword } from '#verification/api/live/password/flow.mjs';
@@ -72,10 +74,15 @@ function watchValidators() {
 
 function collector(session, events, results, executions) {
   return async (name, input = {}) => {
-    const { id, token, body, query = '', ifMatch, anonymous, service } = input;
+    const { id, key, grant_id, token, body, query = '', ifMatch, anonymous, service } = input;
     const expected = plan.find((item) => item.name === name);
     const path =
-      expected.path.replace('{id}', id).replace('{token}', encodeURIComponent(token)) + query;
+      expected.path
+        .replace('{id}', id)
+        .replace('{key}', key)
+        .replace('{grant_id}', grant_id)
+        .replace('{invitation_id}', id)
+        .replace('{token}', encodeURIComponent(token)) + query;
 
     if (expected.outcome === 'protocol') {
       await inspectProtocol(session, expected, path, input);
@@ -141,7 +148,8 @@ function collector(session, events, results, executions) {
 
         if (response.status === 201) {
           const created = expected.media === vendor ? data.data : data;
-          assert.equal(response.headers.get('location'), expected.path + created.id + '/');
+          const target = expected.path.endsWith('/plans/') ? created.key : created.id;
+          assert.equal(response.headers.get('location'), expected.path + target + '/');
         }
 
         if (expected.media === 'application/problem+json') {
@@ -230,12 +238,20 @@ test('disposable Django gateway satisfies the published contract and product beh
 
   try {
     let retired;
+    current = 'membership invitation scenarios';
+    await exerciseInvitations(project, origin, fetchLocal, (selected, name, input) => {
+      current = name;
+      vi.stubGlobal('document', selected.document);
+      return collector(selected, events, results, executions)(name, input);
+    });
+    vi.stubGlobal('document', session.document);
     await exercise(call, session.login, {
       project,
       retire: async (ids) => {
         current = 'retired routes';
         retired = await inspectRetired(session, ids, () => databaseSnapshot(project));
       },
+      membershipAdmin: (id, name) => membershipAdmin(call, id, name),
       changeAccess: (action, id) =>
         compose(project, [
           'exec',
@@ -344,9 +360,21 @@ test('disposable Django gateway satisfies the published contract and product beh
       stopDatabase: () => compose(project, ['stop', '-t', '5', 'db'], { timeout: 20000 }),
     });
 
+    current = 'validation observations';
+
     if (events.length) throw Error('Unexpected validation observations');
 
+    const observed = new Map();
+
+    for (const result of results) observed.set(result.name, (observed.get(result.name) ?? 0) + 1);
+
+    const required = new Set(plan.map(({ name }) => name));
+    const missing = [...required].filter((name) => !observed.has(name));
+    const duplicate = [...required].filter((name) => observed.get(name) > 1);
+    const unexpected = [...observed.keys()].filter((name) => !required.has(name));
+    current = `coverage evidence (missing: ${missing.join(', ') || 'none'}; duplicate: ${duplicate.join(', ') || 'none'}; unexpected count: ${unexpected.length})`;
     checkEvidence(results, mode);
+    current = 'retired route evidence';
     checkRetired(retired);
     writeFileSync('test-results/' + project + '.json', JSON.stringify({ results, mode, retired }), {
       flag: 'wx',

@@ -26,7 +26,7 @@ export function SignInOptions({ includeEmail = false }: { includeEmail?: boolean
   const { pathname } = useRouter();
   const { emailActions } = useSession();
   const email = includeEmail && emailActions?.signIn;
-  const emailHref = ['/new-degustation', '/collection'].includes(pathname)
+  const emailHref = ['/new-degustation', '/collection', '/membership/invitation'].includes(pathname)
     ? '/account/sign-in?next=' + encodeURIComponent(pathname)
     : '/account/sign-in';
 

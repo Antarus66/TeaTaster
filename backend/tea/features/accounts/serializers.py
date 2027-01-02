@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from config.flag_keys import BROWSER_FLAGS, REQUIRED_BROWSER_FLAGS
+from tea.features.memberships.serializers import MembershipSerializer
 
 
 @extend_schema_serializer(component_name="Account")
@@ -10,6 +11,7 @@ class AccountSerializer(serializers.Serializer):
     name = serializers.CharField()
     image = serializers.CharField(allow_null=True)
     premium_styles = serializers.BooleanField()
+    membership = MembershipSerializer()
     role = serializers.ChoiceField(["admin", "member"])
 
 

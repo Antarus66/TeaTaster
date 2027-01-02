@@ -182,6 +182,7 @@ export async function exercise(
     seedNotice,
     retire,
     changeAccess,
+    membershipAdmin,
     catalog,
   },
 ) {
@@ -227,10 +228,22 @@ export async function exercise(
     const expected = {
       ...member.user,
       premium_styles: action === 'grant',
+      membership:
+        action === 'grant'
+          ? {
+              key: 'lover',
+              name: 'Tea Lover',
+              benefits: ['premium_wheels'],
+              ends_at: null,
+              fallback: null,
+            }
+          : member.user.membership,
       role: action === 'admin' ? 'admin' : 'member',
     };
     assert.deepEqual((await read('session', label)).user, expected);
     session(await call('vendor-' + label, { accept: vendor }), expected);
+
+    if (action === 'admin') await membershipAdmin(member.user.id, member.user.name);
   }
 
   // The protected admin fixture cannot exercise ordinary member erasure.
@@ -240,6 +253,7 @@ export async function exercise(
   await dismissal(call);
   await removeFixtures(replacement);
   await unavailableAccount(call);
+  await call('currentMembership503');
   await read('session', 'unavailable');
   await call('v2MissingCurrent');
   await password();

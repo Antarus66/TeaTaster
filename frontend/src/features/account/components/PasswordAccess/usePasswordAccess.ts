@@ -19,7 +19,11 @@ export type PasswordRoute = 'sign-in' | 'sign-up' | 'verify-email' | 'password-r
 const returnKey = 'tea.email-sign-in.return';
 
 export function safeReturn(value: unknown): string {
-  return value === '/new-degustation' || value === '/collection' ? value : '/';
+  return value === '/new-degustation' ||
+    value === '/collection' ||
+    value === '/membership/invitation'
+    ? value
+    : '/';
 }
 
 function getReturn(next: unknown) {

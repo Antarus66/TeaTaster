@@ -109,7 +109,22 @@ function Review({
           [FEATURE_FLAGS.TEA_TASTER_PROBE]: false,
           [FEATURE_FLAGS.TASTING_STYLES]: stylesEnabled,
         },
-        user: { id: '1', name: 'Pat', premium_styles: granted, role: 'member', image: null },
+        user: {
+          id: '1',
+          name: 'Pat',
+          membership: granted
+            ? {
+                key: 'lover',
+                name: 'Tea Lover',
+                benefits: ['premium_wheels'],
+                ends_at: null,
+                fallback: null,
+              }
+            : { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+          premium_styles: granted,
+          role: 'member',
+          image: null,
+        },
         failed: false,
         login: noop,
         logout: noop,

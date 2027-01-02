@@ -1,3 +1,5 @@
+import { adminCases } from '#verification/api/live/membership/administration.mjs';
+import { invitationCoverage } from '#verification/api/membership/invitation-cases.mjs';
 import { passwordCases } from '#verification/api/password/cases.mjs';
 import { resourceCases, resourceProbes } from '#verification/api/resources.mjs';
 import { negotiatedCases, vendor } from '#verification/api/live/negotiated/cases.mjs';
@@ -63,6 +65,7 @@ function illustratedCases() {
 
 function orderCases() {
   const cases = {
+    ...adminCases,
     'vendor-orderSession': 'GET /api/v2/session/ 200 ' + vendor,
     orderPinned: 'GET /api/v2/wheels/{id}/ 200',
     'vendor-orderPinned': 'GET /api/v2/wheels/{id}/ 200 ' + vendor,
@@ -159,6 +162,7 @@ const cases = {
   ready: 'GET /api/v1/ready/ 200',
   outage: 'GET /api/v1/ready/ 503',
   ...passwordCases(),
+  ...invitationCoverage(),
 };
 
 export function operationPath(path) {

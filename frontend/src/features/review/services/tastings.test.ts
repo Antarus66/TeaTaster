@@ -136,7 +136,14 @@ function reply(path: string, value: object, tag?: string) {
 }
 
 async function bookmark() {
-  const user = { id: leaf, name: 'Owner', premium_styles: false, role: 'member', image: null };
+  const user = {
+    id: leaf,
+    name: 'Owner',
+    membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+    premium_styles: false,
+    role: 'member',
+    image: null,
+  };
   const request = vi
     .fn<typeof fetch>()
     .mockResolvedValueOnce(reply('session/', { user, csrf: 'session' }))

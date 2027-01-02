@@ -25,7 +25,7 @@ test('each negotiated success keeps its plain data, method and status, adding ba
     ({ media, path, status }) =>
       media === 'application/json' && path.startsWith('/api/v2/') && status < 300,
   );
-  assert.equal(vendor.length, 31);
+  assert.equal(vendor.length, 55);
   assert.equal(plain.length, vendor.length);
 
   for (const row of plain) {
@@ -132,7 +132,7 @@ test('both negotiated receipts reject a string at /data/id, even when the data i
 
 test('generated validators check each vendor example and reject the plain representation', () => {
   const validators = operations.filter((row) => row.media === media);
-  assert.equal(checkExamples(validators, vendor), 31);
+  assert.equal(checkExamples(validators, vendor), 55);
 
   for (const row of vendor) {
     const matching = validators.find((candidate) => key(candidate) === key(row));

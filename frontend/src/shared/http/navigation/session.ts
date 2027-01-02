@@ -15,7 +15,7 @@ export function only(target: Record<string, unknown>, keys: string[]) {
 export type Observation = {
   epoch: number;
   operation: string;
-  subject?: number;
+  subject?: number | string;
   href: string;
   tag: string | null;
   controls: Record<string, unknown>;
@@ -135,6 +135,10 @@ export async function confirmOwner(source: Observation, logout = false) {
   assertCurrent(source);
 }
 
+export function matchesOwner(value: unknown) {
+  return typeof owner === 'string' && value === owner;
+}
+
 export function assertCurrent(source: Observation) {
   if (source.epoch !== generation) throw Error('Account changed');
 }
@@ -153,7 +157,7 @@ export function providerTarget(name: string, next: string) {
     !discovery ||
     owner ||
     !['github', 'google', 'facebook'].includes(name) ||
-    !['/', '/collection', '/new-degustation'].includes(next)
+    !['/', '/collection', '/new-degustation', '/membership/invitation'].includes(next)
   ) {
     throw Error('Unsupported sign-in');
   }

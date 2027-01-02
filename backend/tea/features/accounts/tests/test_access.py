@@ -70,7 +70,17 @@ class SocialTests(TestCase):
                 session_user = self.client.get("/api/v1/session/").json()["user"]
                 self.assertEqual(
                     self.client.get("/api/v2/session/").json()["user"],
-                    session_user | {"premium_styles": False},
+                    session_user
+                    | {
+                        "premium_styles": False,
+                        "membership": {
+                            "key": "free",
+                            "name": "Free",
+                            "benefits": [],
+                            "ends_at": None,
+                            "fallback": None,
+                        },
+                    },
                 )
                 identities.add(session_user["id"])
                 self.client.logout()

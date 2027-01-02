@@ -17,6 +17,13 @@ def probe(stack, action, state=None):
     return json.loads(stack.python(program + f"\nmain({action!r},{state!r})\n"))
 
 
+def membership_probe(stack, action, identity, invitation_id=None):
+    program = Path(__file__).with_name("membership_upgrade_probe.py").read_text()
+    return json.loads(
+        stack.python(program + f"\nmain({action!r},{identity!r},{invitation_id!r})\n")
+    )
+
+
 def clone(source, destination):
     # Never accept a database URL from outside this run.
     dump = source.compose(
@@ -556,6 +563,52 @@ def check_room_profiles(timeline, state):
         }
 
 
+def check_account_membership(inventory, storage, report, rollback):
+    """Check membership before comparing the legacy inventory."""
+    rows = inventory["rows"]
+    models = inventory["models"]
+    names = (
+        "SubscriptionPlan",
+        "MembershipGrant",
+        "MembershipInvitation",
+        "InvitationProof",
+    )
+    for name in names:
+        table = name.lower()
+        storage["membership_" + table] = new_permissions(rows, table)
+        label = "tea." + name
+        if rollback:
+            assert label not in models
+            continue
+        model = models.pop(label)
+        inventory["order"].remove(label)
+        assert model["table"] == "tea_" + table
+        records = rows.pop(label)
+        if name == "SubscriptionPlan":
+            plans = {row["key"]: row for row in records}
+            assert set(plans) == {"free", "lover", "master"}
+            assert plans["free"]["benefits"] == []
+            assert plans["lover"]["benefits"] == ["premium_wheels"]
+            assert plans["master"]["benefits"] == ["premium_wheels"]
+        else:
+            assert not records
+    if not rollback:
+        user = report["http"]["user"]
+        assert user.pop("premium_styles") is False
+        membership = user.pop("membership")
+        assert membership == {
+            "key": "free",
+            "name": "Free",
+            "benefits": [],
+            "ends_at": None,
+            "fallback": None,
+        }
+        assert "premium_styles" not in models["tea.Identity"]["fields"]
+        assert all(
+            "premium_styles" not in identity for identity in rows["tea.Identity"]
+        )
+
+
 def original_shape(report, state, source, *, translated=False, rollback=False):
     """Compare reviewed additions separately from historical rows."""
     inventory = report["inventory"]
@@ -570,14 +623,8 @@ def original_shape(report, state, source, *, translated=False, rollback=False):
         installed = inventory["apps"]
         after_account = installed.index("allauth.account") + 1
         assert installed.pop(after_account) == "allauth.headless"
-        fields = inventory["models"]["tea.Identity"]["fields"]
-        assert fields.pop("premium_styles") == (
-            "models.BooleanField(db_default=False, default=False)"
-        )
-        for identity in rows["tea.Identity"]:
-            assert identity.pop("premium_styles") is False
-        assert report["http"]["user"].pop("premium_styles") is False
         check_room_profiles(report["http"]["timeline"], state)
+    check_account_membership(inventory, storage, report, rollback)
     storage["identities"] = checked_identities(inventory, state)
     check_catalog(report, storage, rollback, translated, source)
     check_translations(report, translated)
@@ -622,6 +669,11 @@ def original_shape(report, state, source, *, translated=False, rollback=False):
         wheel_contract.DECISIONS,
         wheel_contract.SQUASH,
         wheel_contract.DROP,
+        "0033_subscriptionplan_membershipgrant_and_more",
+        "0034_seed_subscription_plans",
+        "0035_remove_identity_premium_styles",
+        "0036_alter_subscriptionplan_benefits",
+        "0037_invitationproof",
     ):
         (entry,) = [v for v in ledger if v["app"] == "tea" and v["name"] == migration]
         ledger.remove(entry)
@@ -800,6 +852,7 @@ def check(root):
         import_labels(candidate)
         candidate.manage("seed_wheel")
         candidate.manage("seed_wheel")
+        before_refusal = membership_probe(candidate, "create", state["identity"])
         # With the replacement now active, the last visible predecessor
         # is 0017. Targeting a replaced node replays both model states.
         try:
@@ -807,14 +860,16 @@ def check(root):
                 "migrate", "tea", "0017_merge_styles_and_terms", "--noinput"
             )
         except subprocess.CalledProcessError as error:
-            if (
-                "IrreversibleError" not in error.stderr
-                or wheel_contract.DROP not in error.stderr
-            ):
+            if "Restore matched backup or use forward recovery." not in error.stderr:
                 raise
-            print("Refused to reverse the consolidated wheel catalog.")
+            print("Refused lossy membership rollback before restoring the old schema.")
         else:
             raise AssertionError("Reversed the shared catalog.")
+        after_refusal = membership_probe(
+            candidate, "delete", state["identity"], before_refusal["invitation"]
+        )
+        compare(before_refusal, after_refusal)
+        print("Refused rollback retained the invitation proof and migration ledger.")
         candidate.manage("migrate", "--noinput")
         translated, checked = original_shape(
             probe(candidate, "read", state), state, source, translated=True

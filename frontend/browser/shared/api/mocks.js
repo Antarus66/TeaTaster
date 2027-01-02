@@ -38,6 +38,7 @@ function sessionControls(user) {
       ...versions,
       terms: href('account/terms/'),
       account: href('account/'),
+      membership: href('membership/'),
       'tea-types': href('tea-types/'),
       teas: href('teas/{?archived}'),
       timeline: href('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),

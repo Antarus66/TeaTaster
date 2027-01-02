@@ -100,13 +100,29 @@ class VersionedSessionTests(TestCase):
                         "name": account.username,
                         "image": None,
                         "premium_styles": False,
+                        "membership": {
+                            "key": "free",
+                            "name": "Free",
+                            "benefits": [],
+                            "ends_at": None,
+                            "fallback": None,
+                        },
                         "role": "admin" if staff and admin else "member",
                     },
                 )
                 self.assertEqual(
                     user,
                     self.client.get("/api/v1/session/").json()["user"]
-                    | {"premium_styles": False},
+                    | {
+                        "premium_styles": False,
+                        "membership": {
+                            "key": "free",
+                            "name": "Free",
+                            "benefits": [],
+                            "ends_at": None,
+                            "fallback": None,
+                        },
+                    },
                 )
                 self.client.logout()
 

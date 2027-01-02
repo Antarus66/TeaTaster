@@ -1,11 +1,8 @@
-from uuid import UUID
-
 from allauth.account.authentication import get_authentication_records
 from allauth.socialaccount.models import SocialToken
 from django.contrib.auth import SESSION_KEY
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
-from django.db import transaction
 from django.utils.crypto import salted_hmac
 from django.utils.timezone import now
 
@@ -22,14 +19,6 @@ _LIFETIME_SECONDS = 300
 def provision_identity(*, user, **kwargs):
     """Provision a stable identifier on successful login."""
     Identity.objects.get_or_create(user=user)
-
-
-@transaction.atomic
-def set_premium_styles(identity_id: UUID, *, enabled: bool) -> None:
-    identity = Identity.objects.select_for_update().get(pk=identity_id)
-    if identity.premium_styles != enabled:
-        identity.premium_styles = enabled
-        identity.save(update_fields=["premium_styles"])
 
 
 def obsolete_tokens():

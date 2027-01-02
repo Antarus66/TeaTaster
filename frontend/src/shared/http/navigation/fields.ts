@@ -200,3 +200,125 @@ export function purge(body: unknown) {
 export function consent(body: unknown) {
   return fields(body, ['include_notes']) && typeof body.include_notes === 'boolean';
 }
+
+function planKey(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-zA-Z0-9_-]{1,50}$/.test(value);
+}
+function benefits(value: unknown): boolean {
+  return (
+    list(value) &&
+    value.length <= 50 &&
+    value.every(planKey) &&
+    new Set(value).size === value.length
+  );
+}
+export function membershipMatrix(body: unknown): boolean {
+  if (
+    !fields(body, ['plans']) ||
+    !list(body.plans) ||
+    !body.plans.length ||
+    body.plans.length > 100
+  ) {
+    return false;
+  }
+
+  const keys = new Set<string>();
+
+  for (const plan of body.plans) {
+    if (
+      !fields(plan, ['key', 'benefits']) ||
+      !planKey(plan.key) ||
+      !benefits(plan.benefits) ||
+      keys.has(plan.key)
+    ) {
+      return false;
+    }
+
+    keys.add(plan.key);
+  }
+
+  return true;
+}
+export function membershipPlan(body: unknown, partial = false): boolean {
+  const allowed = partial
+    ? ['name', 'priority', 'is_active']
+    : ['key', 'name', 'priority', 'benefits', 'is_active'];
+
+  if (!fields(body, allowed) || !Object.keys(body).length) return false;
+
+  if (!partial && (!planKey(body.key) || !benefits(body.benefits))) return false;
+
+  return (
+    ((partial && body.name === undefined) || (text(body.name, 100) && !!body.name.trim())) &&
+    ((partial && body.priority === undefined) ||
+      (typeof body.priority === 'number' &&
+        Number.isSafeInteger(body.priority) &&
+        body.priority >= 0)) &&
+    ((partial && body.is_active === undefined) || typeof body.is_active === 'boolean')
+  );
+}
+export function membershipGrant(body: unknown, replacement = false): boolean {
+  const keys = replacement
+    ? ['plan', 'starts_at', 'ends_at', 'operation_id', 'reason']
+    : ['identity', 'plan', 'starts_at', 'ends_at', 'operation_id', 'reason'];
+
+  if (
+    !fields(body, keys) ||
+    (!replacement && !uuid(body.identity)) ||
+    !uuid(body.operation_id) ||
+    !planKey(body.plan)
+  ) {
+    return false;
+  }
+
+  if (typeof body.starts_at !== 'string' || !Number.isFinite(Date.parse(body.starts_at))) {
+    return false;
+  }
+
+  if (
+    body.ends_at !== null &&
+    (typeof body.ends_at !== 'string' ||
+      !Number.isFinite(Date.parse(body.ends_at)) ||
+      Date.parse(body.ends_at) <= Date.parse(body.starts_at))
+  ) {
+    return false;
+  }
+
+  return body.reason === undefined || text(body.reason, 1000);
+}
+
+export function invitationProof(body: unknown): boolean {
+  return fields(body, ['locale']) && ['en', 'ua', 'cs'].includes(String(body.locale));
+}
+export function invitationAcceptance(body: unknown): boolean {
+  return (
+    fields(body, ['identity', 'confirm', 'code']) &&
+    uuid(body.identity) &&
+    body.confirm === true &&
+    (body.code === undefined || (typeof body.code === 'string' && /^\d{6}$/.test(body.code)))
+  );
+}
+
+export function invitationIssue(body: unknown): boolean {
+  return (
+    fields(body, ['email', 'plan', 'duration_months', 'operation_id', 'locale', 'note']) &&
+    text(body.email, 254) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email) &&
+    planKey(body.plan) &&
+    (body.duration_months === null ||
+      (typeof body.duration_months === 'number' &&
+        Number.isSafeInteger(body.duration_months) &&
+        body.duration_months >= 1 &&
+        body.duration_months <= 1200)) &&
+    uuid(body.operation_id) &&
+    ['en', 'ua', 'cs'].includes(String(body.locale)) &&
+    (body.note === undefined || text(body.note, 1000))
+  );
+}
+export function invitationResend(body: unknown): boolean {
+  return (
+    fields(body, ['locale', 'note']) &&
+    ['en', 'ua', 'cs'].includes(String(body.locale)) &&
+    (body.note === undefined || text(body.note, 1000))
+  );
+}

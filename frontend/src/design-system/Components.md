@@ -10,17 +10,37 @@ Import the following visual exports from `@/design-system` after loading the roo
 <Panel>
   <Heading level={2}>Selections</Heading>
   <ChipList>
-    <FlavorChip variant="live" label="Lemon" color={choice.color}
-      id={choice.id} infusion={2} removeLabel="Remove Lemon · Infusion 2" onRemove={remove} />
+    <FlavorChip
+      variant="live"
+      label="Lemon"
+      color={choice.color}
+      id={choice.id}
+      infusion={2}
+      removeLabel="Remove Lemon · Infusion 2"
+      onRemove={remove}
+    />
   </ChipList>
-  <FormField label="Tea" error={error}><Input name="tea" required /></FormField>
-  <Button type="submit" variant="primary">Save</Button>
+  <FormField label="Tea" error={error}>
+    <Input name="tea" required />
+  </FormField>
+  <Button type="submit" variant="primary">
+    Save
+  </Button>
 </Panel>
 ```
 
 Live FlavorChip and FilterChip each render one non-submit button. The whole chip removes the choice or filter, and the trailing X is decorative. Supply the localized removal action in `removeLabel` for both the title and accessible name. Include the displayed criterion and value for filters (for example, “Remove Type · Oolong”). The filter callback receives only the criterion. Use the read-only review and history variants inside selectable cards.
 
 Dialog and Menu accept Material UI props. WorkspaceLayout places the left and right slots around its children. The caller owns breakpoints specific to the route.
+
+## Data table
+
+Use `Table` for compact records and matrices. Pass a localized `caption`, ordered
+`columns` and `rows` with a row heading and cells keyed by column key. The first
+column describes the row heading. Set `stickyFirstColumn` for a wide matrix.
+The labeled region supports keyboard scrolling. Filtering, persistence, status
+messages and checkbox labels belong to the caller. Keep interactive targets at
+least 44 × 44 CSS pixels. Use the same Table for grants and plan benefits.
 
 ## Aroma intensity
 
@@ -109,12 +129,12 @@ within their container width. Omit `feathered` for the standard vertical wash.
 
 Set `appearance` on each scroll. The flat sheets share the same texture and fine side rules.
 
-| Appearance | Rollers and sheet |
-| --- | --- |
-| `woven` (default) | Dark rollers, woven bands and shaded edges |
-| `rolled-paper` | Ivory rolls with exposed wood tips on flat paper |
-| `pale-bamboo` | Pale bamboo with narrow sage edging on flat paper |
-| `celadon-silk` | Muted green silk with slim brass rings on flat paper |
+| Appearance        | Rollers and sheet                                    |
+| ----------------- | ---------------------------------------------------- |
+| `woven` (default) | Dark rollers, woven bands and shaded edges           |
+| `rolled-paper`    | Ivory rolls with exposed wood tips on flat paper     |
+| `pale-bamboo`     | Pale bamboo with narrow sage edging on flat paper    |
+| `celadon-silk`    | Muted green silk with slim brass rings on flat paper |
 
 Switch appearances under **Organisms / Scroll panel**. Each uses the same space.
 Compact mode hides all rollers and retains the green rules. The profile tracing panel uses
@@ -558,3 +578,9 @@ For a tracked Shino tower, select an aroma in the panel or tap a visible freckle
 The kiln draws Iron seam between consecutive measured freckles at that aroma’s
 bearing. The larger freckles mark the observations. An empty infusion breaks the
 line. Use the inspection table to reach a freckle hidden behind the wall.
+
+## Membership invitation
+
+Use `MembershipInvitation` for a gift invitation. Supply localized copy and account details. The caller owns proof, account confirmation and network requests. The composition uses the paper panel, terraces, shared controls and explicit loading state.
+
+Use `SearchableSelect` for one choice from a list of unique labels. Pass `label`, `options`, `emptyLabel`, `value` and `onChange`. Typing narrows the menu. Selecting commits a value and clearing returns an empty string.

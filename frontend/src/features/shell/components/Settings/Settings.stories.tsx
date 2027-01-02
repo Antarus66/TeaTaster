@@ -17,7 +17,14 @@ function Example({ initial, guest, disconnected }: ExampleProps) {
   const preference = useRef(false);
   const user = guest
     ? null
-    : { id: '1', name: 'Pat', premium_styles: false, role: 'member' as const, image: null };
+    : {
+        id: '1',
+        name: 'Pat',
+        membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
+        premium_styles: false,
+        role: 'member' as const,
+        image: null,
+      };
   const onExit = async (value?: boolean) => (preference.current = value ?? preference.current);
   const clear = async () => setDraft('empty');
   const retry = () => setDraft('available');

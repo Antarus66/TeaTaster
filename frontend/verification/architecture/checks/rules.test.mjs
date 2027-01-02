@@ -180,11 +180,11 @@ test('scan direct files including hidden sources, nested folders and unknown roo
     const files = scan();
     expect(files.has(schema)).toBe(true);
     expect(files.has(validators)).toBe(true);
-    expect(issues).toEqual([]);
+    expect(issues.splice(0)).toEqual(['WIDTH']);
     write('src/shared/types/anotherSchema.ts');
     write('src/shared/http/validation/anotherValidator.mjs');
     scan();
-    expect(issues.splice(0)).toEqual(['FILES', 'FILES']);
+    expect(issues.splice(0).sort()).toEqual(['FILES', 'FILES', 'WIDTH']);
     write('tests/.extra.css');
     mkdirSync(join(root, 'tests', '7'));
     mkdirSync(join(root, 'src/features/history/components/a/b/c/d/e'));
@@ -200,6 +200,7 @@ test('scan direct files including hidden sources, nested folders and unknown roo
       'OWNER',
       'OWNER',
       'OWNER',
+      'WIDTH',
       'WIDTH',
     ]);
     rmSync(join(root, 'src'), { recursive: true });

@@ -10,7 +10,13 @@ import {
   record,
   resetDiscovery,
 } from '@/shared/http/navigation/session';
-import { destination, inspectPage, target, type Visit } from '@/shared/http/navigation/targets';
+import {
+  destination,
+  inspectPage,
+  inspectInvitationPage,
+  target,
+  type Visit,
+} from '@/shared/http/navigation/targets';
 
 const vendor = 'application/vnd.tea-taster+json';
 export { Failure };
@@ -258,7 +264,13 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
   if (operation === 'v2_public_tasting') return entry<T>(operation, visit);
 
   if (
-    ['v2_delete_session', 'v2_delete_account', 'v2_purge', 'v2_dismiss_notice'].includes(operation)
+    [
+      'v2_delete_session',
+      'v2_delete_account',
+      'v2_purge',
+      'v2_dismiss_notice',
+      'v2_delete_membership_plan',
+    ].includes(operation)
   ) {
     throw Error('Expected a command');
   }
@@ -274,23 +286,76 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
 
   if (['v2_teas', 'v2_trash', 'v2_timeline'].includes(operation)) inspectPage(envelope, headers);
 
+  if (operation === 'v2_membership_invitations') inspectInvitationPage(envelope, headers);
+
   const tag = headers.get('etag');
   const recordId =
-    visit.id ?? (operation === 'v2_create_tea' ? record(envelope.data).id : undefined);
+    operation === 'v2_replace_membership_grant'
+      ? record(envelope.data).id
+      : (visit.id ??
+        (['v2_create_tea', 'v2_create_membership_grant'].includes(operation)
+          ? record(envelope.data).id
+          : operation === 'v2_create_membership_plan'
+            ? record(envelope.data).key
+            : undefined));
 
   if (
-    recordId !== undefined &&
-    (typeof recordId !== 'number' || !Number.isSafeInteger(recordId) || recordId < 1)
+    operation === 'v2_replace_membership_grant' &&
+    record(envelope.data).identity !== record(context.controls.data).identity
   ) {
-    throw Error('Invalid record ID');
+    throw Error('Unexpected grant owner');
   }
 
-  if (
-    recordId !== undefined &&
-    !['v2_state', 'v2_set_state', 'v2_sharing', 'v2_update_sharing'].includes(operation) &&
-    record(envelope.data).id !== recordId
-  ) {
-    throw Error('Unexpected record');
+  const adminInvitation = [
+    'v2_membership_invitation',
+    'v2_revoke_membership_invitation',
+    'v2_resend_membership_invitation',
+  ].includes(operation);
+  const adminGrant = [
+    'v2_create_membership_grant',
+    'v2_membership_grant',
+    'v2_revoke_membership_grant',
+    'v2_replace_membership_grant',
+  ].includes(operation);
+  const adminPlan = [
+    'v2_membership_plan',
+    'v2_update_membership_plan',
+    'v2_create_membership_plan',
+  ].includes(operation);
+
+  if (adminInvitation) {
+    if (
+      typeof recordId !== 'string' ||
+      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(recordId) ||
+      record(envelope.data).id !== recordId
+    ) {
+      throw Error('Unexpected invitation');
+    }
+  } else if (adminGrant || adminPlan) {
+    const valid =
+      typeof recordId === 'string' &&
+      (adminGrant
+        ? /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(recordId)
+        : /^[A-Za-z0-9_-]{1,50}$/.test(recordId));
+
+    if (!valid || record(envelope.data)[adminGrant ? 'id' : 'key'] !== recordId) {
+      throw Error('Unexpected membership record');
+    }
+  } else {
+    if (
+      recordId !== undefined &&
+      (typeof recordId !== 'number' || !Number.isSafeInteger(recordId) || recordId < 1)
+    ) {
+      throw Error('Invalid record ID');
+    }
+
+    if (
+      recordId !== undefined &&
+      !['v2_state', 'v2_set_state', 'v2_sharing', 'v2_update_sharing'].includes(operation) &&
+      record(envelope.data).id !== recordId
+    ) {
+      throw Error('Unexpected record');
+    }
   }
 
   published(context, data, { operation, href: selected.href, tag, subject: recordId });
@@ -298,7 +363,12 @@ export async function navigate<T>(operation: string, visit: Visit = {}): Promise
 }
 
 export async function command(
-  operation: 'v2_dismiss_notice' | 'v2_purge' | 'v2_delete_session' | 'v2_delete_account',
+  operation:
+    | 'v2_dismiss_notice'
+    | 'v2_purge'
+    | 'v2_delete_session'
+    | 'v2_delete_account'
+    | 'v2_delete_membership_plan',
   visit: Visit,
 ): Promise<void> {
   const { context, csrf } = await observation(visit.from);

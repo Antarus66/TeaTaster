@@ -42,6 +42,7 @@ export function session(guest: boolean) {
   const links = { 'current-wheel': link('wheels/current/'), wheel: link('wheels/{id}/') };
   const user = {
     id: 'd407d6b6-9d95-4d87-af8b-545ea98fc304',
+    membership: { key: 'free', name: 'Free', benefits: [], ends_at: null, fallback: null },
     premium_styles: false,
     role: 'member',
     image: null,
@@ -56,6 +57,7 @@ export function session(guest: boolean) {
       ...links,
       terms: link('account/terms/'),
       account: link('account/'),
+      membership: link('membership/'),
       'tea-types': link('tea-types/'),
       teas: link('teas/{?archived}'),
       timeline: link('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),

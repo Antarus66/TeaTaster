@@ -81,7 +81,13 @@ def exercise_methods(routes):
     for route, name, _ in routes(get_resolver()):
         if not route.startswith("api/v2/"):
             continue
-        path = "/" + route.replace("<int:pk>", "1").replace("<str:token>", "absent")
+        path = "/" + (
+            route.replace("<int:pk>", "1")
+            .replace("<str:token>", "absent")
+            .replace("<slug:key>", "absent")
+            .replace("<uuid:grant_id>", "00000000-0000-4000-8000-000000000001")
+            .replace("<uuid:invitation_id>", "00000000-0000-4000-8000-000000000001")
+        )
         discovery = client.options(path)
         denied = client.put(path, data={}, format="json")
         metadata[name] = [
