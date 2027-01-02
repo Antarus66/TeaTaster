@@ -7,7 +7,7 @@ import html from '@/design-system/assets/maintenance/page.html?raw';
 import css from '@/design-system/assets/maintenance/page.module.css?raw';
 import tokens from '@/design-system/tokens/tokens.css?raw';
 import { languageFor } from '@/shared/i18n/format';
-import styles from './preview.module.css';
+import styles from '@stories/Maintenance/preview.module.css';
 
 function Maintenance({ waiting }: { waiting: boolean }) {
   const { i18n } = useTranslation();
