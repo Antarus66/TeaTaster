@@ -38,6 +38,7 @@ from .features.retention.models import RecoveryPosition, RemovalEvent
 
 # isort: split
 from .features.memberships.models import (
+    InvitationProof,
     MembershipGrant,
     MembershipInvitation,
     SubscriptionPlan,
@@ -60,6 +61,7 @@ __all__ = [
     "MembershipArchive",
     "MembershipGrant",
     "MembershipInvitation",
+    "InvitationProof",
     "SubscriptionPlan",
     "Head",
     "Identity",
