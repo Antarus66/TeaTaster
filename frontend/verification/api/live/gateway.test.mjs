@@ -22,6 +22,7 @@ import { checkResponse, inspectProtocol } from '#verification/api/live/protocol.
 import { createSession } from '#verification/api/live/session.mjs';
 import { databaseSnapshot, inspectRetired, checkRetired } from '#verification/api/live/retired.mjs';
 import { exercise } from '#verification/api/live/scenarios.mjs';
+import { exerciseInvitations } from '#verification/api/live/invitations.mjs';
 import { checkProblem } from '#verification/api/live/versioned/problems.mjs';
 import { vendor } from '#verification/api/live/negotiated/cases.mjs';
 import { exercisePassword } from '#verification/api/live/password/flow.mjs';
@@ -236,6 +237,9 @@ test('disposable Django gateway satisfies the published contract and product beh
 
   try {
     let retired;
+    current = 'membership invitation scenarios';
+    await exerciseInvitations(project, origin, fetchLocal);
+    executions();
     await exercise(call, session.login, {
       project,
       retire: async (ids) => {
