@@ -9,6 +9,7 @@ import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity
 import styles from '@/design-system/organisms/AromaCircle/AromaCircle.module.css';
 
 export type Editor = {
+  mode?: 'on-pick' | 'on-hold';
   values?: Record<string, Intensity>;
   change: (id: string, value?: Intensity) => void;
 };
@@ -41,6 +42,30 @@ export function useIntensity(
   const popup = useRef<HTMLDivElement>(null);
   const slider = useRef<IntensityHandle>(null);
   const sliderFocused = useRef(false);
+  const press = useRef<{ pointer: number; x: number; y: number; timer: number } | undefined>(
+    undefined,
+  );
+  const suppress = useRef(false);
+  const mode = editor?.mode ?? 'on-pick';
+
+  const cancelPress = useCallback(() => {
+    window.clearTimeout(press.current?.timer);
+    press.current = undefined;
+  }, []);
+
+  const [previousMode, setPreviousMode] = useState(mode);
+
+  if (previousMode !== mode) {
+    setPreviousMode(mode);
+
+    if (anchor) show(undefined);
+  }
+
+  useEffect(() => {
+    cancelPress();
+  }, [mode, cancelPress]);
+
+  useEffect(() => cancelPress, [cancelPress]);
   const [previousSize, setPreviousSize] = useState(size);
   const [restore, setRestore] = useState<Anchor>();
 
@@ -151,7 +176,59 @@ export function useIntensity(
   }
 
   const handlers: React.HTMLAttributes<HTMLDivElement> = {
+    onPointerDownCapture(event) {
+      if (mode !== 'on-hold' || !event.isPrimary || event.button !== 0) return;
+
+      if (event.target instanceof Node && popup.current?.contains(event.target)) return;
+
+      cancelPress();
+      suppress.current = false;
+      const { clientX: x, clientY: y, pointerId, currentTarget } = event;
+      const target = document.elementFromPoint(x, y);
+
+      if (!target || !currentTarget.contains(target) || !outerLeaf(target, outer)) return;
+
+      const timer = window.setTimeout(() => {
+        if (!press.current || !target.isConnected) return;
+
+        suppress.current = true;
+        open(target, x, y);
+      }, 350);
+      press.current = { pointer: pointerId, x, y, timer };
+    },
+    onPointerMove(event) {
+      const current = press.current;
+
+      if (
+        current &&
+        current.pointer === event.pointerId &&
+        Math.hypot(event.clientX - current.x, event.clientY - current.y) > 10
+      )
+        cancelPress();
+    },
+    onPointerUp: cancelPress,
+    onPointerCancel: cancelPress,
+    onContextMenu(event) {
+      if (mode === 'on-hold' && press.current) event.preventDefault();
+    },
+    onMouseDownCapture(event) {
+      if (
+        suppress.current &&
+        event.target instanceof Node &&
+        !popup.current?.contains(event.target)
+      ) {
+        event.preventDefault();
+      }
+    },
+    onClickCapture(event) {
+      if (mode === 'on-hold' && suppress.current && event.detail) {
+        suppress.current = false;
+        event.stopPropagation();
+      }
+    },
     onClick(event) {
+      if (mode === 'on-hold') return;
+
       if (!(event.target instanceof Element) || popup.current?.contains(event.target)) return;
 
       if (!outerLeaf(event.target, outer)) return;
@@ -166,7 +243,11 @@ export function useIntensity(
 
       if (!choice) return;
 
-      if ((event.key === 'Enter' || event.key === ' ') && choice.opener instanceof SVGElement) {
+      if (
+        mode === 'on-pick' &&
+        (event.key === 'Enter' || event.key === ' ') &&
+        choice.opener instanceof SVGElement
+      ) {
         event.stopPropagation();
         open(event.target);
         return;
