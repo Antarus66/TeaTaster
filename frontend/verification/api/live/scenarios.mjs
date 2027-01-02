@@ -228,6 +228,16 @@ export async function exercise(
     const expected = {
       ...member.user,
       premium_styles: action === 'grant',
+      membership:
+        action === 'grant'
+          ? {
+              key: 'lover',
+              name: 'Tea Lover',
+              benefits: ['premium_wheels'],
+              ends_at: null,
+              fallback: null,
+            }
+          : member.user.membership,
       role: action === 'admin' ? 'admin' : 'member',
     };
     assert.deepEqual((await read('session', label)).user, expected);
