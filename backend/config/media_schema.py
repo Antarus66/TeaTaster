@@ -30,7 +30,8 @@ def literal(value):
 
 LINK_RELATIONS = frozenset(
     "self current-wheel wheel membership tea-types teas timeline tasting trash "
-    "next prev review sharing state terms account export-account".split()
+    "next prev review sharing state terms account export-account "
+    "membership-plans membership-matrix membership-grants".split()
 )
 
 
@@ -160,6 +161,7 @@ def session(data):
             "trash",
             "terms",
             "account",
+            optional=("membership-plans", "membership-matrix", "membership-grants"),
         ),
         closed(
             {
@@ -355,9 +357,6 @@ REPRESENTATIONS = {
     "v2_revoke_membership_grant": ("MembershipGrantEnvelope", public_tasting),
     "v2_replace_membership_grant": ("MembershipGrantEnvelope", public_tasting),
     "v2_account": ("AccountDetailsEnvelope", account),
-    "v2_membership": ("MembershipEnvelope", public_tasting),
-    "v2_membership_matrix": ("MembershipMatrixEnvelope", public_tasting),
-    "v2_update_membership_matrix": ("MembershipMatrixEnvelope", public_tasting),
     "v2_export_account": ("AccountExportEnvelope", public_tasting),
     "v2_terms": ("TermsEnvelope", terms),
     "v2_accept_terms": ("TermsEnvelope", terms),

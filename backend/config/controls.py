@@ -97,6 +97,14 @@ def discovery(data, pending=False, password_review=False):
             "trash": route("trash"),
         }
     )
+    if data["user"]["role"] == "admin":
+        links.update(
+            {
+                "membership-plans": route("membership-plans"),
+                "membership-matrix": route("membership-matrix"),
+                "membership-grants": route("membership-grants"),
+            }
+        )
     return controls(
         links,
         {
