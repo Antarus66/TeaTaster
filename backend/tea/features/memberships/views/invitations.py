@@ -185,7 +185,6 @@ class InvitationBase(V2APIView):
     def default_response_headers(self):
         return {
             **super().default_response_headers,
-            "Cache-Control": "private, no-store",
             "Referrer-Policy": "no-referrer",
         }
 
