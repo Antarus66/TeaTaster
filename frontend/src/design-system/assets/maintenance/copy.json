@@ -1,0 +1,26 @@
+{
+  "en": {
+    "cup": "Time for a tea break",
+    "message": "We’re updating Tea Wheel to make your next tasting a little smoother.",
+    "time": "We expect to be back in about 10 minutes.",
+    "retry": "Try again",
+    "waiting": "The update is still in progress. Please try again in a few minutes.",
+    "lang": "en"
+  },
+  "ua": {
+    "cup": "Час на чай",
+    "message": "Оновлюємо Tea Wheel, щоб вам було ще зручніше записувати враження від чаю.",
+    "time": "Плануємо повернутися приблизно за 10 хвилин.",
+    "retry": "Спробувати ще раз",
+    "waiting": "Оновлення ще триває. Спробуйте знову за кілька хвилин.",
+    "lang": "uk"
+  },
+  "cs": {
+    "cup": "Čas na šálek čaje",
+    "message": "Vylepšujeme Tea Wheel, aby se vám při příští degustaci lépe zapisovaly dojmy.",
+    "time": "Zpátky bychom měli být asi za 10 minut.",
+    "retry": "Zkusit znovu",
+    "waiting": "Aktualizace stále probíhá. Zkuste to prosím za pár minut.",
+    "lang": "cs"
+  }
+}

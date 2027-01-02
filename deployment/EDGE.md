@@ -118,3 +118,21 @@ python3 -B testing/deployment/rehearse.py
 The smoke also accepts existing local image tags through `--gateway`, `--web` and `--api`. It isolates the three application containers in one network namespace with no external network, no published ports and combined application limits of 0.5 CPU and 1 GiB. It uses real Nginx and Next.js plus the production API image with an in-memory WSGI fixture inside the actual liveness wrapper. It tests denial, startup ordering, v2 response metadata and conditional writes, limits, share policy, sanitized events, worker outage and recovery. The separate Compose rehearsal uses Django, PostgreSQL and TLS.
 
 These checks cannot establish managed ingress behavior, real provider callbacks, staff MFA, KVS propagation, certificate validation, secret redaction by cloud services, database suspension or user experience. Verify those on the exact closed candidate, including the v1 redirect order and the full v2 and browser journeys. Keep publication blocked until independent live evidence passes.
+
+## Update the maintenance page on an open site
+
+Build the viewer from the full reviewed checkout. The builder embeds the shared
+maintenance document, translations and resolved design tokens. Check its byte
+size and digest. An image release does not install this function.
+
+1. Confirm no release is running. Save the current LIVE bytes, configuration,
+   store association and digest. Stop if DEVELOPMENT differs unexpectedly.
+2. Update DEVELOPMENT with its ETag and identical configuration. Read back the
+   exact bytes. Run TestFunction against that ETag for normal public forwarding,
+   wrong host (403) and retired API (404). Verify synthetic closed, private and
+   invalid states offline with test_edge_cloud.py. Keep the live store unchanged.
+3. Publish only the tested revision. Check LIVE bytes, binding and the public
+   site. On failure restore the saved code with the current ETag, retest and
+   republish. Leave admission changes to the release workflow.
+4. Review the release hash in HOSTED.md. During the next release verify the
+   public HTML 503, empty JSON probe and successful retry after reopening.
