@@ -2,6 +2,7 @@ from django.urls import path
 
 from ..views.invitations import (
     InvitationAcceptView,
+    InvitationDetailView,
     InvitationInspectView,
     InvitationIssueView,
     InvitationProofView,
@@ -13,6 +14,11 @@ versioned = [
         "admin/memberships/invitations/",
         InvitationIssueView.as_view(),
         name="v2-membership-invitation-issue",
+    ),
+    path(
+        "admin/memberships/invitations/<uuid:invitation_id>/",
+        InvitationDetailView.as_view(),
+        name="v2-membership-invitation-detail",
     ),
     path(
         "admin/memberships/invitations/<uuid:invitation_id>/resend/",

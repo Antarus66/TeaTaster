@@ -2,9 +2,10 @@
 
 import os
 from datetime import timedelta
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -18,6 +19,7 @@ from rest_framework.exceptions import (
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from config.conditions import conditional_response, require_current
 from config.contracts import problem_responses
 from config.controls import controls, form, present, route
 from config.views import V2APIView
@@ -28,11 +30,14 @@ from ..serializers.invitations import (
     InvitationAcceptedSerializer,
     InvitationAcceptInput,
     InvitationIssueInput,
+    InvitationListRowSerializer,
+    InvitationListSerializer,
     InvitationPreviewSerializer,
     InvitationProofInput,
     InvitationProofResponseSerializer,
     InvitationReceiptSerializer,
     InvitationResendInput,
+    InvitationRevokeInput,
     InvitationTokenInput,
 )
 from ..services import OperationConflictError
@@ -169,9 +174,11 @@ def _pending_invitation(request):
 
 
 class InvitationBase(V2APIView):
+    allow_query = False
+
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
-        if request.query_params:
+        if request.query_params and not self.allow_query:
             raise PermissionDenied
 
     @property
@@ -183,8 +190,99 @@ class InvitationBase(V2APIView):
         }
 
 
+def _status(invitation, now):
+    if invitation.grant_id:
+        return "accepted"
+    if invitation.revoked_at:
+        return "revoked"
+    return "expired" if invitation.expires_at <= now else "pending"
+
+
+def _row(invitation):
+    return InvitationListRowSerializer(
+        {
+            "id": invitation.pk,
+            "email": invitation.email,
+            "plan": invitation.plan.name,
+            "duration_months": invitation.duration_months,
+            "created_at": invitation.created_at,
+            "expires_at": invitation.expires_at,
+            "status": _status(invitation, timezone.now()),
+        }
+    ).data
+
+
+def _detail_controls(data):
+    target = route("membership-invitation-detail", data["id"])
+    actions = {}
+    if data["status"] == "pending":
+        actions["revoke-membership-invitation"] = form(
+            "revoke-membership-invitation", target, proof="self"
+        )
+        actions["resend-membership-invitation"] = form(
+            "resend-membership-invitation",
+            route("membership-invitation-resend", data["id"]),
+        )
+    return controls({"self": target}, actions)
+
+
+def _detail_response(request, invitation):
+    data = present(request, _row(invitation), _detail_controls)
+    return conditional_response(
+        request, data, target="invitation:" + str(invitation.pk)
+    )
+
+
+def _list_controls(data, request):
+    target = route("membership-invitation-issue")
+    links = {"self": target}
+    if data["next"] is not None:
+        query = {"page": data["next"]}
+        if search := request.query_params.get("search"):
+            query["search"] = search
+        links["next"] = target + "?" + urlencode(query)
+    items = {str(row["id"]): _detail_controls(row) for row in data["results"]}
+    return {
+        **controls(
+            links,
+            {
+                "create-membership-invitation": form(
+                    "create-membership-invitation", target
+                )
+            },
+        ),
+        "_items": items,
+    }
+
+
 class InvitationIssueView(InvitationBase):
     permission_classes = [ActiveAdministrator]
+    allow_query = True
+
+    @extend_schema(
+        operation_id="v2_membership_invitations",
+        responses={200: InvitationListSerializer, **problem_responses(400, 403, 406)},
+    )
+    def get(self, request):
+        if set(request.query_params) - {"page", "search"}:
+            raise ValidationError("Unsupported filter.")
+        try:
+            page = int(request.query_params.get("page", "1"))
+        except ValueError:
+            raise ValidationError("Invalid page.") from None
+        search = request.query_params.get("search", "")
+        if page < 1 or page > 10000 or len(search) > 100:
+            raise ValidationError("Invalid filter.")
+        rows = list(
+            MembershipInvitation.objects.select_related("plan")
+            .filter(email__icontains=search)
+            .order_by("-created_at", "-id")[(page - 1) * 50 : page * 50 + 1]
+        )
+        data = {
+            "results": [_row(row) for row in rows[:50]],
+            "next": page + 1 if len(rows) > 50 else None,
+        }
+        return Response(present(request, data, _list_controls, request))
 
     @extend_schema(
         operation_id="v2_issue_membership_invitation",
@@ -196,6 +294,8 @@ class InvitationIssueView(InvitationBase):
         },
     )
     def post(self, request):
+        if request.query_params:
+            raise PermissionDenied
         data = _data(request, InvitationIssueInput)
         plan = get_object_or_404(SubscriptionPlan, key=data["plan"])
         deadline = (timezone.now() + timedelta(days=14)).date().isoformat()
@@ -220,6 +320,48 @@ class InvitationIssueView(InvitationBase):
             _receipt(invite),
             status=201 if created else 200,
         )
+
+
+class InvitationDetailView(InvitationBase):
+    permission_classes = [ActiveAdministrator]
+
+    @extend_schema(
+        operation_id="v2_membership_invitation",
+        responses={
+            200: InvitationListRowSerializer,
+            **problem_responses(403, 404, 406),
+        },
+    )
+    def get(self, request, invitation_id):
+        invitation = get_object_or_404(
+            MembershipInvitation.objects.select_related("plan"), pk=invitation_id
+        )
+        return _detail_response(request, invitation)
+
+    @extend_schema(
+        operation_id="v2_revoke_membership_invitation",
+        request=InvitationRevokeInput,
+        responses={
+            200: InvitationListRowSerializer,
+            **problem_responses(400, 403, 404, 406, 409, 412, 415, 428),
+        },
+    )
+    @transaction.atomic
+    def patch(self, request, invitation_id):
+        invitation = get_object_or_404(
+            MembershipInvitation.objects.select_for_update(of=("self",)).select_related(
+                "plan"
+            ),
+            pk=invitation_id,
+        )
+        require_current(request, _detail_response(request, invitation))
+        _data(request, InvitationRevokeInput)
+        if invitation.grant_id:
+            raise InvitationConflict
+        if not invitation.revoked_at:
+            invitation.revoked_at = timezone.now()
+            invitation.save(update_fields=["revoked_at"])
+        return _detail_response(request, invitation)
 
 
 class InvitationResendView(InvitationBase):

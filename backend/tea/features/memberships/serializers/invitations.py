@@ -58,3 +58,27 @@ class InvitationAcceptedSerializer(serializers.Serializer):
 
 class InvitationProofResponseSerializer(serializers.Serializer):
     state = serializers.ChoiceField(["sent"])
+
+
+class InvitationListRowSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    email = serializers.EmailField()
+    plan = serializers.CharField()
+    duration_months = serializers.IntegerField(allow_null=True)
+    created_at = serializers.DateTimeField()
+    expires_at = serializers.DateTimeField()
+    status = serializers.ChoiceField(["pending", "accepted", "expired", "revoked"])
+
+
+class InvitationListSerializer(serializers.Serializer):
+    results = InvitationListRowSerializer(many=True, max_length=50)
+    next = serializers.IntegerField(allow_null=True)
+
+
+class InvitationRevokeInput(StrictFieldsMixin, serializers.Serializer):
+    revoke = serializers.BooleanField()
+
+    def validate_revoke(self, value):
+        if type(self.initial_data.get("revoke")) is not bool or not value:
+            raise serializers.ValidationError("Confirm revocation.")
+        return value

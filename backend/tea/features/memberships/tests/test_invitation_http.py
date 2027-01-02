@@ -217,3 +217,47 @@ class InvitationHttpTests(TransactionTestCase):
         self.assertEqual(response.status_code, 200)
         response = self.post("/api/v2/membership-invitations/proof/", {"locale": "en"})
         self.assertEqual(response.status_code, 404)
+
+    def test_admin_lists_and_revokes_with_current_etag(self):
+        invite_id, token, _ = self.issue()
+        listing = self.client.get(
+            "/api/v2/admin/memberships/invitations/",
+            HTTP_ACCEPT="application/vnd.tea-taster+json",
+        )
+        self.assertEqual(listing.status_code, 200)
+        body = listing.json()
+        self.assertEqual(body["data"]["results"][0]["status"], "pending")
+        self.assertEqual(body["data"]["results"][0]["email"], "friend@example.test")
+        self.assertNotIn(token, listing.content.decode())
+        self.assertIn(invite_id, body["_items"])
+        filtered = self.client.get(
+            "/api/v2/admin/memberships/invitations/?search=friend&page=1"
+        )
+        self.assertEqual(filtered.status_code, 200)
+        self.assertEqual(len(filtered.json()["results"]), 1)
+        path = f"/api/v2/admin/memberships/invitations/{invite_id}/"
+        detail = self.client.get(path)
+        self.assertEqual(detail.status_code, 200)
+        missing = self.client.patch(
+            path, json.dumps({"revoke": True}), content_type="application/json"
+        )
+        self.assertEqual(missing.status_code, 428)
+        stale = self.client.patch(
+            path,
+            json.dumps({"revoke": True}),
+            content_type="application/json",
+            HTTP_IF_MATCH='"stale"',
+        )
+        self.assertEqual(stale.status_code, 412)
+        result = self.client.patch(
+            path,
+            json.dumps({"revoke": True}),
+            content_type="application/json",
+            HTTP_IF_MATCH=detail["ETag"],
+        )
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["status"], "revoked")
+        self.client.force_login(self.user)
+        self.assertEqual(
+            self.client.get("/api/v2/admin/memberships/invitations/").status_code, 403
+        )

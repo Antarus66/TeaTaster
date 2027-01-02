@@ -31,7 +31,8 @@ def literal(value):
 LINK_RELATIONS = frozenset(
     "self current-wheel wheel membership tea-types teas timeline tasting trash "
     "next prev review sharing state terms account export-account "
-    "membership-plans membership-matrix membership-grants membership-invitation".split()
+    "membership-plans membership-matrix membership-grants membership-invitation "
+    "membership-invitations".split()
 )
 
 
@@ -166,6 +167,7 @@ def session(data):
                 "membership-matrix",
                 "membership-grants",
                 "membership-invitation",
+                "membership-invitations",
             ),
         ),
         closed(
@@ -420,6 +422,37 @@ def membership_grant_page(data):
     )
 
 
+def membership_invitation_detail(data):
+    return envelope(
+        data,
+        links("self"),
+        closed(
+            optional={
+                "revoke-membership-invitation": action(
+                    "revoke-membership-invitation",
+                    method="PATCH",
+                    validator=literal("self"),
+                ),
+                "resend-membership-invitation": action("resend-membership-invitation"),
+            }
+        ),
+    )
+
+
+def membership_invitation_list(data):
+    item = membership_invitation_detail({"type": "object"})
+    item["properties"].pop("data")
+    item["required"].remove("data")
+    return envelope(
+        data,
+        links("self", optional=("next",)),
+        closed(
+            {"create-membership-invitation": action("create-membership-invitation")}
+        ),
+        items={"type": "object", "maxProperties": 50, "additionalProperties": item},
+    )
+
+
 def membership_invitation(data):
     return envelope(
         data,
@@ -451,6 +484,18 @@ REPRESENTATIONS = {
     "v2_membership_grant": ("MembershipGrantEnvelope", membership_grant),
     "v2_revoke_membership_grant": ("MembershipGrantEnvelope", membership_grant),
     "v2_replace_membership_grant": ("MembershipGrantEnvelope", membership_grant),
+    "v2_membership_invitations": (
+        "MembershipInvitationListEnvelope",
+        membership_invitation_list,
+    ),
+    "v2_membership_invitation": (
+        "MembershipInvitationDetailEnvelope",
+        membership_invitation_detail,
+    ),
+    "v2_revoke_membership_invitation": (
+        "MembershipInvitationDetailEnvelope",
+        membership_invitation_detail,
+    ),
     "v2_issue_membership_invitation": (
         "MembershipInvitationReceiptEnvelope",
         public_tasting,
