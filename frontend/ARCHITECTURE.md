@@ -27,6 +27,7 @@ journeys, multi-component stories, Storybook and verification at the frontend ro
 
 | Directory under `src/features` | Responsibility |
 | --- | --- |
+| memberships | Membership display and administration |
 | account | Session, [release decisions](../docs/feature-flags.md), sign-in and logout |
 | tea-collection | Tea list, editing, archive and restore |
 | history | Applied and editable filters, timeline, paging, trash and restore |

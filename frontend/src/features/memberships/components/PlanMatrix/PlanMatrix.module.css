@@ -1,0 +1,17 @@
+.matrix {
+  display: grid;
+  gap: var(--tt-space-16);
+}
+.target {
+  min-width: var(--tt-size-target);
+  min-height: var(--tt-size-target);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tt-space-16);
+}

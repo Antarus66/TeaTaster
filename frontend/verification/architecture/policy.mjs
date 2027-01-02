@@ -1,6 +1,7 @@
 export const skills = ['frontend-fundamentals', 'google-typescript-style'];
 export const features = [
   'history',
+  'memberships',
   'tea-collection',
   'tasting',
   'account',

@@ -1,0 +1,9 @@
+.card {
+  display: grid;
+  gap: var(--tt-space-16);
+  color: var(--tt-color-ink);
+}
+.card ul {
+  margin: 0;
+  padding-inline-start: var(--tt-space-24);
+}
