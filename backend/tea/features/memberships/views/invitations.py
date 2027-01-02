@@ -282,7 +282,11 @@ class InvitationIssueView(InvitationBase):
             "results": [_row(row) for row in rows[:50]],
             "next": page + 1 if len(rows) > 50 else None,
         }
-        return Response(present(request, data, _list_controls, request))
+        response = Response(present(request, data, _list_controls, request))
+        if data["next"] is not None:
+            next_link = _list_controls(data, request)["_links"]["next"]["href"]
+            response["Link"] = f'<{next_link}>; rel="next"'
+        return response
 
     @extend_schema(
         operation_id="v2_issue_membership_invitation",

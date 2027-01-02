@@ -6,7 +6,11 @@ from django.contrib.auth.models import User
 from django.test import Client, TransactionTestCase, override_settings
 
 from tea.features.accounts.models import Identity
-from tea.features.memberships.models import MembershipGrant, SubscriptionPlan
+from tea.features.memberships.models import (
+    MembershipGrant,
+    MembershipInvitation,
+    SubscriptionPlan,
+)
 
 
 @override_settings(ROOT_URLCONF="tea.features.memberships.tests.invitation_urls")
@@ -261,3 +265,29 @@ class InvitationHttpTests(TransactionTestCase):
         self.assertEqual(
             self.client.get("/api/v2/admin/memberships/invitations/").status_code, 403
         )
+
+    def test_list_continuation_preserves_filter_in_link_header(self):
+        invite_id, _, _ = self.issue()
+        original = MembershipInvitation.objects.get(pk=invite_id)
+        MembershipInvitation.objects.bulk_create(
+            [
+                MembershipInvitation(
+                    email="friend@example.test",
+                    plan=self.plan,
+                    duration_months=6,
+                    token_hash=f"{index:064x}",
+                    expires_at=original.expires_at,
+                    created_by=original.created_by,
+                )
+                for index in range(50)
+            ]
+        )
+        response = self.client.get(
+            "/api/v2/admin/memberships/invitations/?search=friend&page=1",
+            HTTP_ACCEPT="application/vnd.tea-taster+json",
+        )
+        self.assertEqual(response.status_code, 200)
+        next_link = response.json()["_links"]["next"]["href"]
+        self.assertEqual(response["Link"], f'<{next_link}>; rel="next"')
+        self.assertIn("search=friend", next_link)
+        self.assertEqual(response.json()["data"]["next"], 2)
