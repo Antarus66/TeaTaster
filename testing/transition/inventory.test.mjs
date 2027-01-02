@@ -37,9 +37,11 @@ function entries(section) {
     );
 }
 const rows = entries(historicalMap);
-const accounts = entries(accountMap.split('## Caller and distribution review')[0]);
+const [accountSection, membershipSection] = accountMap.split('## Membership operations added after retirement');
+const accounts = entries(accountSection);
+const memberships = entries(membershipSection.split('## Caller and distribution review')[0]);
 
-function check(table, added = accounts) {
+function check(table, added = accounts, membership = memberships) {
   const sources = table.map(([source]) => source).filter((source) => source !== 'New');
   const legacy = prior.filter((item) => item !== ready);
   assert.deepEqual(sources.sort(), legacy.sort());
@@ -58,6 +60,16 @@ function check(table, added = accounts) {
       assert.equal(probe.status, 204);
       assert.equal(probe.outcome, 'empty');
     }
+    targets.add(route);
+  }
+  assert.equal(membership.length, 23);
+  for (const [route, owner, name] of membership) {
+    assert.equal(owner, 'memberships');
+    assert.match(route, /^\w+ \/api\/v2\/(?:admin\/memberships\/|membership)/);
+    assert.ok(!targets.has(route), 'Duplicate operation ' + route);
+    const probe = plan.find((item) => item.name === name);
+    assert.ok(probe && probe.status < 300, 'Missing success case ' + name);
+    assert.equal(key(probe), route);
     targets.add(route);
   }
   assert.deepEqual(current, new Set([ready, ...targets, ...(overlap ? sources : [])]));
@@ -102,6 +114,11 @@ test('map contains every historical product method and every active replacement'
 });
 
 test('rejects gaps, duplicated legacy operations and wrong live case bindings', () => {
+  assert.throws(() => check(rows, accounts, memberships.slice(1)));
+  assert.throws(() => check(rows, accounts, [memberships[1], ...memberships.slice(1)]));
+  const wrongMembership = structuredClone(memberships);
+  wrongMembership[0][2] = memberships[1][2];
+  assert.throws(() => check(rows, accounts, wrongMembership));
   assert.throws(() => check(rows.slice(1)));
   assert.throws(() => check([rows[1], ...rows.slice(1)]));
   const changed = structuredClone(rows);
