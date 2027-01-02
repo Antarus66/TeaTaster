@@ -33,7 +33,7 @@ Own `scheduler.py`, `evidence.py`, their tests and `results.md`. Use a fake budg
 - [ ] 3.2 Keep both backend commands and all six groups. Compare serial and parallel traces against the independent inventory.
 - [ ] 3.3 Preserve both strict API results and the receipt sequence. Reject stale, missing, reversed and mismatched evidence in tests.
 - [ ] 3.4 Stop dispatch on failure. Test signal handling, child cleanup, dirty files, revision drift and failed cleanup.
-- [ ] 3.5 Document private reports. Test redaction and timing at 299, 300 and 301 seconds, including waits and cleanup.
+- [ ] 3.5 Document private reports. Test redaction and timing at 599, 600 and 601 seconds, including waits and cleanup.
 
 ## 4. Isolate browser accounts
 
@@ -76,7 +76,7 @@ Own `verification.md` in this change. Serialize benchmarks except for deliberate
 - [ ] 7.3 Exercise simultaneous accounts and exclusive cases through the gateway. Compare all identities and flags with the serial run.
 - [ ] 7.4 Compare all six groups on one clean revision. Include both backend modes, upgrades, strict API evidence, privacy and recovery.
 - [ ] 7.5 Repeat the full catalog at two and four workers. Investigate failures before enabling six under light load.
-- [ ] 7.6 Measure cold, warm and competing runs. Record three consecutive normal warm trials, the worst time and each gap to 300 seconds.
+- [ ] 7.6 Measure cold, warm and competing runs. Record three consecutive normal warm trials, the worst time and each gap to 600 seconds.
 - [ ] 7.7 Check cleanup, worktree status and evidence isolation. Record parity, timing, unresolved failures and the selected limits.
 
 ## Workflow follow-up

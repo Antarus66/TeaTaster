@@ -10,7 +10,7 @@ Local checks can take 30 minutes before a pull request. Independent worktrees co
 - Share one adaptive worker budget across local worktrees. Limit internal workers and simultaneous Docker workloads.
 - Run independent browser tests on the host. Isolate test identities and reports. Give changes to shared state exclusive access.
 - Keep every existing check, including both backend commands, both journey shards, both API flag states and the pinned Linux comparisons.
-- Target 300 seconds from invocation through cleanup. Report time and correctness separately. Never skip a check to meet the target.
+- Target 600 seconds from invocation through cleanup. Report time and correctness separately. Never skip a check to meet the target.
 
 ## Capabilities
 

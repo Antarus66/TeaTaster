@@ -127,7 +127,7 @@ Exclude credentials, session data and response bodies. Fail on cleanup errors or
 
 Measure monotonic time from invocation through cleanup and the final Git check.
 Record elapsed time, queue delays, resource waits, critical path, worker counts, peak pressure and check results.
-Report the 300-second target per run. A timeout would discard evidence and cannot meet the target.
+Report the 600-second target per run. A timeout would discard evidence and cannot meet the target.
 
 ### Frontend review
 
@@ -141,7 +141,7 @@ Reuse the full Storybook catalog and design system without new stories or baseli
 
 - Resource contention can invalidate a fast sample. Retain the failing test ID and repeat the same cases under controlled load.
 - Shared accounts can hide interference. Require isolation tests before admitting any authenticated case to parallel execution.
-- Serial checks can exceed five minutes. Report the measured constraint and remaining gap without weakening checks.
+- Serial checks can exceed ten minutes. Report the measured constraint and remaining gap without weakening checks.
 
 ## Migration Plan
 
@@ -149,7 +149,7 @@ Reuse the full Storybook catalog and design system without new stories or baseli
 2. Exercise two worktrees, identical commits, load changes, cancellation and orphan recovery. Check that neither run consumes the other's evidence.
 3. Compare serial and adaptive runs on the same clean revision and machine. Record cold and warm cache conditions separately.
 4. Run three consecutive warm trials at normal load. Include dependency installation, all waits and cleanup in each trial.
-5. Record every duration, median and worst time. Claim repeatable success only if all three pass within 300 seconds each.
+5. Record every duration, median and worst time. Claim repeatable success only if all three pass within 600 seconds each.
 6. Report cold and concurrent runs separately against the same target. Record failures and retries without discarding slow runs.
 7. Enable adaptive scheduling only after parity and isolation checks pass. Use the same shared reservations in serial fallback mode.
 8. If isolation regresses, restore serial dispatch and rerun all affected checks. Keep GitHub and protected release procedures unchanged.

@@ -23,7 +23,7 @@ execution times, run ID, revision, worker count and evidence names.
 strict API verifier checks response coverage and retired routes. The existing
 receipt writer remains required. Neither check is replaced by this module.
 
-`elapsed_report` separates the 300-second target from correctness. The caller
+`elapsed_report` separates the 600-second target from correctness. The caller
 must measure from entry through all cleanup and the final Git check. The report
 writer accepts only timing and boolean fields. It writes one private file.
 

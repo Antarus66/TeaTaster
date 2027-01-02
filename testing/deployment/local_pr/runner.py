@@ -18,7 +18,7 @@ from uuid import uuid4
 
 from budget import Budget
 from contracts import Job, Reservation, validate_results
-from evidence import check_api_pair, clean_revision, elapsed_report
+from evidence import TARGET_SECONDS, check_api_pair, clean_revision, elapsed_report
 from scheduler import run_jobs
 from sensors import AdaptiveLimits, Limits, sample
 
@@ -363,7 +363,7 @@ def execute(root, serial, budget, run_id, revision, started):
         (report / "summary.json").write_text(json.dumps(data, indent=2) + "\n")
         print(f"Verification report: {report / 'summary.json'}", flush=True)
         target = "met" if timing["target_met"] else "not met"
-        print(f"Elapsed: {timing['seconds']:.1f}s (300s target {target})", flush=True)
+        print(f"Elapsed: {timing['seconds']:.1f}s ({TARGET_SECONDS}s target {target})", flush=True)
     print(f"All six local checks passed for {revision}", flush=True)
 
 

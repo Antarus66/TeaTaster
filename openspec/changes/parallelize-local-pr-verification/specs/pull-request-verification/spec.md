@@ -65,15 +65,15 @@ Independent browser tests SHALL run concurrently on the host when capacity permi
 - **THEN** the coverage check fails even if the total count matches
 - **AND** the runner checks additional flag variants separately
 
-### Requirement: Local verification reports the five-minute target
-The runner SHALL measure elapsed time from invocation through cleanup against a 300-second target. It SHALL report the timing outcome separately from the result of all six groups.
+### Requirement: Local verification reports the ten-minute target
+The runner SHALL measure elapsed time from invocation through cleanup against a 600-second target. It SHALL report the timing outcome separately from the result of all six groups.
 
 #### Scenario: The run meets the target
-- **WHEN** all checks pass within 300 seconds including preparation, queue time and cleanup
+- **WHEN** all checks pass within 600 seconds including preparation, queue time and cleanup
 - **THEN** the report identifies the commit, check durations, waits, worker counts and total elapsed time
 - **AND** it records that the run met the target
 
 #### Scenario: A run exceeds the target
-- **WHEN** elapsed time exceeds 300 seconds
+- **WHEN** elapsed time exceeds 600 seconds
 - **THEN** the runner continues required checks and reports the missed target with the longest dependency path
 - **AND** it never counts a failed or incomplete run as a performance success

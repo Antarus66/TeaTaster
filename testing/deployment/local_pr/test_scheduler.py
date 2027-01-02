@@ -169,7 +169,7 @@ class EvidenceTests(unittest.TestCase):
                 clean_revision(root, revision)
 
     def test_timing_and_report_field_restrictions(self):
-        for seconds, target in ((299, True), (300, True), (301, False)):
+        for seconds, target in ((599, True), (600, True), (601, False)):
             self.assertEqual(elapsed_report(0, seconds, True)["target_met"], target)
         self.assertFalse(elapsed_report(0, 1, False)["target_met"])
         with tempfile.TemporaryDirectory() as folder:

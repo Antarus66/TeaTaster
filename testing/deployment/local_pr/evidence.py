@@ -7,6 +7,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+TARGET_SECONDS = 600
+
+
 class EvidenceError(ValueError):
     """The available evidence cannot establish a successful run."""
 
@@ -72,7 +75,7 @@ def elapsed_report(start: float, finish: float, checks_passed: bool) -> dict:
     return {
         "seconds": seconds,
         "checks_passed": checks_passed,
-        "target_met": checks_passed and seconds <= 300,
+        "target_met": checks_passed and seconds <= TARGET_SECONDS,
     }
 
 

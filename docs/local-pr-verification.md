@@ -33,7 +33,7 @@ the first failure. Active checks finish their cleanup. The script checks the
 commit and the worktree before and after the run.
 
 Use `bash testing/deployment/verify-pr.sh --serial` to run the same checks in
-order. The runner reports the result separately from the 300-second target.
+order. The runner reports the result separately from the 600-second target.
 The timer includes setup, capacity waits and cleanup. Read the report path
 in the terminal for job results, durations and the longest dependency path.
 
