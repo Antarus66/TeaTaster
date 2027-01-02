@@ -65,6 +65,10 @@ class InvitationHttpTests(TransactionTestCase):
         ) as sent:
             response = self.post("/api/v2/admin/memberships/invitations/", data)
         self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            response["Location"],
+            "/api/v2/admin/memberships/invitations/" + response.json()["id"] + "/",
+        )
         token = sent.call_args.args[0].link.split("#")[1]
         return response.json()["id"], token, data
 

@@ -318,12 +318,15 @@ class InvitationIssueView(InvitationBase):
             )
         except _ERRORS as error:
             _mail_problem(error)
-        return _response(
+        response = _response(
             request,
             InvitationReceiptSerializer,
             _receipt(invite),
             status=201 if created else 200,
         )
+        if created:
+            response["Location"] = route("membership-invitation-detail", invite.pk)
+        return response
 
 
 class InvitationDetailView(InvitationBase):
