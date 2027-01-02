@@ -26,6 +26,6 @@ None.
 
 Release owns launch checks under `testing/deployment/`, the launch evidence extension in `deployment/release.py`, integration results and the scheduling record. Consume production scripts and CI without replacing their authority. No new user interface or product API.
 
-**Parallel implementation.** None for local check development. Final acceptance requires the other eight launch changes, a verified hosting target and the live checks in `harden-production-deployment`.
+**Parallel implementation.** None for local check development. Final acceptance requires the applicable launch work, a verified hosting target and the candidate checks in this plan.
 
 The coordinator serializes gateway, configuration, migration, CI and generated contract edits. `deploy-lightsail-neon` owns cloud adapters and workflows. Reuse its evidence if selected. Keep unrelated plans open. See [parallel plan](parallel-plan.md).

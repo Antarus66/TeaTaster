@@ -577,7 +577,7 @@ The temporary allowance phase ended when the last original finding disappeared. 
 The [selected segment change](../../extend-selected-wheel-segments/specs/tasting-wheel/spec.md) has three scenarios.
 The [client report](frontend-results.md) covers the selected radii at both sizes, deselection at the tip and read-only review. These checks use the unchanged client.
 
-The [deployment change](../../harden-production-deployment/verification.md) has nine account and 18 platform scenario headings.
+The [deployment change](../2027-01-01-harden-production-deployment/verification.md) has nine account and 18 platform scenario headings.
 Some overlap with the original inventory. The [platform report](platform-results.md) separates local results by scenario from required staging evidence.
 Keep the production gate closed. Its owner retains staging tasks 5.3 and 5.4. This review changes neither active change.
 

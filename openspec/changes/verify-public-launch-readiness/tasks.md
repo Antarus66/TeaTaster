@@ -6,7 +6,7 @@ Start independently in testing/deployment and the evidence extension for deploym
 
 - [x] 1.1 Map each accepted requirement in coverage.md to a test, existing evidence source or justified conditional decision. Verify every rejected item remains excluded.
 - [x] 1.2 Bind revision, configuration, policy, document digest, host, image identities and rollback target. Test rejection of unknown, stale, forged, incomplete or local-only live evidence.
-- [x] 1.3 Keep harden-production-deployment and deploy-lightsail-neon evidence owners intact. Test that preparation, approval and publication remain distinct.
+- [x] 1.3 Keep deployment and readiness evidence owners intact. Test that preparation, approval and publication remain distinct.
 
 ## 2. Security checks
 
@@ -48,7 +48,7 @@ alerts and cleanup ownership. Review the final three translations against
 the candidate. Preview 1.0.4 describes planned flows and cannot be promoted
 unchanged. Retain the requirement for owner authorization before public access.
 
-- [ ] 5.1 Verify real host, deployment warnings, TLS, origins, cookies, all providers, staff MFA, rate limits, CSP, security and availability alert delivery. Reference current hardening evidence for tasks 5.3 and 5.4.
+- [ ] 5.1 Verify real host, deployment warnings, TLS, origins, cookies, all providers, staff MFA, rate limits, CSP, security and availability alert delivery. Record evidence for the current candidate.
 - [ ] 5.2 Verify a protected backup, an isolated restore and an approved rollback target for this candidate. Confirm all conditional duties have a verified disposition.
 - [ ] 5.3 Produce the candidate-specific decision with redacted evidence and explicit remaining blockers. Verify that even a successful check leaves public release subject to a fresh owner-authorized workflow.
 

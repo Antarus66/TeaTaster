@@ -13,14 +13,17 @@
    Keep a pull request with an OpenSpec proposal open until you apply, check
    and archive the change. Resolve conflicts. Merge only after all required
    checks pass and all required approvals arrive.
-3. Immediately after GitHub confirms a pull request has merged into `main`,
-   run `git pull --ff-only origin main` in the local `main` checkout. Do this
-   before reporting completion or starting another task. Preserve local edits.
-   If the update is blocked, report the files or branch divergence preventing it.
-   Verify the merge is present with `git merge-base --is-ancestor <merge-sha> HEAD`
-   in that checkout before reporting it as updated.
-4. Include the pull request link, verification results, and local `main`
-   status in the handoff.
+3. Immediately after GitHub confirms a pull request has merged into `main`, run
+   `python3 testing/deployment/post_merge.py --main <main-checkout> --worktree <task-worktree> --pr <number>`
+   from the task worktree. The command verifies the GitHub merge, runs
+   `git pull --ff-only origin main` in the local `main` checkout and verifies
+   `git merge-base --is-ancestor <merge-sha> HEAD`. It then removes the merged
+   task worktree and its local and remote branch if they are safe to remove.
+   Do this before reporting completion or starting another task. Preserve local
+   edits and other tasks. If any step is blocked, report the exact reason and
+   retained paths or branches; do not force or bypass the checks.
+4. Include the pull request link, verification results, local `main` status and
+   task cleanup status in the handoff.
 
 ## Design system first
 

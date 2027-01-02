@@ -63,3 +63,29 @@ Local run identifiers support the contract check. Never use local receipts or
 images as production evidence. GitHub runs the smoke test and both fast unit
 suites in parallel on pull requests. The protected push to `main` runs the full
 suite and supplies the release evidence.
+
+## After a pull request merges
+
+Once GitHub confirms the merge, run this from the merged task worktree before
+reporting completion or starting another task:
+
+```sh
+python3 testing/deployment/post_merge.py --main /path/to/main --worktree /path/to/task --pr 123
+```
+
+The command reads the merged PR from GitHub, updates `main` with `git pull
+--ff-only origin main`, and checks that the merge commit is in the checkout.
+It removes only the named task worktree and its PR branch. It checks the local
+and remote branch tips against the reviewed PR, refuses open PRs on that branch,
+and uses a remote lease to protect against concurrent pushes. It supports merge,
+squash and rebase PRs. If GitHub has already deleted the remote branch, it still
+removes the verified local branch and worktree.
+
+The task worktree must have no tracked or untracked changes. The command also
+preserves ignored files except the project's reproducible dependency, build and
+test output directories listed in the script. Move or preserve other ignored
+files before retrying. It never uses force to remove a worktree. If the main
+update, GitHub lookup or any safety check fails, keep the affected work and
+report the blocker. Set `GH_TOKEN` or `GITHUB_TOKEN` if GitHub requires
+credentials to read the repository. This is a post-merge command, not a
+background watcher: the agent that observes the merge runs it immediately.
