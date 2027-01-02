@@ -498,7 +498,7 @@
       ],
       "owner": "coordinator",
       "requiresAuthorizedStaging": true,
-      "exit": "Staging evidence and hardening 5.3–5.4 required. Stop before production authorization."
+      "exit": "Candidate evidence is required. Stop before production authorization."
     },
     {
       "id": "reporting-decision",

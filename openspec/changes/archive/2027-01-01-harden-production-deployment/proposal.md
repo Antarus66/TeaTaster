@@ -2,7 +2,7 @@
 
 ## Why
 
-The documented deployment command accepts local credentials and debug mode, gives the API PostgreSQL superuser privileges on a fresh volume, and fails its readiness check with a domain-only host list. Before opening Tea Taster to the internet, operators also need evidence that the actual HTTPS edge protects sign-in, administration and high-cost requests. See [security review, findings 1–3](../../../security_best_practices_report.md#high-priority-before-public-deployment).
+The documented deployment command accepts local credentials and debug mode, gives the API PostgreSQL superuser privileges on a fresh volume, and fails its readiness check with a domain-only host list. Before opening Tea Taster to the internet, operators also need evidence that the actual HTTPS edge protects sign-in, administration and high-cost requests. See [security review, findings 1–3](../../../../security_best_practices_report.md#high-priority-before-public-deployment).
 
 ## What Changes
 

@@ -27,4 +27,4 @@ Accounts owns `backend/config/social.py`, provider settings, `accounts/adapters.
 
 **Parallel implementation.** None for isolated configuration and callback tests. Live verification requires real public documents, enabled credentials and a production candidate with public access closed.
 
-Serialize provider settings with `harden-production-deployment` and `deploy-lightsail-neon`. Coordinate the adapter boundary with `implement-legal-document-acceptance`. `implement-account-data-management` owns the deletion service. Avoid new entry controls or separate erasure logic.
+Serialize provider settings with `verify-public-launch-readiness` and `deploy-lightsail-neon`. Coordinate the adapter boundary with `implement-legal-document-acceptance`. `implement-account-data-management` owns the deletion service. Avoid new entry controls or separate erasure logic.

@@ -4,7 +4,7 @@
 
 Only local and production environments exist. Production verification and public operation are two access states of the same deployment. In the linked plans and evidence records, the legacy `staging-*` check IDs, `staging` lock and `requiresAuthorizedStaging` flag refer to authorized verification on production while public access is closed. Keep those identifiers and their enforcement intact.
 
-The existing release checker binds controls to a candidate. The hardening change still has live sign-off work. An independent Lightsail and Neon proposal describes cloud operations. The integrated checkout includes Czech support and the v2 product migration. Preserve the historical prototype revision separately.
+The existing release checker binds controls to a candidate. The readiness plan owns live candidate checks. An independent Lightsail and Neon proposal describes cloud operations. The integrated checkout includes Czech support and the v2 product migration. Preserve the historical prototype revision separately.
 
 ## Goals / Non-Goals
 
@@ -22,7 +22,7 @@ Exercise real session discovery and sign-out, pending terms, export, erasure, sa
 
 Keep deployment/release.py as the decision owner. Extend its existing identity and validation rules. Bind source revision, running images, configuration, policy, credential version, document set, intended host and tested rollback target. Retain the current release controls. Include only redacted identifiers, result, timestamp, reviewer and reference to protected evidence. Exclude secrets, exact tokens and personal data from committed fixtures.
 
-For each conditional control record applicable, inapplicable with basis, or unresolved. Refuse missing evidence, unsupported exemptions, stale results and candidate drift. Scope release decisions to one candidate. A successful local test, draft plan or authorization for preparation never authorizes publication. Reuse the cloud adapter when selected. Keep hardening tasks 5.3 and 5.4 open until their own required production evidence exists.
+For each conditional control record applicable, inapplicable with basis, or unresolved. Refuse missing evidence, unsupported exemptions, stale results and candidate drift. Scope release decisions to one candidate. A successful local test, draft plan or authorization for preparation never authorizes publication. Reuse the cloud adapter when selected. Keep applicable candidate checks pending until production evidence exists.
 
 ### Checks on the combined candidate
 
