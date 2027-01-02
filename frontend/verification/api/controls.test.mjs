@@ -203,7 +203,7 @@ test('all negotiated successes have independent JSON and envelope observations',
   const media = 'application/vnd.tea-taster+json';
   const variants = plan.filter((item) => item.media === media && item.outcome === 'valid');
   const key = ({ method, path, status }) => [method, path, status].join(' ');
-  assert.equal(new Set(variants.map(key)).size, 31);
+  assert.equal(new Set(variants.map(key)).size, 41);
 
   for (const variant of variants) {
     const json = plan.find(
