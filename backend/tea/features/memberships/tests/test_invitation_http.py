@@ -1,0 +1,166 @@
+import json
+import uuid
+from unittest.mock import patch
+
+from django.contrib.auth.models import User
+from django.test import Client, TransactionTestCase, override_settings
+
+from tea.features.accounts.models import Identity
+from tea.features.memberships.models import MembershipGrant, SubscriptionPlan
+
+
+@override_settings(ROOT_URLCONF="tea.features.memberships.tests.invitation_urls")
+class InvitationHttpTests(TransactionTestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin")
+        self.user = User.objects.create_user("member")
+        self.other = User.objects.create_user("other")
+        self.identity = Identity.objects.create(user=self.user)
+        Identity.objects.create(user=self.admin)
+        Identity.objects.create(user=self.other)
+        self.plan, _ = SubscriptionPlan.objects.get_or_create(
+            key="lover",
+            defaults={
+                "name": "Tea Lover",
+                "priority": 10,
+                "benefits": ["premium_wheels"],
+            },
+        )
+        self.client = Client()
+        self.patcher = patch("config.views.needs_acceptance", return_value=False)
+        self.patcher.start()
+        self.addCleanup(self.patcher.stop)
+        self.origin = patch.dict(
+            "os.environ", {"PUBLIC_ORIGIN": "https://www.teawheel.com"}
+        )
+        self.origin.start()
+        self.addCleanup(self.origin.stop)
+
+    def post(self, url, data, **headers):
+        return self.client.post(
+            url, json.dumps(data), content_type="application/json", **headers
+        )
+
+    def issue(self):
+        self.client.force_login(self.admin)
+        data = {
+            "email": "friend@example.test",
+            "plan": "lover",
+            "duration_months": 6,
+            "operation_id": str(uuid.uuid4()),
+            "locale": "en",
+        }
+        with patch("tea.features.memberships.invitations.send_invitation") as sent:
+            response = self.post("/api/v2/admin/memberships/invitations/", data)
+        self.assertEqual(response.status_code, 201)
+        token = sent.call_args.args[0].link.split("#")[1]
+        return response.json()["id"], token, data
+
+    def test_guest_inspection_needs_csrf_and_hides_recipient(self):
+        _, token, _ = self.issue()
+        self.client.logout()
+        csrf_client = Client(enforce_csrf_checks=True)
+        denied = csrf_client.post(
+            "/api/v2/membership-invitations/inspect/",
+            json.dumps({"token": token}),
+            content_type="application/json",
+        )
+        self.assertEqual(denied.status_code, 403)
+        with patch("rest_framework.authentication.SessionAuthentication.enforce_csrf"):
+            result = self.post(
+                "/api/v2/membership-invitations/inspect/", {"token": token}
+            )
+        self.assertEqual(result.status_code, 200)
+        self.assertNotIn("friend@example.test", result.content.decode())
+        self.assertIn("no-store", result["Cache-Control"])
+        self.assertNotIn(token, result.content.decode())
+        self.assertEqual(
+            MembershipGrant.objects.filter(identity=self.identity).count(), 0
+        )
+
+    def test_proof_confirmation_and_replay(self):
+        _, token, _ = self.issue()
+        self.client.force_login(self.user)
+        with patch(
+            "tea.features.memberships.invitations.send_invitation_proof"
+        ) as sent:
+            response = self.post(
+                "/api/v2/membership-invitations/proof/",
+                {"token": token, "locale": "en"},
+            )
+        self.assertEqual(response.status_code, 200)
+        code = sent.call_args.args[1]
+        body = {
+            "token": token,
+            "identity": str(self.identity.pk),
+            "code": code,
+            "confirm": True,
+        }
+        wrong = self.post(
+            "/api/v2/membership-invitations/accept/", {**body, "confirm": False}
+        )
+        self.assertEqual(wrong.status_code, 400)
+        wrong = self.post(
+            "/api/v2/membership-invitations/accept/",
+            {**body, "identity": str(uuid.uuid4())},
+        )
+        self.assertEqual(wrong.status_code, 403)
+        result = self.post("/api/v2/membership-invitations/accept/", body)
+        self.assertEqual(result.status_code, 200)
+        self.assertTrue(result.json()["created"])
+        replay = self.post("/api/v2/membership-invitations/accept/", body)
+        self.assertEqual(replay.status_code, 200)
+        self.assertFalse(replay.json()["created"])
+        self.assertEqual(
+            MembershipGrant.objects.filter(identity=self.identity).count(), 1
+        )
+
+    def test_admin_restriction_and_resend(self):
+        invite_id, token, data = self.issue()
+        self.client.force_login(self.user)
+        denied = self.post("/api/v2/admin/memberships/invitations/", data)
+        self.assertEqual(denied.status_code, 403)
+        self.client.force_login(self.admin)
+        with patch("tea.features.memberships.invitations.send_invitation") as sent:
+            response = self.post(
+                f"/api/v2/admin/memberships/invitations/{invite_id}/resend/",
+                {"locale": "en"},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotEqual(sent.call_args.args[0].link.split("#")[1], token)
+
+    def test_terms_block_acceptance_and_proof(self):
+        _, token, _ = self.issue()
+        self.client.force_login(self.user)
+        with patch("config.views.needs_acceptance", return_value=True):
+            response = self.post(
+                "/api/v2/membership-invitations/proof/",
+                {"token": token, "locale": "en"},
+            )
+        self.assertEqual(response.status_code, 403)
+
+    def test_vendor_inspection_and_invalid_query(self):
+        _, token, _ = self.issue()
+        self.client.logout()
+        with patch("rest_framework.authentication.SessionAuthentication.enforce_csrf"):
+            result = self.post(
+                "/api/v2/membership-invitations/inspect/",
+                {"token": token},
+                HTTP_ACCEPT="application/vnd.tea-taster+json",
+            )
+            forbidden = self.post(
+                "/api/v2/membership-invitations/inspect/?token=secret", {"token": token}
+            )
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["data"]["plan"], "Tea Lover")
+        self.assertNotIn(token, result.content.decode())
+        self.assertEqual(forbidden.status_code, 403)
+
+    def test_auth_return_is_local_and_fragment_free(self):
+        from config.social import safe_return
+
+        self.assertEqual(
+            safe_return("/membership/invitation"), "/membership/invitation"
+        )
+        self.assertEqual(safe_return("//evil.test/"), "/")
+        self.assertEqual(safe_return("/membership/invitation#secret"), "/")

@@ -10,7 +10,8 @@ SIGN_IN_RETRY = "/?signin=retry"
 
 
 def safe_return(destination):
-    return destination if destination in ("/new-degustation", "/collection") else "/"
+    allowed = ("/new-degustation", "/collection", "/membership/invitation")
+    return destination if destination in allowed else "/"
 
 
 def local_providers(values):

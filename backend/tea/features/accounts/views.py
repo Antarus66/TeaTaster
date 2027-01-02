@@ -15,7 +15,7 @@ from config.contracts import problem_responses
 from config.controls import discovery, present
 from config.feature_flags import is_enabled, sign_in_enabled
 from config.flag_keys import BROWSER_FLAGS
-from config.social import SIGN_IN_RETRY
+from config.social import SIGN_IN_RETRY, safe_return
 from config.views import V2APIView
 from tea.features.memberships.queries import get_membership
 
@@ -59,8 +59,7 @@ def login(request, provider):
             data={"challenge": challenge},
             auth_params=REAUTH_PARAMS[provider].copy(),
         )
-    if destination not in ("/new-degustation", "/collection", "/"):
-        destination = "/"
+    destination = safe_return(destination)
     return service.redirect(request, process="login", next_url=destination)
 
 
