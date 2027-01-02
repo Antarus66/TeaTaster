@@ -1,0 +1,695 @@
+{
+  "version": 1,
+  "jobs": [
+    {
+      "id": "compose-version",
+      "group": "workflow",
+      "argv": [
+        "docker",
+        "compose",
+        "version"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "npm-ci",
+      "group": "workflow",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "cwd": "frontend",
+      "env": {},
+      "requires": [],
+      "resources": [
+        "frontend-dependencies"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "chromium-install",
+      "group": "workflow",
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "chromium",
+        "--only-shell"
+      ],
+      "cwd": "frontend",
+      "env": {},
+      "requires": [
+        "npm-ci"
+      ],
+      "resources": [
+        "playwright-cache"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "openspec",
+      "group": "workflow",
+      "argv": [
+        "npm",
+        "exec",
+        "--yes",
+        "--package=@fission-ai/openspec@2.4.1",
+        "--",
+        "openspec",
+        "validate",
+        "--all",
+        "--strict"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "workflow-policy",
+      "group": "workflow",
+      "argv": [
+        "python3",
+        "testing/deployment/workflows.py"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "actionlint",
+      "group": "workflow",
+      "argv": [
+        "actionlint",
+        ".github/workflows/*.yml"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": [],
+      "details": "Expand the workflow glob in the shell."
+    },
+    {
+      "id": "audit",
+      "group": "workflow",
+      "argv": [
+        "python3",
+        "-B",
+        "testing/deployment/audit.py"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "frontend-source",
+      "group": "workflow",
+      "argv": [
+        "npm",
+        "run",
+        "verify:source"
+      ],
+      "cwd": "frontend",
+      "env": {},
+      "requires": [
+        "npm-ci"
+      ],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "privacy",
+      "group": "workflow",
+      "argv": [
+        "python3",
+        "-B",
+        "testing/deployment/privacy.py"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [
+        "privacy-restore"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "backend-harness",
+      "group": "backend",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "testing/backend/tests"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "testing/backend"
+      },
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "backend-normal",
+      "group": "backend",
+      "argv": [
+        "python3",
+        "testing/backend/verify.py"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "backend-strict",
+      "group": "backend",
+      "argv": [
+        "python3",
+        "testing/backend/verify.py",
+        "--strict"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "backend-upgrade",
+      "group": "backend",
+      "argv": [
+        "python3",
+        "testing/backend/upgrade.py"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "frontend-unit",
+      "group": "frontend",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "cwd": "frontend",
+      "env": {},
+      "requires": [
+        "npm-ci"
+      ],
+      "resources": [],
+      "outputs": [
+        "frontend/test-results/unit.json"
+      ]
+    },
+    {
+      "id": "storybook-build",
+      "group": "frontend",
+      "argv": [
+        "npm",
+        "run",
+        "build-storybook"
+      ],
+      "cwd": "frontend",
+      "env": {},
+      "requires": [
+        "npm-ci"
+      ],
+      "resources": [],
+      "outputs": [
+        "frontend/storybook-static"
+      ]
+    },
+    {
+      "id": "storybook-test",
+      "group": "frontend",
+      "argv": [
+        "npm",
+        "run",
+        "test:storybook"
+      ],
+      "cwd": "frontend",
+      "env": {
+        "TEA_PARALLEL_CATALOG": "1"
+      },
+      "requires": [
+        "storybook-build",
+        "chromium-install"
+      ],
+      "resources": [],
+      "outputs": [
+        "frontend/.storybook/test-results/.storybook.json"
+      ]
+    },
+    {
+      "id": "linux-browser-image",
+      "group": "frontend",
+      "argv": [
+        "docker",
+        "build",
+        "--quiet",
+        "--platform",
+        "linux/amd64",
+        "-f",
+        "testing/deployment/browser.Dockerfile",
+        "frontend"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": [
+        "run:browser-image-id"
+      ]
+    },
+    {
+      "id": "linux-boards",
+      "group": "frontend",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--platform",
+        "linux/amd64",
+        "--shm-size=1g",
+        "-v",
+        "{root}:/repo",
+        "-v",
+        "/repo/frontend/node_modules",
+        "-w",
+        "/repo/frontend",
+        "-e",
+        "NEXT_PUBLIC_API_VALIDATION",
+        "-e",
+        "NEXT_TELEMETRY_DISABLED",
+        "{browser_image}",
+        "sh",
+        "-ec",
+        "(cd verification/references/linux-x64 && sha256sum -c SHA256SUMS)\ncp -a /app/node_modules/. node_modules/\nnode --test verification/visual/reference-host.test.mjs\nTEA_CANDIDATES=0 npm run test:boards"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [
+        "storybook-build",
+        "linux-browser-image"
+      ],
+      "resources": [],
+      "outputs": [
+        "frontend/verification/test-results/verification.json"
+      ],
+      "details": "Run pinned Linux board comparisons using the image from linux-browser-image."
+    },
+    {
+      "id": "frontend-build",
+      "group": "frontend",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "frontend",
+      "env": {},
+      "requires": [
+        "npm-ci"
+      ],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "continuity",
+      "group": "frontend",
+      "argv": [
+        "node",
+        "verification/architecture/continuity/check.mjs"
+      ],
+      "cwd": "frontend",
+      "env": {},
+      "requires": [
+        "frontend-unit",
+        "storybook-test",
+        "linux-boards",
+        "frontend-build"
+      ],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "free-wheel",
+      "group": "browser",
+      "argv": [
+        "node",
+        "--test",
+        "testing/deployment/free-wheel.test.cjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "journey-2",
+      "group": "browser",
+      "argv": [
+        "bash",
+        "testing/deployment/journeys.sh",
+        "2/2"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [
+        "npm-ci"
+      ],
+      "resources": [
+        "journey-2",
+        "browser-report"
+      ],
+      "outputs": [
+        "frontend/test-results/browser.json#shard2"
+      ],
+      "details": "Fresh gateway, 2/2 coverage, flag-on style suite and seven provider settings."
+    },
+    {
+      "id": "free-journey",
+      "group": "browser",
+      "argv": [
+        "node",
+        "../testing/deployment/free-journey.cjs"
+      ],
+      "cwd": "frontend",
+      "env": {},
+      "requires": [
+        "npm-ci"
+      ],
+      "resources": [],
+      "outputs": [],
+      "details": "Twelve real gateway journeys through registration, export and erasure."
+    },
+    {
+      "id": "api-on",
+      "group": "api",
+      "argv": [
+        "npm",
+        "run",
+        "api:verify"
+      ],
+      "cwd": "frontend",
+      "env": {
+        "TEA_TEST_FLAGS": "on"
+      },
+      "requires": [
+        "npm-ci"
+      ],
+      "resources": [
+        "api-report"
+      ],
+      "outputs": [
+        "frontend/test-results/api-contract.json#on"
+      ]
+    },
+    {
+      "id": "inventory-recovery",
+      "group": "api",
+      "argv": [
+        "node",
+        "--test",
+        "testing/transition/inventory.test.mjs",
+        "testing/recovery/protection.test.mjs"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [
+        "api-on"
+      ],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "api-off",
+      "group": "api",
+      "argv": [
+        "npm",
+        "run",
+        "api:verify"
+      ],
+      "cwd": "frontend",
+      "env": {
+        "TEA_TEST_FLAGS": "off"
+      },
+      "requires": [
+        "inventory-recovery"
+      ],
+      "resources": [
+        "api-report"
+      ],
+      "outputs": [
+        "frontend/test-results/api-contract.json#off"
+      ]
+    },
+    {
+      "id": "api-receipt",
+      "group": "api",
+      "argv": [
+        "node",
+        "../testing/deployment/contract.mjs"
+      ],
+      "cwd": "frontend",
+      "env": {},
+      "requires": [
+        "api-off"
+      ],
+      "resources": [],
+      "outputs": [
+        "RUNNER_TEMP/contract.json"
+      ]
+    },
+    {
+      "id": "journey-1",
+      "group": "api",
+      "argv": [
+        "bash",
+        "testing/deployment/journeys.sh",
+        "1/2"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [
+        "npm-ci"
+      ],
+      "resources": [
+        "journey-1",
+        "browser-report"
+      ],
+      "outputs": [
+        "frontend/test-results/browser.json#shard1"
+      ],
+      "details": "Fresh gateway, 1/2 coverage and cleanup."
+    },
+    {
+      "id": "compose-config",
+      "group": "recovery",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "compose.yaml",
+        "-f",
+        "compose.test.yaml",
+        "config",
+        "--quiet"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "deployment-unit",
+      "group": "recovery",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "testing/deployment"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "postgres-pull",
+      "group": "recovery",
+      "argv": [
+        "docker",
+        "pull",
+        "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "backend-image",
+      "group": "recovery",
+      "argv": [
+        "docker",
+        "build",
+        "--quiet",
+        "backend"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [],
+      "outputs": [
+        "run:backend-image-id"
+      ]
+    },
+    {
+      "id": "managed-tls",
+      "group": "recovery",
+      "argv": [
+        "python3",
+        "-B",
+        "testing/deployment/managed_tls.py",
+        "{backend_image}"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [
+        "postgres-pull",
+        "backend-image"
+      ],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "managed-roles",
+      "group": "recovery",
+      "argv": [
+        "python3",
+        "-B",
+        "testing/deployment/managed_roles.py",
+        "{backend_image}"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [
+        "postgres-pull",
+        "backend-image"
+      ],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "offline-recovery",
+      "group": "recovery",
+      "argv": [
+        "python3",
+        "-B",
+        "testing/deployment/test_recovery.py",
+        "--offline",
+        "{backend_image}"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [
+        "postgres-pull",
+        "backend-image"
+      ],
+      "resources": [],
+      "outputs": []
+    },
+    {
+      "id": "restore-privacy",
+      "group": "recovery",
+      "argv": [
+        "python3",
+        "-B",
+        "testing/deployment/restore_privacy.py"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [
+        "privacy-restore"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "retention",
+      "group": "recovery",
+      "argv": [
+        "python3",
+        "-B",
+        "testing/deployment/rehearse_retention.py"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [
+        "privacy-restore"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "rehearsal",
+      "group": "recovery",
+      "argv": [
+        "python3",
+        "-B",
+        "testing/deployment/rehearse.py"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [
+        "privacy-restore"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "images",
+      "group": "recovery",
+      "argv": [
+        "bash",
+        "testing/deployment/images.sh"
+      ],
+      "cwd": ".",
+      "env": {},
+      "requires": [],
+      "resources": [
+        "commit-image-tags"
+      ],
+      "outputs": [
+        "GITHUB_OUTPUT:eligible"
+      ],
+      "details": "Legal validation, optional eligible release archive, three linux/amd64 builds, cloud gateway and recovery smoke."
+    }
+  ]
+}
