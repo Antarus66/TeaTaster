@@ -156,7 +156,7 @@ export function offered({ path, method }, data) {
   const matrix = base + 'matrix/';
   const item = grants + data?.id + '/';
   const change = (href, input, method = 'PATCH') => ({ ...patch(href, input), method });
-  if (path === entry + 'membership/') return controls();
+  if (path === entry + 'membership/' || path === base + 'members/') return controls();
   if (path === matrix)
     return controls(
       { self: link(matrix) },
@@ -179,7 +179,11 @@ export function offered({ path, method }, data) {
   }
   if (path === grants && method === 'GET')
     return controls(
-      { self: link(grants), grant: link(grants + '{id}/') },
+      {
+        self: link(grants),
+        grant: link(grants + '{id}/'),
+        members: link(entry + 'admin/memberships/members/{?search}'),
+      },
       { 'create-grant': submit(grants, 'create-membership-grant') },
     );
   if (path.startsWith(grants))

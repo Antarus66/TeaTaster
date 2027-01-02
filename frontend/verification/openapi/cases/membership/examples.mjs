@@ -25,7 +25,9 @@ const grant = {
   reason: '',
 };
 const page = { results: [grant], total: 1, page: 1, page_size: 50 };
+const members = { results: [{ id: uid, name: 'Alex' }], has_more: false };
 const routes = [
+  ['GET', 'admin/memberships/members/', members, [400, 403, 406]],
   ['GET', 'admin/memberships/plans/', [plan], [403, 406]],
   ['POST', 'admin/memberships/plans/', plan, [400, 403, 409], 201],
   ['GET', 'admin/memberships/plans/{key}/', plan, [403, 404]],
@@ -46,6 +48,7 @@ const routes = [
 
 function invalid(body) {
   if (Array.isArray(body)) return { values: [[{}]], paths: ['/0/benefits'] };
+  if ('has_more' in body) return { values: [{ ...body, has_more: 'yes' }], paths: ['/has_more'] };
   if ('results' in body) return { values: [{ ...body, total: 'many' }], paths: ['/total'] };
   if ('features' in body) return { values: [{ ...body, features: [4] }], paths: ['/features/0'] };
   if ('identity' in body) return { values: [{ ...body, version: 'one' }], paths: ['/version'] };

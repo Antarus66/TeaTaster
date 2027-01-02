@@ -1,3 +1,4 @@
+import { invitationCases } from '#verification/openapi/cases/invitations/examples.mjs';
 import { membershipExamples } from '#verification/openapi/cases/membership/examples.mjs';
 import { passwordOperations } from '#verification/api/password/cases.mjs';
 import { problemExample } from '#verification/openapi/cases/problems.mjs';
@@ -675,4 +676,5 @@ export const examples = [
   ...vendorCases(resources),
   ...password,
   ...membershipExamples,
+  ...invitationCases,
 ];
