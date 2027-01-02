@@ -57,6 +57,7 @@ export function session(guest: boolean) {
       ...links,
       terms: link('account/terms/'),
       account: link('account/'),
+      membership: link('membership/'),
       'tea-types': link('tea-types/'),
       teas: link('teas/{?archived}'),
       timeline: link('tastings/{?aroma,end,name,page,producer,rating,start,type,zone}'),
