@@ -2,7 +2,15 @@ from rest_framework import serializers
 
 from tea.common.serializers import StrictFieldsMixin
 
-from .models import SUPPORTED_BENEFITS
+from ..models import SUPPORTED_BENEFITS
+
+
+class MembershipSerializer(serializers.Serializer):
+    key = serializers.SlugField()
+    name = serializers.CharField()
+    benefits = serializers.ListField(child=serializers.CharField())
+    ends_at = serializers.DateTimeField(allow_null=True)
+    fallback = serializers.CharField(allow_null=True)
 
 
 class PlanSerializer(serializers.Serializer):

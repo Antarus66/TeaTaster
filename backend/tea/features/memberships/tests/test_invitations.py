@@ -8,7 +8,13 @@ from django.test import TransactionTestCase
 from django.utils import timezone as clock
 
 from tea.features.accounts.models import Identity
-from tea.features.memberships.invitations import (
+from tea.features.memberships.adapters.mail import InvitationMailUnavailableError
+from tea.features.memberships.models import (
+    InvitationProof,
+    MembershipGrant,
+    SubscriptionPlan,
+)
+from tea.features.memberships.services.invitations import (
     InvalidInvitationError,
     ProofRateLimitError,
     ProofRequiredError,
@@ -18,18 +24,13 @@ from tea.features.memberships.invitations import (
     resend_invitation,
     send_proof,
 )
-from tea.features.memberships.mail import InvitationMailUnavailableError
-from tea.features.memberships.models import (
-    InvitationProof,
-    MembershipGrant,
-    SubscriptionPlan,
-)
 
 
 class InvitationTests(TransactionTestCase):
     def setUp(self):
         patcher = patch(
-            "tea.features.memberships.invitations.needs_acceptance", return_value=False
+            "tea.features.memberships.services.invitations.needs_acceptance",
+            return_value=False,
         )
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -59,7 +60,9 @@ class InvitationTests(TransactionTestCase):
         )
 
     def issue(self):
-        with patch("tea.features.memberships.invitations.send_invitation") as sent:
+        with patch(
+            "tea.features.memberships.services.invitations.send_invitation"
+        ) as sent:
             invitation, created = issue_invitation(**self.args)
         self.assertTrue(created)
         token = sent.call_args.args[0].link.split("#")[1]
@@ -76,7 +79,9 @@ class InvitationTests(TransactionTestCase):
 
     def test_resend_rotates_token(self):
         invitation, old = self.issue()
-        with patch("tea.features.memberships.invitations.send_invitation") as sent:
+        with patch(
+            "tea.features.memberships.services.invitations.send_invitation"
+        ) as sent:
             resend_invitation(
                 actor=self.admin,
                 invitation_id=invitation.pk,
@@ -92,7 +97,7 @@ class InvitationTests(TransactionTestCase):
 
     def test_failed_delivery_keeps_pending(self):
         with patch(
-            "tea.features.memberships.invitations.send_invitation",
+            "tea.features.memberships.services.invitations.send_invitation",
             side_effect=InvitationMailUnavailableError,
         ):
             with self.assertRaises(InvitationMailUnavailableError):
@@ -104,7 +109,7 @@ class InvitationTests(TransactionTestCase):
     def test_proof_bound_to_account_and_session_and_retry(self):
         invitation, token = self.issue()
         with patch(
-            "tea.features.memberships.invitations.send_invitation_proof"
+            "tea.features.memberships.services.invitations.send_invitation_proof"
         ) as sent:
             send_proof(token=token, identity=self.owner, session_key="session")
         code = sent.call_args.args[1]
@@ -138,7 +143,7 @@ class InvitationTests(TransactionTestCase):
             user=self.owner.user, email=invitation.email, verified=True
         )
         with patch(
-            "tea.features.memberships.invitations.timezone.now",
+            "tea.features.memberships.services.invitations.timezone.now",
             return_value=datetime(2027, 1, 31, tzinfo=UTC),
         ):
             # Keep the invitation valid at the controlled time.
@@ -160,7 +165,7 @@ class InvitationTests(TransactionTestCase):
     def test_valid_proof_accepts_once(self):
         _, token = self.issue()
         with patch(
-            "tea.features.memberships.invitations.send_invitation_proof"
+            "tea.features.memberships.services.invitations.send_invitation_proof"
         ) as sent:
             send_proof(token=token, identity=self.owner, session_key="session")
         code = sent.call_args.args[1]
@@ -179,7 +184,7 @@ class InvitationTests(TransactionTestCase):
     def test_expired_proof_and_revoked_invitation_do_not_grant(self):
         invitation, token = self.issue()
         with patch(
-            "tea.features.memberships.invitations.send_invitation_proof"
+            "tea.features.memberships.services.invitations.send_invitation_proof"
         ) as sent:
             send_proof(token=token, identity=self.owner, session_key="session")
         code = sent.call_args.args[1]

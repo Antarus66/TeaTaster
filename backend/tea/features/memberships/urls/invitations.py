@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .invitation_views import (
+from ..views.invitations import (
     InvitationAcceptView,
     InvitationInspectView,
     InvitationIssueView,

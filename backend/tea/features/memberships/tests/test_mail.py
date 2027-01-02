@@ -5,7 +5,7 @@ from unittest.mock import patch
 from django.core import mail
 from django.test import SimpleTestCase, override_settings
 
-from tea.features.memberships.mail import (
+from tea.features.memberships.adapters.mail import (
     InvitationMail,
     InvitationMailUnavailableError,
     render_invitation,
@@ -70,7 +70,7 @@ class InvitationMailTests(SimpleTestCase):
     @override_settings(PASSWORD_AUTH_MAIL=True)
     def test_transport_failure_has_safe_error_message(self):
         with patch(
-            "tea.features.memberships.mail.EmailMultiAlternatives.send",
+            "tea.features.memberships.adapters.mail.EmailMultiAlternatives.send",
             side_effect=SMTPException("recipient and token"),
         ):
             with self.assertRaises(InvitationMailUnavailableError) as error:

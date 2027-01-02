@@ -22,7 +22,9 @@ from config.contracts import problem_responses
 from config.controls import controls, form, present, route
 from config.views import V2APIView
 
-from .invitation_serializers import (
+from ..adapters.mail import InvitationMailUnavailableError
+from ..models import MembershipInvitation, SubscriptionPlan
+from ..serializers.invitations import (
     InvitationAcceptedSerializer,
     InvitationAcceptInput,
     InvitationIssueInput,
@@ -33,7 +35,8 @@ from .invitation_serializers import (
     InvitationResendInput,
     InvitationTokenInput,
 )
-from .invitations import (
+from ..services import OperationConflictError
+from ..services.invitations import (
     InvalidInvitationError,
     ProofRateLimitError,
     ProofRequiredError,
@@ -43,10 +46,7 @@ from .invitations import (
     resend_invitation,
     send_proof,
 )
-from .mail import InvitationMailUnavailableError
-from .models import MembershipInvitation, SubscriptionPlan
-from .services import OperationConflictError
-from .views import ActiveAdministrator
+from ..views import ActiveAdministrator
 
 
 class DeliveryUnavailable(APIException):

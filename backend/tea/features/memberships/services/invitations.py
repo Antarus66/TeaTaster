@@ -14,17 +14,16 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
-from tea.features.accounts.models import Identity
 from tea.features.accounts.terms.queries import needs_acceptance, receipts_for
 
-from .mail import InvitationMail, send_invitation, send_invitation_proof
-from .models import (
+from ..adapters.mail import InvitationMail, send_invitation, send_invitation_proof
+from ..models import (
     InvitationProof,
     MembershipGrant,
     MembershipInvitation,
     SubscriptionPlan,
 )
-from .services import OperationConflictError, _authorize
+from ..services import OperationConflictError, _authorize
 
 
 class InvalidInvitationError(Exception):
@@ -58,7 +57,7 @@ def _hash_code(invitation_id, identity_id, session_hash, code):
 
 def _lock_identity(identity):
     User.objects.select_for_update().get(pk=identity.user_id, is_active=True)
-    return Identity.objects.select_for_update().get(pk=identity.pk)
+    return type(identity).objects.select_for_update().get(pk=identity.pk)
 
 
 def _valid(invitation, now):

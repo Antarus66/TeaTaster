@@ -2,14 +2,7 @@ from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from config.flag_keys import BROWSER_FLAGS, REQUIRED_BROWSER_FLAGS
-
-
-class MembershipSerializer(serializers.Serializer):
-    key = serializers.SlugField()
-    name = serializers.CharField()
-    benefits = serializers.ListField(child=serializers.CharField())
-    ends_at = serializers.DateTimeField(allow_null=True)
-    fallback = serializers.CharField(allow_null=True)
+from tea.features.memberships.serializers import MembershipSerializer
 
 
 @extend_schema_serializer(component_name="Account")

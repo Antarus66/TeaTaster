@@ -31,7 +31,8 @@ class InvitationHttpTests(TransactionTestCase):
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
         self.terms_patcher = patch(
-            "tea.features.memberships.invitations.needs_acceptance", return_value=False
+            "tea.features.memberships.services.invitations.needs_acceptance",
+            return_value=False,
         )
         self.terms_patcher.start()
         self.addCleanup(self.terms_patcher.stop)
@@ -55,7 +56,9 @@ class InvitationHttpTests(TransactionTestCase):
             "operation_id": str(uuid.uuid4()),
             "locale": "en",
         }
-        with patch("tea.features.memberships.invitations.send_invitation") as sent:
+        with patch(
+            "tea.features.memberships.services.invitations.send_invitation"
+        ) as sent:
             response = self.post("/api/v2/admin/memberships/invitations/", data)
         self.assertEqual(response.status_code, 201)
         token = sent.call_args.args[0].link.split("#")[1]
@@ -101,7 +104,7 @@ class InvitationHttpTests(TransactionTestCase):
         _, token, _ = self.issue()
         self.prepare(token)
         with patch(
-            "tea.features.memberships.invitations.send_invitation_proof"
+            "tea.features.memberships.services.invitations.send_invitation_proof"
         ) as sent:
             response = self.post(
                 "/api/v2/membership-invitations/proof/",
@@ -139,7 +142,9 @@ class InvitationHttpTests(TransactionTestCase):
         denied = self.post("/api/v2/admin/memberships/invitations/", data)
         self.assertEqual(denied.status_code, 403)
         self.client.force_login(self.admin)
-        with patch("tea.features.memberships.invitations.send_invitation") as sent:
+        with patch(
+            "tea.features.memberships.services.invitations.send_invitation"
+        ) as sent:
             response = self.post(
                 f"/api/v2/admin/memberships/invitations/{invite_id}/resend/",
                 {"locale": "en"},
@@ -187,7 +192,8 @@ class InvitationHttpTests(TransactionTestCase):
         _, token, _ = self.issue()
         self.prepare(token)
         with patch(
-            "tea.features.memberships.invitations.needs_acceptance", return_value=True
+            "tea.features.memberships.services.invitations.needs_acceptance",
+            return_value=True,
         ):
             response = self.post(
                 "/api/v2/membership-invitations/proof/", {"locale": "en"}
@@ -202,7 +208,7 @@ class InvitationHttpTests(TransactionTestCase):
         self.prepare(token)
         other_client = Client()
         other_client.force_login(self.admin)
-        with patch("tea.features.memberships.invitations.send_invitation"):
+        with patch("tea.features.memberships.services.invitations.send_invitation"):
             response = other_client.post(
                 f"/api/v2/admin/memberships/invitations/{invite_id}/resend/",
                 json.dumps({"locale": "en"}),

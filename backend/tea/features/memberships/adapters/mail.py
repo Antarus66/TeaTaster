@@ -106,7 +106,9 @@ def send_invitation(invitation):
     message = EmailMultiAlternatives(subject, body, None, [invitation.recipient])
     message.attach_alternative(html, "text/html")
     message.mixed_subtype = "related"
-    image = MIMEImage((Path(__file__).parent / "mail_assets/terraces.png").read_bytes())
+    image = MIMEImage(
+        (Path(__file__).parent.parent / "mail_assets/terraces.png").read_bytes()
+    )
     image.add_header("Content-ID", "<membership-terraces>")
     image.add_header("Content-Disposition", "inline", filename="terraces.png")
     message.attach(image)

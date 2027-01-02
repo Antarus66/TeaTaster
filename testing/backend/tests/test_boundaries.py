@@ -295,6 +295,26 @@ class BoundaryTests(unittest.TestCase):
         )
         self.findings()
 
+    def test_membership_access_stays_one_directional(self):
+        self.write(
+            "tea/features/accounts/views.py",
+            "from ..memberships.queries import get_membership",
+        )
+        self.write(
+            "tea/features/memberships/services.py",
+            "from ..accounts.terms.queries import receipts_for, needs_acceptance",
+        )
+        self.write(
+            "tea/features/tastings/validators.py",
+            "from ..memberships.queries import has_benefit",
+        )
+        self.findings()
+        self.write(
+            "tea/features/memberships/models.py",
+            "from ..accounts.models import Identity",
+        )
+        self.findings("CYCLE", "FEATURE_EDGE")
+
     def test_acyclic_edges_require_explicit_permission(self):
         for feature in ("accounts", "wheels", "orders"):
             self.write(

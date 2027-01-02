@@ -17,23 +17,22 @@ from config.conditions import (
 from config.contracts import problem_responses
 from config.controls import controls, form, present, route
 from config.views import V2APIView
-from tea.features.accounts.models import Identity
-from tea.features.accounts.serializers import MembershipSerializer
 
-from .models import SUPPORTED_BENEFITS, MembershipGrant, SubscriptionPlan
-from .queries import get_membership
-from .serializers import (
+from ..models import SUPPORTED_BENEFITS, MembershipGrant, SubscriptionPlan
+from ..queries import get_membership
+from ..serializers import (
     GrantInput,
     GrantPageSerializer,
     GrantReplaceInput,
     GrantSerializer,
     MatrixInput,
     MatrixSerializer,
+    MembershipSerializer,
     PlanInput,
     PlanSerializer,
     PlanUpdateInput,
 )
-from .services import (
+from ..services import (
     OperationConflictError,
     StaleGrantError,
     grant_membership,
@@ -402,8 +401,8 @@ class GrantListView(V2APIView):
         serializer.is_valid(raise_exception=True)
         data = dict(serializer.validated_data)
         identity = get_object_or_404(
-            Identity.objects.select_related("user"), pk=data.pop("identity")
-        )
+            User.objects.select_related("identity"), identity__pk=data.pop("identity")
+        ).identity
         plan = plan_or_404(data.pop("plan"))
         try:
             grant, created = grant_membership(
@@ -443,7 +442,7 @@ class GrantDetailView(V2APIView):
             pk=grant_id,
         )
         User.objects.select_for_update().get(pk=grant.identity.user_id)
-        Identity.objects.select_for_update().get(pk=grant.identity_id)
+        type(grant.identity).objects.select_for_update().get(pk=grant.identity_id)
         grant = (
             MembershipGrant.objects.select_for_update()
             .select_related("identity__user", "plan")
@@ -474,7 +473,7 @@ class GrantReplaceView(V2APIView):
             pk=grant_id,
         )
         User.objects.select_for_update().get(pk=grant.identity.user_id)
-        Identity.objects.select_for_update().get(pk=grant.identity_id)
+        type(grant.identity).objects.select_for_update().get(pk=grant.identity_id)
         grant = (
             MembershipGrant.objects.select_for_update()
             .select_related("identity__user", "plan")

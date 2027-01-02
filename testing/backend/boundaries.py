@@ -34,7 +34,16 @@ FEATURE_LAYERS = COMMON_LAYERS | {
 }
 API_LAYERS = {"serializers", "fields", "views", "urls"}
 INTERFACES = {
-    ("memberships", "accounts"): {"models.Identity"},
+    ("memberships", "accounts.terms"): {
+        "queries.needs_acceptance",
+        "queries.receipts_for",
+    },
+    ("accounts", "memberships"): {
+        "queries.get_membership",
+        "serializers.MembershipSerializer",
+    },
+    ("accounts.data", "memberships"): {"models.MembershipGrant"},
+    ("tastings", "memberships"): {"queries.has_benefit"},
     ("accounts.data", "accounts"): {
         "models.Identity",
         "services.consume_recent_proof",

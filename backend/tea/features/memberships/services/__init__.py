@@ -6,9 +6,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
-from tea.features.accounts.models import Identity
-
-from .models import MembershipGrant, SubscriptionPlan
+from ..models import MembershipGrant, SubscriptionPlan
 
 
 class OperationConflictError(Exception):
@@ -51,7 +49,7 @@ def grant_membership(
     if ends_at is not None and ends_at <= starts_at:
         raise ValidationError("End must follow start.")
     User.objects.select_for_update().get(pk=identity.user_id)
-    Identity.objects.select_for_update().get(pk=identity.pk)
+    type(identity).objects.select_for_update().get(pk=identity.pk)
     plan = SubscriptionPlan.objects.select_for_update().get(pk=plan.pk)
     digest = _digest(identity.pk, plan.pk, starts_at, ends_at, reason, replaces)
     existing = MembershipGrant.objects.filter(operation_id=operation_id).first()
@@ -87,7 +85,7 @@ def grant_membership(
 def revoke_membership(*, grant, actor, expected_version):
     _authorize(actor)
     User.objects.select_for_update().get(pk=grant.identity.user_id)
-    Identity.objects.select_for_update().get(pk=grant.identity_id)
+    type(grant.identity).objects.select_for_update().get(pk=grant.identity_id)
     grant = MembershipGrant.objects.select_for_update().get(pk=grant.pk)
     if grant.revoked_at:
         return grant
@@ -106,7 +104,7 @@ def replace_membership(
 ):
     _authorize(actor)
     User.objects.select_for_update().get(pk=grant.identity.user_id)
-    Identity.objects.select_for_update().get(pk=grant.identity_id)
+    type(grant.identity).objects.select_for_update().get(pk=grant.identity_id)
     grant = MembershipGrant.objects.select_for_update().get(pk=grant.pk)
     digest = _digest(grant.identity_id, plan.pk, starts_at, ends_at, reason, grant.pk)
     existing = MembershipGrant.objects.filter(operation_id=operation_id).first()
@@ -135,9 +133,11 @@ def replace_membership(
 @transaction.atomic
 def set_premium_styles(identity_id, *, enabled):
     """Preserve the legacy operator command using membership grants."""
-    identity = Identity.objects.select_related("user").get(pk=identity_id)
+    identity = (
+        User.objects.select_related("identity").get(identity__pk=identity_id).identity
+    )
     User.objects.select_for_update().get(pk=identity.user_id)
-    identity = Identity.objects.select_for_update().get(pk=identity_id)
+    identity = type(identity).objects.select_for_update().get(pk=identity_id)
     grants = (
         MembershipGrant.objects.select_for_update()
         .filter(
