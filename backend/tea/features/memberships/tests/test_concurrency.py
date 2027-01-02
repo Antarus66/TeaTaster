@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.db import close_old_connections
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 
 from tea.features.accounts.models import Identity
@@ -18,6 +18,7 @@ from tea.features.memberships.services import OperationConflictError, grant_memb
 from tea.features.memberships.services.invitations import issue_invitation
 
 
+@override_settings(PASSWORD_AUTH_MAIL=True)
 class ConcurrentGrantTests(TransactionTestCase):
     def test_same_operation_across_owners_has_one_winner(self):
         actor = Identity.objects.create(user=User.objects.create_superuser("admin"))

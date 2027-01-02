@@ -16,7 +16,12 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 
 from tea.features.accounts.terms.queries import needs_acceptance, receipts_for
 
-from ..adapters.mail import InvitationMail, send_invitation, send_invitation_proof
+from ..adapters.mail import (
+    InvitationMail,
+    require_mail_delivery,
+    send_invitation,
+    send_invitation_proof,
+)
 from ..models import (
     InvitationProof,
     MembershipGrant,
@@ -124,6 +129,7 @@ def issue_invitation(
             return existing, False
         if not plan.is_active:
             raise ValidationError("Plan unavailable.")
+        require_mail_delivery()
         try:
             with transaction.atomic():
                 invitation = MembershipInvitation.objects.create(
@@ -163,6 +169,7 @@ def resend_invitation(
     _authorize(actor)
     if transaction.get_connection().in_atomic_block:
         raise RuntimeError("Invitation delivery requires an outermost transaction")
+    require_mail_delivery()
     token = secrets.token_urlsafe(32)
     with transaction.atomic():
         invitation = (
@@ -201,6 +208,7 @@ def inspect_invitation(token):
 def send_proof(*, token=None, token_digest=None, identity, session_key, locale="en"):
     if transaction.get_connection().in_atomic_block:
         raise RuntimeError("Proof delivery requires an outermost transaction")
+    require_mail_delivery()
     session_hash = _hash_session(session_key)
     code = f"{secrets.randbelow(1000000):06d}"
     with transaction.atomic():

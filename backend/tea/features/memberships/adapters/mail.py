@@ -98,10 +98,15 @@ def render_invitation(invitation):
     )
 
 
-def send_invitation(invitation):
-    """Send an invitation and report transport acceptance only."""
+def require_mail_delivery():
+    """Reject delivery before changing invitation state when disabled."""
     if not settings.PASSWORD_AUTH_MAIL:
         raise InvitationMailUnavailableError("Mail delivery is disabled")
+
+
+def send_invitation(invitation):
+    """Send an invitation and report transport acceptance only."""
+    require_mail_delivery()
     subject, body, html = render_invitation(invitation)
     message = EmailMultiAlternatives(subject, body, None, [invitation.recipient])
     message.attach_alternative(html, "text/html")
@@ -138,8 +143,7 @@ _PROOF_COPY = {
 
 def send_invitation_proof(recipient, code, *, locale="en"):
     """Send invitation-bound proof using the existing mail transport."""
-    if not settings.PASSWORD_AUTH_MAIL:
-        raise InvitationMailUnavailableError("Mail delivery is disabled")
+    require_mail_delivery()
     subject, body = _PROOF_COPY.get(locale, _PROOF_COPY["en"])
     message = EmailMultiAlternatives(subject, body.format(code=code), None, [recipient])
     try:

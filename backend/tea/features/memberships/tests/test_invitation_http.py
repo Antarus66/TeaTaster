@@ -13,7 +13,10 @@ from tea.features.memberships.models import (
 )
 
 
-@override_settings(ROOT_URLCONF="tea.features.memberships.tests.invitation_urls")
+@override_settings(
+    ROOT_URLCONF="tea.features.memberships.tests.invitation_urls",
+    PASSWORD_AUTH_MAIL=True,
+)
 class InvitationHttpTests(TransactionTestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("admin")

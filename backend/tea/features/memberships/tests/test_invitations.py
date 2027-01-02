@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from allauth.account.models import EmailAddress
 from django.contrib.auth.models import User
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 from django.utils import timezone as clock
 
 from tea.features.accounts.models import Identity
@@ -12,6 +12,7 @@ from tea.features.memberships.adapters.mail import InvitationMailUnavailableErro
 from tea.features.memberships.models import (
     InvitationProof,
     MembershipGrant,
+    MembershipInvitation,
     SubscriptionPlan,
 )
 from tea.features.memberships.services import OperationConflictError
@@ -27,6 +28,7 @@ from tea.features.memberships.services.invitations import (
 )
 
 
+@override_settings(PASSWORD_AUTH_MAIL=True)
 class InvitationTests(TransactionTestCase):
     def setUp(self):
         patcher = patch(
@@ -126,6 +128,45 @@ class InvitationTests(TransactionTestCase):
         result, created = issue_invitation(**self.args)
         self.assertFalse(created)
         self.assertIsNone(result.grant_id)
+
+    @override_settings(PASSWORD_AUTH_MAIL=False)
+    def test_disabled_delivery_does_not_create_invitation(self):
+        with self.assertRaises(InvitationMailUnavailableError):
+            issue_invitation(**self.args)
+        self.assertFalse(
+            MembershipInvitation.objects.filter(
+                operation_id=self.args["operation_id"]
+            ).exists()
+        )
+
+    def test_disabled_resend_preserves_link_and_existing_proof(self):
+        invitation, token = self.issue()
+        with patch(
+            "tea.features.memberships.services.invitations.send_invitation_proof"
+        ) as sent:
+            send_proof(token=token, identity=self.owner, session_key="session")
+        code = sent.call_args.args[1]
+        with override_settings(PASSWORD_AUTH_MAIL=False):
+            with self.assertRaises(InvitationMailUnavailableError):
+                resend_invitation(
+                    actor=self.admin,
+                    invitation_id=invitation.pk,
+                    origin=self.args["origin"],
+                    locale="en",
+                    duration="6 months",
+                    deadline="soon",
+                )
+            with self.assertRaises(InvitationMailUnavailableError):
+                send_proof(token=token, identity=self.owner, session_key="session")
+            replay, created = issue_invitation(**self.args)
+            self.assertEqual(replay.pk, invitation.pk)
+            self.assertFalse(created)
+        self.assertEqual(inspect_invitation(token).pk, invitation.pk)
+        grant, created = accept_invitation(
+            token=token, identity=self.owner, session_key="session", code=code
+        )
+        self.assertTrue(created)
+        self.assertEqual(grant.identity_id, self.owner.pk)
 
     def test_proof_bound_to_account_and_session_and_retry(self):
         invitation, token = self.issue()
