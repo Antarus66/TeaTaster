@@ -17,7 +17,7 @@ Policy 1.2 evidence: the integrated PostgreSQL membership suite passed 42 tests.
 Packet owner is the shared UI implementer. No domain prerequisite. Exclusive paths are the new design-system Table, its stories and Components.md entry. Consume existing tokens and fields. Minimum context is selected visuals, atomic-components delta, Components.md, token README and frontend/ARCHITECTURE.md. Screens wait for this packet.
 
 - [x] 2.1 Build the reusable Table with captions, semantic headings, compact token spacing, sticky options and accessible overflow. Verify keyboard scrolling, checkbox names, touch targets and no page overflow on phone.
-- [ ] 2.2 Add typed permanent Table stories for records, feature matrices, long values, many columns, loading, empty and failed states in English, Ukrainian and Czech. Inspect stories and run the affected design checks. Record any token extension and regenerate CSS if needed.
+- [x] 2.2 Add typed permanent Table stories for records, feature matrices, long values, many columns, loading, empty and failed states in English, Ukrainian and Czech. Inspect stories and run the affected design checks. Record any token extension and regenerate CSS if needed.
 
 Table 2.1 evidence: 36 focused Chromium checks passed at 390px and 1440px in English, Ukrainian and Czech. Keyboard region, named checkboxes, 44px targets and page overflow passed. Scoped lint and typecheck passed.
 
@@ -53,11 +53,13 @@ Contract 4.5 evidence: generated the schema, validators and flag constants again
 
 Packet owner is the feature UI implementer after packets 2 and 4. Own `frontend/src/features/memberships/`, permanent feature stories and relevant journeys. Coordinator serializes shell placement, account auth returns and shared route files. Minimum context is selected visuals, design.md frontend decisions, generated contract and frontend/ARCHITECTURE.md.
 
-- [ ] 5.1 Implement selected B within existing Profile with benefits, lifetime/expiry and fallback. Clear account data on session change and refresh on refocus/expiration. Verify Free, active, lifetime, loading and failed states in permanent stories and gateway journeys.
-- [ ] 5.2 Implement compact feature-by-plan matrix using shared Table. Include search, preserved edits, Save, Discard and stale-save recovery. Verify many rows/columns, keyboard and phone overflow against selected revision 3.
-- [ ] 5.3 Implement searchable paginated grants table and issuance/revision actions with shared Table. Verify active, scheduled, expired, lifetime and revoked data, empty/error states and stale-action recovery.
-- [ ] 5.4 Integrate the approved invitation form and recipient acceptance flow with real authentication. Verify new password registration, an existing account, social login without verified inbox, wrong-account recovery, terms and disabled mail through the gateway.
-- [ ] 5.5 Add permanent production stories and design-system composition coverage for all changed states in three languages. Record owner, boundaries, readability, predictability, cohesion, coupling and TypeScript review. Inspect phone and desktop and compare with approved visuals.
+- [x] 5.1 Implement selected B within existing Profile with benefits, lifetime/expiry and fallback. Clear account data on session change and refresh on refocus/expiration. Verify Free, active, lifetime, loading and failed states in permanent stories and gateway journeys.
+- [x] 5.2 Implement compact feature-by-plan matrix using shared Table. Include search, preserved edits, Save, Discard and stale-save recovery. Verify many rows/columns, keyboard and phone overflow against selected revision 3.
+- [x] 5.3 Implement searchable paginated grants table and issuance/revision actions with shared Table. Verify active, scheduled, expired, lifetime and revoked data, empty/error states and stale-action recovery.
+- [x] 5.4 Integrate the approved invitation form and recipient acceptance flow with real authentication. Verify new password registration, an existing account, social login without verified inbox, wrong-account recovery, terms and disabled mail through the gateway.
+- [x] 5.5 Add permanent production stories and design-system composition coverage for all changed states in three languages. Record owner, boundaries, readability, predictability, cohesion, coupling and TypeScript review. Inspect phone and desktop and compare with approved visuals.
+
+Frontend evidence for 2.2 and 5.1–5.5: see [frontend review](frontend-review.md) and [gateway visual review](visuals/gateway-review.md). Permanent Table, profile, administration and invitation stories passed the full pre-cleanup design suite. The real local browser journey passed matrix updates, plan and grant actions, password registration, mocked GitHub, terms and invited-inbox proof. The mail-disabled path created no invitation. Native mail clients remain unverified.
 
 ## 6. Combined verification and prototype replacement
 
