@@ -21,7 +21,7 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 - **WHEN** a taster opens the gallery
 - **THEN** the enabled standard Glazed Cup, Lotus folio, Ink currents, Ripple pools and Mountain fan editions and any other enabled premium wheels appear once per wheel in the configured Premium wheels order
 - **AND** applying any premium wheel requires the current account grant and an affirmative `premium_wheels` release decision
-- **AND** a locked edition opens its existing static preview without changing the draft, using Yunnan Dian Hong for current TeaWheel editions and the original example for historical editions
+- **AND** a locked edition opens its own read-only Full wheel without changing the draft
 - **WHEN** a new tasting uses a premium publication
 - **THEN** the server checks both conditions before saving the selected wheel and its composition
 - **AND** earlier free publications, existing results and exact save retries remain usable
@@ -55,27 +55,7 @@ The application SHALL present one Wheel action in the header across Full wheel, 
 - **WHEN** a taster sees the unmodified stock Ripple pools wheel in any position in a picker, sample or wheel label
 - **THEN** its localized name is Ripple pools alone and its Full wheel has an engraved lake inside a printed aroma rim
 - **AND** all versioned measurements, labels, hierarchy, selections and wheel controls remain available
-- **AND** the locked wheel, profile and 3D images agree on Yunnan Dian Hong for current TeaWheel editions or the original example for historical editions, with the same stone treatment and water colors in both projections
-
-### Requirement: Static previews
-Every locked style sample SHALL open an image viewer explicitly identifying its fixed example. The viewer MUST use only fixed sample images. It MUST remain independent of current, pending, saved, shared and previously viewed tastings.
-
-#### Scenario: Identify the example
-- **WHEN** a viewer opens a current TeaWheel sample in English, Ukrainian or Czech
-- **THEN** the localized caption identifies Yunnan Dian Hong and eight sample infusions in each view
-- **AND** any separately supported earlier sample retains its own matching caption and artwork
-
-#### Scenario: Inspect a locked style
-- **WHEN** a free viewer chooses a locked style sample
-- **THEN** a still of its 3D artwork appears first with options to see the sample wheel, the 2D profile and the other enabled locked designs
-- **AND** rotation, zoom controls, point inspection, camera keys, playback, applying the design and editing are unavailable
-- **AND** dragging or tapping the image does not move the underlying tasting or activate its controls
-
-#### Scenario: Sample isolation and recovery
-- **WHEN** the viewer edits tea details, selects different aromas, changes intensities or opens a different historical record before returning to the same preview and locale
-- **THEN** the example is identical, with no tasting lookups for the preview and no personal information in its labels or requests
-- **WHEN** an image fails to load
-- **THEN** the viewer shows a localized unavailable state and keeps Back and Close usable without falling back to customer data
+- **AND** the locked wheel, profile and 3D views agree on Yunnan Dian Hong for current TeaWheel editions or the original example for historical editions, with the same stone treatment and water colors in both projections
 
 ### Requirement: Accessible selection and fallback
 The gallery SHALL support English, Ukrainian and Czech, phone and desktop layouts, keyboard operation and reduced motion. Changes to access or drawing availability MUST leave the tasting usable.
@@ -92,7 +72,7 @@ The gallery SHALL support English, Ukrainian and Czech, phone and desktop layout
 - **THEN** the visitor can exit and continue with the same data and no personal tasting appears as a sample
 
 ### Requirement: Hover previews
-The gallery SHALL animate only the hovered wheel illustration on wide screens using the standard Yunnan Dian Hong example for current TeaWheel editions and the original fixed example for other compositions. Clicking a locked premium entry SHALL still open the static sample viewer.
+The gallery SHALL animate only the hovered wheel illustration on wide screens using the standard Yunnan Dian Hong example for current TeaWheel editions and the original fixed example for other compositions. Clicking a locked premium entry SHALL open the selected wheel on Full wheel.
 
 #### Scenario: Preview a wheel
 - **WHEN** a pointing device hovers over any wide-screen wheel with motion allowed
@@ -114,7 +94,7 @@ The live picker SHALL show only enabled choices after refreshing the catalog. A 
 
 #### Scenario: Preview subset
 - **WHEN** an administrator hides one or all premium editions that provide locked samples
-- **THEN** hidden samples disappear from the picker and sample navigation
+- **THEN** the picker removes hidden entries and their preview actions
 - **AND** no empty premium section remains if all premium editions and samples are hidden
 - **AND** re-enabling the edition restores its configured position and locked sample without changing the release decisions or the member’s grant
 
@@ -183,8 +163,8 @@ On each successful catalog refresh, Choose a wheel SHALL display enabled choices
 #### Scenario: Order all premium wheels together
 - **GIVEN** the initial premium order is Glazed Cup, Lotus folio, Ink currents with Brush wakes, Ripple pools and Mountain fan with Paper folds
 - **WHEN** an administrator places Ripple pools first and moves Lotus folio between Ripple pools and Ink currents
-- **THEN** the next successful refresh starts the Premium wheels group with Ripple pools, Lotus folio and Ink currents in that order, and Ripple pools is first in sample navigation
-- **AND** disabled previews are absent in both places, empty groups stay hidden and restricted choices remain locked without the required grant and release decisions
+- **THEN** the next successful refresh starts the Premium wheels group with Ripple pools, Lotus folio and Ink currents in that order
+- **AND** disabled previews are absent from the picker, empty groups stay hidden and restricted choices remain locked without the required grant and release decisions
 
 #### Scenario: Read a pinned publication after reordering
 - **WHEN** a client retrieves a specific published wheel after an order change
@@ -202,7 +182,7 @@ A current wheel preview SHALL use a deterministic sample of the composition assi
 
 #### Scenario: Inspect a locked edition
 - **WHEN** a viewer without premium access inspects Lotus folio while a draft is open on another wheel
-- **THEN** the existing static preview shows the fixed current Lotus example and cannot apply a wheel or edit a tasting
+- **THEN** the viewer can inspect Full wheel, Taste profile and Taste evolution 3D for the same fixed current Lotus example
 - **AND** changing the draft, its language or selections cannot supply any personal data to the sample
 - **AND** closing the preview restores the existing gallery behavior and leaves the pinned version and observations unchanged
 
@@ -213,7 +193,7 @@ A current wheel preview SHALL use a deterministic sample of the composition assi
 - **THEN** its edition preview follows its assigned collection and cannot inherit any composition from an open draft
 
 ### Requirement: Independent named offers
-The picker SHALL distinguish eligible named wheels by stable identity and exact publication. Display, locking, selection, sample navigation and ordering MUST support multiple wheels with the same design and collection. Reusing an illustration MUST NOT confer a grant or assign the name of another wheel.
+The picker SHALL distinguish eligible named wheels by stable identity and exact publication. Display, locking, selection, preview entry and ordering MUST support multiple wheels with the same design and collection. Reusing an illustration MUST NOT confer a grant or assign the name of another wheel.
 
 #### Scenario: Enable and reorder a second use of Ink currents
 - **GIVEN** Morning ink and Evening ink share Ink currents and `TeaWheel`
@@ -221,12 +201,12 @@ The picker SHALL distinguish eligible named wheels by stable identity and exact 
 - **THEN** the next successful refresh shows both names in that order within the premium group, each with its own destination
 - **AND** choosing Morning ink marks only its publication active
 - **WHEN** the administrator hides Morning ink
-- **THEN** Evening ink remains reachable and Morning ink leaves both the picker and its sample navigation without changing a pinned draft
+- **THEN** Evening ink remains reachable and Morning ink leaves the picker and loses its preview action without changing a pinned draft
 
 #### Scenario: Inspect two collections with one design
 - **WHEN** an administrator assigns a design supported on both collections to two different named wheels
 - **THEN** each current preview uses the matching composition and supported artwork, including the correct rings and available identities
-- **AND** a locked visitor sees only the corresponding fixed sample with the same existing restrictions on interaction
+- **AND** a locked visitor sees only the corresponding fixed sample with the same read-only controls
 - **AND** a visitor without the release decision or required account grant cannot apply the premium design under either name
 
 ### Requirement: Sea of mist gallery preview
@@ -295,3 +275,44 @@ Current TeaWheel demonstrations SHALL use one illustrative tasting of Yunnan Dia
 - **THEN** the example creates no tea, draft, history entry, share or saved tasting
 - **AND** no sample selections, notes or brewing values enter the person's record
 
+### Requirement: Read-only wheel preview
+Each locked preview SHALL show one wheel. Only Choose a wheel SHALL offer other wheels.
+The preview MUST use the shared dialog and tabs with the same order on desktop and phone.
+
+#### Scenario: Open and reopen a preview
+- **WHEN** a visitor opens Ink currents, Ripple pools, Mountain fan or Lotus folio from a locked tile
+- **THEN** the dialog identifies that wheel and selects Full wheel before the first illustration appears
+- **AND** the top tabs read Full wheel, Taste profile and Taste evolution 3D in that order in the active language
+- **AND** the illustration follows the tabs without a second picker or an Apply action
+- **WHEN** the visitor selects 3D and returns through All wheels
+- **THEN** focus returns to the original tile
+- **AND** reopening that wheel or another wheel starts on Full wheel with the initial camera
+
+#### Scenario: Use the available space
+- **WHEN** a visitor opens the current Ink currents example at 1440 × 900 or 390 × 844 at default text size
+- **THEN** the square illustration area measures at least 720 CSS pixels or 360 CSS pixels respectively
+- **AND** the rim, tabs, All wheels and Close fit without scrolling or clipping in English, Ukrainian and Czech
+- **AND** smaller screens and enlarged text retain access to all controls without horizontal scrolling
+
+#### Scenario: Compare current artwork
+- **WHEN** a visitor opens the standard Ink currents publication
+- **THEN** Full wheel matches the current selectable Ink currents drawing with its 128 outer aromas, grouped labels and central landscape
+- **AND** both projections use Brush wakes with Watercolor
+- **AND** the sample caption is absent in all views
+- **AND** earlier compositions retain their matching examples, labels and rings
+- **AND** Taste profile shows aroma names by default
+
+#### Scenario: Inspect without changing a tasting
+- **WHEN** a visitor changes tabs, zooms a profile, rotates the 3D view by touch, pointer or keyboard, or resets the camera
+- **THEN** only the sample view changes
+- **AND** no gesture reaches the draft or applies a wheel, grants access or edits observations
+- **AND** changing tabs works with reduced motion and keyboard input
+- **WHEN** the visitor closes the dialog with Escape or Close
+- **THEN** focus returns to the gallery trigger and the original tasting, view and camera remain unchanged
+
+#### Scenario: Sample isolation and recovery
+- **WHEN** a visitor opens the same preview and locale after editing a draft or viewing another tasting
+- **THEN** the same example appears without personal labels or requests for current, pending, saved, shared or previous tasting data
+- **WHEN** the sample or renderer fails
+- **THEN** a localized unavailable message replaces the failed view
+- **AND** All wheels and Close still work without any fallback to personal data
