@@ -12,11 +12,11 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import czech_contract
+import invitation_admin_contract
+import membership_contract
 import password_contract
 import profile_contract
 import retirement
-import invitation_admin_contract
-import membership_contract
 import terms_contract
 import v1_contract
 import v2_contract

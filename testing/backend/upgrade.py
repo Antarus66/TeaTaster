@@ -564,7 +564,7 @@ def check_room_profiles(timeline, state):
 
 
 def check_account_membership(inventory, storage, report, rollback):
-    """Check new membership records before comparing the legacy inventory."""
+    """Check membership before comparing the legacy inventory."""
     rows = inventory["rows"]
     models = inventory["models"]
     names = (

@@ -1,4 +1,4 @@
-"""Check that invitation review extends the existing issuance contract."""
+"""Check invitation review extends the issuance contract."""
 
 import json
 from copy import deepcopy
