@@ -19,7 +19,21 @@ class ConcurrentGrantTests(TransactionTestCase):
             Identity.objects.create(user=User.objects.create_user(name))
             for name in ("alice", "bob")
         ]
-        plans = list(SubscriptionPlan.objects.filter(key__in=["lover", "master"]))
+        plans = [
+            SubscriptionPlan.objects.update_or_create(
+                key=key,
+                defaults={
+                    "name": name,
+                    "priority": priority,
+                    "benefits": ["premium_wheels"],
+                    "is_active": True,
+                },
+            )[0]
+            for key, name, priority in (
+                ("lover", "Tea Lover", 10),
+                ("master", "Tea Master", 20),
+            )
+        ]
         barrier = Barrier(2)
         operation = uuid4()
         moment = timezone.now()

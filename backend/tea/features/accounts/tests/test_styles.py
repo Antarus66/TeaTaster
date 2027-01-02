@@ -12,6 +12,7 @@ from django.test import TestCase, TransactionTestCase
 from django.test.utils import CaptureQueriesContext
 
 from tea.features.accounts.models import Identity
+from tea.features.memberships.models import SubscriptionPlan
 from tea.features.memberships.queries import has_benefit
 from tea.features.memberships.services import set_premium_styles
 
@@ -68,6 +69,21 @@ class StyleTests(TestCase):
 
 
 class ConcurrentStylesTests(TransactionTestCase):
+    def setUp(self):
+        SubscriptionPlan.objects.update_or_create(
+            key="lover",
+            defaults={
+                "name": "Tea Lover",
+                "priority": 10,
+                "benefits": ["premium_wheels"],
+                "is_active": True,
+            },
+        )
+        SubscriptionPlan.objects.update_or_create(
+            key="free",
+            defaults={"name": "Free", "priority": 0, "benefits": [], "is_active": True},
+        )
+
     def test_serial_grants(self):
         identity = Identity.objects.create(user=User.objects.create_user("taster"))
         start = Barrier(2, timeout=10)
