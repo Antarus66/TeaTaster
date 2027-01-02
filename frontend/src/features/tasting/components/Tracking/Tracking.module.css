@@ -39,3 +39,8 @@
     min-height: 38px;
   }
 }
+
+.divider {
+  align-self: stretch;
+  margin-block-start: var(--tt-space-8);
+}

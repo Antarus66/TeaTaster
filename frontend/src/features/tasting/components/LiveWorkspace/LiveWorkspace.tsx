@@ -57,6 +57,12 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
   const guest = !!draft && !owner;
   const { area, dimensions } = useWorkspaceSize();
   const panes = useWorkspacePanes(draft, initialDetails, remember);
+  const [strengthByDraft, setStrengthByDraft] = useState<{ id: string; enabled: boolean }>();
+  const strength =
+    strengthByDraft && strengthByDraft.id === draft?.id ? strengthByDraft.enabled : true;
+  const toggleStrength = () => {
+    if (draft) setStrengthByDraft({ id: draft.id, enabled: !strength });
+  };
   const [selection, setTea] = useState<{ id: string; name: string; facts?: string }>();
 
   const phone = dimensions.width > 0 && dimensions.width <= 570;
@@ -85,7 +91,15 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
 
   const tracking = draft && !draft.pending && (
     <ScrollToolbar ref={trackingRef}>
-      <Tracking key={draft.id} phone={phone} draft={draft} onAssign={startAssignment} />
+      <Tracking
+        key={draft.id}
+        phone={phone}
+        divided={dimensions.wide && !!owner}
+        draft={draft}
+        onAssign={startAssignment}
+        strength={strength}
+        onStrength={toggleStrength}
+      />
     </ScrollToolbar>
   );
 
@@ -141,10 +155,29 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
       compact={phone}
       toolbar={!dimensions.wide && tracking}
     >
+      {!strength && draft && !draft.pending && (
+        <Text
+          tone="caption"
+          style={{ display: 'block', marginBlock: 'var(--tt-space-8)', textAlign: 'center' }}
+        >
+          {t(
+            destination === 'list' || destination === 'fan'
+              ? 'familyBrowser.hold'
+              : 'ui.intensityHint',
+          )}
+        </Text>
+      )}
       {destination === 'list' && !draft?.pending && <ShinoShelf />}
       {!phone && !noticeInDetails && notice}
       {destination === 'list' && tree && draft && !draft.pending && (
-        <LiveWheel draft={draft} size="browser" tree={tree} picks={picks} group={group} />
+        <LiveWheel
+          draft={draft}
+          size="browser"
+          tree={tree}
+          picks={picks}
+          group={group}
+          strength={strength}
+        />
       )}
       {draft && !draft.pending && (
         <AromaList
@@ -171,7 +204,14 @@ export function LiveWorkspace(props: LiveWorkspaceProps) {
         {detailsPanel}
         <div className={`circle ${workspaceStyles.circle}`} ref={ref}>
           {editable && size > 0 && tree && draft && (
-            <LiveWheel draft={draft} size={size} tree={tree} picks={picks} group={group} />
+            <LiveWheel
+              draft={draft}
+              size={size}
+              tree={tree}
+              picks={picks}
+              group={group}
+              strength={strength}
+            />
           )}
         </div>
         {phone && notice ? (
