@@ -69,6 +69,48 @@ Date.now = () => 1000000;
 
 
 class ViewerTests(unittest.TestCase):
+    def test_maintenance_documents(self):
+        self.assertLessEqual(len(policy.viewer_code("www.teawheel.com")), 10240)
+        headers = {"accept": {"value": "text/html,application/xhtml+xml"},
+                   "sec-fetch-dest": {"value": "document"}}
+        retry = {"retry": {"value": "1"}}
+        for locale, lang, label in (("uk-UA", "uk", "Спробувати ще раз"),
+                                    ("cs", "cs", "Zkusit znovu"),
+                                    ("fr", "en", "Try again")):
+            headers["accept-language"] = {"value": locale}
+            result = evaluate(CLOSED, method="GET", path="/", extra_headers=headers)
+            self.assertEqual(result["statusCode"], 503)
+            self.assertEqual(result["headers"], {
+                "content-type": {"value": "text/html; charset=utf-8"},
+                "cache-control": {"value": "private, no-store"},
+                "referrer-policy": {"value": "no-referrer"},
+                "x-robots-tag": {"value": "noindex"},
+            })
+            body = result["body"]
+            for expected in (f'lang="{lang}"', label, "<svg", "10 ", '<form action="/">'):
+                self.assertIn(expected, body)
+            for forbidden in ("private", "var(--", "<script", "src=", "{waiting}", DEPLOYMENT):
+                self.assertNotIn(forbidden, body)
+        state = dict(CLOSED, mode="test", testerDigest="b" * 64, expires=1100)
+        args = dict(method="GET", path="/", extra_headers=headers, query=retry)
+        self.assertIn("still in progress", evaluate(state, **args)["body"])
+        self.assertEqual(evaluate(dict(CLOSED, mode="open"), **args)["uri"], "/")
+        for invalid in (None, dict(state, expires=999), dict(state, testerDigest="bad"),
+                        dict(CLOSED, mode="other"), dict(CLOSED, deployment="bad")):
+            self.assertNotIn("body", evaluate(invalid, **args))
+
+    def test_maintenance_preserves_empty_denials(self):
+        html = {"accept": {"value": "text/html"}}
+        for path in ("/api/v2/session/", "/admin/", "/staff-access/begin", "/healthz",
+                     "/_next/data", "/logo.svg"):
+            self.assertNotIn("body", evaluate(CLOSED, method="GET", path=path, extra_headers=html))
+        for method, headers in (("HEAD", html), ("POST", html), ("GET", {}),
+                                ("GET", {"accept": {"value": "application/json"}}),
+                                ("GET", {**html, "sec-fetch-dest": {"value": "empty"}})):
+            result = evaluate(CLOSED, method=method, path="/", extra_headers=headers)
+            self.assertEqual(result["statusCode"], 503)
+            self.assertNotIn("body", result)
+
     def test_interrupted_public_smoke_expires_without_controller_cleanup(self):
         state = dict(CLOSED, mode="opening")
         for expires in (None, 1000, 1121, "1100"):
