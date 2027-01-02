@@ -154,7 +154,7 @@ export function InvitationPage() {
   return (
     <main className={styles.page}>
       <Head>
-        <meta name="referrer" content="no-referrer" />
+        <meta name="referrer" content="same-origin" />
       </Head>
       {phase === 'loading' && (
         <Panel>
