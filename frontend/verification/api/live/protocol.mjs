@@ -33,6 +33,7 @@ export function checkResponse(expected, response) {
         (expected.path.includes('{key}') || expected.method === 'POST')) ||
       (expected.path.includes('/admin/memberships/grants/') && expected.method !== 'GET') ||
       expected.path.includes('/admin/memberships/grants/{grant_id}/'));
+
   if (membershipTag) {
     assert.match(headers.get('etag'), /^"[\x21\x23-\x7e\x80-\xff]+"$/);
   } else if (

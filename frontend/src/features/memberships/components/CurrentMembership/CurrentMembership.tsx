@@ -37,6 +37,7 @@ export function CurrentMembership({
     const timer = window.setTimeout(
       () => {
         setNow(Date.now());
+
         if (delay + 100 <= maximumDelay) {
           refreshedEnd.current = end;
           refresh();
