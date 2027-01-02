@@ -3,11 +3,9 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import type { Aroma } from '@/shared/models/wheel';
-
 import { IntensitySlider } from '@/design-system/molecules/selections/IntensitySlider/IntensitySlider';
-import type { Intensity, IntensityHandle, SliderPosition } from '@/design-system/contracts';
+import type { Intensity, IntensityHandle } from '@/design-system/contracts';
 import { intensityLabel, strengthLabels } from '@/design-system/labels/intensity';
-
 import styles from '@/design-system/organisms/AromaCircle/AromaCircle.module.css';
 
 export type Editor = {
@@ -15,82 +13,69 @@ export type Editor = {
   change: (id: string, value?: Intensity) => void;
 };
 
-const longPressMs = 350;
-const cancelPressDistance = 10;
-const dismissSliderDistance = 16;
-
-const keyboardStrength: Record<string, Intensity | undefined> = {
-  '1': 1,
-  '2': 2,
-  '3': 3,
-  '4': 4,
-  '5': 5,
-};
-
-type Anchor = { node: Aroma; x: number; y: number; preview?: SliderPosition };
-
-type Press = {
-  pointer: number;
-  root: HTMLDivElement;
+type Anchor = {
+  node: Aroma;
+  opener: SVGElement | HTMLElement;
+  wheel: SVGSVGElement | null;
   x: number;
   y: number;
-  timer: number;
-  open: boolean;
 };
-
 const strengthTarget = '[data-ring="outer"], [data-strength-id]';
 
 function outerLeaf(target: Element, outer: Aroma[]) {
-  const data = target.closest<SVGElement | HTMLElement>(strengthTarget)?.dataset;
-  const id = data?.strengthId ?? data?.id;
-  return id && outer.find((node) => node.id === id);
+  const opener = target.closest<SVGElement | HTMLElement>(strengthTarget);
+  const id = opener?.dataset.strengthId ?? opener?.dataset.id;
+  const node = id && outer.find((choice) => choice.id === id);
+  return node && opener ? { node, opener } : undefined;
 }
 
-function useSliderDismissal(
-  enabled: boolean,
-  popup: React.RefObject<HTMLDivElement | null>,
-  close: () => void,
-  release: () => void,
+export function useIntensity(
+  outer: Aroma[],
+  editor?: Editor,
+  placement: 'body' | 'dialog' = 'body',
+  size?: number,
 ) {
-  const dismissal = useRef<PointerEvent | null>(null);
-
-  useEffect(() => {
-    if (!enabled) return;
-
-    function outside(e: PointerEvent) {
-      dismissal.current = null;
-
-      if (popup.current && e.target instanceof Node && !popup.current.contains(e.target)) {
-        dismissal.current = e;
-        close();
-      }
-    }
-
-    function key(e: KeyboardEvent) {
-      if (e.key === 'Escape') close();
-    }
-
-    document.addEventListener('pointerdown', outside, true);
-    document.addEventListener('keydown', key);
-    window.addEventListener('resize', close);
-    window.visualViewport?.addEventListener('resize', close);
-    window.addEventListener('blur', close);
-
-    return () => {
-      release();
-      document.removeEventListener('pointerdown', outside, true);
-      document.removeEventListener('keydown', key);
-      window.removeEventListener('resize', close);
-      window.visualViewport?.removeEventListener('resize', close);
-      window.removeEventListener('blur', close);
-    };
-  }, [enabled, popup, close, release]);
-
-  return dismissal;
-}
-
-function useSliderPosition(anchor?: Anchor) {
+  const { t, i18n } = useTranslation();
+  const [anchor, show] = useState<Anchor>();
+  const [message, announce] = useState('');
   const popup = useRef<HTMLDivElement>(null);
+  const slider = useRef<IntensityHandle>(null);
+  const sliderFocused = useRef(false);
+  const [previousSize, setPreviousSize] = useState(size);
+  const [restore, setRestore] = useState<Anchor>();
+
+  const close = useCallback((restoreFocus = false) => {
+    show((current) => {
+      if (restoreFocus) current?.opener.focus({ preventScroll: true });
+
+      return undefined;
+    });
+  }, []);
+
+  if (previousSize !== size) {
+    setPreviousSize(size);
+    setRestore(anchor);
+
+    if (anchor) show(undefined);
+  }
+
+  useLayoutEffect(() => {
+    if (!restore || !sliderFocused.current) return;
+
+    if (restore.opener.isConnected) restore.opener.focus({ preventScroll: true });
+
+    if (document.activeElement !== restore.opener && restore.wheel?.isConnected) {
+      const choices = restore.wheel.querySelectorAll<SVGElement>('[role=button]');
+      const replacement = Array.from(choices).find(
+        (choice) =>
+          choice.dataset.id === restore.node.id ||
+          choice.dataset.category === restore.node.parent.id,
+      );
+      (replacement ?? restore.wheel).focus({ preventScroll: true });
+    }
+
+    sliderFocused.current = false;
+  }, [restore]);
 
   useLayoutEffect(() => {
     const panel = popup.current;
@@ -102,193 +87,113 @@ function useSliderPosition(anchor?: Anchor) {
     panel.style.left = clamp(anchor.x - width / 2, window.innerWidth - width) + 'px';
     const y = anchor.y >= height + 22 ? anchor.y - height - 14 : anchor.y + 14;
     panel.style.top = clamp(y, window.innerHeight - height) + 'px';
+    slider.current?.focus();
+    sliderFocused.current = !!popup.current?.contains(document.activeElement);
   }, [anchor]);
 
-  return popup;
-}
+  useEffect(() => {
+    if (!anchor) return;
 
-export function useIntensity(
-  outer: Aroma[],
-  editor?: Editor,
-  placement: 'body' | 'dialog' = 'body',
-) {
-  const { t, i18n } = useTranslation();
-  const [anchor, show] = useState<Anchor>();
-  const [message, announce] = useState('');
-  const press = useRef<Press | undefined>(undefined);
-  const popup = useSliderPosition(anchor);
-  const slider = useRef<IntensityHandle>(null);
-  const suppress = useRef(false);
-  const opener = useRef<SVGElement | HTMLElement | null>(null);
-
-  const release = useCallback(() => {
-    const current = press.current;
-
-    if (!current) return;
-
-    press.current = undefined;
-    window.clearTimeout(current.timer);
-
-    if (current.root.hasPointerCapture(current.pointer)) {
-      current.root.releasePointerCapture(current.pointer);
+    function outside(event: PointerEvent) {
+      if (event.target instanceof Node && !popup.current?.contains(event.target)) {
+        sliderFocused.current = false;
+        close();
+      }
     }
-  }, []);
-
-  const close = useCallback(() => {
-    release();
-    show(undefined);
-
-    if (popup.current?.contains(document.activeElement)) {
-      opener.current?.focus({ preventScroll: true });
+    function key(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        close(true);
+      }
     }
-  }, [release, popup]);
-
-  const enabled = !!editor;
-
-  const dismissal = useSliderDismissal(enabled, popup, close, release);
+    function focus(event: FocusEvent) {
+      sliderFocused.current =
+        event.target instanceof Node && !!popup.current?.contains(event.target);
+    }
+    const resize = () => close(sliderFocused.current);
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', key, true);
+    document.addEventListener('focusin', focus, true);
+    window.addEventListener('resize', resize);
+    window.visualViewport?.addEventListener('resize', resize);
+    window.addEventListener('blur', resize);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', key, true);
+      document.removeEventListener('focusin', focus, true);
+      window.removeEventListener('resize', resize);
+      window.visualViewport?.removeEventListener('resize', resize);
+      window.removeEventListener('blur', resize);
+    };
+  }, [anchor, close]);
 
   function commit(node: Aroma, value?: Intensity) {
     editor?.change(node.id, value);
     const aroma = node.label(i18n.language);
     const strength = intensityLabel(t, value);
     announce(strength ? aroma + ' · ' + strength.label : t('ui.intensityReset', { aroma }));
-    close();
+    close(true);
+  }
+
+  function open(target: Element, x?: number, y?: number) {
+    const choice = outerLeaf(target, outer);
+
+    if (!choice) return;
+
+    const bounds = choice.opener.getBoundingClientRect();
+    show({
+      ...choice,
+      wheel: choice.opener instanceof SVGElement ? choice.opener.ownerSVGElement : null,
+      x: x || bounds.left + bounds.width / 2,
+      y: y || bounds.top + bounds.height / 2,
+    });
   }
 
   const handlers: React.HTMLAttributes<HTMLDivElement> = {
-    onPointerDownCapture(e) {
-      if (e.target instanceof Node && popup.current?.contains(e.target)) return;
+    onClick(event) {
+      if (!(event.target instanceof Element) || popup.current?.contains(event.target)) return;
 
-      if (dismissal.current === e.nativeEvent) {
-        suppress.current = true;
+      if (!outerLeaf(event.target, outer)) return;
+
+      event.stopPropagation();
+      open(event.target, event.clientX, event.clientY);
+    },
+    onKeyDown(event) {
+      if (!(event.target instanceof Element) || popup.current?.contains(event.target)) return;
+
+      const choice = outerLeaf(event.target, outer);
+
+      if (!choice) return;
+
+      if ((event.key === 'Enter' || event.key === ' ') && choice.opener instanceof SVGElement) {
+        event.stopPropagation();
+        open(event.target);
         return;
       }
 
-      if (!e.isPrimary || e.button !== 0) {
-        close();
-        return;
-      }
-
-      suppress.current = false;
-      release();
-      const { clientX: x, clientY: y, pointerId, currentTarget: root } = e;
-      const hit = document.elementFromPoint(x, y);
-
-      if (!hit || !root.contains(hit)) return;
-
-      const node = outerLeaf(hit, outer);
-
-      if (!node) return;
-
-      opener.current = hit.closest(strengthTarget);
-      const timer = window.setTimeout(() => {
-        const current = press.current;
-
-        if (!current || !root.isConnected) return;
-
-        current.open = true;
-        suppress.current = true;
-        root.setPointerCapture(pointerId);
-        show({ node, x, y });
-      }, longPressMs);
-      press.current = { pointer: pointerId, root, x, y, timer, open: false };
-    },
-
-    onPointerMove(e) {
-      const current = press.current;
-
-      if (!current || current.pointer !== e.pointerId) return;
-
-      if (!current.open) {
-        if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > cancelPressDistance) {
-          release();
-        }
-
-        return;
-      }
-
-      const preview = slider.current?.at(e.clientX, e.clientY);
-      show((a) => (a && a.preview !== preview ? { ...a, preview } : a));
-    },
-
-    onPointerLeave() {
-      if (!press.current?.open) release();
-    },
-
-    onPointerUp(e) {
-      const current = press.current;
-
-      if (!current || current.pointer !== e.pointerId) return;
-
-      release();
-
-      if (!current.open || !anchor) return;
-
-      const n = slider.current?.at(e.clientX, e.clientY);
-
-      if (n !== undefined) {
-        commit(anchor.node, n || undefined);
-      } else if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > dismissSliderDistance) {
-        close();
-      } else {
-        show({ ...anchor, preview: undefined });
-        slider.current?.focus();
-      }
-    },
-
-    onPointerCancel: close,
-
-    onContextMenu(e) {
-      if (press.current || anchor) e.preventDefault();
-    },
-
-    onMouseDownCapture(e) {
-      // The compatibility mouse press after touchend would steal focus from the range.
       if (
-        suppress.current &&
-        popup.current &&
-        e.target instanceof Node &&
-        !popup.current.contains(e.target)
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.repeat ||
+        !/^[0-5]$/.test(event.key)
       ) {
-        e.preventDefault();
-      }
-    },
-
-    onClickCapture(e) {
-      if (suppress.current && e.detail) {
-        suppress.current = false;
-        e.stopPropagation();
-      }
-    },
-
-    onKeyDownCapture(e) {
-      // Escape dismisses the inner slider before the surrounding dialog.
-      if (placement === 'dialog' && anchor && e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        close();
         return;
       }
 
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || !/^[0-5]$/.test(e.key)) {
-        return;
-      }
-
-      if (!(e.target instanceof Element) || !e.currentTarget.contains(e.target)) return;
-
-      const node = outerLeaf(e.target, outer);
-
-      if (!node) return;
-
-      e.preventDefault();
-      // Zero clears the recorded strength.
-      commit(node, keyboardStrength[e.key]);
+      event.preventDefault();
+      event.stopPropagation();
+      const value = Number(event.key);
+      commit(choice.node, value ? (value as Intensity) : undefined);
     },
   };
 
   const commitIntensity = (value: Intensity | undefined) => {
     if (anchor) commit(anchor.node, value);
   };
+  const cancel = () => close(true);
 
   const control = anchor && editor && (
     <div className={styles.popup} ref={popup} data-intensity-popup="">
@@ -297,9 +202,8 @@ export function useIntensity(
         label={t('ui.intensityFor', { aroma: anchor.node.label(i18n.language) })}
         labels={strengthLabels(t)}
         value={editor.values?.[anchor.node.id]}
-        preview={anchor.preview}
         onChange={commitIntensity}
-        onCancel={close}
+        onCancel={cancel}
       />
     </div>
   );

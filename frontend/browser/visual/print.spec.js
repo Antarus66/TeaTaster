@@ -261,6 +261,11 @@ test('wheel choices still respond without the paper tile', async ({ page }) => {
   await expectWheelPaper(svg);
   await lemon.press('Enter');
   await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('slider').press('Escape');
   await lemon.press('Space');
+  await expect(page.getByRole('slider')).toBeVisible();
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('slider').press('Escape');
+  await page.getByRole('button', { name: 'Remove Lemon', exact: true }).click();
   await expect(lemon).toHaveAttribute('aria-pressed', 'false');
 });

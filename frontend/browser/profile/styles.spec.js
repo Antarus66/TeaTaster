@@ -473,8 +473,16 @@ test.describe('Shino on a phone', () => {
     const note = page.locator('[data-list-note]').filter({ hasText: 'Lemon' });
     await note.tap();
     await expect(note).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', { name: 'Remove Lemon', exact: true })).toBeVisible();
+    const slider = page.getByRole('slider');
+    const remove = page.getByRole('button', { name: 'Remove Lemon', exact: true });
+    await expect(slider).toBeVisible();
+    await expect(remove).toBeVisible();
+    await slider.press('Escape');
     await note.tap();
+    await expect(slider).toBeVisible();
+    await expect(note).toHaveAttribute('aria-pressed', 'true');
+    await slider.press('Escape');
+    await remove.tap();
     await expect(note).toHaveAttribute('aria-pressed', 'false');
   });
 });

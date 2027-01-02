@@ -73,7 +73,8 @@ class Compatibility(unittest.TestCase):
 class Replacement(unittest.TestCase):
     def setUp(self):
         self.api = Mock()
-        self.check = Mock()
+        self.fenced = Mock()
+        self.locked = Mock()
         self.sleep = self.enterContext(patch.object(service.time, "sleep"))
         self.registry = []
         self.api.get_container_images.return_value = dict(containerImages=self.registry)
@@ -156,7 +157,8 @@ class Replacement(unittest.TestCase):
         service.check_mail(self.api, "tea", previous, activation, values)
         target = dict(configuration=activation["target"])
         current = service.replace(
-            self.api, "tea", previous, self.registration, "3" * 64, self.check,
+            self.api, "tea", previous, self.registration, "3" * 64,
+            fenced=self.fenced, locked=self.locked,
             mail=(activation, values, target),
         )
         self.assertEqual(current["password_mode"], "account-mail")
@@ -165,7 +167,8 @@ class Replacement(unittest.TestCase):
             state="DEPLOYING", nextDeployment=dict(spec, version=10, state="ACTIVATING")
         )
         restored = service.replace(
-            self.api, "tea", current, previous, previous["deployment"], self.check,
+            self.api, "tea", current, previous, previous["deployment"],
+            fenced=self.fenced, locked=self.locked,
             mail=(activation, None, previous),
         )
         self.assertEqual(restored, dict(previous, version=10))
@@ -192,8 +195,51 @@ class Replacement(unittest.TestCase):
 
     def replace(self):
         return service.replace(
-            self.api, "tea", self.previous, self.registration, "3" * 64, self.check
+            self.api, "tea", self.previous, self.registration, "3" * 64,
+            fenced=self.fenced, locked=self.locked,
         )
+
+    def test_only_two_full_checks_for_each_replacement_and_rollback(self):
+        trace = []
+        self.fenced.side_effect = lambda: trace.append("verify")
+        self.locked.side_effect = lambda: trace.append("lock")
+
+        def submit(serviceName, **spec):
+            trace.append("submit")
+            version = self.row["currentDeployment"]["version"] + 1
+            self.row.update(
+                state="DEPLOYING",
+                nextDeployment=dict(spec, version=version, state="ACTIVATING"),
+            )
+            if polls == 0:
+                self.activate(0)
+
+        def wait(seconds):
+            self.assertEqual(seconds, 10)
+            trace.append("wait")
+            if trace.count("wait") == polls:
+                self.activate(seconds)
+
+        self.create.side_effect = submit
+        self.sleep.side_effect = wait
+        current = self.previous
+        for polls in (0, 1, 21):
+            for target, key in (
+                (self.registration, "3" * 64),
+                (self.previous, self.previous["deployment"]),
+            ):
+                with self.subTest(polls=polls, deployment=key):
+                    trace.clear()
+                    current = service.replace(
+                        self.api, "tea", current, target, key,
+                        fenced=self.fenced, locked=self.locked,
+                    )
+                    self.assertEqual(current["images"], target["images"])
+                    self.assertEqual(current["configuration"], self.previous["configuration"])
+                    self.assertEqual(
+                        trace,
+                        ["verify", "submit"] + ["lock", "wait"] * polls + ["lock", "verify"],
+                    )
 
     def test_submit_once_preserving_all_settings_and_return_only_identity(self):
         expected = deepcopy(self.live)
@@ -228,7 +274,8 @@ class Replacement(unittest.TestCase):
         self.assertNotIn("private-credential", str(actual))
         self.assertNotIn("2" * 64, str(actual))
         self.create.assert_called_once()
-        self.assertGreaterEqual(self.check.call_count, 3)
+        self.assertEqual(self.fenced.call_count, 2)
+        self.assertEqual(self.locked.call_count, 2)
 
     def test_preflight_drift_blocks_submission(self):
         for obj, key, value in (
@@ -257,15 +304,29 @@ class Replacement(unittest.TestCase):
             self.replace()
         self.create.assert_not_called()
 
-    def test_gate_lost_before_and_during_replacement(self):
-        self.check.side_effect = [ValueError(), None, ValueError()]
+    def test_gate_lost_before_submission_or_after_activation(self):
+        self.fenced.side_effect = [ValueError(), None, ValueError()]
         with self.assertRaises(ValueError):
             self.replace()
         self.create.assert_not_called()
         with self.assertRaisesRegex(ValueError, "Reconcile"):
             self.replace()
         self.create.assert_called_once()
-        self.sleep.assert_not_called()
+        self.sleep.assert_called_once_with(10)
+
+    def test_lost_authority_or_interruption_stops_wait(self):
+        for error in (ValueError, KeyboardInterrupt):
+            with self.subTest(error=error):
+                self.locked.side_effect = error
+                with self.assertRaises(error):
+                    self.replace()
+                self.create.assert_called_once()
+                self.sleep.assert_not_called()
+                self.fenced.assert_called_once()
+                self.create.reset_mock()
+                self.fenced.reset_mock()
+                self.row.pop("nextDeployment")
+                self.row["state"] = "RUNNING"
 
     def test_lost_response_is_not_retried_or_logged(self):
         self.create.side_effect = RuntimeError("private-credential")
@@ -306,3 +367,4 @@ class Replacement(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Reconcile"):
             self.replace()
         self.create.assert_called_once()
+        self.fenced.assert_called_once()

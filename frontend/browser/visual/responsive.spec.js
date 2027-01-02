@@ -603,6 +603,7 @@ test.describe('phone interaction', () => {
     await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
     await expect(citrus.locator('circle')).toHaveCount(1);
     await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('slider').press('Escape');
     await page.getByText('Track infusions').tap();
     const matrix = page.getByRole('dialog');
     await expect(matrix.getByRole('columnheader')).toHaveCount(7);

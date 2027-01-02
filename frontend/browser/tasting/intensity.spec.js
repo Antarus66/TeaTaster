@@ -24,107 +24,88 @@ async function coordinates(page) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-test('holding for a preview never rates a plain pick or adds an unpicked leaf', async ({
+test('a pick opens intensity, preserves an unset value and can be rated or removed', async ({
   page,
 }) => {
   await page.goto('/new-degustation');
   await expect(leaf(page)).toBeVisible();
   const slider = page.getByRole('slider');
-  const hold = async () => {
-    const { x, y } = await coordinates(page);
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await expect(slider).toBeVisible();
-    await page.mouse.up();
-  };
-  await hold();
-  await expect(slider).toHaveValue('4');
-  await page.keyboard.press('Escape');
-  await expect(leaf(page)).toHaveAttribute('aria-pressed', 'false');
-  const { x, y } = await coordinates(page);
-  await hold();
-  await page.mouse.click(x, y);
-  await expect(slider).toHaveCount(0);
-  await expect(leaf(page)).toHaveAttribute('aria-pressed', 'false');
-  await page.mouse.click(x, y);
   const plain = page.getByRole('button', { name: 'Remove Lemon', exact: true });
+  const point = await coordinates(page);
+
+  await page.mouse.click(point.x, point.y);
   await expect(plain).toBeVisible();
-  await expect(slider).toHaveCount(0);
-  await hold();
-  await page.setViewportSize({ width: 1024, height: 690 });
-  await expect(slider).toHaveCount(0);
-  await expect(plain).toBeVisible();
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(leaf(page)).toBeVisible();
-  await hold();
+  await expect(slider).toBeFocused();
   await expect(slider).toHaveValue('4');
   await expect(marker(page)).toHaveCount(0);
+  await expect(page.getByText('Hold an aroma on the wheel to set its intensity.')).toHaveCount(0);
+
   await slider.press('ArrowLeft');
   await expect(slider).toHaveAttribute('aria-valuetext', '3 · Distinct note');
   await slider.press('Escape');
+  await expect(slider).toHaveCount(0);
+  await expect(leaf(page)).toBeFocused();
   await expect(plain).toBeVisible();
-  await page.reload();
-  await expect(plain).toBeVisible();
-  await hold();
+  await expect(marker(page)).toHaveCount(0);
+
+  await leaf(page).press('Enter');
+  await expect(slider).toHaveValue('4');
   await slider.press('Enter');
   await expect(marker(page)).toHaveText('4');
-  await hold();
+  await leaf(page).press('Space');
+  await expect(slider).toHaveValue('4');
   await slider.press('Home');
   await slider.press('Enter');
   await expect(plain).toBeVisible();
+  await expect(marker(page)).toHaveCount(0);
   await page.reload();
   await expect(plain).toBeVisible();
-  await leaf(page).press('Space');
+  await plain.click();
   await expect(plain).toHaveCount(0);
+});
+
+test('changing infusion closes an open editor and retains the original pick', async ({ page }) => {
+  await page.goto('/new-degustation');
+  const tracking = page.getByLabel('Track infusions');
+  await tracking.click();
+  await expect(tracking).toBeChecked();
+  await leaf(page).press('Enter');
+  const slider = page.getByRole('slider');
+  await expect(slider).toBeVisible();
+  const number = page.getByLabel('Infusion number');
+  await number.fill('2');
+  await number.press('Enter');
+  await expect(slider).toHaveCount(0);
+  await expect(number).toHaveValue('2');
+  await expect(marker(page)).toHaveCount(0);
+  await number.fill('1');
+  await number.press('Enter');
+  await expect(leaf(page)).toHaveAttribute('aria-pressed', 'true');
 });
 
 test.describe('phone intensity', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('one continuous gesture selects the original leaf, marker taps and cancelled gestures are inert', async ({
-    page,
-    context,
-  }) => {
+  test('tapping an aroma opens its slider and the chip removes the pick', async ({ page }) => {
     await wheelDefault(page, 'minimal');
     await page.goto('/new-degustation');
     await page.locator('[data-tier=group][aria-label=Citrus]').tap();
     await expect(leaf(page)).toBeVisible();
-    const c = await context.newCDPSession(page);
-    const touch = (type, pos) =>
-      c.send('Input.dispatchTouchEvent', { type, touchPoints: pos ? [pos] : [] });
+    await leaf(page).tap();
     const slider = page.getByRole('slider');
-    await touch('touchStart', await coordinates(page));
-    await expect(slider).toBeVisible();
-    await touch('touchEnd');
     await expect(slider).toBeFocused();
-    await page.keyboard.press('Escape');
+    await expect(leaf(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(marker(page)).toHaveCount(0);
+    await slider.press('End');
+    await slider.press('Enter');
+    await expect(marker(page)).toHaveText('5');
+    await leaf(page).tap();
+    await expect(slider).toHaveValue('5');
+    await slider.press('Escape');
     await expect(leaf(page)).toBeFocused();
+    await expect(marker(page)).toHaveText('5');
+    await page.getByRole('button', { name: /Remove Lemon · Intensity 5/ }).tap();
     await expect(leaf(page)).toHaveAttribute('aria-pressed', 'false');
-    await expect(marker(page)).toHaveCount(0);
-    const hold = async () => {
-      await touch('touchStart', await coordinates(page));
-      await expect(slider).toBeVisible();
-      const b = await slider.boundingBox();
-      await touch('touchMove', { x: b.x + b.width - 34, y: b.y + b.height / 2 });
-      await expect(slider).toHaveValue('5');
-    };
-    await hold();
-    await touch('touchCancel');
-    await expect(slider).toHaveCount(0);
-    await expect(marker(page)).toHaveCount(0);
-    await hold();
-    await touch('touchEnd');
-    await expect(marker(page)).toHaveText('5');
-    await marker(page).tap();
-    await expect(page.getByRole('button', { name: /Remove Lemon · Intensity 5/ })).toBeVisible();
-    await touch('touchStart', await coordinates(page));
-    await expect(slider).toBeVisible();
-    await touch('touchMove', { x: 3, y: 3 });
-    await touch('touchEnd');
-    await expect(slider).toHaveCount(0);
-    await expect(marker(page)).toHaveText('5');
-    const { x, y } = await coordinates(page);
-    await page.touchscreen.tap(x, y);
     await expect(marker(page)).toHaveCount(0);
   });
 });
