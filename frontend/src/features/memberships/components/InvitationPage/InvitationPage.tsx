@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, MembershipInvitation, Panel, Text } from '@/design-system';
-import { useSession } from '@/features/account';
+import { useAccount, useSession } from '@/features/account';
 import { Failure } from '@/shared/http';
 import {
   acceptInvitation,
@@ -23,6 +23,8 @@ export function InvitationPage() {
   const locale = i18n.language === 'ua' || i18n.language === 'cs' ? i18n.language : 'en';
   const text = messages[locale];
   const { user, failed: sessionFailed, login, refresh } = useSession();
+  const account = useAccount(user || undefined);
+  const accountName = user?.name || account?.account?.data.email || (user ? user.id : undefined);
   const token = useRef<string | undefined>(undefined);
   const acceptedOwner = useRef<string | undefined>(undefined);
   const owner = user?.id;
@@ -174,7 +176,7 @@ export function InvitationPage() {
           <MembershipInvitation
             copy={{ ...text, duration }}
             plan={preview.plan}
-            name={user?.name}
+            name={accountName}
             phase={phase}
             code={code}
             busy={busy}

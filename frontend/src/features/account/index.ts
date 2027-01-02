@@ -15,3 +15,4 @@ export { termsForSave } from '@/features/account/models/termsForSave';
 export { useSessionState } from '@/features/account/hooks/useSessionState';
 export { useSessionExit } from '@/features/account/hooks/session/useSessionExit';
 export { PasswordAccess } from '@/features/account/components/PasswordAccess/PasswordAccess';
+export { useAccount } from '@/features/account/hooks/useAccount';

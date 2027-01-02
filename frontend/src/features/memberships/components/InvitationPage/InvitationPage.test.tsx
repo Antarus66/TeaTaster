@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import '@/shared/i18n';
 import { SessionContext } from '@/features/account';
 import { InvitationPage } from '@/features/memberships/components/InvitationPage/InvitationPage';
+import { readAccount } from '@/features/account/services/account';
 import {
   acceptInvitation,
   inspectInvitation,
@@ -10,6 +11,7 @@ import {
   resumeInvitation,
 } from '@/features/memberships/services/invitation';
 
+vi.mock('@/features/account/services/account', () => ({ readAccount: vi.fn() }));
 vi.mock('@/features/memberships/services/invitation', () => ({
   inspectInvitation: vi.fn(),
   resumeInvitation: vi.fn(),
@@ -36,6 +38,9 @@ function context(account: typeof user | null) {
     </SessionContext.Provider>
   );
 }
+beforeEach(() => {
+  vi.mocked(readAccount).mockRejectedValue(new Error('Unavailable'));
+});
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
@@ -78,4 +83,24 @@ test('a previous account cannot receive a late proof response', async () => {
   view.rerender(context({ ...user, id: '2063c1a8-a2b7-4ee2-8c94-71fadb8e3441', name: 'Olena' }));
   pending.resolve({});
   await waitFor(() => expect(screen.queryByLabelText('Verification code')).toBeNull());
+});
+
+test('shows the verified account email when the account has no display name', async () => {
+  history.replaceState(null, '', '/membership/invitation#secret-token');
+  vi.mocked(inspectInvitation).mockResolvedValue(preview);
+  vi.mocked(resumeInvitation).mockResolvedValue({ data: preview });
+  vi.mocked(readAccount).mockResolvedValue({
+    data: {
+      id: user.id,
+      name: null,
+      email: 'reader@example.test',
+      method: 'password',
+      receipt: null,
+      protected: false,
+    },
+    _links: { self: { href: '/api/v2/account/' } },
+    _actions: {},
+  });
+  render(context({ ...user, name: '' }));
+  await screen.findByText('Accept for reader@example.test');
 });
