@@ -1,0 +1,144 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tt-space-12);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.heading {
+  text-align: center;
+  color: var(--tt-color-muted);
+  font: var(--tt-type-body) / var(--tt-line-height-body) var(--tt-font-body);
+}
+
+.heading h2 {
+  color: var(--tt-color-ink);
+  text-wrap: balance;
+}
+
+.heading:focus-visible {
+  outline: 2px solid var(--tt-color-focus);
+  outline-offset: var(--tt-space-4);
+}
+
+.board {
+  width: min(100cqw + 2 * var(--tt-space-16), 100cqh - 86px);
+  position: relative;
+  aspect-ratio: 1;
+  flex: none;
+}
+
+.board[data-root='true'] {
+  width: calc(100cqw + 2 * var(--tt-space-16));
+  height: min((100cqw + 2 * var(--tt-space-16)) * 708 / 490, 100cqh - 58px);
+}
+
+.wheel {
+  width: 100%;
+  display: block;
+  fill: var(--tt-color-ink);
+  font-family: var(--tt-font-wheel);
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board[data-root='true'] .wheel {
+  height: 100%;
+  touch-action: pinch-zoom;
+  cursor: grab;
+}
+
+.board .back {
+  position: absolute;
+  inset: 36.5%;
+  min-width: var(--tt-size-target);
+  min-height: var(--tt-size-target);
+  border-radius: var(--tt-radius-round);
+  border: 1px solid var(--tt-color-control-line);
+  background: color-mix(in srgb, var(--tt-color-panel) 86%, transparent);
+  font: var(--tt-weight-strong) var(--tt-type-lead) var(--tt-font-body);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  min-height: var(--tt-space-16);
+  gap: var(--tt-space-8);
+  text-align: center;
+}
+
+.controls span {
+  font: var(--tt-type-panel) / var(--tt-line-height-body) var(--tt-font-heading);
+}
+
+.controls p {
+  width: 100%;
+}
+
+.controls button {
+  min-height: var(--tt-size-target);
+  min-width: var(--tt-size-target);
+  border: 1px solid var(--tt-color-control-line);
+  border-radius: var(--tt-radius-round);
+  color: var(--tt-color-green);
+  font-size: var(--tt-type-empty);
+}
+
+.unfold {
+  transform-origin: 0 0;
+  animation: open 370ms cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+}
+
+.unfold > g > path:first-child {
+  transform-origin: 0 0;
+  animation: spread 370ms cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+}
+
+@keyframes open {
+  from {
+    transform: rotate(var(--fold-angle));
+    opacity: 0;
+  }
+}
+
+@keyframes spread {
+  from {
+    transform: scaleX(var(--fold-width));
+  }
+}
+
+/* Let the first set of petals follow the pivot from the cropped rim. */
+.fromEdge {
+  animation: center-wheel 370ms cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+}
+
+@keyframes center-wheel {
+  from {
+    transform: translateX(-430px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fromEdge,
+  .unfold,
+  .unfold > g > path:first-child {
+    animation: none;
+  }
+}
+
+@media (min-width: 560px) and (max-height: 540px) {
+  .controls {
+    grid-column: 2;
+  }
+
+  .board[data-root='true'] {
+    width: 100cqw;
+  }
+}
