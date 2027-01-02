@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import i18n from '@/shared/i18n';
@@ -53,6 +53,65 @@ it('inspects without recording and routes each pick or strength gesture once', a
   expect(orchard.getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(fruit);
   expect(view.container.querySelector('[data-family-browser]')).toBeNull();
+});
+
+it('toggles on a short activation and opens strength on hold', async () => {
+  await i18n.changeLanguage('en');
+  const pick = vi.fn();
+  const change = vi.fn();
+  const view = render(
+    <AppearanceContext.Provider value={{ style: 'minimalist', face: 'flowing' }}>
+      <FlowingProvider width={358}>
+        <AromaCircle width={358} aromaTree={flowingTree} face="flowing" />
+        <FamilyBrowser
+          tree={flowingTree}
+          selected={[]}
+          onPick={pick}
+          intensity={{ change, mode: 'on-hold' }}
+        />
+      </FlowingProvider>
+    </AppearanceContext.Provider>,
+  );
+  fireEvent.click(view.getByRole('button', { name: 'Bright fruit' }));
+  fireEvent.click(view.getByRole('button', { name: 'Garden fruit' }));
+  const pear = view.getByRole('button', { name: 'Pear' });
+  fireEvent.click(pear);
+  expect(pick).toHaveBeenCalledOnce();
+  expect(view.queryByRole('slider')).toBeNull();
+
+  vi.useFakeTimers();
+  Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => pear });
+  fireEvent.pointerDown(pear, { isPrimary: true, button: 0, pointerId: 1 });
+  act(() => vi.advanceTimersByTime(350));
+  expect(view.getByRole('slider')).toBeTruthy();
+  fireEvent.pointerUp(pear, { pointerId: 1 });
+  fireEvent.click(pear, { detail: 1 });
+  expect(pick).toHaveBeenCalledOnce();
+  fireEvent.keyDown(view.getByRole('slider'), { key: '3' });
+  expect(change).toHaveBeenCalledWith('pear', 3);
+
+  fireEvent.pointerDown(pear, { isPrimary: true, button: 0, pointerId: 2 });
+  act(() => vi.advanceTimersByTime(350));
+  const range = view.getByRole('slider');
+  const rail = range.parentElement!.querySelector('[aria-hidden] > div')!.parentElement!;
+  const bounds = {
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: 100,
+    bottom: 20,
+    width: 100,
+    height: 20,
+    toJSON: () => ({}),
+  };
+  vi.spyOn(range, 'getBoundingClientRect').mockReturnValue(bounds);
+  vi.spyOn(rail, 'getBoundingClientRect').mockReturnValue(bounds);
+  fireEvent.pointerMove(pear, { pointerId: 2, clientX: 60, clientY: 10 });
+  fireEvent.pointerUp(pear, { pointerId: 2, clientX: 60, clientY: 10 });
+  expect(change).toHaveBeenLastCalledWith('pear', 3);
+  Reflect.deleteProperty(document, 'elementFromPoint');
+  vi.useRealTimers();
 });
 
 it.each(['en', 'ua', 'cs'])('provides all 128 read-only aromas in %s', async (language) => {

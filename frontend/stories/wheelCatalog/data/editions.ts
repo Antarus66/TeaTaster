@@ -227,6 +227,7 @@ const examples = {
         'Tea Journal I': 'pages-prototypes-design-system--a',
         'Tea Journal II': 'pages-prototypes-tea-journal--tasting',
         'Intensity on every pick': 'pages-live-tasting--intensity-on-pick',
+        'Track strength': 'pages-live-tasting--track-strength',
       },
       profile: { 'Tea Journal': 'pages-prototypes-tea-journal--profile' },
     },

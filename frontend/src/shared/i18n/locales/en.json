@@ -171,6 +171,7 @@
     "unavailable": "The profile could not be displayed. You can still inspect the table or return to the full wheel."
   },
   "ui": {
+    "trackStrength": "Track strength",
     "intensityHint": "Hold an aroma on the wheel to set its intensity.",
     "intensityFor": "Intensity · {{aroma}}",
     "intensityValue": "Intensity {{value}} of 5 · {{phrase}}",

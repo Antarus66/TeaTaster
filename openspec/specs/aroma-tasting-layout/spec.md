@@ -208,7 +208,9 @@ The live member form SHALL group tea, rating and notes above the wide layout's i
 #### Scenario: Desktop entry
 - **WHEN** a member uses a fine pointer at 1440 × 900
 - **THEN** New tea shares the Tea label row, the full-width select and numeric fields have 28 px faces with 12 px text, rating stars sit beside their label and resizable Notes starts at 48 px
-- **AND** 8 px form gaps separate fields, a rule separates Notes from tracking, and the brewing heading reflects the current infusion when tracked
+- **AND** 8 px form gaps separate fields
+- **AND** a rule separates Notes from tracking and a second rule separates tracking from Brewing
+- **AND** the brewing heading reflects the current infusion when tracked
 - **AND** temperature, water, tea weight and duration appear in that order with right-aligned underlined values, 6 px row gaps and a reachable Save footer
 
 #### Scenario: Touch and translation
@@ -222,7 +224,7 @@ The live member form SHALL group tea, rating and notes above the wide layout's i
 
 #### Scenario: Balanced divider in wide member details
 - **WHEN** a member uses a viewport at least 1121 CSS pixels wide and 781 CSS pixels high
-- **THEN** the horizontal rule between Notes and Track infusions has 18 CSS pixels of space above and below it, measured between the Notes field and the tracking label row
+- **THEN** the Notes rule has 18 CSS pixels of space above and below it, measured between Notes and the Track strength row
 - **AND** the Save tasting footer has no top divider, retains its button and draft guidance, and stays anchored when the content fits
 
 #### Scenario: Short wide member details
@@ -232,9 +234,28 @@ The live member form SHALL group tea, rating and notes above the wide layout's i
 
 ### Requirement: Optional intensity on the live aroma wheel
 
-In editable Full wheel, guests and members SHALL open the compact intensity slider with one activation of any eligible aroma. Each pick SHALL support an optional intensity for its current infusion or untracked session. The tea rating SHALL remain independent.
+Editable Full wheel SHALL show a localized Track strength checkbox above Track infusions for guests and members. The checkbox SHALL control how eligible aromas open the intensity slider. Each pick SHALL support an optional intensity for its current infusion or untracked session. The tea rating SHALL remain independent.
+
+#### Scenario: Default and placement
+- **WHEN** a guest or member opens an editable draft
+- **THEN** Track strength starts checked
+- **AND** the same control appears above Track infusions on desktop and before the infusion shortcuts on phone
+- **AND** the checkbox has a localized accessible name and visible focus
+- **WHEN** a member uses the wide Details layout
+- **THEN** Track strength appears directly above Track infusions between the Notes and Brewing rules
+- **WHEN** the taster opens the full infusion controls on phone
+- **THEN** Track strength remains above Track infusions
+
+#### Scenario: Switch activation mode
+- **WHEN** the taster switches Track strength
+- **THEN** the app closes any open slider
+- **AND** the current group, picks, strengths and Track infusions state keep their values
+- **AND** the setting stays in effect across views, wheel editions and infusions in the open draft
+- **WHEN** the taster reloads the app or opens another draft
+- **THEN** Track strength starts checked again
 
 #### Scenario: Ordinary selection stays fast
+- **GIVEN** Track strength has a check mark
 - **WHEN** a taster clicks, taps, presses Enter or presses Space on an eligible aroma in Full wheel
 - **THEN** the aroma joins the current selection immediately if absent
 - **AND** one slider opens near that aroma and receives focus
@@ -242,6 +263,7 @@ In editable Full wheel, guests and members SHALL open the compact intensity slid
 - **AND** Selections omits the hold instruction
 
 #### Scenario: Reopen a pick
+- **GIVEN** Track strength has a check mark
 - **WHEN** a taster activates an aroma that is already selected in the current group
 - **THEN** the slider opens with its recorded intensity or the preview at level 4
 - **AND** the pick stays selected
@@ -253,12 +275,33 @@ In editable Full wheel, guests and members SHALL open the compact intensity slid
 - **THEN** that level appears in the chip of the active occurrence and the slider closes
 
 #### Scenario: Choose after releasing the hold
+- **GIVEN** Track strength has a check mark
 - **WHEN** the taster holds the primary pointer on an eligible aroma and releases in place
 - **THEN** the release activates that aroma once and the slider opens
 - **AND** the slider uses the same value as for an ordinary tap
 
+#### Scenario: Toggle picks with Track strength clear
+- **GIVEN** the taster clears Track strength
+- **WHEN** the taster clicks, taps, presses Enter or presses Space on an eligible aroma
+- **THEN** the aroma toggles in the active group and the slider stays closed
+- **AND** Selections shows a localized hold hint above the list of picks
+- **AND** scrolling the list keeps the hint visible
+- **WHEN** the taster checks Track strength again
+- **THEN** the hold hint disappears and one activation opens the slider again
+
+#### Scenario: Open on a long press with Track strength clear
+- **GIVEN** Track strength is clear
+- **WHEN** the taster holds the primary pointer on an eligible aroma for 350 milliseconds
+- **THEN** one slider opens near that aroma and receives focus
+- **AND** the slider shows the recorded intensity or previews level 4
+- **AND** the current pick stays as it was until the taster commits a level
+- **WHEN** the taster releases the pointer on the aroma without choosing a level
+- **THEN** the slider stays open and the release does not toggle the pick
+- **WHEN** the taster selects a level from 1 through 5
+- **THEN** the app selects the aroma if necessary and records the level for the active group
+
 #### Scenario: Reset using zero
-- **WHEN** the taster confirms level 0
+- **WHEN** the taster selects level 0
 - **THEN** that occurrence stays selected and its chip shows no intensity
 - **AND** strengths in other infusions retain their values
 
@@ -277,7 +320,8 @@ In editable Full wheel, guests and members SHALL open the compact intensity slid
 #### Scenario: Cancel safely
 - **WHEN** the taster presses Escape, presses outside the slider or cancels a slider drag
 - **THEN** the slider closes and the picks retain their last committed intensities
-- **AND** a pick just added by activation stays selected
+- **AND** a pick just added with Track strength checked stays selected
+- **AND** canceling a long press editor with Track strength clear leaves the pick as it was
 - **AND** Escape returns focus to the aroma
 - **WHEN** the taster switches infusion, draft or view, or the pending state or viewport differs with the slider open
 - **THEN** the slider closes and each occurrence keeps its last committed intensity
@@ -288,7 +332,7 @@ In editable Full wheel, guests and members SHALL open the compact intensity slid
 - **WHEN** a viewer uses the guest home wheel, a wheel locked for pending save or a saved or public wheel
 - **THEN** the editor stays unavailable
 - **WHEN** the editor opens near an edge at 1440 × 900, 390 × 844 or 320 × 568
-- **THEN** the editor fits the viewport in English and Ukrainian
+- **THEN** the editor fits the viewport in English, Ukrainian and Czech
 - **AND** the wheel stays in place and supports native zoom without document scrolling
 
 ### Requirement: Guest tasting Details sign-in footer

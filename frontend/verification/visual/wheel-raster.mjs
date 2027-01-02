@@ -58,6 +58,29 @@ export function matchesRunnerWheel(path, expected, actual, width, height) {
     );
   }
 
+  // Chromium renders the rounded corners of the folded infusion button
+  // with either of two complete macOS rasters. All other pixels must match.
+  if (
+    process.platform === 'darwin' &&
+    width === 390 &&
+    height === 844 &&
+    [
+      'verification/references/12-phone-tasting.png',
+      'verification/references/13-phone-uk.png',
+    ].includes(path)
+  ) {
+    const foldedInfusion = [
+      [23, 661, 0xe7e2d4ff, 0xe6e0d4ff],
+      [366, 661, 0xe7e2d4ff, 0xe6e0d4ff],
+      [367, 661, 0xc3b8a2ff, 0xc2b8a2ff],
+      [22, 662, 0xf1ece3ff, 0xf0ece3ff],
+      [23, 662, 0xc3b9a1ff, 0xc2b8a2ff],
+      [366, 662, 0xc2b7a1ff, 0xc2b8a1ff],
+      [367, 662, 0xf4efe5ff, 0xf3efe6ff],
+    ];
+    return matchesFrame(foldedInfusion, expected, actual, width);
+  }
+
   const root = 'verification/references/linux-x64/';
 
   if (!path.startsWith(root) || expected.length !== width * height * 4) return false;

@@ -403,6 +403,8 @@ test('tracked workspace, validation, hidden groups and keyboard recovery', async
   await page.getByRole('button', { name: 'Rating 4' }).press('Space');
   await page.getByLabel('Notes').fill('Light floral start, sweet finish.');
   await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Track strength')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByLabel('Track infusions')).toBeFocused();
   await page.getByLabel('Infusion number').press('Enter');
   await expect(page.locator('#tea-error')).toHaveCount(0);
@@ -618,10 +620,12 @@ test.describe('phone interaction', () => {
     await expect(matrix.getByRole('button', { name: 'Confirm' })).toBeInViewport();
     await fit(page, 320, 568, true);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(page.locator('.details input[type=checkbox]')).toHaveCount(1);
+    await expect(page.locator('.details').getByLabel('Track strength')).toBeChecked();
+    await expect(page.locator('.details').getByLabel('Track infusions')).not.toBeChecked();
     await expect(page.getByLabel('Lemon 20', { exact: true })).toBeChecked();
     await page.setViewportSize({ width: 320, height: 568 });
-    await expect(page.locator('.picks input[type=checkbox]')).toHaveCount(1);
+    await expect(page.locator('.picks').getByLabel('Track strength')).toBeChecked();
+    await expect(page.locator('.picks').getByLabel('Track infusions')).not.toBeChecked();
     await page.getByText('Confirm', { exact: true }).tap();
     await page.locator('.tray .disclose').tap();
     await page.getByLabel('Remove Lemon · Infusion 20', { exact: true }).tap();

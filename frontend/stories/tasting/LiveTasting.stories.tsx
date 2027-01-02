@@ -166,6 +166,41 @@ export const IntensityOnPick: Story = {
     exerciseIntensity(canvasElement, keyboard),
 };
 
+export const TrackStrength: Story = {
+  name: 'Track strength',
+  args: { draft: intensityOnPickDraft },
+  globals: { viewport: { value: 'desktop' }, locale: 'en' },
+  play: async ({ canvasElement, userEvent }) => {
+    const canvas = within(canvasElement);
+    const strength = await canvas.findByRole('checkbox', { name: 'Track strength' });
+    const infusions = canvas.getByRole('checkbox', { name: 'Track infusions' });
+    await expect(strength).toBeChecked();
+    await expect(infusions).toBeChecked();
+    const follows = strength.compareDocumentPosition(infusions) & Node.DOCUMENT_POSITION_FOLLOWING;
+    await expect(follows).toBeTruthy();
+    await userEvent.click(strength);
+    await expect(strength).not.toBeChecked();
+    await expect(
+      canvas.getByText('Hold an aroma on the wheel to set its intensity.'),
+    ).toBeVisible();
+  },
+};
+
+export const TrackStrengthPhone: Story = {
+  name: 'Track strength · Ukrainian phone',
+  args: { draft: intensityOnPickDraft },
+  globals: { ...phone, locale: 'ua' },
+  play: async ({ canvasElement, userEvent }) => {
+    const canvas = within(canvasElement);
+    const strength = await canvas.findByRole('checkbox', { name: 'Відстежувати інтенсивність' });
+    await expect(strength).toBeChecked();
+    await userEvent.click(strength);
+    await expect(
+      canvas.getByText('Утримуйте аромат на колі, щоб задати інтенсивність.'),
+    ).toBeVisible();
+  },
+};
+
 export const IntensityOnPickPhone: Story = {
   name: 'Intensity on every pick · Ukrainian phone',
   args: { draft: intensityOnPickDraft },
