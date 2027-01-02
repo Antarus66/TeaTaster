@@ -28,6 +28,11 @@ from tea.features.memberships.models import (
 
 class InvitationTests(TransactionTestCase):
     def setUp(self):
+        patcher = patch(
+            "tea.features.memberships.invitations.needs_acceptance", return_value=False
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.admin = Identity.objects.create(
             user=User.objects.create_superuser("admin")
         )

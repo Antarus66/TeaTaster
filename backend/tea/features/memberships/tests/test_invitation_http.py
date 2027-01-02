@@ -30,6 +30,11 @@ class InvitationHttpTests(TransactionTestCase):
         self.patcher = patch("config.views.needs_acceptance", return_value=False)
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
+        self.terms_patcher = patch(
+            "tea.features.memberships.invitations.needs_acceptance", return_value=False
+        )
+        self.terms_patcher.start()
+        self.addCleanup(self.terms_patcher.stop)
         self.origin = patch.dict(
             "os.environ", {"PUBLIC_ORIGIN": "https://www.teawheel.com"}
         )
@@ -56,6 +61,16 @@ class InvitationHttpTests(TransactionTestCase):
         token = sent.call_args.args[0].link.split("#")[1]
         return response.json()["id"], token, data
 
+    def prepare(self, token):
+        self.client.logout()
+        with patch("rest_framework.authentication.SessionAuthentication.enforce_csrf"):
+            response = self.post(
+                "/api/v2/membership-invitations/inspect/", {"token": token}
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(token, str(dict(self.client.session)))
+        self.client.force_login(self.user)
+
     def test_guest_inspection_needs_csrf_and_hides_recipient(self):
         _, token, _ = self.issue()
         self.client.logout()
@@ -80,18 +95,17 @@ class InvitationHttpTests(TransactionTestCase):
 
     def test_proof_confirmation_and_replay(self):
         _, token, _ = self.issue()
-        self.client.force_login(self.user)
+        self.prepare(token)
         with patch(
             "tea.features.memberships.invitations.send_invitation_proof"
         ) as sent:
             response = self.post(
                 "/api/v2/membership-invitations/proof/",
-                {"token": token, "locale": "en"},
+                {"locale": "en"},
             )
         self.assertEqual(response.status_code, 200)
         code = sent.call_args.args[1]
         body = {
-            "token": token,
             "identity": str(self.identity.pk),
             "code": code,
             "confirm": True,
@@ -135,7 +149,7 @@ class InvitationHttpTests(TransactionTestCase):
         with patch("config.views.needs_acceptance", return_value=True):
             response = self.post(
                 "/api/v2/membership-invitations/proof/",
-                {"token": token, "locale": "en"},
+                {"locale": "en"},
             )
         self.assertEqual(response.status_code, 403)
 
@@ -164,3 +178,32 @@ class InvitationHttpTests(TransactionTestCase):
         )
         self.assertEqual(safe_return("//evil.test/"), "/")
         self.assertEqual(safe_return("/membership/invitation#secret"), "/")
+
+    def test_terms_are_checked_again_after_owner_lock(self):
+        _, token, _ = self.issue()
+        self.prepare(token)
+        with patch(
+            "tea.features.memberships.invitations.needs_acceptance", return_value=True
+        ):
+            response = self.post(
+                "/api/v2/membership-invitations/proof/", {"locale": "en"}
+            )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(
+            MembershipGrant.objects.filter(identity=self.identity).exists()
+        )
+
+    def test_rotated_invitation_invalidates_saved_session(self):
+        invite_id, token, _ = self.issue()
+        self.prepare(token)
+        other_client = Client()
+        other_client.force_login(self.admin)
+        with patch("tea.features.memberships.invitations.send_invitation"):
+            response = other_client.post(
+                f"/api/v2/admin/memberships/invitations/{invite_id}/resend/",
+                json.dumps({"locale": "en"}),
+                content_type="application/json",
+            )
+        self.assertEqual(response.status_code, 200)
+        response = self.post("/api/v2/membership-invitations/proof/", {"locale": "en"})
+        self.assertEqual(response.status_code, 404)

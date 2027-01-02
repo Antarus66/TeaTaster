@@ -135,6 +135,13 @@ _ERRORS = (
 )
 
 
+def _pending_invitation(request):
+    value = request.session.get("membership_invitation")
+    if not isinstance(value, str) or len(value) != 64:
+        raise NotFound
+    return value
+
+
 class InvitationBase(V2APIView):
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
@@ -240,6 +247,7 @@ class InvitationInspectView(InvitationBase):
             invite = inspect_invitation(data["token"])
         except _ERRORS as error:
             _mail_problem(error)
+        request.session["membership_invitation"] = invite.token_hash
         return _response(
             request,
             InvitationPreviewSerializer,
@@ -266,7 +274,7 @@ class InvitationProofView(InvitationBase):
         data = _data(request, InvitationProofInput)
         try:
             send_proof(
-                token=data["token"],
+                token_digest=_pending_invitation(request),
                 identity=request.user.identity,
                 session_key=request.session.session_key,
                 locale=data["locale"],
@@ -293,7 +301,7 @@ class InvitationAcceptView(InvitationBase):
             raise PermissionDenied
         try:
             grant, created = accept_invitation(
-                token=data["token"],
+                token_digest=_pending_invitation(request),
                 identity=request.user.identity,
                 session_key=request.session.session_key,
                 code=data.get("code"),

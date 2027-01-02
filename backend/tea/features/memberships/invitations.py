@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
 from tea.features.accounts.models import Identity
+from tea.features.accounts.terms.queries import needs_acceptance, receipts_for
 
 from .mail import InvitationMail, send_invitation, send_invitation_proof
 from .models import (
@@ -196,17 +197,19 @@ def inspect_invitation(token):
     return invitation
 
 
-def send_proof(*, token, identity, session_key, locale="en"):
+def send_proof(*, token=None, token_digest=None, identity, session_key, locale="en"):
     if transaction.get_connection().in_atomic_block:
         raise RuntimeError("Proof delivery requires an outermost transaction")
     session_hash = _hash_session(session_key)
     code = f"{secrets.randbelow(1000000):06d}"
     with transaction.atomic():
         _lock_identity(identity)
+        if needs_acceptance(receipts_for(identity.user).first()):
+            raise PermissionDenied
         invitation = (
             MembershipInvitation.objects.select_for_update(of=("self",))
             .select_related("plan")
-            .filter(token_hash=_hash_token(token))
+            .filter(token_hash=token_digest or _hash_token(token))
             .first()
         )
         now = timezone.now()
@@ -249,16 +252,20 @@ def _add_months(value, months):
     )
 
 
-def accept_invitation(*, token, identity, session_key, code=None):
+def accept_invitation(
+    *, token=None, token_digest=None, identity, session_key, code=None
+):
     if transaction.get_connection().in_atomic_block:
         raise RuntimeError("Acceptance requires an outermost transaction")
     session_hash = _hash_session(session_key)
     with transaction.atomic():
         _lock_identity(identity)
+        if needs_acceptance(receipts_for(identity.user).first()):
+            raise PermissionDenied
         invitation = (
             MembershipInvitation.objects.select_for_update(of=("self",))
             .select_related("plan", "grant")
-            .filter(token_hash=_hash_token(token))
+            .filter(token_hash=token_digest or _hash_token(token))
             .first()
         )
         if not invitation:

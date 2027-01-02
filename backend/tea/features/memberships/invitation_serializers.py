@@ -23,11 +23,11 @@ class InvitationTokenInput(StrictFieldsMixin, serializers.Serializer):
     token = serializers.CharField(min_length=30, max_length=128, trim_whitespace=False)
 
 
-class InvitationProofInput(InvitationTokenInput):
+class InvitationProofInput(StrictFieldsMixin, serializers.Serializer):
     locale = serializers.ChoiceField(choices=["en", "ua", "cs"])
 
 
-class InvitationAcceptInput(InvitationTokenInput):
+class InvitationAcceptInput(StrictFieldsMixin, serializers.Serializer):
     identity = serializers.UUIDField()
     code = serializers.RegexField(r"^\d{6}$", required=False)
     confirm = serializers.BooleanField()
