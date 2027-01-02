@@ -33,15 +33,19 @@ export function CurrentMembership({
       return;
     }
 
+    const maximumDelay = 2147483647;
     const timer = window.setTimeout(
       () => {
         setNow(Date.now());
-        refresh();
+        if (delay + 100 <= maximumDelay) {
+          refreshedEnd.current = end;
+          refresh();
+        }
       },
-      Math.min(delay + 100, 2147483647),
+      Math.min(delay + 100, maximumDelay),
     );
     return () => window.clearTimeout(timer);
-  }, [end, refresh]);
+  }, [end, now, refresh]);
 
   if (expired) return <Alert role="status">{t('membership.unavailable')}</Alert>;
 
