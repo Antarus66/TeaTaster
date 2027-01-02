@@ -4,6 +4,10 @@ import django.db.models.deletion
 from django.db import migrations, models
 
 
+def refuse_reverse(apps, schema_editor):
+    raise RuntimeError("Restore matched backup or use forward recovery.")
+
+
 class Migration(migrations.Migration):
     dependencies = [
         ("tea", "0036_alter_subscriptionplan_benefits"),
@@ -45,4 +49,5 @@ class Migration(migrations.Migration):
                 ),
             ],
         ),
+        migrations.RunPython(migrations.RunPython.noop, refuse_reverse),
     ]

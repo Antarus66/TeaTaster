@@ -9,7 +9,7 @@ LAUNCH = ("tea", "0016_terms_receipt")
 MERGED = ("tea", "0017_merge_styles_and_terms")
 CATALOG = ("tea", "0018_wheel_catalog")
 DROP = ("tea", "0032_remove_obsolete_teawheel")
-LATEST = ("tea", "0036_alter_subscriptionplan_benefits")
+LATEST = ("tea", "0037_invitationproof")
 SQUASH = ("tea", "0018_squashed_0031_wheel_catalog")
 DISMISSALS = ("tea", "0020_termsnoticedismissal")
 MOUNTAINS = ("tea", "0021_cloudy_mountains")
@@ -145,4 +145,20 @@ def check_history(start):
         )
     else:
         assert not terms.exists() and not events.exists()
-    print("Verified", start[1], "through", DROP[1])
+    executor.migrate([LATEST])
+    executor = MigrationExecutor(connection)
+    models = executor.loader.project_state([LATEST]).apps
+    upgraded = models.get_model("tea", "Identity").objects.get(user_id=user.pk)
+    assert upgraded.pk == identity.pk
+    grants = list(
+        models.get_model("tea", "MembershipGrant")
+        .objects.filter(identity_id=identity.pk)
+        .values("plan__key", "ends_at", "revoked_at")
+    )
+    if start == STYLES:
+        assert grants == [{"plan__key": "lover", "ends_at": None, "revoked_at": None}]
+    else:
+        assert grants == []
+    plans = models.get_model("tea", "SubscriptionPlan").objects
+    assert set(plans.values_list("key", flat=True)) == {"free", "lover", "master"}
+    print("Verified", start[1], "through", LATEST[1])
