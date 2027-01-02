@@ -47,7 +47,7 @@ def contract(revision):
         raise ValueError("Missing API input digest")
     # Update together with reviewed changes to the final, flag-off coverage.mjs
     # plan and live/retired.mjs denials (15 paths x 2 spellings x 7 methods).
-    return dict(source=source.hexdigest(), input=match[1], cases=530, retired=210)
+    return dict(source=source.hexdigest(), input=match[1], cases=693, retired=210)
 
 
 def register(github, lightsail, revision, service):
