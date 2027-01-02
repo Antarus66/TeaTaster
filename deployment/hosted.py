@@ -293,7 +293,6 @@ class Update:
             locked()
             self.gate.verify("closed", source, etag)
 
-        fenced()
         if stage == "replace":
             print("Replace the images on the existing service.", flush=True)
             mail = (
@@ -302,7 +301,8 @@ class Update:
                 else None
             )
             live = replace(
-                self.lightsail, SERVICE, previous, registration, key, fenced, mail=mail
+                self.lightsail, SERVICE, previous, registration, key,
+                fenced=fenced, locked=locked, mail=mail,
             )
             require(live == candidate)
             self.store.write(self.prefix + "private", dict(live=live))
@@ -311,6 +311,7 @@ class Update:
         if stage == "restore":
             current = self.current()
             if current == previous:
+                fenced()
                 print("The previous version remains active.")
                 return
             require(current == candidate)
@@ -320,13 +321,15 @@ class Update:
                 candidate,
                 previous,
                 previous["deployment"],
-                fenced,
+                fenced=fenced,
+                locked=locked,
                 mail=(activation, None, previous) if activation else None,
             )
             require(restored == dict(previous, version=candidate["version"] + 1))
             print("Restored the previous images. Public access remains closed.")
             return
 
+        fenced()
         if restoring:
             live = self.current()
             require(

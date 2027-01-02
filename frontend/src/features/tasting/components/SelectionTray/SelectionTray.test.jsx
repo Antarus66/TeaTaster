@@ -83,9 +83,9 @@ test('inspect inactive picks without activating or clearing the current prompt',
   expect(screen.getByText(/Tap a flavor/)).toBeTruthy();
 });
 
-test('Flowing hues explains both inspection and intensity without requiring a radial target', () => {
+test('Flowing hues explains inspection without the hold hint', () => {
   const rows = [{ number: 1, items: [], current: true, temporary: true }];
   render(<SelectionTray onCurrent={vi.fn()} grouped rows={rows} remove={vi.fn()} />);
   expect(screen.getByText('Open a family and choose an aroma.')).toBeTruthy();
-  expect(screen.getByText('Hold an aroma to set its intensity.')).toBeTruthy();
+  expect(screen.queryByText('Hold an aroma to set its intensity.')).toBeNull();
 });

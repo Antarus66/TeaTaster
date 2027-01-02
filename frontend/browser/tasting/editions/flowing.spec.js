@@ -57,6 +57,11 @@ test('Flowing hues preview and inspection preserve only the chosen aromas across
   await expect(page.locator('.tray [data-intensity]')).toHaveCount(0);
   await expect(page.getByLabel('Remove Lemon', { exact: true })).toHaveCount(1);
   await lemon.press('Space');
+  const slider = page.getByRole('slider');
+  await expect(slider).toBeVisible();
+  await expect(lemon).toHaveAttribute('aria-pressed', 'true');
+  await slider.press('Escape');
+  await page.getByLabel('Remove Lemon', { exact: true }).click();
   await expect(lemon).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.tray button')).toHaveCount(0);
   expect(

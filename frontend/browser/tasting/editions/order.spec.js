@@ -197,10 +197,12 @@ test('two picker groups persist across drag, touch, conflicting edits and indepe
         'true',
       );
       await gallery.locator('[data-style=ripple]').click();
-      await expect(gallery.locator('[data-sample]').first()).toHaveAttribute(
-        'data-sample',
-        'ripple-pools',
+      await expect(gallery.getByRole('heading', { name: 'Ripple pools' })).toBeVisible();
+      await expect(gallery.getByRole('tab', { name: 'Full wheel', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
       );
+      await expect(gallery.locator('[data-sample]')).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();
       await expect(page.locator('[data-ready="2d"]')).toBeVisible();

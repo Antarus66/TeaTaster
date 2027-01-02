@@ -1,6 +1,6 @@
 # Local verification · 23 December 2026
 
-The verification copy used the working changes on top of `c5fe95a`, including existing deployment settings. It excluded an unrelated, in-progress tab hover prototype. The disposable Compose stack used PostgreSQL, the local Nginx gateway and mock OAuth. No staging, production data or real provider was used. Deployment tasks [5.3 and 5.4](../../harden-production-deployment/tasks.md#5-combined-verification-and-staging-sign-off) remain pending. Public rollout remains blocked.
+The verification copy used the working changes on top of `c5fe95a`, including existing deployment settings. It excluded an unrelated, in-progress tab hover prototype. The disposable Compose stack used PostgreSQL, the local Nginx gateway and mock OAuth. No staging, production data or real provider was used. Deployment tasks [5.3 and 5.4](../2027-01-01-harden-production-deployment/tasks.md#5-combined-verification-and-staging-sign-off) remain pending. Public rollout remains blocked.
 
 ## Evidence
 

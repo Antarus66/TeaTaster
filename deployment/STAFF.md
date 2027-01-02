@@ -9,8 +9,8 @@ This package supplies a same-origin [challenge broker](staff/broker.py),
 a private issuer, a verifier and an emergency revoker for **one enrolled
 operator with one current session**. The protected browser client, resource
 installation and edge binding are separate integration steps.
-Keep [hardening 5.4](../openspec/changes/harden-production-deployment/tasks.md)
-open until the operator verifies the whole path on closed production.
+Record staff access evidence in the [readiness plan](../openspec/changes/verify-public-launch-readiness/tasks.md).
+Keep the candidate check pending until the operator checks the path on closed production.
 
 ## Protected setup
 

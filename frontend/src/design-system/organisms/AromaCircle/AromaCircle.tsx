@@ -65,7 +65,7 @@ export default function AromaCircle(props: Props) {
   const inert = !!(props.locked || (projection && !props.pickProjected) || props.miniature);
   const dialog = destination === 'dialog';
   const ink = useInkGroup(aromaTree, dialog);
-  const editor = useIntensity(outer, dialog ? undefined : intensity);
+  const editor = useIntensity(outer, dialog ? undefined : intensity, 'body', width);
   const [hint, setHint] = useState<{ node: Aroma; x: number; y: number }>();
 
   function showHint(node: Aroma, el: SVGGElement) {

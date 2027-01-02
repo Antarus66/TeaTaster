@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, ChipList, FlavorChip, InfusionGroup, ScrollTray, Text } from '@/design-system';
+import { Button, ChipList, FlavorChip, InfusionGroup, ScrollTray } from '@/design-system';
 import { intensityLabel } from '@/design-system/labels/intensity';
 import type { GroupDisclosure, visibleGroups } from '@/features/tasting/models/infusions/groups';
 
@@ -87,12 +87,6 @@ export function SelectionTray({
       aria-label={t('ui.selections')}
     >
       {selections}
-      <Text
-        tone="caption"
-        style={{ display: 'block', marginBlock: 'var(--tt-space-8)', textAlign: 'center' }}
-      >
-        {t(grouped ? 'familyBrowser.hold' : 'ui.intensityHint')}
-      </Text>
     </ScrollTray>
   );
 }

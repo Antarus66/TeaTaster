@@ -231,54 +231,65 @@ The live member form SHALL group tea, rating and notes above the wide layout's i
 - **AND** the member can reach all measurements and Save without moving the wheel
 
 ### Requirement: Optional intensity on the live aroma wheel
-Guests and members SHALL be able to set intensity directly on an outer aroma in an editable tasting. A single ordinary activation SHALL remain an immediate selection toggle. Choosing strength SHALL be optional for every aroma and SHALL leave the tea rating independent.
+
+In editable Full wheel, guests and members SHALL open the compact intensity slider with one activation of any eligible aroma. Each pick SHALL support an optional intensity for its current infusion or untracked session. The tea rating SHALL remain independent.
 
 #### Scenario: Ordinary selection stays fast
-- **WHEN** a taster taps, clicks, presses Enter or presses Space on an unselected aroma
-- **THEN** the aroma is selected immediately with no slider, prompt, default strength, extra mode or additional step to save
-- **AND** one short localized hint in Selections explains holding an aroma to set intensity
-- **WHEN** a taster activates a selected aroma normally
-- **THEN** only that occurrence is removed, even if it had an intensity
+- **WHEN** a taster clicks, taps, presses Enter or presses Space on an eligible aroma in Full wheel
+- **THEN** the aroma joins the current selection immediately if absent
+- **AND** one slider opens near that aroma and receives focus
+- **AND** an unset intensity previews level 4 while the chip stays plain
+- **AND** Selections omits the hold instruction
+
+#### Scenario: Reopen a pick
+- **WHEN** a taster activates an aroma that is already selected in the current group
+- **THEN** the slider opens with its recorded intensity or the preview at level 4
+- **AND** the pick stays selected
+- **WHEN** the taster activates another eligible aroma while the slider is open
+- **THEN** the same activation selects that aroma if absent and moves the editor to it
 
 #### Scenario: Choose in a single gesture
-- **WHEN** a taster holds the primary pointer on an outer aroma for 350 ms
-- **THEN** a compact slider opens next to the press for the original aroma without toggling it
-- **WHEN** the pointer travels across neighboring sectors and releases on the slider at 4
-- **THEN** the original aroma is selected at 4 in one edit, its chip shows 4 and its wheel highlight remains active
-- **AND** the slider closes without a second toggle or a change to any adjacent aroma
+- **WHEN** the taster taps a level from 1 through 5 or drags the slider thumb to it and releases
+- **THEN** that level appears in the chip of the active occurrence and the slider closes
 
 #### Scenario: Choose after releasing the hold
-- **WHEN** the taster holds a selected aroma and releases in place
-- **THEN** the slider stays open with its thumb at the recorded strength or tentatively at 4 if unset
-- **AND** opening or dismissing it never inserts a strength, displays a badge or adds a pick
-- **WHEN** the taster taps a position or drags the thumb and releases at a level from 1 to 5
-- **THEN** that level replaces the previous value once and the aroma stays selected
+- **WHEN** the taster holds the primary pointer on an eligible aroma and releases in place
+- **THEN** the release activates that aroma once and the slider opens
+- **AND** the slider uses the same value as for an ordinary tap
 
 #### Scenario: Reset using zero
-- **WHEN** the taster moves the slider to 0 for an aroma previously rated 3
-- **THEN** the aroma remains selected, its chip becomes plain and other occurrences retain their values
-- **WHEN** a taster selects 0 for an unselected aroma
-- **THEN** the action creates neither a pick nor a strength
+- **WHEN** the taster confirms level 0
+- **THEN** that occurrence stays selected and its chip shows no intensity
+- **AND** strengths in other infusions retain their values
+
+#### Scenario: Remove a pick
+- **WHEN** the taster activates the removal control on the aroma chip
+- **THEN** the pick and its intensity leave only that chip's group
 
 #### Scenario: Keyboard entry
-- **WHEN** an editable outer aroma has keyboard focus and the taster presses an unmodified digit 1 through 5
-- **THEN** the aroma is selected at that level, focus remains usable and holding a key does not repeat the action
-- **WHEN** the taster presses 0 on the focused aroma
-- **THEN** its current strength clears without changing selection
-- **AND** entering digits in other controls leaves the wheel untouched
+- **WHEN** an editable aroma has focus and the taster presses an unmodified digit from 1 through 5
+- **THEN** the wheel selects the aroma at that level and holding the key does not repeat the action
+- **WHEN** the taster presses 0 on that aroma
+- **THEN** its current intensity clears and its selection stays as it was
+- **WHEN** the taster types digits in another field
+- **THEN** the wheel keeps its current selection and intensities
 
 #### Scenario: Cancel safely
-- **WHEN** the taster dismisses the slider with Escape or an outside press, drags away and releases outside the slider, or the gesture is cancelled
-- **THEN** no tentative intensity or pick is committed and no trailing click toggles the original choice
-- **AND** changing infusion, draft, pending state or viewport during a gesture cannot apply it to a different occurrence
+- **WHEN** the taster presses Escape, presses outside the slider or cancels a slider drag
+- **THEN** the slider closes and the picks retain their last committed intensities
+- **AND** a pick just added by activation stays selected
+- **AND** Escape returns focus to the aroma
+- **WHEN** the taster switches infusion, draft or view, or the pending state or viewport differs with the slider open
+- **THEN** the slider closes and each occurrence keeps its last committed intensity
 
 #### Scenario: Scope and layout
-- **WHEN** the wheel is on guest home, locked for a pending save or shown in saved or public review
-- **THEN** no intensity editor is available and the original interaction for that context remains intact
-- **WHEN** a taster uses a category, taste, texture or character on a live wheel
-- **THEN** no intensity slider opens and existing choice behavior is preserved
-- **WHEN** a slider opens near a viewport edge in either language at 1440 × 900, 390 × 844 or 320 × 568
-- **THEN** the slider stays in view, the fitted wheel stays fixed, native zoom remains available and neither the hint nor the slider causes document scrolling
+- **WHEN** a taster activates a category or an ineligible taste, texture or character
+- **THEN** the existing action runs with the intensity editor closed
+- **WHEN** a viewer uses the guest home wheel, a wheel locked for pending save or a saved or public wheel
+- **THEN** the editor stays unavailable
+- **WHEN** the editor opens near an edge at 1440 × 900, 390 × 844 or 320 × 568
+- **THEN** the editor fits the viewport in English and Ukrainian
+- **AND** the wheel stays in place and supports native zoom without document scrolling
 
 ### Requirement: Guest tasting Details sign-in footer
 The editable guest tasting Details panel SHALL show one local-draft note in its body and a separate, labeled provider action row at its bottom. The footer SHALL follow the provider order and direct behavior defined in account access.

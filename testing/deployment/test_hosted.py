@@ -2,7 +2,7 @@
 
 import sys
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from fixtures import ROOT
 from test_controller import Ledger
@@ -155,6 +155,51 @@ class Hosted(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.runner().slots.available("release")
 
+    def test_wait_rechecks_ownership_without_probing_the_gate(self):
+        self.plan()
+        self.apply("close")
+        self.gate.verify.reset_mock()
+
+        def lose_lock(*args, fenced, locked, **kwargs):
+            fenced()
+            locked()
+            state, etag, _ = self.store.read("state")
+            self.store.write("state", dict(state, run="43"), etag=etag)
+            locked()
+            self.fail("Continued after the release lock changed")
+
+        self.replace.side_effect = lose_lock
+        with self.assertRaises(ValueError):
+            self.apply("replace")
+        self.gate.verify.assert_called_once_with("closed", self.before["deployment"], "closed")
+        with self.assertRaises(KeyError):
+            self.store.read("updates/42/private")
+        self.gate.admit.assert_not_called()
+
+    def test_rollback_checks_same_recovered_gate_at_both_boundaries(self):
+        self.prepare()
+        self.gate.verify.reset_mock()
+        self.gate.verify.side_effect = [ValueError(), "candidate-tag", "candidate-tag", ValueError()]
+
+        def rollback(*args, fenced, locked, **kwargs):
+            fenced()
+            locked()
+            locked()
+            fenced()
+            return dict(self.before, version=10)
+
+        self.replace.side_effect = rollback
+        with self.assertRaises(ValueError):
+            self.apply("restore")
+        self.assertEqual(self.gate.verify.call_args_list, [
+            call("closed", self.before["deployment"], "closed"),
+            call("closed", self.key),
+            call("closed", self.key, "candidate-tag"),
+            call("closed", self.key, "candidate-tag"),
+        ])
+        self.gate.admit.assert_not_called()
+        self.assert_locked()
+
     def test_timeout_preserves_lock(self):
         self.replace.side_effect = TimeoutError
         with self.assertRaises(TimeoutError):
@@ -190,7 +235,9 @@ class Hosted(unittest.TestCase):
     def test_failed_replace_with_previous_active(self):
         self.plan()
         self.apply("close")
+        self.gate.verify.reset_mock()
         self.apply("restore")
+        self.gate.verify.assert_called_with("closed", self.before["deployment"], "etag")
         self.apply("reopen")
         self.replace.assert_not_called()
         self.assertEqual(self.store.read("state")[0]["live"], self.before)

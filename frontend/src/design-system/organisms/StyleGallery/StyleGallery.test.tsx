@@ -2,10 +2,15 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '@/shared/i18n';
 import { StyleGallery } from '@/design-system/organisms/StyleGallery/StyleGallery';
-import { samplePath } from '@/design-system/organisms/StyleGallery/Thumbnail';
 import { premium } from '@/design-system/profile/styles/catalog';
 
 import type { WheelOption } from '@/shared/types/wheel';
+
+vi.mock('@/design-system/organisms/StyleGallery/PreviewScene/PreviewScene', () => ({
+  PreviewScene: ({ sample, view }: { sample: { key: string }; view: string }) => (
+    <div data-scene={sample.key} data-view={view} />
+  ),
+}));
 
 const options: WheelOption[] = [
   { id: 2, key: 'minimal', name: 'Minimalist', style: 'minimalist', artwork_version: 1 },
@@ -26,27 +31,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('a locked sample only receives local images with navigation, recovery and no apply', async () => {
+test('a locked preview opens on the wheel and returns to the chooser without applying', () => {
   const change = vi.fn();
   render(<StyleGallery edition={options[2]} picker={{ options, choose: change }} />);
   fireEvent.click(screen.getByRole('button'));
   fireEvent.click(screen.getByRole('button', { name: /Brush wakes/ }));
   const dialog = screen.getByRole('dialog');
-  const sample = within(dialog);
-  expect(dialog.querySelector('canvas,input,svg[data-aroma-wheel]')).toBeNull();
-  expect(sample.getByRole('img').getAttribute('src')).toBe(samplePath('en', 'brush', 'tower'));
-  fireEvent.click(sample.getByRole('tab', { name: 'Taste profile' }));
-  fireEvent.click(sample.getByRole('button', { name: /Ripple pools/ }));
-  const image = sample.getByRole('img');
-  expect(sample.getByRole('heading', { name: 'Ripple pools' })).toBeTruthy();
-  expect(image.getAttribute('alt')?.match(/Ripple pools/g)).toHaveLength(1);
-  expect(image.getAttribute('src')).toBe(samplePath('en', 'ripple', 'profile'));
-  expect(image.getAttribute('src')).not.toBe(samplePath('en', 'brush', 'profile'));
-  fireEvent.error(image);
-  expect(sample.getByText('This sample image is unavailable.')).toBeTruthy();
-  fireEvent.click(sample.getByRole('button', { name: /All wheels/ }));
+  expect(dialog.querySelector('[data-scene=brush]')?.getAttribute('data-view')).toBe('wheel');
+  expect(dialog.querySelector('[data-sample]')).toBeNull();
+  fireEvent.click(within(dialog).getByRole('tab', { name: 'Taste profile' }));
+  expect(dialog.querySelector('[data-scene=brush]')?.getAttribute('data-view')).toBe('profile');
+  fireEvent.click(within(dialog).getByRole('button', { name: /All wheels/ }));
   expect(change).not.toHaveBeenCalled();
-  fireEvent.click(sample.getByRole('button', { name: /^Tea Room/ }));
+  fireEvent.click(within(dialog).getByRole('button', { name: /^Tea Room/ }));
   expect(change).toHaveBeenCalledExactlyOnceWith(options[1]);
 });
 
@@ -57,7 +54,9 @@ test.each(premium)('an injected %s option stays preview-only', (key) => {
   fireEvent.click(screen.getByRole('button'));
   fireEvent.click(screen.getByRole('dialog').querySelector('[data-style=' + key + ']')!);
   expect(change).not.toHaveBeenCalled();
-  expect(screen.getByRole('img')).toBeTruthy();
+  expect(screen.getByRole('tab', { name: 'Full wheel' }).getAttribute('aria-selected')).toBe(
+    'true',
+  );
 });
 
 test('an older draft keeps its identity and shows Tea Room in the picker', () => {
@@ -101,7 +100,7 @@ test('only enabled samples are available in both the picker and its viewer', () 
     dialog.querySelector('[data-style=lotus]')?.parentElement,
   );
   fireEvent.click(dialog.querySelector('[data-style=folds]')!);
-  expect(dialog.querySelectorAll('[data-sample]')).toHaveLength(1);
+  expect(dialog.querySelectorAll('[data-sample]')).toHaveLength(0);
   view.rerender(<StyleGallery picker={{ ...picker, previews: [] }} />);
   expect(dialog.querySelector('[data-print]')).toBeNull();
   expect(within(dialog).getByText('Premium wheels')).toBeTruthy();
@@ -171,9 +170,7 @@ test('keep supplied section and sample order independent of the active wheel', (
   ).toEqual(['citrus', 'classic', 'shino', 'ripple', 'lotus', 'brush', 'minimalist', 'folds']);
   expect(dialog.querySelector('[aria-pressed=true]')?.getAttribute('data-choose')).toBe('room');
   fireEvent.click(dialog.querySelector('[data-style=brush]')!);
-  expect(
-    Array.from(dialog.querySelectorAll('[data-sample]'), (el) => el.getAttribute('data-sample')),
-  ).toEqual(['ripple', 'brush', 'folds']);
+  expect(dialog.querySelector('[data-sample]')).toBeNull();
   expect(choose).not.toHaveBeenCalled();
 });
 test('omitted previews use the original samples while an empty list hides the section', () => {
@@ -229,14 +226,11 @@ test('published locked sheets follow enabled names and collection with no tempor
   const dialog = screen.getByRole('dialog');
   expect(dialog.querySelectorAll('[data-style]')).toHaveLength(3);
   fireEvent.click(within(dialog).getByRole('button', { name: /Evening/ }));
-  expect(screen.getByRole('img').getAttribute('src')).toBe(
-    '/styles/dian-hong-v1/en/tower/brush.webp',
-  );
-  expect(dialog.querySelectorAll('[data-sample]')).toHaveLength(3);
-  fireEvent.click(screen.getByRole('button', { name: 'Spring' }));
-  expect(screen.getByRole('img').getAttribute('src')).toBe(
-    '/styles/spring-mist-v1/en/tower/brush.webp',
-  );
+  expect(dialog.querySelector('[data-scene=evening]')?.getAttribute('data-view')).toBe('wheel');
+  expect(dialog.querySelector('[data-sample]')).toBeNull();
+  fireEvent.click(within(dialog).getByRole('button', { name: /All wheels/ }));
+  fireEvent.click(within(dialog).getByRole('button', { name: /Spring/ }));
+  expect(dialog.querySelector('[data-scene=spring]')).toBeTruthy();
   expect(screen.getByRole('heading').textContent).toBe('Spring');
   expect(choose).not.toHaveBeenCalled();
 });
